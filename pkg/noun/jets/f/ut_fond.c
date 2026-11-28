@@ -515,6 +515,20 @@ u3wfu_play_135(u3_noun cor)
        u3_none == (sut = u3r_at(u3x_sam, van)) ) return u3_none;
 
   switch ( tag ) {
+    // A fixed atom has a singleton type. An ordinary unfixed atom
+    // carries only its aura. Hoon checks booleans and invalid nulls.
+    // https://github.com/urbit/urbit/blob/5a187feded/pkg/arvo/sys/hoon.hoon#L10547-L10555
+    case c3__rock:
+    case c3__sand: {
+      u3_noun aura, val;
+      if ( c3n == u3r_cell(arg, &aura, &val) ||
+           c3n == u3ud(aura) || c3n == u3ud(val) ) return u3_none;
+      if ( tag == c3__sand ) {
+        if ( aura == 'f' || (aura == 'n' && val) ) return u3_none;
+        if ( aura != 'n' ) return u3nt(c3__atom, u3k(aura), u3_nul);
+      }
+      return u3nq(c3__atom, u3k(aura), u3_nul, u3k(val));
+    }
     case 0: return _peek(sut, c3__read, arg);
     case c3__limb:
       if ( c3n == u3ud(arg) ) return u3_none;

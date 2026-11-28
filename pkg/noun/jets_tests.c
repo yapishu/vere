@@ -1856,6 +1856,15 @@ static void
 _test_play(void)
 {
   u3_noun typ = u3nt(c3__atom, c3__ud, 0);
+  u3_noun wide = u3i_chub(1ULL << 40);
+  _check_play(c3__noun, u3nt(c3__rock, c3__ud, u3k(wide)), c3y,
+              u3nq(c3__atom, c3__ud, 0, u3k(wide)));
+  _check_play(c3__noun, u3nt(c3__sand, c3__ud, wide), c3n, u3k(typ));
+  _check_play(c3__noun, u3nt(c3__sand, 'n', 0), c3y, u3nq(c3__atom, 'n', 0, 0));
+  _check_play(c3__noun, u3nt(c3__sand, 'n', 1), c3y, u3_none);
+  _check_play(c3__noun, u3nt(c3__sand, 'f', 0), c3y, u3_none);
+  _check_play(c3__noun, u3nt(c3__rock, c3__ud, u3nc(1, 2)), c3y, u3_none);
+
   u3_noun rec = u3nt(c3__cell, c3__noun, u3nt(c3__face, 'x', u3k(typ)));
   _check_play(u3k(rec), u3nc(0, 3), c3n, u3k(u3t(u3t(rec))));
   _check_play(u3k(rec), u3nc(c3__wing, u3nc('x', 0)), c3n, u3k(typ));
