@@ -1,6 +1,7 @@
 /// Differential tests for the Nock compiler. The oracle evaluates the
 // terminating subset used by the generator directly on nouns.
 
+#include "jets/w.h"
 #include "noun.h"
 
 static c3_h seed = 0xa2c87f19;
@@ -1162,7 +1163,17 @@ _native_dispatch(u3_noun parent)
   u3_assert(92871 == u3n_kick_on(u3k(gate)));
   u3n_reclaim();
   u3_assert(92871 == u3n_kick_on(u3k(gate)));
+  // A sample edit at a cold site may switch back to ordinary dispatch.
+  // The same compiled caller must still see a subsequent registration.
+  u3_noun pair = u3nc(u3nc(4, _slot(6)), u3nc(4, _slot(7)));
+  u3_noun call = u3nt(9, 2, u3nt(10, u3nc(6, pair), _slot(2)));
+  u3p(u3n_prog) program = u3n_find(0, call);
+  for ( c3_w i = 0; i < 3; ++i ) {
+    u3_assert(92871 == u3n_burn(program, u3nt(u3k(gate), 19, 21)));
+  }
   u3j_mine(u3nt(u3i_string("add"), _slot(7), 0), u3k(gate));
+  u3_assert(42 == u3n_burn(program, u3nt(u3k(gate), 19, 21)));
+  u3z(call);
 
   // Each caller builds a fresh intermediate core with the same parent.
   for ( c3_w i = 0; i < 4; i++ ) {
@@ -1987,10 +1998,70 @@ _arm_result_cases(void)
   u3z(u3m_love(0));
 }
 
+// Changing the sample preserves an axis-7 parent. A registration below
+// the sample must still be resolved on the constructed core.
+static void
+_call_args(void)
+{
+  u3_noun bat = _slot(6), context = u3nt(31, 42, 51);
+  u3_noun gate = u3nt(u3k(bat), 0, u3k(context));
+  u3j_fink* fine = u3a_malloc(sizeof(*fine) + sizeof(u3j_fist));
+  fine->len_w = 1;
+  fine->sat = context;
+  fine->fis_u[0] = (u3j_fist){bat, 7};
+
+  u3j_worker worker = { u3wb_weld, u3qb_weld, u3j_args_pair };
+  u3j_harm arm = { .fun_f = u3wb_weld, .ice = c3y, .liv = c3y, .worker = &worker };
+  u3j_site site = { .axe = 2, .loc = 0, .jet_o = c3y, .ham_u = &arm,
+                    .fin_p = u3of(u3j_fink, fine) };
+  u3_noun xs = u3nc(42, 0), sample = u3nc(u3k(xs), 0);
+  u3_noun actual = u3j_site_args(&site, gate, xs, 0);
+  u3_assert(xs == actual);
+  u3z(actual);
+  actual = u3j_site_args(&site, gate, sample, u3_none);
+  u3_assert(xs == actual);
+  u3z(actual);
+  u3_assert(u3_none == u3j_site_args(&site, gate, 17, u3_none));
+
+  fine->fis_u[0].pax = 6;
+  u3_assert(u3_none == u3j_site_args(&site, gate, xs, 0));
+  fine->fis_u[0].pax = 7;
+  arm.ice = c3n;
+  u3_assert(u3_none == u3j_site_args(&site, gate, xs, 0));
+  arm.ice = c3y;
+  arm.liv = c3n;
+  u3_assert(u3_none == u3j_site_args(&site, gate, xs, 0));
+  arm.liv = c3y;
+  arm.fun_f = u3we_pose;
+  u3_assert(u3_none == u3j_site_args(&site, gate, xs, 0));
+  arm.fun_f = u3wb_weld;
+  u3_assert(u3_none == u3j_site_args(&site, 0, xs, 0));
+  u3_noun other = u3nt(u3k(bat), 0, 99);
+  u3_assert(u3_none == u3j_site_args(&site, other, xs, 0));
+
+  worker = (u3j_worker){ u3we_just_fun, u3qe_just_fun, u3j_args_context };
+  arm.fun_f = u3we_just_fun;
+  u3_noun nail = u3nc(u3nc(1, 8), u3nc(42, 0));
+  u3_noun full = u3nt(u3k(bat), u3k(nail), u3k(context));
+  u3_noun expected = u3we_just_fun(full);
+  actual = u3j_site_args(&site, gate, nail, u3_none);
+  u3_assert(c3y == u3r_sing(expected, actual));
+  u3_assert(u3_none == u3j_site_args(&site, gate, xs, 0));
+  u3z(expected); u3z(actual); u3z(full); u3z(nail);
+
+  worker = (u3j_worker){ u3wa_add, u3qa_add, u3j_args_atoms };
+  arm.fun_f = u3wa_add;
+  u3_assert(42 == u3j_site_args(&site, gate, 20, 22));
+  u3_assert(u3_none == u3j_site_args(&site, gate, xs, 22));
+  u3z(other); u3z(xs); u3z(sample); u3z(gate); u3z(context); u3z(bat);
+  u3a_free(fine);
+}
+
 int
 main(void)
 {
   u3m_boot_lite(1 << 27);
+  _call_args();
   _parent_registration();
   _late_registration();
   _arm_result_cases();

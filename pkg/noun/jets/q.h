@@ -128,6 +128,13 @@
 
   /** Tier 5.
   **/
+    u3_noun u3qe_pfix(u3_noun, u3_noun);
+    u3_noun u3qe_plug(u3_noun, u3_noun);
+    u3_noun u3qe_pose(u3_noun, u3_noun);
+    u3_noun u3qe_sfix(u3_noun, u3_noun);
+    u3_noun u3qe_just_fun(u3_noun, u3_noun);
+    u3_noun u3qe_mask_fun(u3_noun, u3_noun);
+    u3_noun u3qe_shim_fun(u3_noun, u3_noun);
     u3_noun u3qe_cue(u3_atom);
     u3_noun u3qe_jam(u3_atom);
     u3_noun u3qe_mat(u3_atom);

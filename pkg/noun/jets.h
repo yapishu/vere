@@ -44,6 +44,16 @@
   ***
   *** All of these are transient structures allocated with malloc.
   **/
+    typedef enum {
+      u3j_args_pair, u3j_args_atoms, u3j_args_sample, u3j_args_context
+    } u3j_args;
+
+    typedef struct _u3j_worker {
+      u3_noun (*wrap)(u3_noun);
+      u3_noun (*call)(u3_noun, u3_noun);
+      u3j_args args;
+    } u3j_worker;
+
     /* u3j_harm: jet arm.
     */
       typedef struct _u3j_harm {
@@ -55,6 +65,7 @@
         c3_o              liv;                 //  live (enabled)
         c3_l              axe_l;               //  computed/discovered axis
         struct _u3j_core* cop_u;               //  containing core
+        const u3j_worker* worker;              //  total worker on borrowed arguments
       } u3j_harm;
 
     /* u3j_hood: hook description.
@@ -293,6 +304,12 @@
       */
         u3_weak
         u3j_site_cue_return(u3_noun cor, u3j_site* site, u3_cue_plan** plan);
+
+      /* u3j_site_args(): call a hot worker with the new sample or its two fields.
+      ** All arguments are borrowed. A miss returns u3_none.
+      */
+        u3_weak
+        u3j_site_args(u3j_site* site, u3_noun gate, u3_noun a, u3_weak b);
 
       /* u3j_site_kick(): kick a core with a u3j_site cache.
        */

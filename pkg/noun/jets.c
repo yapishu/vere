@@ -309,6 +309,62 @@ _cj_warm_hump(c3_l jax_l, u3_noun huc)
   return hap;
 }
 
+static u3_noun
+_cj_mug_arg(u3_noun sample, u3_noun unused)
+{
+  return u3r_mug(sample);
+}
+
+static u3_noun
+_cj_flop_arg(u3_noun sample, u3_noun unused)
+{
+  return u3qb_flop(sample);
+}
+
+/* Every dashboard that selects the same wrapper can use its worker. */
+static void
+_cj_workers(u3j_harm* arm)
+{
+  static const u3j_worker workers[] = {
+    { u3wa_add, u3qa_add, u3j_args_atoms },
+    { u3wa_sub, u3qa_sub, u3j_args_atoms },
+    { u3wa_mul, u3qa_mul, u3j_args_atoms },
+    { u3wa_div, u3qa_div, u3j_args_atoms },
+    { u3wa_mod, u3qa_mod, u3j_args_atoms },
+    { u3wa_gth, u3qa_gth, u3j_args_atoms },
+    { u3wa_gte, u3qa_gte, u3j_args_atoms },
+    { u3wa_lth, u3qa_lth, u3j_args_atoms },
+    { u3wa_lte, u3qa_lte, u3j_args_atoms },
+    { u3wa_min, u3qa_min, u3j_args_atoms },
+    { u3wa_max, u3qa_max, u3j_args_atoms },
+    { u3wc_mix, u3qc_mix, u3j_args_atoms },
+    { u3wc_mug, _cj_mug_arg, u3j_args_sample },
+    { u3wb_flop, _cj_flop_arg, u3j_args_sample },
+    { u3we_pose, u3qe_pose, u3j_args_pair },
+    { u3we_pfix, u3qe_pfix, u3j_args_pair },
+    { u3we_plug, u3qe_plug, u3j_args_pair },
+    { u3we_sfix, u3qe_sfix, u3j_args_pair },
+    { u3we_just_fun, u3qe_just_fun, u3j_args_context },
+    { u3we_shim_fun, u3qe_shim_fun, u3j_args_context },
+    { u3we_mask_fun, u3qe_mask_fun, u3j_args_context },
+    { u3wb_murn, u3qb_murn, u3j_args_pair },
+    { u3wb_skid, u3qb_skid, u3j_args_pair },
+    { u3wb_skim, u3qb_skim, u3j_args_pair },
+    { u3wb_skip, u3qb_skip, u3j_args_pair },
+    { u3wb_turn, u3qb_turn, u3j_args_pair },
+    { u3wb_weld, u3qb_weld, u3j_args_pair },
+    { u3wb_mate, u3qb_mate, u3j_args_pair },
+  };
+  for ( ; arm && arm->fcs_c; ++arm ) {
+    for ( size_t i = 0; i < c3_array_len(workers); ++i ) {
+      if ( arm->fun_f == workers[i].wrap ) {
+        arm->worker = &workers[i];
+        break;
+      }
+    }
+  }
+}
+
 /* _cj_install(): install dashboard entries.
 */
 static c3_w
@@ -324,6 +380,7 @@ _cj_install(u3j_core* ray_u, c3_w jax_l, u3_noun pel, u3_noun lab, u3j_core* dev
                 bal   = u3nc(u3k(u3h(u3t(loc))), u3k(lab));
 
       kid_u->jax_l   = jax_l;
+      _cj_workers(kid_u->arm_u);
       ray_u[jax_l] = *kid_u;
 
       if ( kid_u->bas_u ) {
@@ -1880,6 +1937,45 @@ u3j_site_cue_return(u3_noun cor, u3j_site* site, u3_cue_plan** plan)
   if ( !*plan ) return u3_none;
   u3z(cor);
   return a;
+}
+
+/* The registered parent at axis 7 and the battery survive editing axis 6.
+** The worker receives the fields that the core wrapper would read.
+** See https://doi.org/10.1017/S0956796809007175 for worker/wrapper unboxing.
+*/
+u3_weak
+u3j_site_args(u3j_site* site, u3_noun gate, u3_noun a, u3_weak b)
+{
+  if ( site->loc == u3_none || site->axe != 2 || site->jet_o != c3y ||
+       !site->ham_u->worker || site->ham_u->worker->wrap != site->ham_u->fun_f ||
+       site->ham_u->liv != c3y || site->ham_u->ice != c3y ||
+       (u3C.wag_h & (u3o_trace | u3o_debug_cpu | u3o_debug_ram)) ||
+       c3n == u3du(gate) || c3n == u3du(u3t(gate)) ) return u3_none;
+
+  const u3j_worker* worker = site->ham_u->worker;
+  if ( b != u3_none &&
+       (worker->args == u3j_args_context || worker->args == u3j_args_sample) )
+    return u3_none;
+  u3j_fink* check = u3to(u3j_fink, site->fin_p);
+  if ( !check->len_w || check->fis_u[0].pax != 7 ||
+       c3n == _cj_fine(gate, site->fin_p) ) return u3_none;
+  if ( worker->args == u3j_args_context ) {
+    b = a;
+    a = u3r_at(u3x_sam, u3t(u3t(gate)));
+    if ( a == u3_none ) return u3_none;
+  }
+  else if ( worker->args != u3j_args_sample ) {
+    if ( b == u3_none && c3n == u3r_cell(a, &a, &b) ) return u3_none;
+    if ( worker->args == u3j_args_atoms && (c3n == u3ud(a) || c3n == u3ud(b)) )
+      return u3_none;
+  }
+
+  u3n_arm_watch(site);
+  u3n_arm_effect();
+  u3t_off(noc_o);
+  u3_noun result = worker->call(a, b);
+  u3t_on(noc_o);
+  return result;
 }
 
 /* u3j_site_kick(): kick a core with a u3j_site cache.

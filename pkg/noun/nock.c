@@ -544,6 +544,9 @@ _n_nock_on(u3_noun bus, u3_noun fol)
   X(EDPS, "edps", &&do_edps),  /* short literal index */                        \
   X(BNDE, "bnde", &&do_bnde),  /* compare a binding with a field of [value bus] */ \
   X(CASE, "case", &&do_case),  /* literal tag dispatch */                       \
+  X(APAR, "apar", &&do_apar),  /* pair sample fields for a kick */ \
+  X(ASAM, "asam", &&do_asam),  /* edit the sample for a kick */ \
+  X(AKSM, "aksm", &&do_aksm),  /* edit the sample for a kick, retaining the subject */ \
   X(LAST,   NULL,      NULL),
 
 // Opcodes. Define X to select the enum name from OPCODES.
@@ -870,6 +873,18 @@ _n_prog_asm(_n_ops ops, u3n_prog* pog_u, const c3_w* end_w)
       switch ( op ) {
         default:
           buf_y[i_w] = (c3_y) op;
+          break;
+
+        // Assembly runs backwards. Only sample edits immediately followed
+        // by a kick need the worker check. The instruction widths agree.
+        case MUSM: case KUSM: {
+          c3_y kick = buf_y[i_w + 1];
+          buf_y[i_w] = (kick >= KICB && kick <= TICS)
+                     ? ((op == MUSM) ? ASAM : AKSM) : op;
+          break;
+        }
+        case AULT:
+          buf_y[i_w] = (buf_y[i_w + 1] == ASAM) ? APAR : AULT;
           break;
 
         /* registration site index args */
@@ -2570,6 +2585,7 @@ _n_check_arm(const u3n_prog* prog)
     c3_y op = ops[i++];
     switch ( op ) {
       case BNDE: case EDPB: case EDPS: case CELL: case PREF: case HALT: case COPY: case SWAP: case TOSS:
+      case APAR: case ASAM: case AKSM:
       case AUTO: case AULT: case SNOC: case SNOL:
       case HEAD: case HELD: case TAIL: case TALL:
       case FABK: case FASK: case FIBK: case FISK:
@@ -2614,6 +2630,39 @@ _n_kick(u3_noun cor, u3j_site* sit_u, u3_cue_plan** plan)
   }
   u3t_on(noc_o);
   return pro;
+}
+
+/* A resolved site without a worker can use the ordinary instruction.
+** Both instructions have the same stack effect at every site and road.
+** See https://peps.python.org/pep-0659/ for specialization by instruction.
+*/
+static inline u3_weak
+_n_args(u3n_prog* prog, c3_w start, c3_w* ip, u3_noun gate,
+        u3_noun a, u3_weak b)
+{
+#if !defined(U3_CPU_DEBUG) && !defined(U3_MEMORY_DEBUG) && !defined(VERBOSE_BYTECODE)
+  c3_y* ops = prog->byc_u.ops_y;
+  c3_w next = *ip;
+  c3_y kick = ops[next++];
+  c3_w index = (kick == KICB || kick == TICB) ? ops[next++] : _n_resh(ops, &next);
+  u3j_site* site = &prog->cal_u.sit_u[index];
+
+  if ( site->loc == u3_none || site->jet_o != c3y || !site->ham_u->worker ) {
+    if ( site->loc != u3_none || site->bat != u3_none ) {
+      switch ( ops[start] ) {
+        case APAR: ops[start] = AULT; break;
+        case ASAM: ops[start] = MUSM; break;
+        case AKSM: ops[start] = KUSM; break;
+      }
+    }
+    return u3_none;
+  }
+  u3_weak product = u3j_site_args(site, gate, a, b);
+  if ( product != u3_none ) *ip = next;
+  return product;
+#else
+  return u3_none;
+#endif
 }
 
 /* _n_kale(): bail(exit) if not cell
@@ -2897,9 +2946,26 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off, c3_t in_arm,
       *top = u3nc(*top, x);          // [pro bus]
       BURN();
 
+    do_apar: {
+      x = _n_pep(mov, off);
+      top = _n_peek(off);
+      u3_noun gate = *_n_peet(mov, off);
+      c3_w next = ip_w + 1;
+      u3_weak result = _n_args(pog_u, ip_w - 1, &next, gate, *top, x);
+      if ( result != u3_none ) {
+        u3z(x);
+        _n_toss(mov, off);
+        *_n_peek(off) = result;
+        u3z(gate);
+        ip_w = next;
+        BURN();
+      }
+      goto ault_boxed;
+    }
     do_ault:                         // [tel hed]
       x    = _n_pep(mov, off);       // [hed]
       top  = _n_peek(off);
+    ault_boxed:
       *top = u3nc(*top, x);          // [pro]
       BURN();
 
@@ -3766,6 +3832,23 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off, c3_t in_arm,
       u3z(o);
       BURN();
 
+    do_aksm:
+      x = _n_pep(mov, off);
+      top = _n_swap(mov, off);
+      goto args_in;
+    do_asam:
+      x = _n_pep(mov, off);
+      top = _n_peek(off);
+    args_in: {
+      o = *top;
+      u3_weak result = _n_args(pog_u, ip_w - 1, &ip_w, o, x, u3_none);
+      if ( result != u3_none ) {
+        *top = result;
+        u3z(x); u3z(o);
+        BURN();
+      }
+      goto musm_boxed;
+    }
     do_kusm:
       x    = _n_pep(mov, off);
       top  = _n_swap(mov, off);
@@ -3775,6 +3858,7 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off, c3_t in_arm,
       top  = _n_peek(off);
     musm_in:
       o    = *top;
+    musm_boxed:
       if ( c3y == u3a_is_mutable(u3R, o) ) {
         *top = _n_edit_unique(o, 6, x);
         BURN();

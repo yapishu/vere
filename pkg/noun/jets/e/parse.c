@@ -504,8 +504,8 @@
 
 /* just
 */
-  static u3_noun
-  _cqe_just_fun(u3_noun daf,
+  u3_noun
+  u3qe_just_fun(u3_noun daf,
                 u3_noun tub)
   {
     u3_noun p_tub, q_tub;
@@ -534,14 +534,14 @@
     {
       return u3m_bail(c3__fail);
     } else {
-      return _cqe_just_fun(daf, tub);
+      return u3qe_just_fun(daf, tub);
     }
   }
 
 /* mask
 */
-  static u3_noun
-  _cqe_mask_fun(u3_noun bud,
+  u3_noun
+  u3qe_mask_fun(u3_noun bud,
                 u3_noun tub)
   {
     u3_noun p_tub, q_tub;
@@ -573,13 +573,13 @@
     {
       return u3m_bail(c3__fail);
     } else {
-      return _cqe_mask_fun(bud, tub);
+      return u3qe_mask_fun(bud, tub);
     }
   }
 /* pfix
 */
-  static u3_noun
-  _cqe_pfix(u3_noun vex,
+  u3_noun
+  u3qe_pfix(u3_noun vex,
             u3_noun sab)
   {
     u3_noun q_vex;
@@ -613,13 +613,13 @@
 
     vex = u3h(u3h(u3t(cor)));
     sab = u3t(u3h(u3t(cor)));
-    return _cqe_pfix(vex, sab);
+    return u3qe_pfix(vex, sab);
   }
 
 /* plug
 */
-  static u3_noun
-  _cqe_plug(u3_noun vex,
+  u3_noun
+  u3qe_plug(u3_noun vex,
             u3_noun sab)
   {
     u3_noun p_vex, q_vex;
@@ -666,7 +666,7 @@
 
     vex = u3h(u3h(u3t(cor)));
     sab = u3t(u3h(u3t(cor)));
-    return _cqe_plug(vex, sab);
+    return u3qe_plug(vex, sab);
   }
 
 /* pose
@@ -705,8 +705,8 @@
 
 /* sfix
 */
-  static u3_noun
-  _cqe_sfix(u3_noun vex,
+  u3_noun
+  u3qe_sfix(u3_noun vex,
             u3_noun sab)
   {
     u3_noun q_vex;
@@ -753,13 +753,13 @@
 
     vex = u3h(u3h(u3t(cor)));
     sab = u3t(u3h(u3t(cor)));
-    return _cqe_sfix(vex, sab);
+    return u3qe_sfix(vex, sab);
   }
 
 /* shim
 */
-  static u3_noun
-  _cqe_shim_fun(u3_noun zep,
+  u3_noun
+  u3qe_shim_fun(u3_noun zep,
                 u3_noun tub)
   {
     u3_noun p_tub, q_tub;
@@ -798,7 +798,7 @@
     {
       return u3m_bail(c3__fail);
     } else {
-      return _cqe_shim_fun(zep, tub);
+      return u3qe_shim_fun(zep, tub);
     }
   }
 
