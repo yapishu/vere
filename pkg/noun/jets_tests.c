@@ -2207,6 +2207,30 @@ _test_fuse(void)
   u3z(pro);
 }
 
+// Tagging a type pair preserves the sample even after the gate is released.
+static void
+_test_type_pairs(void)
+{
+  u3_noun sample = u3nc(c3__noun, c3__noun);
+  u3_noun cor = u3nt(0, sample, 0);
+  u3_noun cell = u3wf_cell(cor);
+  u3_noun face = u3wf_face(cor);
+  u3z(cor);
+  u3_assert(u3h(cell) == c3__cell && u3t(cell) == sample);
+  u3_assert(u3h(face) == c3__face && u3t(face) == sample);
+  u3z(cell); u3z(face);
+
+  cor = u3nt(0, u3nc(c3__void, c3__noun), 0);
+  u3_assert(u3wf_cell(cor) == c3__void);
+  face = u3wf_face(cor);
+  u3_assert(u3h(face) == c3__face && u3t(face) == u3x_at(u3x_sam, cor));
+  u3z(face); u3z(cor);
+
+  cor = u3nt(0, u3nc(c3__noun, c3__void), 0);
+  u3_assert(u3wf_cell(cor) == c3__void && u3wf_face(cor) == c3__void);
+  u3z(cor);
+}
+
 static void
 _test_fork(void)
 {
@@ -2614,6 +2638,7 @@ _test_jets(void)
   _test_nest();
   _test_fuse();
   _test_crop();
+  _test_type_pairs();
   _test_fork();
   _test_redo();
 
