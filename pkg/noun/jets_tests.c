@@ -2822,6 +2822,38 @@ _test_list_tail(void)
   }
 }
 
+static void
+_test_list_prefix(void)
+{
+  u3_noun lis = u3nt(10, 20, u3_nul);
+  u3_noun all = u3qb_scag(2, lis);
+  u3_noun cat = u3qb_weld(lis, u3_nul);
+  u3_assert(all == lis && cat == lis);
+  u3z(lis);
+  u3z(cat);
+  u3_assert(20 == u3h(u3t(all)));
+  u3z(all);
+
+  // The unconsumed tail can be any noun.
+  lis = u3nt(10, 20, 42);
+  u3_noun pre = u3qb_scag(2, lis);
+  u3z(lis);
+  u3_assert(10 == u3h(pre) && 20 == u3h(u3t(pre)) && u3_nul == u3t(u3t(pre)));
+  u3z(pre);
+
+  lis = u3_nul;
+  for ( c3_w i = 32; i; --i ) lis = u3nc(i, lis);
+  pre = u3qb_scag(31, lis);
+  u3z(lis);
+  u3_noun t = pre;
+  for ( c3_w i = 1; i <= 31; ++i ) {
+    u3_assert(i == u3h(t));
+    t = u3t(t);
+  }
+  u3_assert(u3_nul == t);
+  u3z(pre);
+}
+
 /* main(): run all test cases.
 */
 int
@@ -2829,6 +2861,7 @@ main(int argc, char* argv[])
 {
   _setup();
   _test_list_tail();
+  _test_list_prefix();
 
   if ( !_test_jets() ) {
     fprintf(stderr, "test jets: failed\r\n");

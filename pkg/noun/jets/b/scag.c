@@ -8,11 +8,29 @@
 u3_noun
 u3qb_scag(u3_atom a, u3_noun b)
 {
+  enum { window = 16 };
+
   if ( u3_nul == b ) {
     return u3_nul;
   }
   else if ( !_(u3a_is_cat(a)) ) {
     return u3m_bail(c3__fail);
+  }
+  else if ( a <= window ) {
+    // Defer small prefixes so a complete input list can be retained.
+    u3_noun heads[window], t = b;
+    c3_w n = 0;
+    while ( n < a && t != u3_nul ) {
+      u3x_cell(t, &heads[n], &t);
+      ++n;
+    }
+    if ( u3_nul == t ) return u3k(b);
+    u3_noun out = u3_nul;
+    while ( n >= 2 ) {
+      n -= 2;
+      out = u3nt(u3k(heads[n]), u3k(heads[n + 1]), out);
+    }
+    return n ? u3nc(u3k(heads[0]), out) : out;
   }
   else {
     u3_noun  pro;

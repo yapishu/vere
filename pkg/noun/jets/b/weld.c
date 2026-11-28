@@ -9,6 +9,12 @@
 u3_noun
 u3qb_weld(u3_noun a, u3_noun b)
 {
+  if ( u3_nul == b ) {
+    // The left argument must be a proper list even when it is the result.
+    u3_noun t = a;
+    while ( t != u3_nul ) t = u3t(t);
+    return u3k(a);
+  }
   u3_noun  pro;
   u3_noun* lit = &pro;
 
