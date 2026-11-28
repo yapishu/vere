@@ -1,6 +1,8 @@
 # Vere runtime benchmarks by commit
 
-Review branch `review/noun-runtime` through [8f9a769e5c](https://github.com/yapishu/vere/commit/8f9a769e5cee8b4567625761b3a8cb9b61a88741) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 28 November 2026
+Review branch `review/noun-runtime` through [008e675a30](https://github.com/yapishu/vere/commit/008e675a3079540428b4e3d81cd06d48c91aefa3) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 28 November 2026
+
+Writing the existing field back with Nock 10 takes **47.9% less time** on a 32-bit loom across 364 field positions in decoded ship events. Writing a fixed replacement to those positions takes **2.2% less time**. [008e675a30](https://github.com/yapishu/vere/commit/008e675a3079540428b4e3d81cd06d48c91aefa3)
 
 In a running Kelvin 135 Dojo, reconstructing a cell from axes 14 and 15 of 32,768 generated records takes **22.1–25.3% less time** across two boots. On the 141 ship records with those fields, the compiled Nock read takes **31.2% less time** on the 32-bit loom. [8f9a769e5c](https://github.com/yapishu/vere/commit/8f9a769e5cee8b4567625761b3a8cb9b61a88741)
 
@@ -54,7 +56,7 @@ Reusing a private core for prepared native calls cuts the time to sort 8,192 ato
 
 At `136deb1539`, the review stack reduces cold replay of the Kelvin 135 fake ~zod through event 143 from **331.21 to 114.06 seconds** and self-hosted Hoon compilation from **12.720 to 4.717 seconds**. Across 30 real application revisions, the two `+loss` commits at that revision cut time in the subsequence operation by **20.8%** and time in the complete Clay text diff by **4.8%**. The same two commits measured 1.0% slower on cold replay. [c45cfd8d75](https://github.com/yapishu/vere/commit/c45cfd8d752db1a63486c055eb7068f19452e218) · [136deb1539](https://github.com/yapishu/vere/commit/136deb15399dc0a52024ab31b00cb98ae9968362)
 
-[Checked cell projections](#change-8f9a769e5c) · [Integer hashing](#change-237752965a) · [Jet registry search](#change-bddf8ae0dc) · [Literal subject prefixes](#change-0ed82ca73a) · [Shared tree folds](#change-23f81a0172) · [Type intersection](#change-bb13666ea0) · [Tagged record alternatives](#change-76ff110c0d) · [Strict subtype checks](#change-c752c28e72) · [Named field emptiness](#change-9c79576c45) · [Held type expansion](#change-fce5bc4826) · [Anonymous type edits](#change-9be192a0ee) · [Literal type tests](#change-f5bfb46909) · [Predicate refinement](#change-f38a0997ef) · [Gate call expansion](#change-e39bbbe331) · [Field and arm types](#change-4d63ed61e7) · [Character runs](#change-1b502dc345) · [Native gate dispatch](#change-3c0ed69633) · [Hardware SHA-256](#change-9d47dd576c) · [Hashing atom storage](#change-c7aab99a51) · [Deterministic bit generation](#change-7f16135a2d) · [Short-lived gates](#change-0c171e9479) · [Prepared noun constructors](#change-78c2194073) · [Map and set difference](#change-0aebc87353) · [Map and set deletion](#change-52bac63838) · [Prepared native gate calls](#change-56b5327a55) · [Replay and compilers at `136deb1539`](#tip-totals) · [Boot, memory and public programs](#broader-snapshot) · [Real moon](#real-moon) · [Commit index](#commit-index) · [Measurement notes](#measurement-notes)
+[Shared edit paths](#change-008e675a30) · [Checked cell projections](#change-8f9a769e5c) · [Integer hashing](#change-237752965a) · [Jet registry search](#change-bddf8ae0dc) · [Literal subject prefixes](#change-0ed82ca73a) · [Shared tree folds](#change-23f81a0172) · [Type intersection](#change-bb13666ea0) · [Tagged record alternatives](#change-76ff110c0d) · [Strict subtype checks](#change-c752c28e72) · [Named field emptiness](#change-9c79576c45) · [Held type expansion](#change-fce5bc4826) · [Anonymous type edits](#change-9be192a0ee) · [Literal type tests](#change-f5bfb46909) · [Predicate refinement](#change-f38a0997ef) · [Gate call expansion](#change-e39bbbe331) · [Field and arm types](#change-4d63ed61e7) · [Character runs](#change-1b502dc345) · [Native gate dispatch](#change-3c0ed69633) · [Hardware SHA-256](#change-9d47dd576c) · [Hashing atom storage](#change-c7aab99a51) · [Deterministic bit generation](#change-7f16135a2d) · [Short-lived gates](#change-0c171e9479) · [Prepared noun constructors](#change-78c2194073) · [Map and set difference](#change-0aebc87353) · [Map and set deletion](#change-52bac63838) · [Prepared native gate calls](#change-56b5327a55) · [Replay and compilers at `136deb1539`](#tip-totals) · [Boot, memory and public programs](#broader-snapshot) · [Real moon](#real-moon) · [Commit index](#commit-index) · [Measurement notes](#measurement-notes)
 
 <a id="tip-totals"></a>
 
@@ -272,6 +274,7 @@ The index follows the review stack in first-parent order. Commits sharing a meas
 | [bddf8ae0dc](https://github.com/yapishu/vere/commit/bddf8ae0dcc0529a3844578fb4660ba26cc957b0) | skip empty child registries when locating a battery | [Incremental](#change-bddf8ae0dc) |
 | [237752965a](https://github.com/yapishu/vere/commit/237752965a54e0c4ccaa4c3d102a4c87797c74d9) | hash scalar atoms from their significant words | [Incremental](#change-237752965a) |
 | [8f9a769e5c](https://github.com/yapishu/vere/commit/8f9a769e5cee8b4567625761b3a8cb9b61a88741) | reuse cells reconstructed from sibling slots | [Incremental](#change-8f9a769e5c) |
+| [008e675a30](https://github.com/yapishu/vere/commit/008e675a3079540428b4e3d81cd06d48c91aefa3) | borrow shared paths while editing a field | [Incremental](#change-008e675a30) |
 
 ## Measurements by change
 
@@ -3685,3 +3688,34 @@ A separate four-trial release comparison rotates all three binaries on one core.
 **Cold replay.** Four paired replays through event 143 rotate the reviews between two cores. Median wall time is 87.07 → 83.23 s, process CPU time in user mode is 83.65 → 82.56 s and peak RSS is 816.2 → 816.0 MiB. One upstream develop run of the same fixture takes 330.81 s and 1144.7 MiB peak RSS. Other benchmark jobs run concurrently.
 
 **Correctness.** Eight native suites pass on each loom width. The Nock compiler suite checks 17,020 cases, including cell and atom parents at the root, short axes and literal-table boundaries. Twelve Dojo failures match develop’s complete jammed error nouns, including nested hints up to 1,024 frames. Each width matches develop’s canonical lengths and SHA-256 for the bootstrap, 155 replay products and six compiler-window products (34.72 GB). Develop reopens the saved checkpoint at event 241 and completes events 242–249.
+
+<a id="change-008e675a30"></a>
+
+### Borrow shared paths while editing a field
+
+[008e675a30](https://github.com/yapishu/vere/commit/008e675a3079540428b4e3d81cd06d48c91aefa3) against [dd5abbf008](https://github.com/yapishu/vere/commit/dd5abbf0081c0d8d35a0d445609af7f94c11db0b). Nock 10 edits uniquely held cells on the current child road in place. When the final word of the axis enters a shared cell, the edit borrows its descendants and compares the leaf to the replacement by noun identity. If they match, it returns the shared subtree directly. A different replacement copies the path and retains each untouched sibling once. The C stack is bounded by one axis word on both loom widths.
+
+**Compiled Nock on ship records.** Of 143 decoded events, 141 contain one or more fields at axes 14, 15, 28, 29, 30, 31, 59, 62 or 125. The harness compiles a Nock 10 formula for each axis and performs 4,096 edits per record and field. Each result is checked against an independently rebuilt noun before timing. Times are median totals over six alternating trials for all 364 record-and-field combinations. Decoding and compilation are outside the timer.
+
+| Loom | Replacement | Preceding review | Review | Less time |
+|---|---|---:|---:|---:|
+| 32-bit | Existing field | 48.41 ms | 25.24 ms | 47.9% |
+| 32-bit | Literal 42 | 43.03 ms | 42.08 ms | 2.2% |
+| 64-bit | Existing field | 44.01 ms | 23.50 ms | 46.6% |
+| 64-bit | Literal 42 | 40.65 ms | 39.34 ms | 3.2% |
+
+**Observed use.** Cold replay through event 143 executes 95,370,961 general edits, excluding the specialized instructions for axes 2, 3 and 6. Sampling every 127th general edit finds the replacement already present in 12.9% of cold-replay edits, 14.7% in Hoon compilation, 15.0% in Lull and 18.0% in Zuse. Timing every 521st edit within the compiler evaluation gives 4.8%, 4.4% and 6.2% fewer cycles respectively across six rotating trials. These per-operation measurements include the timestamp overhead.
+
+**Live Dojo.** Each run edits the same field on 32,768 distinct generated records. With one warm-up and eight measured trials on each of two fresh fake ~zod boots, writing back the value at axis 59 takes 25.8% and 22.5% less time than on the preceding review. Writing a different value at that axis takes 4.4% and 4.3% longer. Median combined king and worker PSS after the last command is 194.9 → 194.6 MiB and 194.1 → 193.1 MiB. The complete products match by canonical jam SHA-256 across binaries.
+
+**Whole compilers.** Five release trials rotate the three builds on one core, with a checkpoint prepared by each build. A second seven-trial comparison starts the two review binaries from identical copies of a common checkpoint. Other benchmark jobs run concurrently.
+
+| Compiler | Develop | Preceding review | Review | Common checkpoint, preceding → review |
+|---|---:|---:|---:|---:|
+| Self-hosted Hoon | 12.132 s | 3.600 s | 3.232 s | 3.173 → 3.200 s |
+| Lull | 9.465 s | 2.360 s | 2.202 s | 2.309 → 2.229 s |
+| Zuse | 3.778 s | 1.343 s | 1.280 s | 1.254 → 1.228 s |
+
+**Cold replay.** Four paired runs rotate the two review builds between cores. Median wall time is 91.43 → 88.38 s, worker user CPU is 88.56 → 87.73 s and peak RSS is 816.0 → 815.8 MiB. One upstream develop run takes 331.94 s and 1145.0 MiB peak RSS.
+
+**Correctness.** Nine native suites pass per loom width. A separate comparison checks 2,880 edits per width on the home road and two nested roads, including retained subtrees, cached mugs, equal but separately allocated replacements, and axes up to 384 bits deep. Fifteen invalid Dojo edits match develop's complete error nouns. Both loom widths match develop on 162 canonical lengths and SHA-256 digests over 34.72 GB of bootstrap, replay and compiler products. Develop reopens the candidate checkpoint at event 241 and completes events 242–249.
