@@ -2192,6 +2192,25 @@ _test_fuse(void)
   u3z(pro);
 }
 
+static void
+_test_fork(void)
+{
+  // Even an equal pair of nested forks must collapse a singleton set.
+  u3_noun one = u3nc(c3__fork, u3nt(c3__noun, 0, 0));
+  u3_assert(c3__noun == u3kf_fork(u3nt(u3k(one), u3k(one), 0)));
+  u3_assert(c3__noun == u3kf_fork(u3nt(c3__void, one, 0)));
+
+  // The two different keys have the same mug and treap priority.
+  u3_noun a = u3i_chub(UINT64_C(0xc001d00d0000b33f));
+  u3_noun b = u3i_chub(UINT64_C(0xc001d00d00012a3e));
+  u3_noun set = u3kdi_put(u3kdi_put(0, u3k(a)), u3k(b));
+  u3_noun list = u3nq(u3k(b), a, b, 0);
+  u3_noun want = u3nc(c3__fork, set);
+  u3_noun pro = u3kf_fork(list);
+  u3_assert(c3y == u3r_sing(pro, want));
+  u3z(pro); u3z(want);
+}
+
 /* Removing a literal ignores its aura and preserves an open atom type. */
 static void
 _test_crop(void)
@@ -2580,6 +2599,7 @@ _test_jets(void)
   _test_nest();
   _test_fuse();
   _test_crop();
+  _test_fork();
   _test_redo();
 
   _test_bulk_trees();
