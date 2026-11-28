@@ -24,6 +24,23 @@
   }
 
   u3_noun
+  u3kf_fork_set(u3_noun set)
+  {
+    if ( u3_nul == set ) {
+      return c3__void;
+    }
+    else if ( (u3_nul == u3h(u3t(set))) && (u3_nul == u3t(u3t(set))) ) {
+      u3_noun ret = u3k(u3h(set));
+
+      u3z(set);
+      return ret;
+    }
+    else {
+      return u3nc(c3__fork, set);
+    }
+  }
+
+  u3_noun
   u3qf_fork(u3_noun yed)
   {
     u3_noun lez = u3_nul;
@@ -43,18 +60,7 @@
       yed = u3t(yed);
     }
 
-    if ( u3_nul == lez ) {
-      return c3__void;
-    }
-    else if ( (u3_nul == u3h(u3t(lez))) && (u3_nul == u3t(u3t(lez))) ) {
-      u3_noun ret = u3k(u3h(lez));
-
-      u3z(lez);
-      return ret;
-    }
-    else {
-      return u3nc(c3__fork, lez);
-    }
+    return u3kf_fork_set(lez);
   }
 
   u3_noun

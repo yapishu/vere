@@ -305,7 +305,7 @@ static u3j_harm _135_pen_look_a[] = {{".2", u3wf_look}, {}};
 static u3j_harm _135_pen_loot_a[] = {{".2", u3wf_loot}, {}};
 
 static u3j_harm _135_pen__ut_chip_a[] = {{".2", u3wfu_chip_135}, {}};
-static u3j_harm _135_pen__ut_crop_a[] = {{".2", u3wfu_crop}, {}};
+static u3j_harm _135_pen__ut_crop_a[] = {{".2", u3wfu_crop_135}, {}};
 static u3j_harm _135_pen__ut_find_a[] = {{".2", u3wfu_find_135}, {}};
 static u3j_harm _135_pen__ut_fish_a[] = {{".2", u3wfu_fish}, {}};
 static u3j_harm _135_pen__ut_fond_a[] = {{".2", u3wfu_fond_135}, {}};

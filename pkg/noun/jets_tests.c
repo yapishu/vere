@@ -2192,6 +2192,34 @@ _test_fuse(void)
   u3z(pro);
 }
 
+/* Removing a literal ignores its aura and preserves an open atom type. */
+static void
+_test_crop(void)
+{
+  u3_noun broad = u3nt(c3__atom, 'u', 0);
+  u3_noun lit = u3nt(c3__atom, 's', u3nc(0, u3i_string("long-literal")));
+  u3_noun one = u3nt(c3__atom, 'u', u3nc(0, 1));
+  u3_noun sut = u3kf_fork(u3nq(lit, u3k(broad), u3k(one), 0));
+  lit = u3nt(c3__atom, 'u', u3nc(0, u3i_string("long-literal")));
+  u3_noun ref = u3kf_fork(u3nt(lit, u3nt(c3__atom, 'u', u3nc(0, 2)), 0));
+  u3_noun want = u3kf_fork(u3nt(broad, one, 0));
+  u3_noun arm = u3nc(1, 97);
+  u3_noun van = u3nt(u3k(arm), sut, u3nc(u3nt(0, 0, c3y), 0));
+  u3_noun cor = u3nt(u3k(arm), ref, van);
+  u3_noun pro = u3wfu_crop_135(cor);
+  u3_assert(c3y == u3r_sing(pro, want));
+  u3z(pro); u3z(want);
+
+  // A partial walk of a malformed reference leaves the gate in control.
+  ref = u3nc(c3__fork, u3nt(u3nt(c3__atom, 'u', 0), 0, 42));
+  van = u3i_edit(u3k(u3t(u3t(cor))), u3x_sam, u3nt(c3__atom, 'u', u3nc(0, 9)));
+  u3z(cor);
+  cor = u3nt(arm, ref, van);
+  pro = u3wfu_crop_135(cor);
+  u3_assert(97 == pro);
+  u3z(cor);
+}
+
 static void
 _check_redo(u3_noun sut, u3_noun ref, u3_noun want)
 {
@@ -2551,6 +2579,7 @@ _test_jets(void)
   _test_toss();
   _test_nest();
   _test_fuse();
+  _test_crop();
   _test_redo();
 
   _test_bulk_trees();

@@ -168,6 +168,11 @@
     u3_atom
     u3ke_json_en(u3_noun);
 
+  /* u3kf_fork_set(): consume a set of alternatives and build its type.
+  */
+    u3_noun
+    u3kf_fork_set(u3_noun set);
+
   /* u3kf_fork(): build %fork span.
   */
     u3_noun
