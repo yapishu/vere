@@ -266,6 +266,50 @@ _numbered(c3_w depth, c3_w axis)
   return u3nc(_numbered(depth - 1, axis * 2), _numbered(depth - 1, axis * 2 + 1));
 }
 
+static u3_noun
+_bind_test(u3_noun value, u3_atom axis, u3_noun yes, u3_noun no)
+{
+  return u3nt(8, value, u3nq(6, u3nt(5, _slot(2), _slot(axis)), yes, no));
+}
+
+static void
+_bind_equal_cases(void)
+{
+  u3_noun bus = _numbered(4, 1);
+  c3_w axes[] = {2, 3, 4, 5, 6, 7, 15, 65535, 65536};
+  for ( size_t i = 0; i < c3_array_len(axes); ++i ) {
+    for ( c3_w side = 0; side < 2; ++side ) {
+      u3_noun edit = u3nt(10, u3nc(2, _slot(2)), _slot(3));
+      u3_noun yes = side ? edit : _slot(1);
+      u3_noun no = side ? _slot(1) : edit;
+      u3_noun fol = _bind_test(_slot(2), axes[i], yes, no);
+      _check(u3k(bus), u3k(fol));
+      _check(u3k(bus), u3nc(fol, _slot(1)));
+    }
+  }
+  // The comparison bails when its field is missing. Only the chosen arm runs.
+  _check(42, _bind_test(_slot(1), 6, _slot(2), _slot(3)));
+  _check(u3nc(42, 7), _bind_test(_lit(42), 6, _slot(2), _slot(0)));
+  _check(u3nc(42, 7), _bind_test(_lit(41), 6, _slot(0), _slot(3)));
+  // A two-byte branch offset skips the entire arm when the values differ.
+  u3_noun wide = _lit(0);
+  for ( c3_w i = 0; i < 300; ++i ) wide = u3nc(_lit(i), wide);
+  u3_noun fol = _bind_test(_lit(42), 3, wide, _slot(1));
+  _check(42, u3k(fol));
+  _check(bus, fol);
+
+  // The bound computation observes the active scry namespace on every call.
+  u3_noun scry = u3nt(12, _slot(1), _slot(2));
+  fol = _bind_test(scry, 6, _lit(99), _slot(2));
+  for ( u3_noun val = 71; val <= 72; ++val ) {
+    u3_noun gate = u3nt(_lit(u3nt(0, 0, val)), 0, 0);
+    u3_noun got = u3m_soft_run(gate, u3n_nock_on, u3nc(71, 5), u3k(fol));
+    u3_assert(0 == u3h(got) && (val == 71 ? 99 : 72) == u3t(got));
+    u3z(got);
+  }
+  u3z(fol);
+}
+
 static void
 _edit_pair_cases(void)
 {
@@ -1990,6 +2034,7 @@ main(void)
   _factory_cases();
   _inherited_registration();
   _projection_cases();
+  _bind_equal_cases();
   _edit_pair_cases();
   _check_short_axes();
   u3C.wag_h |= u3o_debug_ram;

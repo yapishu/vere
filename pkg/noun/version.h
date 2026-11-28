@@ -22,7 +22,8 @@ typedef c3_h       u3n_version;
 #define U3N_VER_PREFIX (u3n_version)5  // literal subject prefixes
 #define U3N_VER_CELL (u3n_version)6  // checked cell projection
 #define U3N_VER_EDITS (u3n_version)7  // paired field edits
-#define U3N_VERLAT U3N_VER_EDITS
+#define U3N_VER_BIND (u3n_version)8  // split subject equality
+#define U3N_VERLAT U3N_VER_BIND
 
 /*  snapshot patch format
  */

@@ -542,6 +542,7 @@ _n_nock_on(u3_noun bus, u3_noun fol)
   X(CELL, "cell", &&do_cell),  /* require a cell at the top of the stack */     \
   X(EDPB, "edpb", &&do_edpb),  /* two edits, byte literal index */              \
   X(EDPS, "edps", &&do_edps),  /* short literal index */                        \
+  X(BNDE, "bnde", &&do_bnde),  /* compare a binding with a field of [value bus] */ \
   X(LAST,   NULL,      NULL),
 
 // Opcodes. Define X to select the enum name from OPCODES.
@@ -570,7 +571,7 @@ _n_arg(c3_y cod_y)
     case SAMS: case SANS: case SIPS: case SINS:
     case SLIS: case SKIS: case KICS: case TICS:
     case SUSH: case SAST: case SALT:
-    case MUTS: case KUTS: case MITS: case KITS:
+    case BNDE: case MUTS: case KUTS: case MITS: case KITS:
     case HILS: case HINS:
       return sizeof(c3_s);
 
@@ -909,7 +910,7 @@ _n_prog_asm(u3_noun ops, u3n_prog* pog_u, u3_noun sip)
         /* 16-bit direct args */
         case FASK: case FASL:
         case LILS: case LITS:
-        case MUTS: case KUTS:
+        case BNDE: case MUTS: case KUTS:
         case SAMS: case SIPS: case SINS: {
           c3_s off_s   = u3t(op);
           buf_y[i_w--] = (c3_y) (off_s >> 8);
@@ -1491,6 +1492,33 @@ _n_edit_pair(u3_noun inner, u3_noun outer_axis, u3_noun rhs, c3_o lose)
   return u3nq(flags, u3nc(axis, outer_axis), u3k(first), u3k(last));
 }
 
+// A split subject enters each arm as two owned stack values, [value bus].
+static c3_w
+_n_comp_arms(u3_noun* ops, u3_noun yes, u3_noun no,
+             c3_o los_o, c3_o tel_o, c3_t split)
+{
+  c3_t yes_t = _n_formulaic(yes), no_t = _n_formulaic(no);
+  u3_noun yep = u3_nul, nop = u3_nul;
+  if ( !yes_t && !no_t ) return u3m_bail(c3__exit);
+
+  if ( split ) {
+    _n_emit(&yep, SNOL);
+    _n_emit(&nop, SNOL);
+  }
+  c3_w yes_w = split, no_w = split;
+  if ( yes_t ) yes_w += _n_comp(&yep, yes, los_o, tel_o);
+  else { ++yes_w; _n_emit(&yep, BAIL); }
+  if ( no_t ) no_w += _n_comp(&nop, no, los_o, tel_o);
+  else { ++no_w; _n_emit(&nop, BAIL); }
+
+  // SBIP and SBIN get sized during assembly.
+  _n_emit(&yep, u3nc(SBIP, no_w));
+  _n_emit(ops, u3nc(SBIN, yes_w + 1));
+  _n_apen(ops, yep);
+  _n_apen(ops, nop);
+  return yes_w + no_w + 2;
+}
+
 /* _n_comp(): compile nock formula to reversed opcode list
  *            ops is a pointer to a list (to be emitted to)
  *            fol is the nock formula to compile. RETAIN.
@@ -1629,39 +1657,8 @@ _n_comp(u3_noun* ops, u3_noun fol, c3_o los_o, c3_o tel_o)
         }
       }
       else {
-        u3_noun yep = u3_nul,
-                nop = u3_nul;
-        c3_w    yep_w, nop_w;
-        c3_t    yep_t, nop_t;
-
         tot_w += _n_comp(ops, hed, c3n, c3n);
-        yep_t = _n_formulaic(mid);
-        nop_t = _n_formulaic(tel);
-
-        if ( !yep_t && !nop_t ) {
-          u3m_bail(c3__exit);
-          break;
-        }
-
-        if ( yep_t ) {
-          yep_w = _n_comp(&yep, mid, los_o, tel_o);
-        }
-        else {
-          yep_w = 1; _n_emit(&yep, BAIL);
-        }
-
-        if ( nop_t ) {
-          nop_w = _n_comp(&nop, tel, los_o, tel_o);
-        }
-        else {
-          nop_w = 1; _n_emit(&nop, BAIL);
-        }
-
-        // SBIP and SBIN get sized during assembly
-        ++yep_w; _n_emit(&yep, u3nc(SBIP, nop_w));
-        ++tot_w; _n_emit(ops, u3nc(SBIN, yep_w));
-        tot_w += yep_w; _n_apen(ops, yep);
-        tot_w += nop_w; _n_apen(ops, nop);
+        tot_w += _n_comp_arms(ops, mid, tel, los_o, tel_o, 0);
       }
       break;
     }
@@ -1674,6 +1671,19 @@ _n_comp(u3_noun* ops, u3_noun fol, c3_o los_o, c3_o tel_o)
 
     case 8:
       u3x_cell(arg, &hed, &tel);
+      if ( c3y == los_o ) {
+        u3_noun test, yes, no, left, right, head, axis;
+        if ( c3y == u3r_pqr(tel, 6, &test, &yes, &no) &&
+             c3y == u3r_pq(test, 5, &left, &right) &&
+             c3y == u3r_p(left, 0, &head) && head == 2 &&
+             c3y == u3r_p(right, 0, &axis) && axis >= 2 && axis <= 65535 ) {
+          // Delay making [value bus] until the selected arm needs the cell.
+          // Partial escape analysis: https://doi.org/10.1145/2544137.2544157
+          tot_w += _n_comp(ops, hed, c3n, c3n);
+          _n_emit(ops, u3nc(BNDE, axis));
+          return tot_w + 1 + _n_comp_arms(ops, yes, no, c3y, tel_o, 1);
+        }
+      }
       {
         c3_t first = 1;
         c3_w budget = 32;
@@ -2576,7 +2586,7 @@ _n_check_arm(const u3n_prog* prog)
   for ( c3_w i = 0; i < prog->byc_u.len_w; ) {
     c3_y op = ops[i++];
     switch ( op ) {
-      case EDPB: case EDPS: case CELL: case PREF: case HALT: case COPY: case SWAP: case TOSS:
+      case BNDE: case EDPB: case EDPS: case CELL: case PREF: case HALT: case COPY: case SWAP: case TOSS:
       case AUTO: case AULT: case SNOC: case SNOL:
       case HEAD: case HELD: case TAIL: case TALL:
       case FABK: case FASK: case FIBK: case FISK:
@@ -2910,9 +2920,33 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off, c3_t in_arm,
       *top = u3nc(*top, x);          // [pro]
       BURN();
 
+    do_bnde: {
+      c3_w axis = _n_resh(pog, &ip_w);
+      c3_w bit = 1U << (u3x_dep(axis) - 1);
+      u3_noun value = *_n_peek(off);
+      u3_noun root = (axis & bit) ? *_n_peet(mov, off) : value;
+      u3_noun field = u3k(_n_path3(bit | (axis & (bit - 1)), root));
+      o = u3r_sing(field, value);
+      u3z(field);
+      _n_push(mov, off, o);
+      BURN();
+    }
+
     do_snoc:
     do_snol: {
       c3_t keep = pog[ip_w - 1] == SNOC;
+      // A branch can unpack [value bus] directly from the stack.
+      if ( !keep ) {
+        if ( pog[ip_w] == TAIL && pog[ip_w + 1] == SWAP && pog[ip_w + 2] == HELD ) {
+          ip_w += 3;
+          BURN();
+        }
+        if ( pog[ip_w] == HELD || pog[ip_w] == TALL ) {
+          if ( pog[ip_w++] == HELD ) _n_swap(mov, off);
+          _n_toss(mov, off);
+          BURN();
+        }
+      }
       // A mold binds its normalized value, compares it with an input field
       // for unification, then returns the value. The field belongs to the
       // context, so neither temporary subject needs a cell.
