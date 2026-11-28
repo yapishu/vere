@@ -36,10 +36,49 @@ _fuse_resume(const _fuse_walk* w, u3_noun sut, u3_noun ref, u3_noun bix)
 static u3_noun
 _fuse_step(const _fuse_walk*, u3_noun, u3_noun, u3_noun, c3_w);
 
+/* Read the literal and payload type from a tagged record. */
+static u3_weak
+_fuse_tag(u3_noun typ, u3_noun* pay)
+{
+  u3_noun hed, aur, uni, lit;
+  if ( c3y == u3r_pq(typ, c3__cell, &hed, pay) &&
+       c3y == u3r_pq(hed, c3__atom, &aur, &uni) && c3y == u3ud(aur) &&
+       c3y == u3r_p(uni, u3_nul, &lit) && c3y == u3ud(lit) ) return lit;
+  return u3_none;
+}
+
+/* Fuse +tap with selection, preserving its right-root-left list order.
+** A disjoint head gives %void. Its payload intersection still has to
+** succeed, which is immediate for identical operands or a %noun.
+** https://www.microsoft.com/en-us/research/wp-content/uploads/2016/07/deforestation-short-cut.pdf
+*/
+static c3_t
+_fuse_select(u3_noun set, u3_atom tag, u3_noun pay, u3_noun* out, c3_w dep)
+{
+  while ( set ) {
+    u3_noun typ, lef, rit, tal;
+    if ( c3n == u3r_trel(set, &typ, &lef, &rit) ) return 0;
+    if ( lef && (!dep || !_fuse_select(lef, tag, pay, out, dep-1)) ) return 0;
+
+    u3_weak lit = _fuse_tag(typ, &tal);
+    if ( lit == u3_none || (pay != c3__noun && tal != c3__noun && pay != tal) ||
+         c3y == u3r_sing(lit, tag) ) {
+      *out = u3nc(u3k(typ), *out);
+    }
+    set = rit;
+  }
+  return 1;
+}
+
 static u3_noun
 _fuse_fork(const _fuse_walk* w, u3_noun tree, u3_noun ref, u3_noun bix, c3_w dep)
 {
-  u3_noun list = u3qdi_tap(tree), out = 0, *end = &out;
+  u3_noun pay, list = 0, out = 0, *end = &out;
+  u3_weak tag = dep >= 2 ? _fuse_tag(ref, &pay) : u3_none;
+  if ( tag == u3_none || !_fuse_select(tree, tag, pay, &list, 24) ) {
+    u3z(list);
+    list = u3qdi_tap(tree);
+  }
   for ( u3_noun i = list; i; i = u3t(i) ) {
     u3_noun pro = _fuse_step(w, u3h(i), ref, bix, dep);
     if ( pro != c3__void ) {

@@ -2165,8 +2165,27 @@ _test_fuse(void)
   u3_assert(c3y == u3r_sing(pro, want));
   u3z(pro); u3z(cor); u3z(want); u3z(pair);
 
+  // Two independently allocated tags select the same union alternative.
+  u3_noun lit = u3nt(c3__atom, 'u', u3nc(0, u3i_string("long-tag")));
+  u3_noun typ = u3nt(c3__cell, lit, c3__noun);
+  u3_noun set = u3nt(u3nt(c3__cell, u3k(a), c3__noun), u3nt(typ, 0, 0), 0);
+  lit = u3nt(c3__atom, 'u', u3nc(0, u3i_string("long-tag")));
+  want = u3nt(c3__cell, lit, u3k(b));
+  cor = _fuse_core(u3nc(c3__fork, set), u3k(want), u3nc(0, 0));
+  pro = u3wfu_fuse_135(cor);
+  u3_assert(c3y == u3r_sing(pro, want));
+  u3z(pro); u3z(cor); u3z(want);
+
   // A disjoint head still evaluates +repo for the held tail.
-  cor = _fuse_core(u3nt(c3__cell, a, hol), u3nt(c3__cell, u3k(b), b),
+  cor = _fuse_core(u3nt(c3__cell, u3k(a), u3k(hol)), u3nt(c3__cell, u3k(b), u3k(b)),
+                   u3nc(0, 0));
+  pro = u3m_soft(0, u3wfu_fuse_135, cor);
+  u3_assert(c3__exit == u3h(pro));
+  u3z(pro);
+
+  // The fork applies the same strict payload rule.
+  set = u3nt(u3nt(c3__cell, a, hol), 0, 0);
+  cor = _fuse_core(u3nc(c3__fork, set), u3nt(c3__cell, u3k(b), b),
                    u3nc(0, 0));
   pro = u3m_soft(0, u3wfu_fuse_135, cor);
   u3_assert(c3__exit == u3h(pro));
