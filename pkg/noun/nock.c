@@ -543,6 +543,7 @@ _n_nock_on(u3_noun bus, u3_noun fol)
   X(EDPB, "edpb", &&do_edpb),  /* two edits, byte literal index */              \
   X(EDPS, "edps", &&do_edps),  /* short literal index */                        \
   X(BNDE, "bnde", &&do_bnde),  /* compare a binding with a field of [value bus] */ \
+  X(CASE, "case", &&do_case),  /* literal tag dispatch */                       \
   X(LAST,   NULL,      NULL),
 
 // Opcodes. Define X to select the enum name from OPCODES.
@@ -556,7 +557,7 @@ static inline c3_y
 _n_arg(c3_y cod_y)
 {
   switch ( cod_y ) {
-    case PFRD: case PFHD: return 4;
+    case CASE: case PFRD: case PFHD: return 4;
     case EDPB: case FABK: case FABL: case FIBL: case FIBK:
     case LILB: case LITB: case LIBL: case LIBK:
     case SAMB: case SANB: case SBIP: case SBIN:
@@ -585,33 +586,35 @@ _n_arg(c3_y cod_y)
 }
 
 
-/* _n_melt(): measure space for list of ops (from _n_comp) */
-static u3_noun
+/* _n_melt(): measure the reversed instruction list. end_w[i] includes HALT
+ * and the final i instructions. A skip across k instructions immediately
+ * after instruction i is end_w[i] - end_w[i-k] in both assembler passes.
+ */
+static c3_w*
 _n_melt(u3_noun ops, c3_w* byc_w, c3_w* cal_w,
-        c3_w* reg_w, c3_w* lit_w, c3_w* mem_w)
+        c3_w* reg_w, c3_w* lit_w, c3_w* mem_w, c3_w* tab_w)
 {
-  c3_w len_w = u3qb_lent(ops),
-       i_w = len_w - 1,
-       a_w;
-  c3_y cod_y;
-  c3_y* siz_y = u3a_malloc(len_w);
-  u3_noun op, sip = u3_nul;
+  c3_w* end_w = u3a_malloc((1 + (size_t)u3qb_lent(ops)) * sizeof(*end_w));
+  c3_w i_w = 0, a_w;
+  c3_y cod_y, siz_y;
+  u3_noun op;
+  end_w[0] = *byc_w;
 
   while ( u3_nul != ops ) {
     op  = u3h(ops);
     if ( c3n == u3du(op) ) {
       switch ( op ) {
         default:
-          siz_y[i_w] = 1;
+          siz_y = 1;
           break;
 
         case BAST: case BALT:
           a_w = (*reg_w)++;
           if ( a_w <= 0xFF ) {
-            siz_y[i_w] = 2;
+            siz_y = 2;
           }
           else if ( a_w <= 0xFFFF ) {
-            siz_y[i_w] = 3;
+            siz_y = 3;
           }
           else {
             fprintf(stderr, "_n_melt(): over 2^16 registration sites.\r\n");
@@ -625,35 +628,27 @@ _n_melt(u3_noun ops, c3_w* byc_w, c3_w* cal_w,
 
       switch ( cod_y ) {
         default:
-          siz_y[i_w] = 1 + _n_arg(cod_y);
+          siz_y = 1 + _n_arg(cod_y);
+          break;
+
+        case CASE:
+          ++*tab_w;
+          siz_y = 5;
           break;
 
         case SBIP: case SBIN: {
-          c3_h tot_l = 0,
-               sip_l = u3t(op);
-          c3_w j_w, k_w = i_w;
-          for ( j_w = 0; j_w < sip_l; ++j_w ) {
-            tot_l += siz_y[++k_w];
-          }
-          sip = u3nc(tot_l, sip);
-          siz_y[i_w] = tot_l <= 0xFF ? 2 : tot_l <= 0xFFFF ? 3 : 5;
+          c3_w tot_l = *byc_w - end_w[i_w - u3t(op)];
+          siz_y = tot_l <= 0xFF ? 2 : tot_l <= 0xFFFF ? 3 : 5;
           break;
         }
 
         case SKIB: case SLIB: {
-          c3_h tot_l = 0,
-               sip_l = u3h(u3t(u3t(op)));
-          c3_w j_w, k_w = i_w;
-          for ( j_w = 0; j_w < sip_l; ++j_w ) {
-            tot_l += siz_y[++k_w];
-          }
-          sip = u3nc(tot_l, sip);
           a_w = (*mem_w)++;
           if ( a_w <= 0xFF ) {
-            siz_y[i_w] = 2;
+            siz_y = 2;
           }
           else if ( a_w <= 0xFFFF ) {
-            siz_y[i_w] = 3;
+            siz_y = 3;
           }
           else {
             fprintf(stderr, "_n_melt(): over 2^16 memos.\r\n");
@@ -673,15 +668,15 @@ _n_melt(u3_noun ops, c3_w* byc_w, c3_w* cal_w,
         case TICS:
           u3_assert(0 == *cal_w);
           ++*cal_w;
-          siz_y[i_w] = 3;
+          siz_y = 3;
           break;
         case KICB: case TICB:
           a_w = (*cal_w)++;
           if ( a_w <= 0xFF ) {
-            siz_y[i_w] = 2;
+            siz_y = 2;
           }
           else if ( a_w <= 0xFFFF ) {
-            siz_y[i_w] = 3;
+            siz_y = 3;
           }
           else {
             fprintf(stderr, "_n_melt(): over 2^16 call sites.\r\n");
@@ -695,10 +690,10 @@ _n_melt(u3_noun ops, c3_w* byc_w, c3_w* cal_w,
         case HILB: case HINB:
           a_w = (*lit_w)++;
           if ( a_w <= 0xFF ) {
-            siz_y[i_w] = 2;
+            siz_y = 2;
           }
           else if ( a_w <= 0xFFFF ) {
-            siz_y[i_w] = 3;
+            siz_y = 3;
           }
           else {
             fprintf(stderr, "_n_melt(): over 2^16 literals.\r\n");
@@ -708,12 +703,12 @@ _n_melt(u3_noun ops, c3_w* byc_w, c3_w* cal_w,
       }
     }
 
-    *(byc_w) += siz_y[i_w--];
+    *byc_w += siz_y;
+    end_w[++i_w] = *byc_w;
     ops = u3t(ops);
   }
 
-  u3a_free(siz_y);
-  return u3kb_flop(sip);
+  return end_w;
 }
 
 /* _n_prog_dat(): return pointer to program's data segment
@@ -819,7 +814,7 @@ _n_prog_asm_inx(c3_y* buf_y, c3_w* i_w, c3_s inx_s, c3_y cod)
 /* _n_prog_asm(): assemble list of ops (from _n_comp) into u3n_prog
  */
 static void
-_n_prog_asm(u3_noun ops, u3n_prog* pog_u, u3_noun sip)
+_n_prog_asm(u3_noun ops, u3n_prog* pog_u, const c3_w* end_w)
 {
   u3_noun top    = ops;
   c3_y*   buf_y  = pog_u->byc_u.ops_y;
@@ -827,7 +822,8 @@ _n_prog_asm(u3_noun ops, u3n_prog* pog_u, u3_noun sip)
           cal_s  = 0,
           mem_s  = 0,
           reg_s  = 0;
-  c3_w    i_w    = pog_u->byc_u.len_w-1;
+  c3_w    i_w    = pog_u->byc_u.len_w - 1;
+  c3_w    pos_w  = 0, tab_w = 0;
 
   buf_y[i_w] = HALT;
 
@@ -860,10 +856,7 @@ _n_prog_asm(u3_noun ops, u3n_prog* pog_u, u3_noun sip)
         /* memo index args */
         case SKIB: case SLIB: {
           u3n_memo* mem_u;
-          c3_h sip_l  = u3h(sip);
-          u3_noun tmp = sip;
-          sip = u3k(u3t(sip));
-          u3z(tmp);
+          c3_h sip_l = end_w[pos_w] - end_w[pos_w - u3h(u3t(u3t(op)))];
           _n_prog_asm_inx(buf_y, &i_w, mem_s, cod);
           mem_u        = &(pog_u->mem_u.sot_u[mem_s++]);
           mem_u->sip_l = sip_l;
@@ -875,10 +868,7 @@ _n_prog_asm(u3_noun ops, u3n_prog* pog_u, u3_noun sip)
 
         /* skips */
         case SBIP: case SBIN: {
-          c3_h sip_l  = u3h(sip);
-          u3_noun tmp = sip;
-          sip = u3k(u3t(sip));
-          u3z(tmp);
+          c3_h sip_l = end_w[pos_w] - end_w[pos_w - u3t(op)];
           if ( sip_l <= 0xFF ) {
             buf_y[i_w--] = (c3_y) sip_l;
             buf_y[i_w]   = (c3_y) cod;
@@ -919,6 +909,19 @@ _n_prog_asm(u3_noun ops, u3n_prog* pog_u, u3_noun sip)
           break;
         }
 
+        // Tables grow down from the end of the literal pool. Ordinary
+        // instructions retain all 65536 of their addressable literal slots.
+        case CASE: {
+          u3_noun table = _n_case_table(pog_u->byc_u.len_w, end_w, pos_w, u3t(op));
+          pog_u->lit_u.non[pog_u->lit_u.len_w - 1 - tab_w] = table;
+          buf_y[i_w--] = (c3_y)(tab_w >> 24);
+          buf_y[i_w--] = (c3_y)(tab_w >> 16);
+          buf_y[i_w--] = (c3_y)(tab_w >> 8);
+          buf_y[i_w--] = (c3_y)tab_w++;
+          buf_y[i_w] = CASE;
+          break;
+        }
+
         /* 31-bit direct args */
         case PFRD:
         case SWIP: case SWIN: {
@@ -945,17 +948,8 @@ _n_prog_asm(u3_noun ops, u3n_prog* pog_u, u3_noun sip)
         case BUSH: case SANB:
         case KITB: case MITB:
         case HILB: case HINB:
-          {
-            u3_noun arg = u3t(op);
-            if ( cod == HILB && u3h(arg) == N_CASE_TAG ) {
-              arg = u3nc(N_CASE_TAG, _n_case_table(pog_u, i_w + 1, u3t(arg)));
-            }
-            else {
-              arg = u3k(arg);
-            }
-            _n_prog_asm_inx(buf_y, &i_w, lit_s, cod);
-            pog_u->lit_u.non[lit_s++] = arg;
-          }
+          _n_prog_asm_inx(buf_y, &i_w, lit_s, cod);
+          pog_u->lit_u.non[lit_s++] = u3k(u3t(op));
           break;
 
         /* call site index args */
@@ -987,12 +981,12 @@ _n_prog_asm(u3_noun ops, u3n_prog* pog_u, u3_noun sip)
       }
     }
     ops = u3t(ops);
+    ++pos_w;
   }
   u3z(top);
   // this assert will fail if we overflow a c3_w worth of instructions
   u3_assert(u3_nul == ops);
-  // this is just a sanity check
-  u3_assert(u3_nul == sip);
+  u3_assert(end_w[pos_w] == pog_u->byc_u.len_w);
 }
 
 #include "nock_jumps.inc"
@@ -1008,13 +1002,14 @@ _n_prog_asm(u3_noun ops, u3n_prog* pog_u, u3_noun sip)
 static u3n_prog*
 _n_prog_from_ops(u3_noun ops, u3_noun fol)
 {
-  u3_noun sip;
+  c3_w* end_w;
   u3n_prog* pog_u;
   c3_w byc_w = 1, // HALT
        cal_w = 0,
        reg_w = 0,
        lit_w = 0,
-       mem_w = 0;
+       mem_w = 0,
+       tab_w = 0;
 
   ops = _n_thread(ops);
   ops = _n_proj_compile(ops);
@@ -1025,9 +1020,10 @@ _n_prog_from_ops(u3_noun ops, u3_noun fol)
     ops = u3kb_weld(ops, u3nc(u3nc(SBIP, 0), 0));
   }
 #endif
-  sip = _n_melt(ops, &byc_w, &cal_w, &reg_w, &lit_w, &mem_w);
-  pog_u = _n_prog_new(byc_w, cal_w, reg_w, lit_w, mem_w);
-  _n_prog_asm(ops, pog_u, sip);
+  end_w = _n_melt(ops, &byc_w, &cal_w, &reg_w, &lit_w, &mem_w, &tab_w);
+  pog_u = _n_prog_new(byc_w, cal_w, reg_w, lit_w + tab_w, mem_w);
+  _n_prog_asm(ops, pog_u, end_w);
+  u3a_free(end_w);
   return pog_u;
 }
 
@@ -3663,6 +3659,31 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off, c3_t in_arm,
       *top = x;
       BURN();
 
+    do_case: {
+      c3_w index = pog_u->lit_u.len_w - 1 - _n_rewo(pog, &ip_w);
+      u3_atom table = pog_u->lit_u.non[index];
+      const c3_h* words = (const c3_h*)((u3a_atom*)u3a_to_ptr(table))->buf_w;
+      c3_h axis = words[0] & 0xffff, child = words[0] >> 16;
+      if ( axis ) {
+        u3_noun subject = *_n_peek(off);
+        x = axis < 8 ? _n_proj_small(axis, subject) : _n_path3(axis, subject);
+        if ( child ) {
+          if ( c3n == u3du(x) ) {
+            ip_w = words[2];
+            BURN();
+          }
+          x = child == 2 ? u3h(x) : u3t(x);
+        }
+        ip_w = _n_case_target(words, x);
+      }
+      else {
+        x = _n_pep(mov, off);
+        ip_w = _n_case_target(words, x);
+        u3z(x);
+      }
+      BURN();
+    }
+
     do_hilb:
       x = pog[ip_w++];
       goto hilt_fore_in;
@@ -3670,11 +3691,6 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off, c3_t in_arm,
     do_hils:
       x = _n_resh(pog, &ip_w);
     hilt_fore_in:
-      o = pog_u->lit_u.non[x];
-      if ( u3h(o) == N_CASE_TAG && u3t(o) != 0 ) {
-        ip_w = _n_case_target(u3t(o), *_n_peek(off));
-        BURN();
-      }
       x   = u3k(pog_u->lit_u.non[x]);
       top = _n_peek(off);   // bus
       x   = _n_hilt_fore(x, *top, &o);

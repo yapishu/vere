@@ -6,49 +6,12 @@ typedef struct {
   c3_t    live, bridge;
 } _n_edge;
 
-static c3_t
-_n_index_hint(u3_noun op)
-{
-  if ( c3n == u3du(op) || u3h(op) != HILB ) return 0;
-  u3_noun tag = u3h(u3t(op));
-  return tag == N_CASE_TAG;
-}
-
-// Each index consumes an additional literal slot. A large program can use
-// all 65536 slots for its ordinary instructions. Four neutral stack ops
-// leave the linear dispatch and every instruction-count displacement intact.
-static u3_noun
-_n_unindex_large(u3_noun ops)
-{
-  u3_noun cur = ops, front = u3_nul;
-  while ( cur != u3_nul ) {
-    u3_noun op = u3h(cur);
-    if ( _n_index_hint(op) ) break;
-    cur = u3t(cur);
-  }
-  if ( cur == u3_nul ) return ops;
-  for ( cur = ops; cur != u3_nul; cur = u3t(cur) ) {
-    u3_noun op = u3h(cur);
-    if ( _n_index_hint(op) ) {
-      u3_assert(u3h(front) == TOSS && u3h(u3t(front)) == SWAP &&
-                u3h(u3t(u3t(front))) == TOSS);
-      u3_noun rest = u3k(u3t(u3t(u3t(front))));
-      u3z(front);
-      front = u3nq(COPY, TOSS, COPY, u3nc(TOSS, rest));
-    }
-    else front = u3nc(u3k(op), front);
-  }
-  u3z(ops);
-  return u3kb_flop(front);
-}
-
 static u3_noun
 _n_thread(u3_noun ops)
 {
   c3_w len = u3qb_lent(ops);
   // Limit the compiler's scratch space independently of formula size.
-  if ( len < 4 ) return ops;
-  if ( len > 65535 ) return _n_unindex_large(ops);
+  if ( len < 4 || len > 65535 ) return ops;
   _n_edge* edges = u3a_calloc(len + 1, sizeof(*edges));
   u3_noun list = ops;
   edges[len].entry = len;
@@ -86,6 +49,14 @@ _n_thread(u3_noun ops)
   for ( c3_w i = 0; i < len; i++ ) {
     _n_edge* e = &edges[i];
     if ( !e->live ) continue;
+    if ( e->cod == CASE ) {
+      u3_noun spec = u3t(u3t(e->op));
+      edges[edges[i + 1 + u3h(spec)].entry].live = 1;
+      for ( u3_noun at = u3t(spec); at; at = u3t(at) ) {
+        edges[edges[i + 1 + u3t(u3h(at))].entry].live = 1;
+      }
+      continue;
+    }
     edges[e->fall].live = 1;
     if ( e->cod == SBIN || e->cod == SKIB || e->cod == SLIB ) {
       edges[e->jump].live = 1;
@@ -95,7 +66,7 @@ _n_thread(u3_noun ops)
   c3_w next = len;
   for ( c3_w i = len; i-- > 0; ) {
     if ( edges[i].live ) {
-      edges[i].bridge = edges[i].fall != next;
+      edges[i].bridge = edges[i].cod != CASE && edges[i].fall != next;
       next = i;
     }
   }
@@ -110,7 +81,18 @@ _n_thread(u3_noun ops)
     _n_edge* e = &edges[i];
     if ( !e->live ) continue;
     u3_noun op;
-    if ( e->cod == SBIN || e->cod == SKIB || e->cod == SLIB ) {
+    if ( e->cod == CASE ) {
+      u3_noun args = u3t(e->op), spec = u3t(args), rows = u3_nul;
+      const _n_edge* arms = &edges[i + 1];
+      c3_w start = e->pos + 1;
+      for ( u3_noun at = u3t(spec); at; at = u3t(at) ) {
+        u3_noun row = u3h(at);
+        rows = u3nc(u3nc(u3h(row), edges[arms[u3t(row)].entry].pos - start), rows);
+      }
+      c3_w def = edges[arms[u3h(spec)].entry].pos - start;
+      op = u3nc(CASE, u3nt(u3h(args), def, u3kb_flop(rows)));
+    }
+    else if ( e->cod == SBIN || e->cod == SKIB || e->cod == SLIB ) {
       c3_w skip = edges[e->jump].pos - e->pos - 1;
       if ( e->cod == SBIN ) op = u3nc(SBIN, skip);
       else {

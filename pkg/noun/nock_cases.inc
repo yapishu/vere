@@ -28,13 +28,11 @@ _n_read_case(u3_noun fol, _n_case* row)
 // A match drops it and skips the rest of this decision after its arm returns.
 // A miss drops it and goes to the shared default.
 static c3_w
-_n_case_block(u3_noun* ops, u3_noun rows, c3_w len, c3_t direct,
-              c3_o los_o, c3_o tel_o, c3_w miss_skip, c3_w after)
+_n_case_block(u3_noun* ops, u3_noun rows, c3_o los_o, c3_o tel_o, c3_w after)
 {
   u3_noun miss = u3nc(TOSS, u3_nul);
-  if ( miss_skip ) _n_emit(&miss, u3nc(SBIP, miss_skip));
   u3_noun parts = u3nc(miss, u3_nul);
-  c3_w size = miss_skip ? 2 : 1;
+  c3_w size = 1;
   while ( u3_nul != rows ) {
     u3_noun item = u3h(rows), test = u3nt(5, u3nc(0, 1), u3nc(1, u3k(u3h(item))));
     u3_noun part = u3_nul, arm = u3nc(TOSS, u3_nul);
@@ -51,18 +49,42 @@ _n_case_block(u3_noun* ops, u3_noun rows, c3_w len, c3_t direct,
     parts = u3nc(part, parts);
     size += cmp + 2 + arm_len;
   }
-  if ( direct && len >= 4 && len <= 128 ) {
-    _n_emit(ops, u3nc(HILB, u3nc(N_CASE_TAG, len)));
-    _n_emit(ops, TOSS);
-    _n_emit(ops, SWAP);
-    _n_emit(ops, TOSS);
-    size += 4;
-  }
   for ( u3_noun cur = parts; cur != u3_nul; cur = u3t(cur) ) {
     _n_apen(ops, u3k(u3h(cur)));
   }
   u3z(parts);
   return size;
+}
+
+// CASE jumps to the first matching arm or the default. The arm ends are
+// known in reverse order, including each jump across the default.
+// For switch nodes on a subject path, see Maranget, section 4.
+// https://moscova.inria.fr/~maranget/papers/ml05e-maranget.pdf
+static c3_w
+_n_case_index(u3_noun* ops, u3_noun rows, c3_w len, c3_h selector,
+              c3_o los_o, c3_o tel_o, c3_w after)
+{
+  struct arm { u3_noun ops, tag; c3_w size; };
+  struct arm* arms = u3a_malloc(len * sizeof(*arms));
+  c3_w size = 0;
+  u3_noun tags = u3_nul, cur = rows;
+  for ( c3_w i = len; i-- > 0; cur = u3t(cur) ) {
+    u3_noun row = u3h(cur);
+    arms[i].ops = u3_nul;
+    arms[i].tag = u3h(row);
+    c3_w run = _n_comp(&arms[i].ops, u3t(row), los_o, tel_o);
+    _n_emit(&arms[i].ops, u3nc(SBIP, size + after));
+    size += run + 1;
+    arms[i].size = size;
+  }
+  for ( c3_w i = len; i-- > 0; ) {
+    tags = u3nc(u3nc(arms[i].tag, size - arms[i].size), tags);
+  }
+  _n_emit(ops, u3nc(CASE, u3nt(selector, size, tags)));
+  for ( c3_w i = 0; i < len; i++ ) _n_apen(ops, arms[i].ops);
+  u3a_free(arms);
+  u3z(rows);
+  return size + 1;
 }
 
 static c3_w
@@ -92,8 +114,24 @@ _n_comp_cases(u3_noun* ops, u3_noun fol, c3_o los_o, c3_o tel_o)
 
   u3_noun def = u3_nul, body = u3_nul;
   c3_w def_len = _n_comp(&def, end, los_o, tel_o);
-  c3_w body_len = _n_comp(&body, first.slot, c3n, c3n);
-  body_len += _n_case_block(&body, rows, len, direct, los_o, tel_o, 0, def_len);
+  c3_t indexed = direct && len >= 4 && len <= 128;
+  u3_atom axis = u3t(first.slot);
+  c3_h selector = indexed && axis <= 65535 ? axis : 0;
+  if ( selector && first.guard != u3_none ) {
+    u3_atom guard = u3t(u3t(first.guard));
+    if ( guard && guard == (axis >> 1) ) {
+      // Test the parent once, then take its head (2) or tail (3).
+      selector = guard | ((2 + (axis & 1)) << 16);
+      first.guard = u3_none;
+    }
+  }
+  c3_w body_len = selector ? 0 : _n_comp(&body, first.slot, c3n, c3n);
+  if ( indexed ) {
+    body_len += _n_case_index(&body, rows, len, selector, los_o, tel_o, def_len);
+  }
+  else {
+    body_len += _n_case_block(&body, rows, los_o, tel_o, def_len);
+  }
   c3_w pre = 0;
   if ( first.guard != u3_none ) {
     pre = 1 + _n_comp(ops, first.guard, c3n, c3n);

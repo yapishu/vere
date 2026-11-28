@@ -504,6 +504,31 @@ _at_axis(c3_w axis, u3_noun val)
 
 // Retained subjects, consuming slots, overlapping reads, and a failing read
 // on either arm. The reference evaluator walks each axis independently.
+// Retarget nested tables through folded branches and memo skips. The outer
+// selector covers small paths and paths compiled as ordinary slot reads.
+static void
+_indexed_paths(void)
+{
+  const c3_w axes[] = {2, 3, 65535, 65536};
+  for ( c3_w i = 0; i < sizeof(axes) / sizeof(*axes); i++ ) {
+    c3_w axis = axes[i];
+    u3_noun outer = _slot(0);
+    for ( c3_w x = 4; x-- > 0; ) {
+      u3_noun inner = _lit(91);
+      for ( c3_w y = 4; y-- > 0; ) {
+        u3_noun test = u3nt(5, _slot(axis), _lit(y));
+        inner = u3nq(6, test, _lit(4*x + y), inner);
+      }
+      u3_noun test = _mixed_test(axis >> 1, axis, 1, x & 1, x);
+      outer = u3nq(6, test, _memo(inner), outer);
+    }
+    for ( c3_w tag = 0; tag <= 4; tag++ ) {
+      _check(_at_axis(axis, tag), u3k(outer));
+    }
+    _check(0, outer);
+  }
+}
+
 static void
 _projection_cases(void)
 {
@@ -1977,6 +2002,7 @@ main(void)
   _prepared_ownership();
   u3z(u3m_love(0));
   _indexed();
+  _indexed_paths();
   _mixed();
   _mixed_effects();
   _memo_decision();
