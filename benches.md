@@ -72,7 +72,7 @@ At `136deb1539`, the review stack reduces cold replay of the Kelvin 135 fake ~zo
 
 Each timing below has three trials per executable. Compiler rows use the recorded Dojo evaluation timer. Replay rows use whole-command wall time. The last column uses the medians from this comparison. The preceding review already contains the bounded edit frontier.
 
-| Workload | Develop `baf98ea9c3` | Previous review `d5f8811878` | Review `136deb1539` | Less time vs develop | Change vs previous review |
+| Workload | Develop [baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) | Previous review [d5f8811878](https://github.com/yapishu/vere/commit/d5f88118788c2856a452fe81ed2c5bf636550a29) | Review [136deb1539](https://github.com/yapishu/vere/commit/136deb15399dc0a52024ab31b00cb98ae9968362) | Less time vs develop | Change vs previous review |
 |---|---:|---:|---:|---:|---:|
 | Cold replay through event 143 | 331.210 s | 112.890 s | 114.060 s | 65.6% | 1.0% longer |
 | Checkpoint replay through event 249 | 1.810 s | 1.270 s | 1.270 s | 29.8% | level |
@@ -90,7 +90,7 @@ In the same campaign, peak RSS for a mostly distinct 160,000-item native diff wa
 
 ## Boot, resident memory, serialization and public Nock programs
 
-This broader Kelvin 135 comparison pins review at [8629d8e655](https://github.com/yapishu/vere/commit/8629d8e655c925204df56a6015231032394918a3) and develop at `baf98ea9c3`. It supplies the boot and memory figures for that revision. A fresh fake ship boots from the same 207 MiB local pill and runs to a checked Dojo reply. Cold replay reconstructs from a log without a checkpoint. Restart opens a saved checkpoint. The OS file cache was warm. Full replay has one timed pair in this series.
+This broader Kelvin 135 comparison pins review at [8629d8e655](https://github.com/yapishu/vere/commit/8629d8e655c925204df56a6015231032394918a3) and develop at [baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b). It supplies the boot and memory figures for that revision. A fresh fake ship boots from the same 207 MiB local pill and runs to a checked Dojo reply. Cold replay reconstructs from a log without a checkpoint. Restart opens a saved checkpoint. The OS file cache was warm. Full replay has one timed pair in this series.
 
 **Elapsed time**
 
@@ -138,7 +138,7 @@ This broader Kelvin 135 comparison pins review at [8629d8e655](https://github.co
 
 ## Real moon at an earlier review revision
 
-A saved comparison of the same moon pier pins review at [783265084f](https://github.com/yapishu/vere/commit/783265084f58ee9361c9b4b094168dfbcee3067e) and develop at `baf98ea9c3`. The full window covers events 94,999 through 355,119, with one full-epoch sample per compared executable. Process wall time fell **36.4%**, while peak RSS rose **2.5%**. The post-roll ext4 snapshot row uses the subsequent open. The complete epoch, shorter event window and snapshot operation have different starting states.
+A saved comparison of the same moon pier pins review at [783265084f](https://github.com/yapishu/vere/commit/783265084f58ee9361c9b4b094168dfbcee3067e) and develop at [baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b). The full window covers events 94,999 through 355,119, with one full-epoch sample per compared executable. Process wall time fell **36.4%**, while peak RSS rose **2.5%**. The post-roll ext4 snapshot row uses the subsequent open. The complete epoch, shorter event window and snapshot operation have different starting states.
 
 | Workload | Develop | Review | Change vs develop |
 |---|---:|---:|---:|
@@ -156,7 +156,7 @@ A saved comparison of the same moon pier pins review at [783265084f](https://git
 ## Measurement notes
 
 - **Incremental** compares a candidate with the preceding review configuration in its saved campaign. **Multiple commits** means the reported result covers all listed changes together. Intermediate build results appear where the report supplies them.
-- **Historical component controls** measure techniques before consolidation into the first review commits. **Cumulative** compares a whole review tree with the named upstream revision. Early campaigns used develop `697fc95ddd`. The merge brought in `baf98ea9c3`.
+- **Historical component controls** measure techniques before consolidation into the first review commits. **Cumulative** compares a whole review tree with the named upstream revision. Early campaigns used develop [697fc95ddd](https://github.com/urbit/vere/commit/697fc95ddd5fb787e1f71d8a383a2587f1538c94). The merge brought in [baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b).
 - Reported percentages retain each campaign’s statistic. Some use the median of paired reductions, which can differ from the percentage change between the two displayed medians. Keep each percentage with its own baseline. Adding percentages across commits or multiplying results from different fixtures gives an invalid branch total.
 - Peak RSS covers one process over its lifetime unless the table specifies otherwise. PSS apportions shared pages and the ship measurements often sum king and worker. Allocation counters, loom reservation and retained noun sizes measure other quantities.
 - The ledger reproduces selected saved tables, with the original build labels, units and sign conventions. Workloads range from individual native calls through whole replay. Each comparison names its baseline.
@@ -2711,7 +2711,7 @@ A list jet such as `+sort`, `+roll` or `+turn` can prepare its gate once. When t
 
 **Live Kelvin 135 Dojo.** Each column gives the medians from two independent fake-`~zod` boots, in order. Each boot has one warm-up and 13 timed rounds per executable. All three builds take turns on the same core. The timer covers the list operation. After each evaluation the driver checks the SHA-256 of the ordered jammed result.
 
-| Workload | Develop `baf98ea9c3`, ms | Previous review `136deb1539`, ms | Review `56b5327a55`, ms | Less time vs previous review |
+| Workload | Develop [baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b), ms | Previous review [136deb1539](https://github.com/yapishu/vere/commit/136deb15399dc0a52024ab31b00cb98ae9968362), ms | Review [56b5327a55](https://github.com/yapishu/vere/commit/56b5327a5511c2087cdc8783dc5ae9b242686f6b), ms | Less time vs previous review |
 |---|---:|---:|---:|---:|
 | Sort 8,192 atoms with `+lth` | 2.470 / 2.434 | 2.534 / 2.440 | 1.935 / 1.892 | 23.6% / 22.5% |
 | Sum the Lull source byte tape with `+roll` and `+add` | 3.316 / 3.049 | 3.473 / 3.224 | 2.507 / 2.330 | 27.8% / 27.7% |
@@ -2746,7 +2746,7 @@ On a checkpoint replay of events 144–153, nine timed pairs against develop too
 
 ### Delete keys from persistent maps and sets
 
-When the key is absent, `(~(del by m) key)` and `(~(del in s) key)` return the original root. On a hit, the jet joins the two child treaps by priority and copies the ancestors whose child changes. A single stack holds both search and join paths. The measurements compare this commit with develop `baf98ea9c3` and the preceding review `be2f5d242a` (runtime `56b5327a55`).
+When the key is absent, `(~(del by m) key)` and `(~(del in s) key)` return the original root. On a hit, the jet joins the two child treaps by priority and copies the ancestors whose child changes. A single stack holds both search and join paths. The measurements compare this commit with develop [baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) and the preceding review [be2f5d242a](https://github.com/yapishu/vere/commit/be2f5d242a05dca1d1dfaaab9bf53b039db2b5f2) (runtime [56b5327a55](https://github.com/yapishu/vere/commit/56b5327a5511c2087cdc8783dc5ae9b242686f6b)).
 
 - [52bac63838](https://github.com/yapishu/vere/commit/52bac63838d4036cc0793f2837f7f126a980a2f2) — jets: rebuild only the treap path changed by deletion
 
@@ -2806,7 +2806,7 @@ Nine pairs of checkpoint replays over events 144–153 measure 1.308 → 1.399 s
 
 ### Pass treap partitions directly through difference
 
-For `(~(dif by a) b)` and `(~(dif in a) b)`, a matching root key exposes the two child trees directly. A split below the root hands its two results to the recursive calls separately. A sole surviving branch becomes the result. The public `+bif` gate uses the same search and returns its ordinary pair. The comparison uses develop `baf98ea9c3` and the preceding review `76be11f6aa` (runtime `52bac63838`).
+For `(~(dif by a) b)` and `(~(dif in a) b)`, a matching root key exposes the two child trees directly. A split below the root hands its two results to the recursive calls separately. A sole surviving branch becomes the result. The public `+bif` gate uses the same search and returns its ordinary pair. The comparison uses develop [baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) and the preceding review [76be11f6aa](https://github.com/yapishu/vere/commit/76be11f6aaa37a8cbb7e9efa371a54202c2dfe3d) (runtime [52bac63838](https://github.com/yapishu/vere/commit/52bac63838d4036cc0793f2837f7f126a980a2f2)).
 
 - [0aebc87353](https://github.com/yapishu/vere/commit/0aebc873537ea5dc79c04a734e902550c88f9a17) — jets: pass treap partitions directly through difference
 
@@ -2856,7 +2856,7 @@ Across both directions and all 48 revisions, the preceding difference implementa
 
 ### Prepare one-hole constructors for repeated gate calls
 
-Vere recognizes a gate that selects one field of its sample and builds a noun around it. Gate preparation records the field axis and the fixed siblings on the path to that field. Each call fills the hole with its own input. The path can contain up to 16 cells. At each level the fixed sibling can sit on either side and can be a literal or a field of the gate’s battery or lexical environment. A missing field takes the ordinary Nock path and reports the original source locations. The comparison uses develop `baf98ea9c3` and the preceding review `1610b3c303` (runtime `0aebc87353`).
+Vere recognizes a gate that selects one field of its sample and builds a noun around it. Gate preparation records the field axis and the fixed siblings on the path to that field. Each call fills the hole with its own input. The path can contain up to 16 cells. At each level the fixed sibling can sit on either side and can be a literal or a field of the gate’s battery or lexical environment. A missing field takes the ordinary Nock path and reports the original source locations. The comparison uses develop [baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) and the preceding review [1610b3c303](https://github.com/yapishu/vere/commit/1610b3c303afcee661859b028d098903ad522eff) (runtime [0aebc87353](https://github.com/yapishu/vere/commit/0aebc873537ea5dc79c04a734e902550c88f9a17)).
 
 - [78c2194073](https://github.com/yapishu/vere/commit/78c2194073d5c2c2e16c52738f42eb2407ddb974) — jets: prepare one-hole constructors for repeated gate calls
 
@@ -2906,7 +2906,7 @@ Separate invocation counts give 54,596 direct constructions for 53,915 prepared 
 
 ### Prepare short-lived gates without building their fallback
 
-Vere can execute a prepared gate by selecting a field, running a program on the sample, or filling a noun constructor. For an unregistered gate with one of these entry points, it can defer looking up the full Nock program until a call needs it. A constructor with one fixed sibling stores that noun and the field axis directly in the existing call site. Map and set traversals retain the nouns they need across calls. A traversal that borrows interior pointers resolves a constructor’s fallback before borrowing, since program lookup can unify equal nouns. The site has the same size and lifetime as on the preceding review. The preceding review is `9ddd3b8720` and develop is `baf98ea9c3`.
+Vere can execute a prepared gate by selecting a field, running a program on the sample, or filling a noun constructor. For an unregistered gate with one of these entry points, it can defer looking up the full Nock program until a call needs it. A constructor with one fixed sibling stores that noun and the field axis directly in the existing call site. Map and set traversals retain the nouns they need across calls. A traversal that borrows interior pointers resolves a constructor’s fallback before borrowing, since program lookup can unify equal nouns. The site has the same size and lifetime as on the preceding review. The preceding review is [9ddd3b8720](https://github.com/yapishu/vere/commit/9ddd3b872069f763ac43933244c05ef54a6030e3) and develop is [baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b).
 
 - [0c171e9479](https://github.com/yapishu/vere/commit/0c171e94798b61f9e66b9050b4615465d448ab67) — jets: prepare short-lived gates without building their fallback
 
@@ -2997,7 +2997,7 @@ Cold replay through event 143 calls `+shas` with the salt `%sham` on messages of
 
 - [c7aab99a51](https://github.com/yapishu/vere/commit/c7aab99a513337f5fa8472a877054008e9fc4948) — jets: hash shax and shas messages directly from the atom
 
-| Message in the salted hash | Develop | Previous review `a25b3bc11f` | Review | Time vs previous review |
+| Message in the salted hash | Develop | Previous review [a25b3bc11f](https://github.com/yapishu/vere/commit/a25b3bc11f9bf4b1d68d6de9c74d4a403f7b2271) | Review | Time vs previous review |
 |---|---:|---:|---:|---:|
 | 1.35 MiB | 3.80 ms | 3.41 ms | 3.29 ms | 3.6% less |
 | 20.77 MiB | 65.85 ms | 55.52 ms | 51.12 ms | 7.9% less |
@@ -3021,7 +3021,7 @@ The first compression call selects a routine using the host CPU features. SHA-22
 
 The table shows median Dojo time from the first of two independent Kelvin 135 fake ~zod boots on an i7-12700K. Each case warms once. Builds rotate on one physical core for seven to twelve measured evaluations per boot. All builds return the same checked products.
 
-| Workload | Develop | Previous review `f9be5a706c` | Review | Less time vs previous review, two boots |
+| Workload | Develop | Previous review [f9be5a706c](https://github.com/yapishu/vere/commit/f9be5a706c43db24f0656b5c4393e35225451fb8) | Review | Less time vs previous review, two boots |
 |---|---:|---:|---:|---:|
 | `+sham` on the noun with a 20.77 MiB jam from cold replay | 59.95 ms | 48.91 ms | 12.73 ms | 71.1–74.0% |
 | Clay `+page-to-lobe`, four passes over 24 base desk source files | 5.57 ms | 5.30 ms | 1.32 ms | 74.8–75.0% |
@@ -3050,7 +3050,7 @@ When C calls a Hoon gate, Vere can recognize the battery and follow the register
 
 Two Kelvin 135 fake ~zod boots per build use the same checkpoint and installed sources. Each case warms once and runs seven more times. Builds rotate on one physical core. The Dojo timer covers the parse, and the harness hashes the entire parsed noun after the timer stops. The table gives median times from the first boot and the percentage reduction from the preceding review in each boot. A negative percentage is a slowdown.
 
-| Workload | Develop | Previous review `098f8b36a5` | Review | Less time, boot 1 | Less time, boot 2 |
+| Workload | Develop | Previous review [098f8b36a5](https://github.com/yapishu/vere/commit/098f8b36a597257b1898e15034416b019386c94b) | Review | Less time, boot 1 | Less time, boot 2 |
 |---|---:|---:|---:|---:|---:|
 | Clay vane, full source | 460.31 ms | 296.79 ms | 254.12 ms | 14.4% | 14.5% |
 | Lull, full source | 298.76 ms | 192.18 ms | 165.24 ms | 14.0% | 14.0% |
@@ -3078,7 +3078,7 @@ The native `+stir` jet scans a run directly when the prepared parser selects `+j
 
 Each build opens a copy of the same Kelvin 135 fake ~zod checkpoint. The table shows median Dojo time from the first of two independent boots. Each case warms once and runs seven times with the builds rotating on one physical core. Each timed call is followed by a SHA-256 check of the entire jammed product. Percentages are the reduction in elapsed time against the preceding review. Negative values indicate a slowdown.
 
-| Workload | Develop | Previous review `9040ac2869` | Review | Less time, boot 1 | Less time, boot 2 |
+| Workload | Develop | Previous review [9040ac2869](https://github.com/yapishu/vere/commit/9040ac2869315d77aec8b01d4fba6ea98d82069c) | Review | Less time, boot 1 | Less time, boot 2 |
 |---|---:|---:|---:|---:|---:|
 | Azimuth RPC `+enkebab`, 2,048 method names | 18.68 ms | 12.60 ms | 11.00 ms | 12.7% | 12.5% |
 | Leading spaces on 11,383 Clay and Lull source lines | 19.22 ms | 13.68 ms | 9.70 ms | 29.1% | 28.1% |
@@ -3164,7 +3164,7 @@ In Kelvin 135, `+open:ap` expands a gate call in two steps. The first assigns ea
 
 **Running Dojo.** Parse 12 calls using `+ream` and expand each to `%cnsg`. The inputs call `add`, `shax`, `turn`, `weld`, `put:by:m`, `murn`, `peg`, `levy`, `rap`, `spin`, `cut` and `malt` with one to three arguments. Repeat the input list 128 times for each expansion workload. The source-text workload repeats the 12 strings 32 times and includes parsing and all expansion steps through `%cntr`. Each build opens a copy of the same fake ~zod checkpoint. The three builds rotate on one physical core for a warm-up and seven timed evaluations per boot. The table gives first-boot median times and the time reduction on each boot. Hashing the complete ordered output follows the timer. All builds return the same digest for each workload on both boots.
 
-| Dojo workload | Develop | Previous review `ce5cd198aa` | Review | Less time vs previous review, two boots |
+| Dojo workload | Develop | Previous review [ce5cd198aa](https://github.com/yapishu/vere/commit/ce5cd198aa31d23989d9f02404a2e22a62c7456e) | Review | Less time vs previous review, two boots |
 |---|---:|---:|---:|---:|
 | Lay out 1,536 argument lists | 1.204 ms | 0.753 ms | 0.293 ms | 61.1% / 61.5% |
 | Lower 1,536 edit lists | 1.243 ms | 0.981 ms | 0.290 ms | 70.4% / 69.7% |
@@ -3197,7 +3197,7 @@ Hoon calls `+gain` and `+lose` to find the subject type on each side of a condit
 
 In a live fake ~zod, parse 12 predicates with `+ream`, including equality, atom and cell tests, negation, ordinary gate calls and a pair. For each predicate, evaluate both `(~(gain ut %noun) gen)` and `(~(lose ut %noun) gen)`. The first workload repeats the parsed list 64 times. The second repeats the source strings eight times and includes parsing. Each boot rotates all three builds on one physical core, warms once, and checks the SHA-256 of the jam of every complete result list. Times are medians of seven trials on the first boot. The last column gives the change on both independently restored ships.
 
-| Running Dojo | Develop | Previous review `b684e4d7a0` | Review | Time vs previous review, two boots |
+| Running Dojo | Develop | Previous review [b684e4d7a0](https://github.com/yapishu/vere/commit/b684e4d7a0345c82fd1f5089a4145103b17415d8) | Review | Time vs previous review, two boots |
 |---|---:|---:|---:|---:|
 | Refine both branches of 768 parsed predicates | 2.836 ms | 1.448 ms | 0.959 ms | 33.8% less / 34.0% less |
 | Parse 96 predicates and refine both branches | 11.367 ms | 6.665 ms | 6.594 ms | 1.1% less / 0.8% less |
@@ -3224,7 +3224,7 @@ For a test such as `?=(~ xs)`, Kelvin 135's `+chip` computes the subject type th
 
 A fake ~zod Dojo evaluates `+gain` and `+lose` on a subject containing two lists, a unit and an atom. The twelve predicates include null and numeric literals, atom and cell tests, named fields and the whole subject. The parsed workload repeats them 64 times. The source workload parses each string on every evaluation. Each boot starts from the same checkpoint, warms once and rotates three binaries on one physical core for seven measured trials. Every result list agrees by canonical jam digest.
 
-| Running Dojo | Develop | Previous review `1c1402dc04` | Review | Change vs previous review, two boots |
+| Running Dojo | Develop | Previous review [1c1402dc04](https://github.com/yapishu/vere/commit/1c1402dc049842d6e6b3daf20c90b80e80d5a8c3) | Review | Change vs previous review, two boots |
 |---|---:|---:|---:|---:|
 | Refine both branches of 768 parsed field tests | 6.824 ms | 3.358 ms | 2.096 ms | 37.6% less / 38.3% less |
 | Parse 96 field tests and refine both branches | 10.458 ms | 6.310 ms | 6.084 ms | 3.6% less / 3.4% less |
@@ -3251,7 +3251,7 @@ When Hoon expands a gate call, it addresses each argument by an axis followed by
 
 **Running Dojo.** Starting from the type of `add`, expand the hold to obtain its core. Apply `+toss` to the sample and its two argument fields at axes 6, 12 and 13, repeating the three edits 8,192 times. Each edit starts from the same type. The second row passes the original hold. The third runs `+play` on 2,048 parsed calls to the gate. Each build boots twice from independent copies of the same Kelvin 135 fake ~zod checkpoint. Builds rotate on one physical core for a warm-up and eleven measured trials. The timer covers evaluation. The complete ordered result is jammed and hashed after timing, and all three digests agree in each comparison.
 
-| Workload | Develop `baf98ea9c3`, ms | Previous review `8300a5d7b2`, ms | Review, ms | Change vs previous review |
+| Workload | Develop [baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b), ms | Previous review [8300a5d7b2](https://github.com/yapishu/vere/commit/8300a5d7b2b0d794ca45f44185e77e6a95c38183), ms | Review, ms | Change vs previous review |
 |---|---:|---:|---:|---|
 | 24,576 edits of the resolved gate | 175.840 / 172.642 | 11.233 / 9.912 | 8.011 / 7.547 | 28.7% / 23.9% less |
 | Same edits of the original hold | 235.297 / 222.582 | 148.040 / 144.014 | 150.020 / 142.099 | 1.3% more / 1.3% less |
