@@ -357,6 +357,41 @@ _test_edit_road(void)
     }
   }
 
+  //  A private prefix can lead to a shared subtree with unique children.
+  //
+  {
+    u3m_hate(0);
+    u3_noun val = u3nc(41, 42);
+    u3_noun sub = u3nc(u3nc(0, val), 1);
+    u3_noun big = u3nc(2, u3k(sub));
+    c3_l    mug_l = u3r_mug(big);
+    big = u3i_edit(big, 13, u3k(val));
+    ret_i &= (sub == u3t(big)) && (mug_l == u3r_mug(big));
+
+    big = u3i_edit(big, 13, 99);
+    u3_noun exp = u3nc(2, u3nc(u3nc(0, 99), 1));
+    ret_i &= (u3r_mug(exp) == u3r_mug(big)) &&
+             (c3y == u3r_sing(exp, big)) && (val == u3t(u3h(sub)));
+    u3z(exp); u3z(big); u3z(sub);
+    u3m_love(0);
+  }
+
+  //  The shared suffix can start above the low word of an indirect axis.
+  //
+  {
+    c3_w    axe_w[3] = {5, 0, 1};
+    u3_noun axe = u3i_words(3, axe_w);
+    u3_noun big = 0;
+    for ( c3_w i = 0; i < 2 * u3a_word_bits; i++ ) {
+      big = u3r_bit(i, axe) ? u3nc(7, big) : u3nc(big, 7);
+    }
+    u3_noun equ = u3i_edit(u3k(big), axe, 0);
+    u3_noun pro = u3i_edit(u3k(big), axe, 42);
+    ret_i &= (0 == u3r_at(axe, big)) && (42 == u3r_at(axe, pro)) &&
+             (c3y == u3r_sing(big, equ));
+    u3z(pro); u3z(equ); u3z(big); u3z(axe);
+  }
+
   return ret_i;
 }
 

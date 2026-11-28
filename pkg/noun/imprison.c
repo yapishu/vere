@@ -831,62 +831,84 @@ u3i_vlist(u3_noun* som, c3_z len_z)
   return lit;
 }
 
-/* u3i_edit():
-**
-**   Mutate `big` at axis `axe` with new value `som`.
-**   `axe` is RETAINED.
+/* _ci_edit_copy(): borrow a shared path. Another owner of its root can
+**   observe every descendant, including cells with a single direct reference.
+**   Copy on the way back, returning u3_none when the leaf is already som.
+**   Driscoll et al. describe path copying on page 116.
+**   https://www.cs.cmu.edu/~sleator/papers/making-data-structures-persistent.pdf
+*/
+static u3_weak
+_ci_edit_copy(u3_noun big, c3_w axe_w, c3_w bit_w, u3_noun som)
+{
+  if ( !bit_w ) {
+    return (big == som) ? u3_none : som;
+  }
+  u3_noun hed, tel;
+  if ( c3n == u3r_cell(big, &hed, &tel) ) {
+    return u3m_bail(c3__exit);
+  }
+  c3_t    tel_t = !!(axe_w & bit_w);
+  u3_weak   pro = _ci_edit_copy(tel_t ? tel : hed, axe_w, bit_w >> 1, som);
+
+  if ( u3_none == pro ) {
+    return u3_none;
+  }
+  return tel_t ? u3nc(u3k(hed), pro) : u3nc(pro, u3k(tel));
+}
+
+/* u3i_edit(): replace the field at retained axis axe. Consume big and som.
 */
 u3_noun
 u3i_edit(u3_noun big, u3_noun axe, u3_noun som)
 {
-  u3_noun  pro;
-  u3_noun* out = &pro;
+  u3_noun* out = &big;
 
-  switch ( axe ) {
-    case 0: return u3m_bail(c3__exit);
-    case 1: break;
+  if ( 0 == axe ) {
+    return u3m_bail(c3__exit);
+  }
+  if ( 1 != axe ) {
+    const c3_w* axe_w;
+    c3_w        dep_w;
+    if ( c3y == u3a_is_cat(axe) ) {
+      axe_w = &axe;
+      dep_w = u3x_dep(axe);
+    }
+    else {
+      dep_w = u3r_met(0, u3x_atom(axe)) - 1;
+      axe_w = ((u3a_atom*)u3a_to_ptr(axe))->buf_w;
+    }
 
-    default: {
-      c3_w        dep_w = u3r_met(0, u3x_atom(axe)) - 2;
-      const c3_w* axe_w = ( c3y == u3a_is_cat(axe) )
-                        ? &axe
-                        : ((u3a_atom*)u3a_to_ptr(axe))->buf_w;
-
-      do {
-        u3a_cell*  big_u = u3a_to_ptr(big);
-        u3_noun*     old = (u3_noun*)&(big_u->hed);
-        const c3_y bit_y =
-          1 & ( axe_w[dep_w >> u3a_word_bits_log] >> 
-                (dep_w & (u3a_word_bits - 1)) );
-
-        if ( c3n == u3a_is_cell(big) ) {
-          return u3m_bail(c3__exit);
-        }
-        else if ( c3y == u3a_is_mutable(u3R, big) ) {
-          *out = big;
-          out  = &(old[bit_y]);
-          big  = *out;
-          big_u->mug_w = 0;
-        }
-        else  {
-          u3_noun  luz = big;
-          u3_noun* new[2];
-
-          *out = u3i_defcons(&new[0], &new[1]);
-          out  = new[bit_y];
-          big  = u3k(old[bit_y]);
-          *(new[!bit_y]) = u3k(old[!bit_y]);
-
-          u3z(luz);
-        }
+    while ( dep_w-- ) {
+      c3_w bit_w = (c3_w)1 << (dep_w & (u3a_word_bits - 1));
+      u3_noun cur = *out;
+      if ( c3n == u3a_is_cell(cur) ) {
+        return u3m_bail(c3__exit);
       }
-      while ( dep_w-- );
+      u3a_cell* cel_u = u3a_to_ptr(cur);
+      if ( c3n == u3a_is_mutable(u3R, cur) ) {
+        //  Bound the C stack to one axis word.
+        //
+        if ( dep_w < u3a_word_bits ) {
+          u3_weak cop = _ci_edit_copy(cur, axe_w[0], bit_w, som);
+          if ( u3_none == cop ) {
+            u3z(som);
+            return big;
+          }
+          som = cop;
+          break;
+        }
+        *out = u3nc(u3k(cel_u->hed), u3k(cel_u->tel));
+        u3z(cur);
+        cel_u = u3a_to_ptr(*out);
+      }
+      cel_u->mug_w = 0;
+      out = (axe_w[dep_w >> u3a_word_bits_log] & bit_w)
+          ? &cel_u->tel : &cel_u->hed;
     }
   }
-
-  u3z(big);
+  u3z(*out);
   *out = som;
-  return pro;
+  return big;
 }
 
 /* u3i_molt():
