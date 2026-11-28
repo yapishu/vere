@@ -704,6 +704,11 @@
       c3_w*
       u3r_word_buffer(u3_atom* a, c3_w* len_w);
 
+      /* u3r_dor_cmp(): -1, 0 or 1 in +dor order, preserving input pointers.
+      */
+        c3_i
+        u3r_dor_cmp(u3_noun a, u3_noun b);
+
       /* u3r_comp(): compares two atoms:
       ** returns 1 if a > b, -1 if a < b, 0 if they are equal
       */

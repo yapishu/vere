@@ -1511,7 +1511,7 @@ _test_bif_del(void)
 }
 
 static void
-_test_map_union(void)
+_test_tree_union(void)
 {
   u3_noun a = 0, b = 0, want = 0;
   for ( c3_w i = 0; i < 2048; ++i ) {
@@ -1539,9 +1539,24 @@ _test_map_union(void)
   a = u3kdb_put(a, ka, 33);
   b = u3kdb_put(b, u3k(kb), 44);
   want = u3kdb_put(want, kb, 44);
+  u3_noun keys = u3qdb_key(want);
+  got = u3kdi_uni(u3qdb_key(a), u3qdb_key(b));
+  u3_assert(c3y == u3r_sing(got, keys));
+  u3z(got); u3z(keys);
+
   got = u3kdb_uni(a, b);
   u3_assert(c3y == u3r_sing(got, want));
   u3z(got); u3z(want);
+
+  // Equal roots descend even when the input does not have canonical set order.
+  a = 0; b = u3nt(1, 0, 0);
+  for ( c3_w i = 0; i < 192; ++i ) {
+    a = u3nt(7, a, 0);
+    b = u3nt(7, b, 0);
+  }
+  got = u3qdi_uni(a, b);
+  u3_assert(c3y == u3r_sing(got, b));
+  u3z(got); u3z(a); u3z(b);
 }
 
 static void
@@ -2607,7 +2622,7 @@ _test_jets(void)
   _test_byte_reverse();
   _test_stir();
   _test_byte_list();
-  _test_map_union();
+  _test_tree_union();
   _test_tree_difference();
   _test_tree_intersection();
   _test_bif_del();

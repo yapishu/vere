@@ -37,6 +37,22 @@ _test_mean(void)
   u3z(tree);
 }
 
+// Read-only comparison skips repeated pairs and preserves each input's slots.
+static void
+_test_dor_cmp(void)
+{
+  u3_noun a = 0, b = 0;
+  for ( c3_w i = 0; i < 128; ++i ) {
+    a = u3nc(u3k(a), a);
+    b = u3nc(u3k(b), b);
+  }
+  u3_assert(0 == u3r_dor_cmp(a, b) && u3h(a) != u3h(b));
+  a = u3nc(a, u3i_chub(UINT64_C(0x100000001)));
+  b = u3nc(b, u3i_chub(UINT64_C(0x200000000)));
+  u3_assert(-1 == u3r_dor_cmp(a, b) && 1 == u3r_dor_cmp(b, a));
+  u3z(a); u3z(b);
+}
+
 /* _test_mug(): spot check u3r_mug hashes.
 */
 static void
@@ -1971,6 +1987,7 @@ main(int argc, char* argv[])
   _setup();
 
   _test_mug();
+  _test_dor_cmp();
   _test_at();
   _test_mean();
   _test_bit_byte();

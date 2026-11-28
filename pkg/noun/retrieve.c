@@ -398,6 +398,51 @@ _cr_sing_atom(u3_atom a, u3_noun b)
 #define FREE_FN(ptr, size) u3a_free(ptr)
 #include "verstable.h"
 
+/* u3r_dor_cmp(): compare in +dor order without unifying either input.
+*/
+c3_i
+u3r_dor_cmp(u3_noun a, u3_noun b)
+{
+  u3a_pile pile;
+  u3a_pile_prep(&pile, sizeof(u3a_equal_pair), __alignof__(u3a_equal_pair));
+  _cr_pairs seen;
+  _cr_pairs_init(&seen);
+  c3_w forks = 0;
+  c3_i cmp = 0;
+
+  while ( 1 ) {
+    if ( a != b ) {
+      if ( c3y == u3ud(a) ) cmp = c3y == u3ud(b) ? u3r_comp(a, b) : -1;
+      else if ( c3y == u3ud(b) ) cmp = 1;
+      else {
+        u3_noun ha = u3h(a), hb = u3h(b), ta = u3t(a), tb = u3t(b);
+        if ( ha == hb ) { a = ta; b = tb; continue; }
+        if ( ta == tb ) { a = ha; b = hb; continue; }
+
+        // On a shared graph the same pair can branch many times.
+        // A repeated pair in this depth-first walk has already compared equal.
+        u3a_equal_pair pair = {a, b};
+        if ( forks < 64 || _cr_pairs_is_end(_cr_pairs_get(&seen, pair)) ) {
+          if ( forks < 64 ) ++forks;
+          else if ( _cr_pairs_is_end(_cr_pairs_insert(&seen, pair)) ) {
+            u3m_bail(c3__meme);
+          }
+          *(u3a_equal_pair*)u3a_push(&pile) = (u3a_equal_pair){ta, tb};
+          a = ha; b = hb;
+          continue;
+        }
+      }
+    }
+    if ( cmp || c3y == u3a_pile_done(&pile) ) break;
+    u3a_equal_pair next = *(u3a_equal_pair*)u3a_peek(&pile);
+    u3a_drop(&pile);
+    a = next.a; b = next.b;
+  }
+  u3R->cap_p = pile.beg_p;
+  _cr_pairs_cleanup(&seen);
+  return cmp;
+}
+
 /* _cr_sing_wed(): unify the children [*a] and [*b] of equal cells.
 */
 static inline __attribute__((always_inline)) void
