@@ -788,37 +788,24 @@ _cj_spot(u3_noun cor, u3_weak* bas)
 static u3p(u3j_fink)
 _cj_cast(u3_noun cor, u3_noun loc)
 {
-  c3_w     i_w = 0;
-  u3_noun  j, par, bat, dyn, pax,
-           rev = u3_nul,
-           pat = u3h(loc);
-  u3j_fink* fin_u;
+  // Size the finder from the location and fill it in verification order.
+  c3_w len_w = 0;
+  for ( u3_noun pat = u3h(loc); c3n == u3h(pat); pat = u3h(u3t(u3t(pat))) ) {
+    ++len_w;
+  }
 
-  while ( c3n == u3h(pat) ) {
-    bat = u3h(cor);
-    dyn = u3t(pat);
-    pax = u3h(dyn);
-    loc = u3t(dyn);
-    pat = u3h(loc);
-    rev = u3nc(u3nc(u3k(bat), u3k(pax)), rev);
-    // pax already known-valid
+  u3j_fink* fin_u = u3a_walloc(c3_wiseof(u3j_fink) +
+                               len_w * c3_wiseof(u3j_fist));
+  fin_u->len_w = len_w;
+  for ( c3_w i_w = 0; i_w < len_w; ++i_w ) {
+    u3_noun dyn = u3t(u3h(loc));
+    u3_noun pax = u3h(dyn);
+    fin_u->fis_u[i_w].bat = u3k(u3h(cor));
+    fin_u->fis_u[i_w].pax = u3k(pax);
     cor = u3r_at(pax, cor);
-    ++i_w;
+    loc = u3t(dyn);
   }
-
-  fin_u = u3a_walloc(c3_wiseof(u3j_fink) +
-                     (i_w * c3_wiseof(u3j_fist)));
-  fin_u->len_w = i_w;
-  fin_u->sat   = u3k(cor);
-  for ( j = rev; i_w-- > 0; j = u3t(j) ) {
-    u3j_fist* fis_u = &(fin_u->fis_u[i_w]);
-    par        = u3h(j);
-    fis_u->bat = u3k(u3h(par));
-    fis_u->pax = u3k(u3t(par));
-  }
-  u3z(rev);
-  u3_assert( u3_nul == j );
-
+  fin_u->sat = u3k(cor);
   return u3of(u3j_fink, fin_u);
 }
 
