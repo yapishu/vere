@@ -1,6 +1,8 @@
 # Vere runtime benchmarks by commit
 
-Review branch `review/noun-runtime` through [9eeefbb66f](https://github.com/yapishu/vere/commit/9eeefbb66f73082da21f06e9a6fbacaa94b47139) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 28 November 2026
+Review branch `review/noun-runtime` through [08ca6c937d](https://github.com/yapishu/vere/commit/08ca6c937dc25bc38b7cfde25b28999cad4b7213) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 28 November 2026
+
+In two live Kelvin 135 Dojos, intersecting 256 tagged records with a 64-way union takes **79.2–79.8% less time on hits** and **80.8–81.8% less on misses** than on the preceding review. Intersecting a 16-way union with a 12-way union takes **56.2–57.0% less time**. [08ca6c937d](https://github.com/yapishu/vere/commit/08ca6c937dc25bc38b7cfde25b28999cad4b7213)
 
 In two live Kelvin 135 Dojos, comparing 6,144 saved floating-point values with the math library’s `+all-close` takes **79.3–81.1% less time** than on the preceding review. Sole computes the undo records for 256 possible deletions in an 8,192-character buffer in **86.5–87.1% less time**. [9eeefbb66f](https://github.com/yapishu/vere/commit/9eeefbb66f73082da21f06e9a6fbacaa94b47139)
 
@@ -66,7 +68,7 @@ Reusing a private core for prepared native calls cuts the time to sort 8,192 ato
 
 At `136deb1539`, the review stack reduces cold replay of the Kelvin 135 fake ~zod through event 143 from **331.21 to 114.06 seconds** and self-hosted Hoon compilation from **12.720 to 4.717 seconds**. Across 30 real application revisions, the two `+loss` commits at that revision cut time in the subsequence operation by **20.8%** and time in the complete Clay text diff by **4.8%**. The same two commits measured 1.0% slower on cold replay. [c45cfd8d75](https://github.com/yapishu/vere/commit/c45cfd8d752db1a63486c055eb7068f19452e218) · [136deb1539](https://github.com/yapishu/vere/commit/136deb15399dc0a52024ab31b00cb98ae9968362)
 
-[Positional list reads](#change-9eeefbb66f) · [Bytecode emission](#change-b7457d5253) · [Literal case dispatch](#change-9a5e8f5185) · [Bound value comparisons](#change-7deaab1acb) · [Paired field edits](#change-e8c7e899d0) · [Shared edit paths](#change-008e675a30) · [Checked cell projections](#change-8f9a769e5c) · [Integer hashing](#change-237752965a) · [Jet registry search](#change-bddf8ae0dc) · [Literal subject prefixes](#change-0ed82ca73a) · [Shared tree folds](#change-23f81a0172) · [Type intersection](#change-bb13666ea0) · [Tagged record alternatives](#change-76ff110c0d) · [Strict subtype checks](#change-c752c28e72) · [Named field emptiness](#change-9c79576c45) · [Held type expansion](#change-fce5bc4826) · [Anonymous type edits](#change-9be192a0ee) · [Literal type tests](#change-f5bfb46909) · [Predicate refinement](#change-f38a0997ef) · [Gate call expansion](#change-e39bbbe331) · [Field and arm types](#change-4d63ed61e7) · [Character runs](#change-1b502dc345) · [Native gate dispatch](#change-3c0ed69633) · [Hardware SHA-256](#change-9d47dd576c) · [Hashing atom storage](#change-c7aab99a51) · [Deterministic bit generation](#change-7f16135a2d) · [Short-lived gates](#change-0c171e9479) · [Prepared noun constructors](#change-78c2194073) · [Map and set difference](#change-0aebc87353) · [Map and set deletion](#change-52bac63838) · [Prepared native gate calls](#change-56b5327a55) · [Replay and compilers at `136deb1539`](#tip-totals) · [Boot, memory and public programs](#broader-snapshot) · [Real moon](#real-moon) · [Commit index](#commit-index) · [Measurement notes](#measurement-notes)
+[Tagged union intersections](#change-08ca6c937d) · [Positional list reads](#change-9eeefbb66f) · [Bytecode emission](#change-b7457d5253) · [Literal case dispatch](#change-9a5e8f5185) · [Bound value comparisons](#change-7deaab1acb) · [Paired field edits](#change-e8c7e899d0) · [Shared edit paths](#change-008e675a30) · [Checked cell projections](#change-8f9a769e5c) · [Integer hashing](#change-237752965a) · [Jet registry search](#change-bddf8ae0dc) · [Literal subject prefixes](#change-0ed82ca73a) · [Shared tree folds](#change-23f81a0172) · [Type intersection](#change-bb13666ea0) · [Tagged record alternatives](#change-76ff110c0d) · [Strict subtype checks](#change-c752c28e72) · [Named field emptiness](#change-9c79576c45) · [Held type expansion](#change-fce5bc4826) · [Anonymous type edits](#change-9be192a0ee) · [Literal type tests](#change-f5bfb46909) · [Predicate refinement](#change-f38a0997ef) · [Gate call expansion](#change-e39bbbe331) · [Field and arm types](#change-4d63ed61e7) · [Character runs](#change-1b502dc345) · [Native gate dispatch](#change-3c0ed69633) · [Hardware SHA-256](#change-9d47dd576c) · [Hashing atom storage](#change-c7aab99a51) · [Deterministic bit generation](#change-7f16135a2d) · [Short-lived gates](#change-0c171e9479) · [Prepared noun constructors](#change-78c2194073) · [Map and set difference](#change-0aebc87353) · [Map and set deletion](#change-52bac63838) · [Prepared native gate calls](#change-56b5327a55) · [Replay and compilers at `136deb1539`](#tip-totals) · [Boot, memory and public programs](#broader-snapshot) · [Real moon](#real-moon) · [Commit index](#commit-index) · [Measurement notes](#measurement-notes)
 
 <a id="tip-totals"></a>
 
@@ -290,6 +292,7 @@ The index follows the review stack in first-parent order. Commits sharing a meas
 | [9a5e8f5185](https://github.com/yapishu/vere/commit/9a5e8f5185623e463c539d6902b39a074c5b2818) | compile literal case arms directly into a jump table | [Incremental](#change-9a5e8f5185) |
 | [b7457d5253](https://github.com/yapishu/vere/commit/b7457d5253a5a74956afc395bfe28b825a63646b) | emit instructions in execution order and resolve forward branches in place | [Incremental](#change-b7457d5253) |
 | [9eeefbb66f](https://github.com/yapishu/vere/commit/9eeefbb66f73082da21f06e9a6fbacaa94b47139) | index repeated positional reads of ancestor lists | [Incremental](#change-9eeefbb66f) |
+| [08ca6c937d](https://github.com/yapishu/vere/commit/08ca6c937dc25bc38b7cfde25b28999cad4b7213) | select viable tagged records before intersecting a union | [Incremental](#change-08ca6c937d) |
 
 ## Measurements by change
 
@@ -3920,3 +3923,33 @@ Lists constructed on the evaluating road use the scalar walk. The single fresh-l
 **Whole workloads.** In five alternating runs of each compiler from the same checkpoint, median time is 2.591 → 2.586 s for Hoon, 1.902 → 1.884 s for Lull and 1.081 → 1.082 s for Zuse. A separate seven-run series with concurrent work measures 3.023 → 3.020, 2.165 → 2.296 and 1.208 → 1.214 s respectively. Four cold replays per build exchange cores. Median wall time through event 143 is 81.36 → 81.33 s and peak RSS is 815.7 → 815.6 MiB. Other jobs run concurrently. An instrumented `%base` rebuild records 330,917 list-jet calls and zero long ancestor-list reads.
 
 **Correctness.** Both loom widths pass eight native suites and 138,645 independent suffix checks covering shared roots, forward and reverse reads, mixed roots, improper tails and positions past the end. Both reproduce develop’s 162 canonical lengths and SHA-256 hashes across 34.72 GB of bootstrap, replay and compiler products. The live checks confirm that `+snag` exits at the end and `+slag` returns `~` at and past the end. Develop reopens the candidate’s event-241 checkpoint and completes events 242–249.
+
+<a id="change-08ca6c937d"></a>
+
+### Select viable tagged records before intersecting a union
+
+When `+fuse` intersects a tagged record with a union, Vere discards alternatives it can prove have an empty intersection. Two different singleton tags have an empty intersection. Vere also checks that intersecting the payloads must succeed because one is `%noun` or both are the same noun handle. A payload that can expand a hold or raise an error still runs. Selection checks the shape of the entire tree before evaluating an alternative, preserves `+tap` order and compares arbitrary atom tags by value. The native walk keeps the surviving alternatives in a temporary list. Trees beyond its recursion bound use the ordinary traversal. [Implementation](https://github.com/yapishu/vere/commit/08ca6c937dc25bc38b7cfde25b28999cad4b7213) · [Preceding review](https://github.com/yapishu/vere/commit/d1469675edd6465c834be9b64b660813ce6cfa61) · [Develop](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · [Gill, Launchbury and Peyton Jones, *A Short Cut to Deforestation*](https://www.microsoft.com/en-us/research/wp-content/uploads/2016/07/deforestation-short-cut.pdf)
+
+**Live Dojo.** Each query intersects two prebuilt types on a Kelvin 135 fake ~zod. The timer covers evaluation. SHA-256 of the complete jammed result agrees across builds. Times are medians in milliseconds after one warm-up and ten measured rounds per boot on the default loom.
+
+| Workload | Develop, first boot | Preceding review | Tagged selection | Second boot, preceding → selection |
+|---|---:|---:|---:|---:|
+| 4 alternatives, 256 queries | 1.060 | 0.141 | 0.105 | 0.144 → 0.114 |
+| 64 alternatives, 256 hits | 13.074 | 0.970 | 0.196 | 0.966 → 0.201 |
+| 64 alternatives, 256 misses | 13.098 | 0.970 | 0.176 | 0.966 → 0.185 |
+| 16 alternatives against 12, 128 queries | 19.769 | 1.854 | 0.796 | 2.019 → 0.885 |
+| 512 held types | 1.384 | 0.592 | 0.597 | 0.621 → 0.643 |
+
+A further boot rotates both loom widths and 32-bit develop on the same core for fifteen measured rounds. On the wide loom, 64-way hits take 1.012 → 0.252 ms and misses take 0.956 → 0.195 ms. The held-type control takes 0.669 → 0.666 ms. Median combined king and worker PSS on this boot is 123.7 → 122.8 MiB on the default loom and 159.0 → 158.7 MiB on the wide loom. Selection introduces no persistent index or per-noun storage.
+
+**Real compilers.** Five rotating trials time each complete command on the default loom. Two separate five-trial series measure worker CPU inside the `+fuse` jet and inside outermost union intersections with a tagged record operand. The times for these nested operations overlap.
+
+| Workload | Whole command, develop / preceding / selection, s | CPU in `+fuse`, preceding → selection, ms | Tagged union calls | CPU in those calls, preceding → selection, ms |
+|---|---:|---:|---:|---:|
+| Hoon | 11.099 / 3.115 / 3.059 | 59.14 → 57.80 | 550 | 23.55 → 23.12 |
+| Lull | 8.778 / 2.184 / 2.148 | 24.92 → 25.39 | 56 | 0.14 → 0.14 |
+| Zuse | 3.581 / 1.209 / 1.207 | 12.85 → 12.80 | 13 | 0.21 → 0.20 |
+
+Four uninstrumented cold replays per review revision exchange cores. Median wall time through event 143 is 86.91 → 84.72 s and peak RSS is 815.6 → 815.6 MiB.
+
+**Correctness.** In a diagnostic worker the evaluator intersects each skipped alternative and compares the selected list against ordinary `+tap` order. All 183,810 skipped alternatives in the event-16 desk rebuild, 25,478 in Hoon, 15 in Lull and 36 in Zuse produce `%void`. On each loom width, eight native suites pass and the two review evaluators agree on all 1,280 generated products, including 171 complete error nouns. Cases cover separately allocated long tags, equal and unequal payloads, holds, malformed trees and trees deeper than the bounded selection walk. Both widths reproduce develop’s 162 canonical lengths and SHA-256 hashes over 34.72 GB of replay and compiler products. Develop reopens the checkpoint written at event 241 and replays through event 249.
