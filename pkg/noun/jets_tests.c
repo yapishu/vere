@@ -2561,11 +2561,41 @@ _test_og_raw(void)
 }
 
 static u3_noun
-_stir_register(const char* name, u3_noun axis, u3_noun core)
+_register_core(const char* name, u3_noun axis, u3_noun core)
 {
   u3_noun parent = axis ? u3nc(0, axis) : u3nc(1, 0);
   u3j_mine(u3nt(u3i_string(name), parent, 0), u3k(core));
   return core;
+}
+
+// A registration at axis 6 can overlap a previously selected gate at axis 7.
+static void
+_test_worker_dispatch(void)
+{
+  c3_w flags = u3C.wag_h;
+  u3C.wag_h |= u3o_hashless;
+  u3_noun k135 = _register_core("k135", 0, u3nc(u3nc(1, 9200), 0));
+  u3_noun one = _register_core("one", 3, u3nc(u3nc(1, 9201), k135));
+  u3_noun two = _register_core("two", 3, u3nc(u3nc(1, 9202), u3k(one)));
+  u3_noun add = _register_core("add", 7, u3nt(u3nc(1, 9203), 0, u3k(one)));
+  u3_noun mug = _register_core("mug", 7, u3nt(u3nc(1, 9204), 0, two));
+  u3_noun other = u3nt(u3k(u3h(mug)), u3k(one), 0);
+  u3_noun edit = u3nt(10, u3nc(6, u3nc(0, 3)), u3nc(0, 2));
+  u3_noun call = u3nt(9, 2, edit);
+
+  u3m_hate(0);
+  for ( c3_w i = 0; i < 8; ++i ) {
+    u3_noun sam = u3nc(i, 3);
+    u3_assert(i + 3 == u3n_nock_on(u3nc(u3k(add), u3k(sam)), u3k(call)));
+    u3_assert(u3r_mug(sam) == u3n_nock_on(u3nc(u3k(mug), u3k(sam)), u3k(call)));
+    u3z(sam);
+  }
+  u3z(_register_core("other", 6, u3k(other)));
+  u3_assert(u3r_mug(one) == u3n_nock_on(u3nc(u3k(mug), u3k(one)), u3k(call)));
+  u3_assert(9204 == u3n_nock_on(u3nc(u3k(other), u3k(one)), u3k(call)));
+  u3z(u3m_love(0));
+  u3z(call); u3z(other); u3z(mug); u3z(add); u3z(one);
+  u3C.wag_h = flags;
 }
 
 static void
@@ -2573,17 +2603,17 @@ _test_stir(void)
 {
   c3_w flags = u3C.wag_h;
   u3C.wag_h |= u3o_hashless;
-  u3_noun parent = _stir_register("k135", 0, u3nc(u3nc(1, 9100), 0));
+  u3_noun parent = _register_core("k135", 0, u3nc(u3nc(1, 9100), 0));
   const char* path[] = {"one", "two", "tri", "qua"};
   for ( c3_w i = 0; i < c3_array_len(path); ++i )
-    parent = _stir_register(path[i], 3, u3nc(u3nc(1, 9101 + i), parent));
+    parent = _register_core(path[i], 3, u3nc(u3nc(1, 9101 + i), parent));
 
   const char* names[] = {"just", "shim", "mask"};
   u3_noun (*drivers[])(u3_noun) = {u3we_just_fun, u3we_shim_fun, u3we_mask_fun};
   u3_noun specs[] = {10, u3nc(0, 255), u3nl(0, 10, 63, 64, 127, 128, 255)};
   for ( c3_w i = 0; i < c3_array_len(names); ++i ) {
-    u3_noun outer = _stir_register(names[i], 7, u3nt(u3nc(1, 9110 + i), specs[i], u3k(parent)));
-    u3_noun rule = _stir_register("fun", 7, u3nt(u3nc(1, 9120 + i), 0, outer));
+    u3_noun outer = _register_core(names[i], 7, u3nt(u3nc(1, 9110 + i), specs[i], u3k(parent)));
+    u3_noun rule = _register_core("fun", 7, u3nt(u3nc(1, 9120 + i), 0, outer));
     u3_assert(c3y == u3j_gate_is(rule, drivers[i]));
     u3_noun tapes[] = {
       0, u3nc(10, 37), u3nl(10, 10, 63, 64, 127, 128, 255, 256),
@@ -2646,6 +2676,7 @@ _test_jets(void)
   _test_byte_text();
   _test_byte_reverse();
   _test_stir();
+  _test_worker_dispatch();
   _test_byte_list();
   _test_tree_union();
   _test_tree_difference();

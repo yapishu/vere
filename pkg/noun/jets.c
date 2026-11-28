@@ -584,6 +584,7 @@ _cj_reg_check(u3a_child_road* kid_u)
   c3_o haz_o = __(u3C.wag_h & u3o_hashless);
   if ( kid_u->registry_d != gen_d || kid_u->hashless_o != haz_o ) {
     kid_u->gates_valid = 0;
+    memset(kid_u->workers, 0, sizeof(kid_u->workers));
     memset(kid_u->parents, 0, sizeof(kid_u->parents));
     memset(kid_u->absent, 0, sizeof(kid_u->absent));
     kid_u->registry_d = gen_d;
@@ -1815,6 +1816,51 @@ _cj_site_absent(u3_noun cor, const u3j_site* sit_u)
   return c3y;
 }
 
+/* A polymorphic kick can revisit a native worker. Keep the resolution
+** on the calling road while its battery and parent live on an ancestor.
+** See https://bibliography.selflanguage.org/pics.html
+*/
+static u3a_jet_worker*
+_cj_worker_slot(const u3j_site* sit_u, u3_noun cor, c3_d* gen_d)
+{
+  if ( !u3R->par_p || sit_u->axe != 2 || sit_u->bas == u3_none ||
+       sit_u->loc == u3_none || sit_u->jet_o != c3y || !sit_u->ham_u->worker ||
+       c3n == u3du(cor) || c3n == u3du(u3t(cor)) ) return NULL;
+
+  u3_noun bat = u3h(cor), par = u3t(u3t(cor));
+  if ( c3n == u3du(bat) || c3n == u3du(par) ||
+       c3n == u3a_is_senior(u3R, bat) || c3n == u3a_is_senior(u3R, par) ) return NULL;
+
+  u3a_child_road* kid_u = (u3a_child_road*)u3R;
+  size_t i = ((bat >> 3) ^ (bat >> 11) ^ (par >> 5)) % c3_array_len(kid_u->workers);
+  *gen_d = _cj_reg_check(kid_u);
+  return &kid_u->workers[i];
+}
+
+static void
+_cj_worker_save(u3a_jet_worker* ent_u, c3_d gen_d, u3_noun cor, u3_noun loc,
+                u3_noun lab, u3j_core* cop_u, u3j_harm* ham_u)
+{
+  if ( c3n == u3a_is_senior(u3R, loc) || c3n == u3a_is_senior(u3R, lab) ) return;
+  u3_noun bat = u3h(cor);
+  u3_weak bar = _cj_find_cold(bat);
+  if ( bar == u3_none ) return;
+
+  // With no static registrations and just axis 7, editing the sample
+  // preserves the choice made by the ordinary registry search.
+  u3_noun reg = u3t(bar), paths = u3t(reg);
+  if ( u3_nul == u3h(reg) && c3y == u3du(paths) &&
+       u3_nul == u3t(paths) && 7 == u3h(u3h(paths)) ) {
+    u3m_hold();
+    if ( gen_d == atomic_load_explicit(&_cj_registry_d, memory_order_relaxed) ) {
+      *ent_u = (u3a_jet_worker){bat, u3t(u3t(cor)), loc, lab,
+                                cop_u->jax_l, ham_u - cop_u->arm_u};
+    }
+    u3m_hold_done();
+  }
+  u3z(bar);
+}
+
 /* _cj_site_kick(): execute site's kick on core.
  */
 static u3_weak
@@ -1837,7 +1883,10 @@ _cj_site_kick(u3_noun cor, u3j_site* sit_u)
     if ( u3_none == sit_u->bas ) {
       u3n_arm_change(sit_u);
     }
-    loc = _cj_spot(cor, &(sit_u->bas));
+    c3_d gen_d;
+    u3a_jet_worker* ent_u = _cj_worker_slot(sit_u, cor, &gen_d);
+    c3_t hit = ent_u && ent_u->bat == u3h(cor) && ent_u->par == u3t(u3t(cor));
+    loc = hit ? u3k(ent_u->loc) : _cj_spot(cor, &(sit_u->bas));
     if ( u3_none != loc ) {
       u3p(u3j_fink) fon_p = 0;
       u3_weak  lod   = u3_none;
@@ -1860,7 +1909,19 @@ _cj_site_kick(u3_noun cor, u3j_site* sit_u)
         u3_noun       lab   = u3_none;
         u3j_core*     cop_u = sit_u->cop_u;
         u3j_harm*     ham_u = sit_u->ham_u;
-        c3_o          jet_o = _cj_nail(loc, sit_u->axe, &lab, &cop_u, &ham_u);
+        c3_o          jet_o;
+        if ( hit ) {
+          lab = u3k(ent_u->lab);
+          cop_u = &u3D.ray_u[ent_u->core_l];
+          ham_u = &cop_u->arm_u[ent_u->arm_l];
+          jet_o = c3y;
+        }
+        else {
+          jet_o = _cj_nail(loc, sit_u->axe, &lab, &cop_u, &ham_u);
+          if ( ent_u && jet_o == c3y && ham_u->worker && ham_u != sit_u->ham_u ) {
+            _cj_worker_save(ent_u, gen_d, cor, loc, lab, cop_u, ham_u);
+          }
+        }
 
         u3m_hold();
         u3n_arm_change(sit_u);

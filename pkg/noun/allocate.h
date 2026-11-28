@@ -353,6 +353,11 @@ STATIC_ASSERT( u3a_vits <= u3a_min_log,
       } u3a_jet_absence;
 
       typedef struct {
+        u3_noun bat, par, loc, lab;
+        c3_l core_l, arm_l;
+      } u3a_jet_worker;
+
+      typedef struct {
         u3_noun tails[32], last, seen;
         c3_w    pos_w;
         c3_y    len_y, shift_y;
@@ -361,6 +366,7 @@ STATIC_ASSERT( u3a_vits <= u3a_min_log,
       typedef struct {
         u3a_road        road;
         u3a_jet_parent  parents[8];
+        u3a_jet_worker  workers[16];
         u3a_jet_absence absent[32];
         c3_d            registry_d;
         c3_o            hashless_o;
