@@ -21,7 +21,8 @@ typedef c3_h       u3n_version;
 #define U3N_VER_PATHS (u3n_version)4  // indexed dispatch and compiled projections
 #define U3N_VER_PREFIX (u3n_version)5  // literal subject prefixes
 #define U3N_VER_CELL (u3n_version)6  // checked cell projection
-#define U3N_VERLAT U3N_VER_CELL
+#define U3N_VER_EDITS (u3n_version)7  // paired field edits
+#define U3N_VERLAT U3N_VER_EDITS
 
 /*  snapshot patch format
  */

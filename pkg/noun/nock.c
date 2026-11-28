@@ -540,6 +540,8 @@ _n_nock_on(u3_noun bus, u3_noun fol)
   X(PFHD, "pfhd", &&do_pfrd),  /* 96: project and test for a cell */           \
   X(PREF, "pref", &&do_pref),  /* 97: prepend literals to the subject */         \
   X(CELL, "cell", &&do_cell),  /* require a cell at the top of the stack */     \
+  X(EDPB, "edpb", &&do_edpb),  /* two edits, byte literal index */              \
+  X(EDPS, "edps", &&do_edps),  /* short literal index */                        \
   X(LAST,   NULL,      NULL),
 
 // Opcodes. Define X to select the enum name from OPCODES.
@@ -554,7 +556,7 @@ _n_arg(c3_y cod_y)
 {
   switch ( cod_y ) {
     case PFRD: case PFHD: return 4;
-    case FABK: case FABL: case FIBL: case FIBK:
+    case EDPB: case FABK: case FABL: case FIBL: case FIBK:
     case LILB: case LITB: case LIBL: case LIBK:
     case SAMB: case SANB: case SBIP: case SBIN:
     case SLIB: case SKIB: case KICB: case TICB:
@@ -563,7 +565,7 @@ _n_arg(c3_y cod_y)
     case HILB: case HINB:
       return sizeof(c3_y);
 
-    case FASK: case FASL: case FISL: case FISK:
+    case EDPS: case FASK: case FASL: case FISL: case FISK:
     case LILS: case LITS: case LISL: case LISK:
     case SAMS: case SANS: case SIPS: case SINS:
     case SLIS: case SKIS: case KICS: case TICS:
@@ -686,7 +688,7 @@ _n_melt(u3_noun ops, c3_w* byc_w, c3_w* cal_w,
           }
           break;
 
-        case BUSH: case FIBK: case FIBL:
+        case EDPB: case BUSH: case FIBK: case FIBL:
         case SANB: case LIBL: case LIBK:
         case KITB: case MITB:
         case HILB: case HINB:
@@ -936,6 +938,7 @@ _n_prog_asm(u3_noun ops, u3n_prog* pog_u, u3_noun sip)
         }
 
         /* literal index args */
+        case EDPB:
         case FIBK: case FIBL:
         case LIBK: case LIBL:
         case BUSH: case SANB:
@@ -1448,6 +1451,46 @@ _n_comp_slot(u3_noun* ops, u3_noun arg, c3_o los_o)
   return 1;
 }
 
+enum {
+  _n_edit_keep = 1u << 16,
+  _n_edit_first_quote = 1u << 17,
+  _n_edit_last_quote = 1u << 18
+};
+
+static c3_t
+_n_edit_operand(u3_noun form, u3_noun* arg, c3_w* flags, c3_w quote)
+{
+  u3_noun op;
+  if ( c3n == u3r_cell(form, &op, arg) ) return 0;
+  if ( 1 == op ) {
+    *flags |= quote;
+    return 1;
+  }
+  return 0 == op && *arg && *arg <= 65535;
+}
+
+// Both replacements read the original subject. Slots and quotes let the VM
+// resolve those reads and release the subject before modifying the target.
+// Reinking et al. discuss how last use enables reuse under reference counting.
+// https://doi.org/10.1145/3453483.3454032
+static u3_weak
+_n_edit_pair(u3_noun inner, u3_noun outer_axis, u3_noun rhs, c3_o lose)
+{
+  u3_noun spec, edit, target, axis, first_rhs, base, first, last;
+  if ( !outer_axis || outer_axis > 65535 || c3n == u3r_p(inner, 10, &spec) ||
+       c3n == u3r_cell(spec, &edit, &target) ||
+       c3n == u3r_cell(edit, &axis, &first_rhs) || !axis || axis > 65535 ||
+       c3n == u3r_p(target, 0, &base) || !base || base > 65535 ) {
+    return u3_none;
+  }
+  c3_w flags = base | (lose == c3n ? _n_edit_keep : 0);
+  if ( !_n_edit_operand(first_rhs, &first, &flags, _n_edit_first_quote) ||
+       !_n_edit_operand(rhs, &last, &flags, _n_edit_last_quote) ) {
+    return u3_none;
+  }
+  return u3nq(flags, u3nc(axis, outer_axis), u3k(first), u3k(last));
+}
+
 /* _n_comp(): compile nock formula to reversed opcode list
  *            ops is a pointer to a list (to be emitted to)
  *            fol is the nock formula to compile. RETAIN.
@@ -1664,6 +1707,11 @@ _n_comp(u3_noun* ops, u3_noun fol, c3_o los_o, c3_o tel_o)
       u3_noun axe, nef;
       u3x_cell(arg, &hed, &tel);
       u3x_cell(hed, &axe, &nef);
+      u3_weak plan = _n_edit_pair(tel, axe, nef, los_o);
+      if ( u3_none != plan ) {
+        _n_emit(ops, u3nc(EDPB, plan));
+        return 1;
+      }
       tot_w += _n_comp_operands(ops, tel, nef, los_o);
 
       ++tot_w;
@@ -2528,7 +2576,7 @@ _n_check_arm(const u3n_prog* prog)
   for ( c3_w i = 0; i < prog->byc_u.len_w; ) {
     c3_y op = ops[i++];
     switch ( op ) {
-      case CELL: case PREF: case HALT: case COPY: case SWAP: case TOSS:
+      case EDPB: case EDPS: case CELL: case PREF: case HALT: case COPY: case SWAP: case TOSS:
       case AUTO: case AULT: case SNOC: case SNOL:
       case HEAD: case HELD: case TAIL: case TALL:
       case FABK: case FASK: case FIBK: case FISK:
@@ -2772,6 +2820,36 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off, c3_t in_arm,
 #endif
   BURN();
   {
+    do_edpb:
+      x = pog_u->lit_u.non[pog[ip_w++]];
+      goto edit_pair_in;
+    do_edps:
+      x = pog_u->lit_u.non[_n_resh(pog, &ip_w)];
+    edit_pair_in: {
+      u3_noun flags, axes, first, last;
+      u3x_qual(x, &flags, &axes, &first, &last);
+      top = _n_peek(off);
+      u3_noun subject = *top;
+      u3_noun root = _n_path3(flags & 65535, subject);
+      if ( !(flags & _n_edit_first_quote) ) first = _n_path3(first, subject);
+
+      // The inner edit must have a valid target before the outer operand runs.
+      u3_noun old = _n_path3(u3h(axes), root);
+      if ( !(flags & _n_edit_last_quote) ) last = _n_path3(last, subject);
+      u3k(last);
+      if ( first != old ) u3k(first);
+
+      c3_t keep = !!(flags & _n_edit_keep);
+      if ( keep || root != subject ) u3k(root);
+      if ( !keep && root != subject ) u3z(subject);
+
+      if ( first != old ) root = u3i_edit(root, u3h(axes), first);
+      u3_noun pro = u3i_edit(root, u3t(axes), last);
+      if ( keep ) _n_push(mov, off, pro);
+      else *top = pro;
+      BURN();
+    }
+
     do_cell:
       _n_kale(*_n_peek(off));
       BURN();

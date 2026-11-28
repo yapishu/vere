@@ -266,6 +266,31 @@ _numbered(c3_w depth, c3_w axis)
   return u3nc(_numbered(depth - 1, axis * 2), _numbered(depth - 1, axis * 2 + 1));
 }
 
+static void
+_edit_pair_cases(void)
+{
+  const c3_w axes[][2] = {{1, 2}, {2, 1}, {6, 6}, {6, 12}, {12, 6},
+                          {28, 59}, {65535, 14}, {29, 65536}};
+  u3_noun tree = _numbered(6, 1);
+  for ( size_t i = 0; i < c3_array_len(axes); ++i ) {
+    for ( c3_w mode = 0; mode < 4; ++mode ) {
+      u3_noun a = mode & 1 ? _lit(u3nc(41, 42)) : _slot(7);
+      u3_noun b = mode & 2 ? _lit(99) : _slot(6);
+      u3_noun inner = u3nt(10, u3nc(axes[i][0], a), _slot(3));
+      u3_noun outer = u3nt(10, u3nc(axes[i][1], b), inner);
+      _check(u3k(tree), u3k(outer));
+      _check(u3k(tree), u3nc(outer, _slot(1)));
+    }
+  }
+  // Exercise byte and short literal indices in the same compiled program.
+  u3_noun list = _lit(0);
+  for ( c3_w i = 0; i < 260; ++i ) {
+    u3_noun inner = u3nt(10, u3nc(2, _lit(i)), _slot(1));
+    list = u3nc(u3nt(10, u3nc(3, _slot(2)), inner), list);
+  }
+  _check(tree, list);
+}
+
 /* A different leaf value at every axis distinguishes the two directions.
 ** Exercise both the consuming slot and a retained subject in autocons.
 */
@@ -1965,6 +1990,7 @@ main(void)
   _factory_cases();
   _inherited_registration();
   _projection_cases();
+  _edit_pair_cases();
   _check_short_axes();
   u3C.wag_h |= u3o_debug_ram;
   u3m_grab();
