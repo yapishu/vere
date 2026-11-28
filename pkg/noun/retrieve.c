@@ -146,6 +146,87 @@ u3r_at(u3_atom a, u3_noun b)
   }
 }
 
+static inline u3_weak
+_cr_list_tail(c3_w len_w, u3_noun lis)
+{
+  while ( len_w-- ) {
+    if ( c3n == u3du(lis) ) return u3_none;
+    lis = u3t(lis);
+  }
+  return lis;
+}
+
+static __attribute__((noinline)) u3_weak
+_cr_list_index(u3a_list_index* idx, c3_w len_w, u3_noun lis)
+{
+  if ( idx->tails[0] != lis ) {
+    idx->tails[0] = lis;
+    idx->len_y = 1;
+    idx->shift_y = 5;
+    idx->pos_w = 0;
+  }
+
+  c3_w slot = c3_min(len_w >> idx->shift_y, (c3_w)(idx->len_y - 1));
+  c3_w pos = slot << idx->shift_y;
+  lis = idx->tails[slot];
+  if ( pos < idx->pos_w && idx->pos_w <= len_w ) {
+    pos = idx->pos_w;
+    lis = idx->last;
+  }
+
+  while ( (len_w >> idx->shift_y) >= idx->len_y ) {
+    c3_w next = (c3_w)idx->len_y << idx->shift_y;
+    lis = _cr_list_tail(next - pos, lis);
+    if ( u3_none == lis ) return u3_none;
+    pos = next;
+
+    // Double the spacing when full. The next tail lands directly after
+    // the even-numbered entries that survive.
+    if ( idx->len_y == c3_array_len(idx->tails) ) {
+      idx->len_y /= 2;
+      for ( c3_y i = 1; i < idx->len_y; ++i ) {
+        idx->tails[i] = idx->tails[2*i];
+      }
+      ++idx->shift_y;
+    }
+    idx->tails[idx->len_y++] = lis;
+  }
+
+  lis = _cr_list_tail(len_w - pos, lis);
+  if ( u3_none != lis ) {
+    idx->last = lis;
+    idx->pos_w = len_w;
+  }
+  return lis;
+}
+
+static __attribute__((noinline)) u3_weak
+_cr_list_deep(c3_w len_w, u3_noun lis)
+{
+  if ( u3R->par_p && c3y == u3du(lis) &&
+       c3y == u3a_is_senior(u3R, lis) ) {
+    // An ancestor and its tails outlive the child road. Only repeated reads
+    // borrow checkpoints. Reading a different root once leaves them intact.
+    u3a_child_road* child = (u3a_child_road*)u3R;
+    u3a_list_index* idx = &child->lists[(lis ^ (lis >> 5)) & 1];
+    if ( idx->tails[0] == lis || idx->seen == lis ) {
+      return _cr_list_index(idx, len_w, lis);
+    }
+    idx->seen = lis;
+  }
+  return _cr_list_tail(len_w, lis);
+}
+
+/* u3r_list_tail(): borrow the noun after [len_w] tails, or u3_none.
+*/
+u3_weak
+u3r_list_tail(c3_w len_w, u3_noun lis)
+{
+  // Keep short walks inline in the calling jet.
+  return len_w < 128 ? _cr_list_tail(len_w, lis)
+                     : _cr_list_deep(len_w, lis);
+}
+
 /* u3r_mean():
 **
 **   Attempt to deconstruct `a` by axis, noun pairs.

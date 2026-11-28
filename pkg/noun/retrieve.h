@@ -118,6 +118,11 @@
         u3_weak
         u3r_at(u3_atom a, u3_weak b);
 
+      /* u3r_list_tail(): borrow the noun after [len_w] tails, or u3_none.
+      */
+        u3_weak
+        u3r_list_tail(c3_w len_w, u3_noun lis);
+
       /* u3r_mean():
       **
       **   Attempt to deconstruct `a` by axis, noun pairs.

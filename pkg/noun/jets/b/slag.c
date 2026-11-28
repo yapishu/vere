@@ -16,16 +16,8 @@
       return u3m_bail(c3__fail);
     }
     else {
-      c3_w len_w = a;
-
-      while ( len_w ) {
-        if ( c3n == u3du(b) ) {
-          return u3_nul;
-        }
-        b = u3t(b);
-        len_w--;
-      }
-      return u3k(b);
+      b = u3r_list_tail(a, b);
+      return (u3_none == b) ? u3_nul : u3k(b);
     }
   }
   u3_noun

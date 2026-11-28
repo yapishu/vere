@@ -353,6 +353,12 @@ STATIC_ASSERT( u3a_vits <= u3a_min_log,
       } u3a_jet_absence;
 
       typedef struct {
+        u3_noun tails[32], last, seen;
+        c3_w    pos_w;
+        c3_y    len_y, shift_y;
+      } u3a_list_index;
+
+      typedef struct {
         u3a_road        road;
         u3a_jet_parent  parents[8];
         u3a_jet_absence absent[32];
@@ -360,6 +366,7 @@ STATIC_ASSERT( u3a_vits <= u3a_min_log,
         c3_o            hashless_o;
         c3_t            gates_valid;
         u3p(void)       gates_p;   // native gate dispatch, local to this road
+        u3a_list_index  lists[2];
         u3a_equal_pair  pairs[8];
         u3a_equal_pair  nested;    // inner matches preserve the eight root entries
         c3_y            next_y;

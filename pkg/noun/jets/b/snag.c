@@ -14,16 +14,8 @@
       return u3m_bail(c3__fail);
     }
     else {
-      c3_w len_w = a;
-
-      while ( len_w ) {
-        if ( c3n == u3du(b) ) {
-          return u3m_bail(c3__exit);
-        }
-        b = u3t(b);
-        len_w--;
-      }
-      if ( c3n == u3du(b) ) {
+      b = u3r_list_tail(a, b);
+      if ( u3_none == b || c3n == u3du(b) ) {
         return u3m_bail(c3__exit);
       }
       return u3k(u3h(b));

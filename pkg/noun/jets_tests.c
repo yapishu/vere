@@ -2674,12 +2674,53 @@ _test_jets(void)
   return ret_i;
 }
 
+static void
+_test_list_tail(void)
+{
+  // Each new child sees the contents of its own ancestor list.
+  for ( c3_w run = 0; run < 2; ++run ) {
+    u3m_hate(0);
+    u3_noun list = 42, copy = 42;
+    for ( c3_w i = 8192; i; --i ) {
+      list = u3nc(run + i, list);
+      copy = u3nc(run + i, copy);
+    }
+    u3_assert(u3h(u3r_list_tail(64, list)) == 65 + run);
+    u3m_hate(0);
+
+    // Cross each doubling boundary, then revisit earlier positions.
+    for ( c3_w i = 0; i < 8192; i += 17 ) {
+      u3_assert(u3h(u3r_list_tail(i, list)) == run + i + 1);
+    }
+    u3_assert(u3_none == u3r_list_tail(u3a_direct_max, list));
+    u3_assert(42 == u3qb_slag(8192, list));
+    u3_assert(u3_nul == u3qb_slag(8193, list));
+    for ( c3_w i = 8192; i; --i ) {
+      u3_assert(u3h(u3r_list_tail(i - 1, list)) == run + i);
+    }
+    // Unification can redirect an ancestor's tail while a child borrows it.
+    u3r_list_tail(4096, list);
+    u3_assert(c3y == u3r_sing(list, copy));
+    u3_assert(run + 4098 == u3qb_snag(4097, list));
+    u3m_hate(0);
+    u3_assert(run + 2049 == u3qb_snag(2048, list));
+    u3_noun suffix = u3m_love(u3qb_slag(2048, list));
+    suffix = u3m_love(suffix);
+    u3z(list);
+    u3z(copy);
+    u3_assert(run + 2049 == u3h(suffix));
+    u3z(suffix);
+    u3z(u3m_love(0));
+  }
+}
+
 /* main(): run all test cases.
 */
 int
 main(int argc, char* argv[])
 {
   _setup();
+  _test_list_tail();
 
   if ( !_test_jets() ) {
     fprintf(stderr, "test jets: failed\r\n");
