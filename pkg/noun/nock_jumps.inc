@@ -6,22 +6,20 @@ typedef struct {
   c3_t    live, bridge;
 } _n_edge;
 
-static u3_noun
-_n_thread(u3_noun ops)
+static _n_ops
+_n_thread(_n_ops ops)
 {
-  c3_w len = u3qb_lent(ops);
+  size_t len = ops.len;
   // Limit the compiler's scratch space independently of formula size.
   if ( len < 4 || len > 65535 ) return ops;
   _n_edge* edges = u3a_calloc(len + 1, sizeof(*edges));
-  u3_noun list = ops;
   edges[len].entry = len;
   c3_t folded = 0;
 
-  // The source list is reversed. All branch destinations are already
-  // resolved when we encounter their predecessors.
-  for ( c3_w i = len; i-- > 0; list = u3t(list) ) {
+  // Resolve branch destinations before their predecessors.
+  for ( c3_w i = len; i-- > 0; ) {
     _n_edge* e = &edges[i];
-    u3_noun op = e->op = u3h(list);
+    u3_noun op = e->op = ops.data[i];
     e->cod = c3y == u3du(op) ? u3h(op) : op;
     e->entry = i;
     e->fall = edges[i + 1].entry;
@@ -76,7 +74,7 @@ _n_thread(u3_noun ops)
     if ( edges[i].live ) count += 1 + edges[i].bridge;
   }
 
-  u3_noun out = u3_nul;
+  _n_ops out = {.data = u3a_malloc(count * sizeof(u3_noun)), .capacity = count};
   for ( c3_w i = 0; i < len; i++ ) {
     _n_edge* e = &edges[i];
     if ( !e->live ) continue;
@@ -101,12 +99,12 @@ _n_thread(u3_noun ops)
       }
     }
     else op = u3k(e->op);
-    out = u3nc(op, out);
+    _n_emit(&out, op);
     if ( e->bridge ) {
-      out = u3nc(u3nc(SBIP, edges[e->fall].pos - e->pos - 2), out);
+      _n_emit(&out, u3nc(SBIP, edges[e->fall].pos - e->pos - 2));
     }
   }
   u3a_free(edges);
-  u3z(ops);
+  _n_free_ops(ops);
   return out;
 }

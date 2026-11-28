@@ -586,22 +586,61 @@ _n_arg(c3_y cod_y)
 }
 
 
-/* _n_melt(): measure the reversed instruction list. end_w[i] includes HALT
+// Instructions own their operands until assembly. Positions in this buffer
+// survive growth and name forward jumps until their targets are emitted.
+// Wirth, Compiler Construction, pp. 63–65 (forward branches).
+// https://people.inf.ethz.ch/wirth/CompilerConstruction/CompilerConstruction2.pdf#page=18
+typedef struct {
+  u3_noun* data;
+  size_t   len, capacity;
+} _n_ops;
+
+static inline size_t
+_n_emit(_n_ops* ops, u3_noun op)
+{
+  if ( ops->len == ops->capacity ) {
+    size_t max = c3_min(u3a_direct_max, UINT32_MAX - 1);
+    max = c3_min(max, SIZE_MAX / sizeof(u3_noun) - 1);
+    if ( ops->capacity == max ) u3m_bail(c3__meme);
+    size_t next = ops->capacity ? c3_min(max, 2ULL * ops->capacity) : 16;
+    ops->data = u3a_realloc(ops->data, ops->capacity * sizeof(u3_noun),
+                                      next * sizeof(u3_noun));
+    ops->capacity = next;
+  }
+  ops->data[ops->len] = op;
+  return ops->len++;
+}
+
+static void
+_n_free_ops(_n_ops ops)
+{
+  u3a_lose_many(ops.len, ops.data);
+  u3a_free(ops.data);
+}
+
+// The assembler converts these instruction counts to byte displacements.
+static inline void
+_n_resolve(_n_ops* ops, size_t at)
+{
+  ops->data[at] = u3nc(ops->data[at], ops->len - at - 1);
+}
+
+/* _n_melt(): measure the instructions from the end. end_w[i] includes HALT
  * and the final i instructions. A skip across k instructions immediately
  * after instruction i is end_w[i] - end_w[i-k] in both assembler passes.
  */
 static c3_w*
-_n_melt(u3_noun ops, c3_w* byc_w, c3_w* cal_w,
+_n_melt(_n_ops ops, c3_w* byc_w, c3_w* cal_w,
         c3_w* reg_w, c3_w* lit_w, c3_w* mem_w, c3_w* tab_w)
 {
-  c3_w* end_w = u3a_malloc((1 + (size_t)u3qb_lent(ops)) * sizeof(*end_w));
+  c3_w* end_w = u3a_malloc((1 + ops.len) * sizeof(*end_w));
   c3_w i_w = 0, a_w;
   c3_y cod_y, siz_y;
   u3_noun op;
   end_w[0] = *byc_w;
 
-  while ( u3_nul != ops ) {
-    op  = u3h(ops);
+  while ( i_w < ops.len ) {
+    op = ops.data[ops.len - i_w - 1];
     if ( c3n == u3du(op) ) {
       switch ( op ) {
         default:
@@ -705,7 +744,6 @@ _n_melt(u3_noun ops, c3_w* byc_w, c3_w* cal_w,
 
     *byc_w += siz_y;
     end_w[++i_w] = *byc_w;
-    ops = u3t(ops);
   }
 
   return end_w;
@@ -811,12 +849,11 @@ _n_prog_asm_inx(c3_y* buf_y, c3_w* i_w, c3_s inx_s, c3_y cod)
 
 #include "nock_index.inc"
 
-/* _n_prog_asm(): assemble list of ops (from _n_comp) into u3n_prog
+/* _n_prog_asm(): assemble emitted instructions into u3n_prog
  */
 static void
-_n_prog_asm(u3_noun ops, u3n_prog* pog_u, const c3_w* end_w)
+_n_prog_asm(_n_ops ops, u3n_prog* pog_u, const c3_w* end_w)
 {
-  u3_noun top    = ops;
   c3_y*   buf_y  = pog_u->byc_u.ops_y;
   c3_s    lit_s  = 0,
           cal_s  = 0,
@@ -828,7 +865,7 @@ _n_prog_asm(u3_noun ops, u3n_prog* pog_u, const c3_w* end_w)
   buf_y[i_w] = HALT;
 
   while ( i_w-- > 0 ) {
-    u3_noun op = u3h(ops);
+    u3_noun op = ops.data[ops.len - pos_w - 1];
     if ( c3y == u3ud(op) ) {
       switch ( op ) {
         default:
@@ -980,12 +1017,11 @@ _n_prog_asm(u3_noun ops, u3n_prog* pog_u, const c3_w* end_w)
         }
       }
     }
-    ops = u3t(ops);
     ++pos_w;
   }
-  u3z(top);
+  _n_free_ops(ops);
   // this assert will fail if we overflow a c3_w worth of instructions
-  u3_assert(u3_nul == ops);
+  u3_assert(pos_w == ops.len);
   u3_assert(end_w[pos_w] == pog_u->byc_u.len_w);
 }
 
@@ -1000,7 +1036,7 @@ _n_prog_asm(u3_noun ops, u3n_prog* pog_u, const c3_w* end_w)
 /* _n_prog_from_ops(): new program from _n_comp() product
  */
 static u3n_prog*
-_n_prog_from_ops(u3_noun ops, u3_noun fol)
+_n_prog_from_ops(_n_ops ops, u3_noun fol)
 {
   c3_w* end_w;
   u3n_prog* pog_u;
@@ -1017,7 +1053,9 @@ _n_prog_from_ops(u3_noun ops, u3_noun fol)
   // A jump across zero bytes marks entry while remaining executable by a
   // reader of the ordinary bytecode. All jump offsets are assembled below.
   if ( u3n_is_fold(fol) ) {
-    ops = u3kb_weld(ops, u3nc(u3nc(SBIP, 0), 0));
+    size_t len = _n_emit(&ops, 0);
+    memmove(ops.data + 1, ops.data, len * sizeof(*ops.data));
+    ops.data[0] = u3nc(SBIP, 0);
   }
 #endif
   end_w = _n_melt(ops, &byc_w, &cal_w, &reg_w, &lit_w, &mem_w, &tab_w);
@@ -1060,23 +1098,7 @@ static void _n_print_stack(u3p(u3_noun) empty) {
 static c3_c* opcode_names[] = { OPCODES };
 # undef X
 
-/* _n_apen(): emit the instructions contained in src to dst
- */
-static inline void
-_n_apen(u3_noun* dst, u3_noun src)
-{
-  *dst = u3kb_weld(src, *dst);
-}
-
-/* _n_emit(): emit a single instruction to ops
- */
-static inline void
-_n_emit(u3_noun *ops, u3_noun op)
-{
-  *ops = u3nc(op, *ops);
-}
-
-static c3_w _n_comp(u3_noun*, u3_noun, c3_o, c3_o);
+static void _n_comp(_n_ops*, u3_noun, c3_o, c3_o);
 
 static c3_t _n_formulaic(u3_noun fol);
 
@@ -1115,12 +1137,12 @@ _n_memo_small(u3_noun fol, c3_w* fuel)
 // has already run. Persistent and Ford memos always emit their lookup/save.
 // https://www.cs.cmu.edu/~blelloch/papers/ABH03.pdf
 //
-static c3_w
-_n_comp_memo(u3_noun* ops, u3_noun key, u3z_cid cid, c3_o los_o, c3_o tel_o)
+static void
+_n_comp_memo(_n_ops* ops, u3_noun key, u3z_cid cid, c3_o los_o, c3_o tel_o)
 {
-  struct { u3_noun test, arm; c3_t first; } path[3];
-  u3_noun fol = key, body = u3_nul;
-  c3_w depth = 0, len_w;
+  struct { u3_noun test, arm; c3_t first; size_t miss, done; } path[3];
+  u3_noun fol = key;
+  c3_w depth = 0;
   c3_t direct = 0;
 
   while ( u3z_memo_toss == cid ) {
@@ -1145,53 +1167,49 @@ _n_comp_memo(u3_noun* ops, u3_noun key, u3z_cid cid, c3_o los_o, c3_o tel_o)
     fol = first ? no : yes;
   }
   if ( depth && !_n_formulaic(fol) ) { fol = key; depth = 0; direct = 0; }
-  u3_noun* dst = depth ? &body : ops;
+  for ( c3_w i = 0; i < depth; i++ ) {
+    _n_comp(ops, path[i].test, c3n, c3n);
+    path[i].miss = _n_emit(ops, SBIN);
+    if ( path[i].first ) {
+      _n_comp(ops, path[i].arm, los_o, tel_o);
+      path[i].done = _n_emit(ops, SBIP);
+      _n_resolve(ops, path[i].miss);
+    }
+  }
   if ( direct ) {
-    len_w = _n_comp(dst, fol, los_o, tel_o);
+    _n_comp(ops, fol, los_o, tel_o);
   }
   else {
-    u3_noun mem = u3_nul;
-    len_w = 1 + _n_comp(&mem, fol, c3y, c3n);
-    _n_emit(&mem, SAVE);
-    _n_emit(dst, u3nq((c3y == los_o) ? SLIB : SKIB, cid, len_w, u3k(key)));
-    _n_apen(dst, mem);
-    ++len_w;
+    size_t memo = _n_emit(ops, los_o == c3y ? SLIB : SKIB);
+    _n_comp(ops, fol, c3y, c3n);
+    _n_emit(ops, SAVE);
+    ops->data[memo] = u3nq(ops->data[memo], cid, ops->len - memo - 1, u3k(key));
   }
-  if ( !depth ) return len_w;
-  while ( depth ) {
-    --depth;
-    u3_noun arm = u3_nul, cond = u3_nul;
-    c3_w arm_w = _n_comp(&arm, path[depth].arm, los_o, tel_o);
-    c3_w test_w = _n_comp(&cond, path[depth].test, c3n, c3n);
-    c3_t first = path[depth].first;
-    u3_noun yep = first ? arm : body, nop = first ? body : arm;
-    _n_emit(&yep, u3nc(SBIP, first ? len_w : arm_w));
-    _n_emit(&cond, u3nc(SBIN, 1 + (first ? arm_w : len_w)));
-    _n_apen(&cond, yep);
-    _n_apen(&cond, nop);
-    body = cond;
-    len_w += arm_w + test_w + 2;
+  while ( depth-- ) {
+    if ( !path[depth].first ) {
+      path[depth].done = _n_emit(ops, SBIP);
+      _n_resolve(ops, path[depth].miss);
+      _n_comp(ops, path[depth].arm, los_o, tel_o);
+    }
+    _n_resolve(ops, path[depth].done);
   }
-  _n_apen(ops, body);
-  return len_w;
 }
 
 /* _n_bint(): hint-processing helper for _n_comp.
  *            hif: hint-formula (first part of 11). RETAIN.
  *            nef: next-formula (second part of 11). RETAIN.
  */
-static c3_w
-_n_bint(u3_noun* ops, u3_noun hif, u3_noun nef, c3_o los_o, c3_o tel_o)
+static void
+_n_bint(_n_ops* ops, u3_noun hif, u3_noun nef, c3_o los_o, c3_o tel_o)
 {
-  c3_w tot_w = 0;
-
   if ( c3n == u3du(hif) ) {
     //  compile whitelisted atomic hints to dispatch protocol;
     //  compute and drop all others;
     //
     switch ( hif ) {
       default: {
-        return _n_comp(ops, nef, los_o, tel_o);
+        _n_comp(ops, nef, los_o, tel_o);
+        break;
       }
       case c3__cash:
       case c3__xray:
@@ -1201,21 +1219,13 @@ _n_bint(u3_noun* ops, u3_noun hif, u3_noun nef, c3_o los_o, c3_o tel_o)
       case c3__loop:
       case c3__drop:
       case c3__bout: {
-        u3_noun fen = u3_nul;
-        c3_w  nef_w = _n_comp(&fen, nef, los_o, c3n);
-        // add appropriate hind opcode
-        ++nef_w; _n_emit(&fen, ( c3y == los_o ) ? HILL : HILK);
-        // skip over the cleanup opcode
-        ++nef_w; _n_emit(&fen, u3nc(SBIP, 1));
-
-        //  call hilt_fore
-        //  HILB overflows to HILS
-        ++tot_w; _n_emit(ops, u3nc(HILB, u3nc(u3k(hif), u3k(nef))));
-        // if fore return c3n, skip fen
-        ++tot_w; _n_emit(ops, u3nc(SBIN, nef_w));
-        tot_w += nef_w; _n_apen(ops, fen);
-        // post-skip cleanup opcode
-        ++tot_w; _n_emit(ops, ( c3y == los_o ) ? TOSS : SWAP);
+        _n_emit(ops, u3nc(HILB, u3nc(u3k(hif), u3k(nef))));
+        size_t skip = _n_emit(ops, SBIN);
+        _n_comp(ops, nef, los_o, c3n);
+        _n_emit(ops, los_o == c3y ? HILL : HILK);
+        _n_emit(ops, u3nc(SBIP, 1));
+        _n_resolve(ops, skip);
+        _n_emit(ops, los_o == c3y ? TOSS : SWAP);
       } break;
     }
   }
@@ -1230,9 +1240,9 @@ _n_bint(u3_noun* ops, u3_noun hif, u3_noun nef, c3_o los_o, c3_o tel_o)
         //
         switch ( zep ) {
           default: {
-            tot_w += _n_comp(ops, hod, c3n, c3n);
-            ++tot_w; _n_emit(ops, TOSS);
-            tot_w += _n_comp(ops, nef, los_o, tel_o);
+            _n_comp(ops, hod, c3n, c3n);
+            _n_emit(ops, TOSS);
+            _n_comp(ops, nef, los_o, tel_o);
           } break;
           case c3__xray:
           case c3__meme:
@@ -1242,23 +1252,14 @@ _n_bint(u3_noun* ops, u3_noun hif, u3_noun nef, c3_o los_o, c3_o tel_o)
           case c3__loop:
           case c3__jinx:
           case c3__bout: {
-            u3_noun fen = u3_nul;
-            c3_w  nef_w = _n_comp(&fen, nef, los_o, c3n);
-            // add appropriate hind opcode
-            ++nef_w; _n_emit(&fen, ( c3y == los_o ) ? HINL : HINK);
-            // skip over the cleanup opcode
-            ++nef_w; _n_emit(&fen, u3nc(SBIP, 1));
-
-            // push clue
-            tot_w += _n_comp(ops, hod, c3n, c3n);
-            //  call hint_fore
-            //  HINB overflows to HINS
-            ++tot_w; _n_emit(ops, u3nc(HINB, u3nc(u3k(zep), u3k(nef))));
-            // if fore return c3n, skip fen
-            ++tot_w; _n_emit(ops, u3nc(SBIN, nef_w));
-            tot_w += nef_w; _n_apen(ops, fen);
-            // post-skip cleanup opcode
-            ++tot_w; _n_emit(ops, ( c3y == los_o ) ? TOSS : SWAP);
+            _n_comp(ops, hod, c3n, c3n);
+            _n_emit(ops, u3nc(HINB, u3nc(u3k(zep), u3k(nef))));
+            size_t skip = _n_emit(ops, SBIN);
+            _n_comp(ops, nef, los_o, c3n);
+            _n_emit(ops, los_o == c3y ? HINL : HINK);
+            _n_emit(ops, u3nc(SBIP, 1));
+            _n_resolve(ops, skip);
+            _n_emit(ops, los_o == c3y ? TOSS : SWAP);
           } break;
         }
       } break;
@@ -1267,37 +1268,37 @@ _n_bint(u3_noun* ops, u3_noun hif, u3_noun nef, c3_o los_o, c3_o tel_o)
       case c3__lose:
       case c3__mean:
       case c3__spot:
-        tot_w += _n_comp(ops, hod, c3n, c3n);
-        ++tot_w; _n_emit(ops, u3nc(BUSH, zep)); // overflows to SUSH
-        tot_w += _n_comp(ops, nef, los_o, c3n);
-        ++tot_w; _n_emit(ops, DROP);
+        _n_comp(ops, hod, c3n, c3n);
+        _n_emit(ops, u3nc(BUSH, zep)); // overflows to SUSH
+        _n_comp(ops, nef, los_o, c3n);
+        _n_emit(ops, DROP);
         break;
 
       case c3__live:
-        tot_w += _n_comp(ops, hod, c3n, c3n);
-        ++tot_w; _n_emit(ops, HECK);
-        tot_w += _n_comp(ops, nef, los_o, tel_o);
+        _n_comp(ops, hod, c3n, c3n);
+        _n_emit(ops, HECK);
+        _n_comp(ops, nef, los_o, tel_o);
         break;
 
       case c3__slog:
-        tot_w += _n_comp(ops, hod, c3n, c3n);
-        ++tot_w; _n_emit(ops, SLOG);
-        tot_w += _n_comp(ops, nef, los_o, tel_o);
+        _n_comp(ops, hod, c3n, c3n);
+        _n_emit(ops, SLOG);
+        _n_comp(ops, nef, los_o, tel_o);
         break;
 
       // germ and sole are unused...
 
       case c3__fast:
-        tot_w += _n_comp(ops, hod, c3n, c3n);
-        ++tot_w; _n_emit(ops, SWAP);
-        tot_w += _n_comp(ops, nef, los_o, c3n);
+        _n_comp(ops, hod, c3n, c3n);
+        _n_emit(ops, SWAP);
+        _n_comp(ops, nef, los_o, c3n);
         // overflows to SALT / SAST
-        ++tot_w; _n_emit(ops, (c3y == los_o) ? BALT : BAST);
+        _n_emit(ops, (c3y == los_o) ? BALT : BAST);
         break;
 
       case c3__memo: {
-        tot_w += _n_comp(ops, hod, c3n, c3n);
-        ++tot_w; _n_emit(ops, TOSS);
+        _n_comp(ops, hod, c3n, c3n);
+        _n_emit(ops, TOSS);
 
         u3z_cid cid = u3z_memo_toss;
         {
@@ -1314,13 +1315,11 @@ _n_bint(u3_noun* ops, u3_noun hif, u3_noun nef, c3_o los_o, c3_o tel_o)
             }
           }
         }
-        tot_w += _n_comp_memo(ops, nef, cid, los_o, tel_o);
+        _n_comp_memo(ops, nef, cid, los_o, tel_o);
         break;
       }
     }
   }
-
-  return tot_w;
 }
 
 static c3_t
@@ -1403,32 +1402,35 @@ _n_formulaic(u3_noun fol)
 // Compile the two operands in order. When the enclosing operation consumes
 // its subject, an identity left operand already owns the left stack slot.
 // The right operand leaves that owner below its product, even across calls.
-static c3_w
-_n_comp_operands(u3_noun* ops, u3_noun left, u3_noun right, c3_o lose)
+static void
+_n_comp_operands(_n_ops* ops, u3_noun left, u3_noun right, c3_o lose)
 {
   u3_noun axis;
-  if ( lose == c3y && c3y == u3r_p(left, 0, &axis) && axis == 1 )
-    return _n_comp(ops, right, c3n, c3n);
-  c3_w size = _n_comp(ops, left, c3n, c3n);
-  _n_emit(ops, SWAP);
-  return size + 1 + _n_comp(ops, right, lose, c3n);
+  if ( lose == c3y && c3y == u3r_p(left, 0, &axis) && axis == 1 ) {
+    lose = c3n;
+  }
+  else {
+    _n_comp(ops, left, c3n, c3n);
+    _n_emit(ops, SWAP);
+  }
+  _n_comp(ops, right, lose, c3n);
 }
 
 #include "nock_bind.inc"
 
-static c3_w
-_n_comp_slot(u3_noun* ops, u3_noun arg, c3_o los_o)
+static void
+_n_comp_slot(_n_ops* ops, u3_noun arg, c3_o los_o)
 {
   if ( c3n == u3ud(arg) ) {
     u3m_bail(c3__exit);
-    return 0;
+    return;
   }
   switch ( arg ) {
     case 0:
       _n_emit(ops, BAIL);
       break;
     case 1:
-      if ( c3y == los_o ) return 0;
+      if ( c3y == los_o ) return;
       _n_emit(ops, COPY);
       break;
     case 2:
@@ -1445,7 +1447,6 @@ _n_comp_slot(u3_noun* ops, u3_noun arg, c3_o los_o)
       break;
     }
   }
-  return 1;
 }
 
 enum {
@@ -1489,45 +1490,32 @@ _n_edit_pair(u3_noun inner, u3_noun outer_axis, u3_noun rhs, c3_o lose)
 }
 
 // A split subject enters each arm as two owned stack values, [value bus].
-static c3_w
-_n_comp_arms(u3_noun* ops, u3_noun yes, u3_noun no,
+static void
+_n_comp_arms(_n_ops* ops, u3_noun yes, u3_noun no,
              c3_o los_o, c3_o tel_o, c3_t split)
 {
   c3_t yes_t = _n_formulaic(yes), no_t = _n_formulaic(no);
-  u3_noun yep = u3_nul, nop = u3_nul;
-  if ( !yes_t && !no_t ) return u3m_bail(c3__exit);
+  if ( !yes_t && !no_t ) u3m_bail(c3__exit);
 
-  if ( split ) {
-    _n_emit(&yep, SNOL);
-    _n_emit(&nop, SNOL);
-  }
-  c3_w yes_w = split, no_w = split;
-  if ( yes_t ) yes_w += _n_comp(&yep, yes, los_o, tel_o);
-  else { ++yes_w; _n_emit(&yep, BAIL); }
-  if ( no_t ) no_w += _n_comp(&nop, no, los_o, tel_o);
-  else { ++no_w; _n_emit(&nop, BAIL); }
-
-  // SBIP and SBIN get sized during assembly.
-  _n_emit(&yep, u3nc(SBIP, no_w));
-  _n_emit(ops, u3nc(SBIN, yes_w + 1));
-  _n_apen(ops, yep);
-  _n_apen(ops, nop);
-  return yes_w + no_w + 2;
+  size_t miss = _n_emit(ops, SBIN);
+  if ( split ) _n_emit(ops, SNOL);
+  if ( yes_t ) _n_comp(ops, yes, los_o, tel_o);
+  else _n_emit(ops, BAIL);
+  size_t done = _n_emit(ops, SBIP);
+  _n_resolve(ops, miss);
+  if ( split ) _n_emit(ops, SNOL);
+  if ( no_t ) _n_comp(ops, no, los_o, tel_o);
+  else _n_emit(ops, BAIL);
+  _n_resolve(ops, done);
 }
 
-/* _n_comp(): compile nock formula to reversed opcode list
- *            ops is a pointer to a list (to be emitted to)
- *            fol is the nock formula to compile. RETAIN.
- *            los_o indicates whether we should remove our
- *                  subject from the stack
- *            tel_o is yes if this formula is in tail position
- *            return: number of instructions added to the opcode list
+/* _n_comp(): emit instructions in execution order. RETAIN fol.
+ *            los_o consumes the subject. tel_o marks tail position.
  */
-static c3_w
-_n_comp(u3_noun* ops, u3_noun fol, c3_o los_o, c3_o tel_o)
+static void
+_n_comp(_n_ops* ops, u3_noun fol, c3_o los_o, c3_o tel_o)
 {
   c3_y op_y;
-  c3_w tot_w = 0;
   u3_noun cod, arg, hed, tel;
   u3x_cell(fol, &cod, &arg);
   if ( c3y == u3du(cod) ) {
@@ -1536,51 +1524,53 @@ _n_comp(u3_noun* ops, u3_noun fol, c3_o los_o, c3_o tel_o)
          left >= 2 && !(left & 1) && c3y == u3r_p(arg, 0, &right) &&
          right == left + 1 ) {
       // Both slots descend from the same cell. An atom at their parent bails.
-      c3_w count = _n_comp_slot(ops, left >> 1, los_o);
+      _n_comp_slot(ops, left >> 1, los_o);
       _n_emit(ops, CELL);
-      return count + 1;
+      return;
     }
-    tot_w += _n_comp_operands(ops, cod, arg, los_o);
-    ++tot_w; _n_emit(ops, (c3y == los_o ) ? AULT : AUTO);
+    _n_comp_operands(ops, cod, arg, los_o);
+    _n_emit(ops, (c3y == los_o ) ? AULT : AUTO);
   }
   else switch ( cod ) {
-    case 0: return _n_comp_slot(ops, arg, los_o);
+    case 0:
+      _n_comp_slot(ops, arg, los_o);
+      break;
 
     case 1:
       switch ( arg ) {
         case 0:
-          ++tot_w; _n_emit(ops, (c3y == los_o) ? LIL0 : LIT0);
+          _n_emit(ops, (c3y == los_o) ? LIL0 : LIT0);
           break;
         case 1:
-          ++tot_w; _n_emit(ops, (c3y == los_o) ? LIL1 : LIT1);
+          _n_emit(ops, (c3y == los_o) ? LIL1 : LIT1);
           break;
         default:
           op_y = (c3y == los_o)
                ? (arg <= 0xFF ? LILB : arg <= 0xFFFF ? LILS : LIBL)  // overflows to LISL
                : (arg <= 0xFF ? LITB : arg <= 0xFFFF ? LITS : LIBK); // overflows to LISK
-          ++tot_w; _n_emit(ops, u3nc(op_y, u3k(arg)));
+          _n_emit(ops, u3nc(op_y, u3k(arg)));
           break;
       }
       break;
 
     case 2:
       u3x_cell(arg, &hed, &tel);
-      tot_w += _n_comp_operands(ops, hed, tel, los_o);
+      _n_comp_operands(ops, hed, tel, los_o);
       /* things in tail position replace (so, lose) top of stack,
        * so NOCT "loses" and there is no non-losing version */
       op_y   = (c3y == tel_o)  ? NOCT
              : ((c3y == los_o) ? NOLK : NOCK);
-      ++tot_w; _n_emit(ops, op_y);
+      _n_emit(ops, op_y);
       break;
 
     case 3:
-      tot_w += _n_comp(ops, arg, los_o, c3n);
-      ++tot_w; _n_emit(ops, DEEP);
+      _n_comp(ops, arg, los_o, c3n);
+      _n_emit(ops, DEEP);
       break;
 
     case 4:
-      tot_w += _n_comp(ops, arg, los_o, c3n);
-      ++tot_w; _n_emit(ops, BUMP);
+      _n_comp(ops, arg, los_o, c3n);
+      _n_emit(ops, BUMP);
       break;
 
     case 5: {
@@ -1588,7 +1578,7 @@ _n_comp(u3_noun* ops, u3_noun fol, c3_o los_o, c3_o tel_o)
 
       if ( c3n == u3du(hed) ) {
         u3m_bail(c3__exit);
-        return 0;
+        return;
       }
       else {
         c3_t hec_t, tec_t;
@@ -1602,30 +1592,30 @@ _n_comp(u3_noun* ops, u3_noun fol, c3_o los_o, c3_o tel_o)
         }
         if ( hec_t && tec_t ) {
           if ( c3y == u3r_sing(u3t(hed), u3t(tel)) ) {
-            ++tot_w; _n_emit(ops, (c3y == los_o) ? LIL0 : LIT0);
+            _n_emit(ops, (c3y == los_o) ? LIL0 : LIT0);
           }
           else {
-            ++tot_w; _n_emit(ops, (c3y == los_o) ? LIL1 : LIT1);
+            _n_emit(ops, (c3y == los_o) ? LIL1 : LIT1);
           }
         }
         else if ( !hec_t && !tec_t ) {
-          tot_w += _n_comp_operands(ops, hed, tel, los_o);
-          ++tot_w; _n_emit(ops, (c3y == los_o) ? SALM : SAME);
+          _n_comp_operands(ops, hed, tel, los_o);
+          _n_emit(ops, (c3y == los_o) ? SALM : SAME);
         }
         else {
-          tot_w += _n_comp(ops, (hec_t ? tel : hed), los_o, c3n);
+          _n_comp(ops, (hec_t ? tel : hed), los_o, c3n);
           u3_noun lit = u3t(hec_t ? hed : tel);
           switch ( lit ) {
             case 0:
-              ++tot_w; _n_emit(ops, SAM0);
+              _n_emit(ops, SAM0);
               break;
             case 1:
-              ++tot_w; _n_emit(ops, SAM1);
+              _n_emit(ops, SAM1);
               break;
             default:
               // overflows to SANS
               op_y = lit <= 0xFF ? SAMB : lit <= 0xFFFF ? SAMS : SANB;
-              ++tot_w; _n_emit(ops, u3nc(op_y, u3k(lit)));
+              _n_emit(ops, u3nc(op_y, u3k(lit)));
           }
         }
       }
@@ -1633,36 +1623,35 @@ _n_comp(u3_noun* ops, u3_noun fol, c3_o los_o, c3_o tel_o)
     }
 
     case 6: {
-      c3_w cases = _n_comp_cases(ops, fol, los_o, tel_o);
-      if ( cases ) return cases;
+      if ( _n_comp_cases(ops, fol, los_o, tel_o) ) break;
       u3_noun mid, lit;
       u3x_trel(arg, &hed, &mid, &tel);
       if ( c3y == u3r_safe(hed, &lit) && u3_none != lit ) {
         switch ( lit ) {
           case 0:
-            tot_w += _n_comp(ops, mid, los_o, tel_o);
+            _n_comp(ops, mid, los_o, tel_o);
             break;
 
           case 1:
-            tot_w += _n_comp(ops, tel, los_o, tel_o);
+            _n_comp(ops, tel, los_o, tel_o);
             break;
 
           default:
-            ++tot_w; _n_emit(ops, BAIL);
+            _n_emit(ops, BAIL);
             break;
         }
       }
       else {
-        tot_w += _n_comp(ops, hed, c3n, c3n);
-        tot_w += _n_comp_arms(ops, mid, tel, los_o, tel_o, 0);
+        _n_comp(ops, hed, c3n, c3n);
+        _n_comp_arms(ops, mid, tel, los_o, tel_o, 0);
       }
       break;
     }
 
     case 7:
       u3x_cell(arg, &hed, &tel);
-      tot_w += _n_comp(ops, hed, los_o, c3n);
-      tot_w += _n_comp(ops, tel, c3y, tel_o);
+      _n_comp(ops, hed, los_o, c3n);
+      _n_comp(ops, tel, c3y, tel_o);
       break;
 
     case 8:
@@ -1675,9 +1664,10 @@ _n_comp(u3_noun* ops, u3_noun fol, c3_o los_o, c3_o tel_o)
              c3y == u3r_p(right, 0, &axis) && axis >= 2 && axis <= 65535 ) {
           // Delay making [value bus] until the selected arm needs the cell.
           // Partial escape analysis: https://doi.org/10.1145/2544137.2544157
-          tot_w += _n_comp(ops, hed, c3n, c3n);
+          _n_comp(ops, hed, c3n, c3n);
           _n_emit(ops, u3nc(BNDE, axis));
-          return tot_w + 1 + _n_comp_arms(ops, yes, no, c3y, tel_o, 1);
+          _n_comp_arms(ops, yes, no, c3y, tel_o, 1);
+          break;
         }
       }
       {
@@ -1685,27 +1675,27 @@ _n_comp(u3_noun* ops, u3_noun fol, c3_o los_o, c3_o tel_o)
         c3_w budget = 32;
         u3_weak body = _n_bind_body(tel, hed, &first, &budget);
         if ( body != u3_none ) {
-          tot_w += _n_comp(ops, body, los_o, tel_o);
+          _n_comp(ops, body, los_o, tel_o);
           u3z(body);
           break;
         }
       }
-      tot_w += _n_comp(ops, hed, c3n, c3n);
-      ++tot_w; _n_emit(ops, (c3y == los_o) ? SNOL : SNOC);
-      tot_w += _n_comp(ops, tel, c3y, tel_o);
+      _n_comp(ops, hed, c3n, c3n);
+      _n_emit(ops, (c3y == los_o) ? SNOL : SNOC);
+      _n_comp(ops, tel, c3y, tel_o);
       break;
 
     case 9:
       u3x_cell(arg, &hed, &tel);
       if ( (1 == hed) || (3 == u3qc_cap(u3x_atom(hed))) ) {
         u3_noun mac = u3nq(7, u3k(tel), 2, u3nt(u3nc(0, 1), 0, u3k(hed)));
-        tot_w += _n_comp(ops, mac, los_o, tel_o);
+        _n_comp(ops, mac, los_o, tel_o);
         u3z(mac);
       }
       else {
-        tot_w += _n_comp(ops, tel, (c3y == tel_o ? c3y : los_o), c3n);
+        _n_comp(ops, tel, (c3y == tel_o ? c3y : los_o), c3n);
         op_y = (c3y == tel_o) ? TICB : KICB; // overflows to TICS/KICS
-        ++tot_w; _n_emit(ops, u3nc(op_y, u3k(hed)));
+        _n_emit(ops, u3nc(op_y, u3k(hed)));
       }
       break;
 
@@ -1716,11 +1706,10 @@ _n_comp(u3_noun* ops, u3_noun fol, c3_o los_o, c3_o tel_o)
       u3_weak plan = _n_edit_pair(tel, axe, nef, los_o);
       if ( u3_none != plan ) {
         _n_emit(ops, u3nc(EDPB, plan));
-        return 1;
+        return;
       }
-      tot_w += _n_comp_operands(ops, tel, nef, los_o);
+      _n_comp_operands(ops, tel, nef, los_o);
 
-      ++tot_w;
       switch ( axe ) {
         case 2:
           _n_emit(ops, (c3y == los_o) ? MUTH : KUTH);
@@ -1746,20 +1735,19 @@ _n_comp(u3_noun* ops, u3_noun fol, c3_o los_o, c3_o tel_o)
 
     case 11:
       u3x_cell(arg, &hed, &tel);
-      tot_w += _n_bint(ops, hed, tel, los_o, tel_o);
+      _n_bint(ops, hed, tel, los_o, tel_o);
       break;
 
     case 12:
       u3x_cell(arg, &hed, &tel);
-      tot_w += _n_comp_operands(ops, hed, tel, los_o);
-      ++tot_w; _n_emit(ops, (c3y == los_o) ? WILS : WISH);
+      _n_comp_operands(ops, hed, tel, los_o);
+      _n_emit(ops, (c3y == los_o) ? WILS : WISH);
       break;
 
     default:
       u3m_bail(c3__exit);
-      return 0;
+      return;
   }
-  return tot_w;
 }
 
 /* _n_push(): push a noun onto the stack. RETAIN
@@ -1986,16 +1974,15 @@ _n_bite(u3_noun fol) {
   u3n_prog* prefix = _n_prefix_prog(fol);
   if ( prefix ) return prefix;
 
-  u3_noun ops  = u3_nul;
+  _n_ops ops = {0};
   _n_comp(&ops, fol, c3y, c3y);
   // The wide encoding of site zero is an ordinary tail kick in saved
   // programs. All other sites retain their normal dispatch instruction.
-  u3_noun last = ops == u3_nul ? 0 : u3h(ops), axis;
+  u3_noun last = ops.len ? ops.data[ops.len - 1] : 0, axis;
   _n_tail_plan plan;
   if ( c3y == u3r_p(last, TICB, &axis) && axis == 2 && _n_tail_read(fol, &plan) ) {
-    u3_noun marked = u3nc(u3nc(TICS, 2), u3k(u3t(ops)));
-    u3z(ops);
-    ops = marked;
+    ops.data[ops.len - 1] = u3nc(TICS, 2);
+    u3z(last);
   }
   return _n_prog_from_ops(ops, fol);
 }

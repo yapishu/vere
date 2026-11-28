@@ -417,6 +417,23 @@ _memo_decision(void)
   u3C.slog_f = 0;
   logs = 0;
   u3z(u3m_love(0));
+
+  // Reach each arm of three nested memo decisions with the cheap branch
+  // on either side. The innermost increment goes through the memo site.
+  for ( c3_h sides = 0; sides < 8; sides++ ) {
+    u3_noun tree = u3nc(4, _slot(15));
+    for ( c3_h i = 3; i-- > 0; ) {
+      u3_noun test = _slot((4U << i) - 2);
+      u3_noun leaf = _lit(10 + i);
+      tree = (sides & (1U << i)) ? u3nq(6, test, leaf, tree)
+                                 : u3nq(6, test, tree, leaf);
+    }
+    fol = _memo(tree);
+    for ( c3_h bits = 0; bits < 8; bits++ ) {
+      _check(u3nq(bits & 1, (bits >> 1) & 1, bits >> 2, 41), u3k(fol));
+    }
+    u3z(fol);
+  }
 }
 
 static void

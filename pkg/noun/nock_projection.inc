@@ -79,31 +79,23 @@ _n_proj_plan(const _n_projection* at)
   return base | (first << 16) | (on_yes << 19) | (on_no << 25);
 }
 
-static u3_noun
-_n_proj_compile(u3_noun ops)
+static _n_ops
+_n_proj_compile(_n_ops ops)
 {
-  c3_w len = u3qb_lent(ops);
+  size_t len = ops.len;
   if ( len < 3 || len > 65535 ) return ops;
   _n_projection* slots = u3a_calloc(len + 1, sizeof(*slots));
-  u3_noun list = ops;
-  c3_t changed = 0;
-  for ( c3_w i = len; i-- > 0; list = u3t(list) ) {
+  for ( c3_w i = len; i-- > 0; ) {
     _n_projection* at = &slots[i];
-    at->op = u3h(list);
+    at->op = ops.data[i];
     at->code = c3y == u3du(at->op) ? u3h(at->op) : at->op;
-    if ( (at->code == FABK || at->code == FASK) &&
-         (at->plan = _n_proj_plan(at)) ) {
-      changed = 1;
-    }
+    if ( at->code == FABK || at->code == FASK ) at->plan = _n_proj_plan(at);
   }
-  if ( changed ) {
-    u3_noun out = u3_nul;
-    for ( c3_w i = 0; i < len; ++i ) {
-      _n_projection* at = &slots[i];
-      out = u3nc(at->plan ? u3nc(PFRD, at->plan) : u3k(at->op), out);
+  for ( c3_w i = 0; i < len; i++ ) {
+    if ( slots[i].plan ) {
+      u3z(ops.data[i]);
+      ops.data[i] = u3nc(PFRD, slots[i].plan);
     }
-    u3z(ops);
-    ops = out;
   }
   u3a_free(slots);
   return ops;
