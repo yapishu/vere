@@ -3004,6 +3004,12 @@ u3a_mark_road()
   qua_u[6] = c3_calloc(sizeof(*qua_u[6]));
   qua_u[6]->nam_c = strdup("transient memoization cache");
   qua_u[6]->siz_w = u3h_mark_tot(u3R->cax.har_p) * sizeof(c3_w);
+  if ( u3R->par_p ) {
+    u3_post work_p = ((u3a_child_road*)u3R)->memo.work_p;
+    if ( work_p ) {
+      qua_u[6]->siz_w += u3a_mark_ptr(u3a_into(work_p)) * sizeof(c3_w);
+    }
+  }
 
   qua_u[7] = c3_calloc(sizeof(*qua_u[7]));
   qua_u[7]->nam_c = strdup("persistent memoization cache");
@@ -3215,6 +3221,13 @@ u3a_reclaim(void)
   //  clear the memoization cache
   //
   u3e_Phase = u3e_pha_rec_memo;
+  if ( u3R->par_p ) {
+    u3a_child_road* kid_u = (u3a_child_road*)u3R;
+    if ( kid_u->memo.work_p ) {
+      u3a_wfree(u3a_into(kid_u->memo.work_p));
+    }
+    memset(&kid_u->memo, 0, sizeof(kid_u->memo));
+  }
   u3h_free(u3R->cax.har_p);
   u3R->cax.har_p = u3h_new();
 }

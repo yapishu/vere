@@ -172,6 +172,11 @@
         void
         u3h_put(u3p(u3h_root) har_p, u3_noun key, u3_noun val);
 
+      /* u3h_get_memo(): read the current child road's transient cache.
+      */
+        u3_weak
+        u3h_get_memo(u3_noun key);
+
       /* u3h_put_batched(): insert, trimming large bounded caches in groups.
       ** RETAIN key, TRANSFER val.
       */

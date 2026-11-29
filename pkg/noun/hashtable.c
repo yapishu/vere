@@ -14,11 +14,26 @@
 */
 #define BIT_SET(a_w, b_w) ((a_w) & ((c3_h)1 << (b_w)))
 
-static u3_weak
-_ch_trim_slot(u3h_root* har_u, u3h_slot *sot_w, c3_h lef_h, c3_h rem_h);
+// The probes between a miss and its save estimate recomputation cost.
+// A matching mug only grants extra CLOCK passes. Lookup still compares keys.
+// https://www.usenix.org/legacy/publications/library/proceedings/usits97/full_papers/cao/cao.pdf
+typedef struct {
+  c3_h tick_h;
+  struct { c3_h mug_h, tick_h; } miss[1 << 13];
+  struct { c3_h mug_h, passes_h; } keep[1 << 12];
+} _ch_work;
+
+static inline c3_h
+_ch_keep_index(c3_h mug_h)
+{
+  return (mug_h ^ (mug_h >> 12)) & 0xfff;
+}
 
 static u3_weak
-_ch_trim_root(u3h_root* har_u);
+_ch_trim_slot(_ch_work* work, u3h_root* har_u, u3h_slot *sot_w, c3_h lef_h, c3_h rem_h);
+
+static u3_weak
+_ch_trim_root(_ch_work* work, u3h_root* har_u);
 
 c3_h
 _ch_skip_slot(c3_h mug_h, c3_h lef_h);
@@ -243,13 +258,27 @@ _ch_slot_put(u3h_slot* sot_w, u3h_slot add_w, c3_h lef_h, c3_h rem_h, c3_w* use_
 }
 
 static u3_weak
-_ch_put(u3h_root* har_u, u3_noun key, u3_noun val, c3_t cold_t)
+_ch_put(_ch_work* work, u3h_root* har_u, u3_noun key, u3_noun val, c3_t cold_t)
 {
   u3h_slot  add_w = u3h_noun_to_slot(u3nc(u3k(key), val));
   c3_h      mug_h = u3r_mug(key);
   c3_h      inx_h = (mug_h >> 25);  //  6 bits
   c3_h      rem_h = CUT_END(mug_h, 25);
   u3h_slot* sot_w = &(har_u->sot_w[inx_h]);
+
+  if ( work ) {
+    c3_h i_h = mug_h & (c3_array_len(work->miss) - 1);
+    if ( mug_h == work->miss[i_h].mug_h ) {
+      // Each doubling above 256 probes earns another pass, up to four.
+      c3_h cost_h = (work->tick_h - work->miss[i_h].tick_h) >> 8;
+      work->miss[i_h].mug_h = 0;
+      if ( cost_h ) {
+        i_h = _ch_keep_index(mug_h);
+        work->keep[i_h].mug_h = mug_h;
+        work->keep[i_h].passes_h = c3_min(4u, c3_bits_half(cost_h));
+      }
+    }
+  }
 
   if ( cold_t ) {
     add_w = u3h_noun_be_cold(add_w);
@@ -268,7 +297,7 @@ _ch_put(u3h_root* har_u, u3_noun key, u3_noun val, c3_t cold_t)
 
     if ( har_u->max_w && (har_u->use_w > har_u->max_w) ) {
       do {
-        ret = _ch_trim_root(har_u);
+        ret = _ch_trim_root(work, har_u);
       }
       while ( u3_none == ret );
       har_u->use_w -= 1;
@@ -285,7 +314,7 @@ _ch_put(u3h_root* har_u, u3_noun key, u3_noun val, c3_t cold_t)
 u3_weak
 u3h_put_get(u3p(u3h_root) har_p, u3_noun key, u3_noun val)
 {
-  return _ch_put(u3to(u3h_root, har_p), key, val, 0);
+  return _ch_put(NULL, u3to(u3h_root, har_p), key, val, 0);
 }
 
 /* u3h_put(): insert in hashtable.
@@ -299,6 +328,29 @@ u3h_put(u3p(u3h_root) har_p, u3_noun key, u3_noun val)
   if ( u3_none != del ) {
     u3z(del);
   }
+}
+
+// Start the directory only after observing one expensive completed miss.
+static _ch_work*
+_ch_memo_work(u3p(u3h_root) har_p, u3_noun key)
+{
+  if ( !u3R->par_p || har_p != u3R->cax.har_p ) return NULL;
+
+  u3a_child_road* kid_u = (u3a_child_road*)u3R;
+  if ( kid_u->memo.work_p ) return u3to(_ch_work, kid_u->memo.work_p);
+  c3_h mug_h = kid_u->memo.mug_h;
+  if ( !mug_h || mug_h != u3r_mug(key) ) return NULL;
+  kid_u->memo.mug_h = 0;
+  if ( kid_u->memo.probes_h < 256 || u3a_open(u3R) < 2 * c3_wiseof(_ch_work) ) {
+    return NULL;
+  }
+
+  _ch_work* work = u3a_walloc(c3_wiseof(_ch_work));
+  memset(work, 0, sizeof(*work));
+  work->tick_h = kid_u->memo.probes_h;
+  work->miss[mug_h & (c3_array_len(work->miss) - 1)].mug_h = mug_h;
+  kid_u->memo.work_p = u3of(_ch_work, work);
+  return work;
 }
 
 /* Leave room for the next 15 inserts in a full cache of at least 4,096.
@@ -321,7 +373,8 @@ u3h_put_batched(u3p(u3h_root) har_p, u3_noun key, u3_noun val)
     har_u->arm_u.ret_t = 1;
     cold_t = har_u->arm_u.dep_t && har_u->arm_u.hit_t;
   }
-  u3_weak del = _ch_put(har_u, key, val, cold_t);
+  _ch_work* work = _ch_memo_work(har_p, key);
+  u3_weak del = _ch_put(work, har_u, key, val, cold_t);
   if ( u3_none != del ) {
     har_u->arm_u.hit_t = har_u->arm_u.ret_t = har_u->arm_u.dep_t = 0;
     if ( !bat_t ) {
@@ -331,7 +384,7 @@ u3h_put_batched(u3p(u3h_root) har_p, u3_noun key, u3_noun val)
     kev[0] = del;
     for ( c3_w i_w = 1; i_w < c3_array_len(kev); i_w++ ) {
       do {
-        kev[i_w] = _ch_trim_root(har_u);
+        kev[i_w] = _ch_trim_root(work, har_u);
       } while ( u3_none == kev[i_w] );
       har_u->use_w--;
     }
@@ -650,7 +703,7 @@ u3h_uni(u3p(u3h_root) har_p, u3p(u3h_root) rah_p)
 /* _ch_trim_node(): trim one entry from a node slot or its children
 */
 static u3_weak
-_ch_trim_node(u3h_root* har_u, u3h_slot* sot_w, c3_h lef_h, c3_h rem_h)
+_ch_trim_node(_ch_work* work, u3h_root* har_u, u3h_slot* sot_w, c3_h lef_h, c3_h rem_h)
 {
   c3_h bit_h, map_h, inx_h;
   u3h_slot* tos_w;
@@ -691,7 +744,7 @@ _ch_trim_node(u3h_root* har_u, u3h_slot* sot_w, c3_h lef_h, c3_h rem_h)
     inx_h++;
   }
 
-  u3_weak ret = _ch_trim_slot(har_u, tos_w, lef_h, rem_h);
+  u3_weak ret = _ch_trim_slot(work, har_u, tos_w, lef_h, rem_h);
   if ( (u3_none != ret) && (0 == *tos_w) ) {
     // shrink!
     c3_h i_h, ken_h, len_h = _ch_popcount(map_h);
@@ -721,7 +774,7 @@ _ch_trim_node(u3h_root* har_u, u3h_slot* sot_w, c3_h lef_h, c3_h rem_h)
 /* _ch_trim_kev(): trim a single entry slot
 */
 static u3_weak
-_ch_trim_kev(u3h_slot *sot_w)
+_ch_trim_kev(_ch_work* work, u3h_slot *sot_w)
 {
   if ( _(u3h_slot_is_warm(*sot_w)) ) {
     *sot_w = u3h_noun_be_cold(*sot_w);
@@ -729,6 +782,14 @@ _ch_trim_kev(u3h_slot *sot_w)
   }
   else {
     u3_noun kev = u3h_slot_to_noun(*sot_w);
+    if ( work ) {
+      c3_h mug_h = u3r_mug(u3h(kev));
+      c3_h i_h = _ch_keep_index(mug_h);
+      if ( work->keep[i_h].mug_h == mug_h && work->keep[i_h].passes_h ) {
+        work->keep[i_h].passes_h--;
+        return u3_none;
+      }
+    }
     *sot_w = 0;
     return kev;
   }
@@ -737,7 +798,7 @@ _ch_trim_kev(u3h_slot *sot_w)
 /* _ch_trim_node(): trim one entry from a bucket slot
 */
 static u3_weak
-_ch_trim_buck(u3h_root* har_u, u3h_slot* sot_w)
+_ch_trim_buck(_ch_work* work, u3h_root* har_u, u3h_slot* sot_w)
 {
   c3_h i_h, len_h;
   u3h_buck* hab_u = u3h_slot_to_node(*sot_w);
@@ -746,7 +807,7 @@ _ch_trim_buck(u3h_root* har_u, u3h_slot* sot_w)
         har_u->arm_u.inx_h < len_h;
         har_u->arm_u.inx_h += 1 )
   {
-    u3_weak ret = _ch_trim_kev(&(hab_u->sot_w[har_u->arm_u.inx_h]));
+    u3_weak ret = _ch_trim_kev(work, &(hab_u->sot_w[har_u->arm_u.inx_h]));
     if ( u3_none != ret ) {
       if ( 2 == len_h ) {
         // 2 things in bucket: debucketize to key-value pair, the next
@@ -777,13 +838,13 @@ _ch_trim_buck(u3h_root* har_u, u3h_slot* sot_w)
 /* _ch_trim_some(): trim one entry from a bucket or node slot
 */
 static u3_weak
-_ch_trim_some(u3h_root* har_u, u3h_slot* sot_w, c3_h lef_h, c3_h rem_h)
+_ch_trim_some(_ch_work* work, u3h_root* har_u, u3h_slot* sot_w, c3_h lef_h, c3_h rem_h)
 {
   if ( 0 == lef_h ) {
-    return _ch_trim_buck(har_u, sot_w);
+    return _ch_trim_buck(work, har_u, sot_w);
   }
   else {
-    return _ch_trim_node(har_u, sot_w, lef_h, rem_h);
+    return _ch_trim_node(work, har_u, sot_w, lef_h, rem_h);
   }
 }
 
@@ -800,21 +861,21 @@ _ch_skip_slot(c3_h mug_h, c3_h lef_h)
 /* _ch_trim_slot(): trim one entry from a non-bucket slot
 */
 static u3_weak
-_ch_trim_slot(u3h_root* har_u, u3h_slot *sot_w, c3_h lef_h, c3_h rem_h)
+_ch_trim_slot(_ch_work* work, u3h_root* har_u, u3h_slot *sot_w, c3_h lef_h, c3_h rem_h)
 {
   if ( c3y == u3h_slot_is_noun(*sot_w) ) {
     har_u->arm_u.mug_h = _ch_skip_slot(har_u->arm_u.mug_h, lef_h);
-    return _ch_trim_kev(sot_w);
+    return _ch_trim_kev(work, sot_w);
   }
   else {
-    return _ch_trim_some(har_u, sot_w, lef_h, rem_h);
+    return _ch_trim_some(work, har_u, sot_w, lef_h, rem_h);
   }
 }
 
 /* _ch_trim_root(): trim one entry from a hashtable
 */
 static u3_weak
-_ch_trim_root(u3h_root* har_u)
+_ch_trim_root(_ch_work* work, u3h_root* har_u)
 {
   c3_h      mug_h = har_u->arm_u.mug_h;
   c3_h      inx_h = mug_h >> 25; // 6 bits
@@ -825,7 +886,7 @@ _ch_trim_root(u3h_root* har_u)
     return u3_none;
   }
 
-  return _ch_trim_slot(har_u, sot_w, 25, CUT_END(mug_h, 25));
+  return _ch_trim_slot(work, har_u, sot_w, 25, CUT_END(mug_h, 25));
 }
 
 /* u3h_trim_to(): trim to n key-value pairs
@@ -844,7 +905,7 @@ u3h_trim_with(u3p(u3h_root) har_p, c3_h n_h, void (*del_cb)(u3_noun))
   u3h_root* har_u = u3to(u3h_root, har_p);
 
   while ( har_u->use_w > n_h ) {
-    u3_weak del = _ch_trim_root(har_u);
+    u3_weak del = _ch_trim_root(NULL, har_u);
     if ( u3_none != del ) {
       har_u->use_w -= 1;
       del_cb(del);
@@ -1009,6 +1070,43 @@ u3h_get(u3p(u3h_root) har_p, u3_noun key)
 
   if ( u3_none != pro ) {
     u3k(pro);
+  }
+  return pro;
+}
+
+u3_weak
+u3h_get_memo(u3_noun key)
+{
+  u3a_child_road* kid_u = (u3a_child_road*)u3R;
+  u3p(u3h_root) har_p = u3R->cax.har_p;
+  u3h_root* har_u = u3to(u3h_root, har_p);
+  c3_h      mug_h = u3r_mug(key);
+  u3_weak     pro = _ch_git(har_p, mug_h, _ch_git_match, &key);
+
+  har_u->arm_u.ret_t = u3_none != pro;
+  har_u->arm_u.hit_t |= har_u->arm_u.ret_t;
+  if ( u3_none != pro ) u3k(pro);
+
+  if ( !kid_u->memo.work_p ) {
+    if ( har_u->max_w >= 4096 && har_u->use_w >= har_u->max_w / 2 ) {
+      // A miss need not be saved. Periodically sample a new one.
+      if ( kid_u->memo.mug_h && ++kid_u->memo.probes_h == 32768 ) {
+        kid_u->memo.mug_h = 0;
+      }
+      if ( !kid_u->memo.mug_h && u3_none == pro ) {
+        kid_u->memo.mug_h = mug_h;
+        kid_u->memo.probes_h = 0;
+      }
+    }
+    return pro;
+  }
+
+  _ch_work* work = u3to(_ch_work, kid_u->memo.work_p);
+  work->tick_h++;
+  if ( u3_none == pro ) {
+    c3_h i_h = mug_h & (c3_array_len(work->miss) - 1);
+    work->miss[i_h].mug_h = mug_h;
+    work->miss[i_h].tick_h = work->tick_h;
   }
   return pro;
 }

@@ -296,7 +296,7 @@ _test_batched_put(void)
 ** insertion gets a second chance when no lookup hits after the trim.
 */
 static void
-_test_memo_clock(void)
+_test_memo_clock(c3_w probes_w)
 {
   u3m_hate(0);
   u3h_free(u3R->cax.har_p);
@@ -315,15 +315,30 @@ _test_memo_clock(void)
     ++key;
   }
   u3_assert(63 == (u3r_mug(fresh) >> 25));
-  u3_assert(hit == u3z_find(u3z_memo_toss, hit));
-  u3z_save(u3z_memo_toss, fresh, fresh);
   u3_assert(u3_none == u3z_find(u3z_memo_toss, fresh));
+  for ( c3_w i_w = 0; i_w < probes_w; i_w++ ) {
+    u3_assert(hit == u3z_find(u3z_memo_toss, hit));
+  }
+  u3_assert(0 == ((u3a_child_road*)u3R)->memo.work_p);
   u3z_save(u3z_memo_toss, fresh, fresh);
-  u3_assert(c3y == u3h_slot_is_warm(har_u->sot_w[63]));
-  u3_assert(fresh == u3z_find(u3z_memo_toss, fresh));
-  u3_assert(u3_none == u3z_find(u3z_memo_toss, key));
-  u3z_save(u3z_memo_toss, fresh, fresh);
-  u3_assert(c3y == u3h_slot_is_warm(har_u->sot_w[63]));
+  u3_assert((probes_w >= 256) == (0 != ((u3a_child_road*)u3R)->memo.work_p));
+  // At 256 nested probes the expensive miss survives the cold sweep.
+  if ( probes_w >= 256 ) {
+    u3_assert(fresh == u3z_find(u3z_memo_toss, fresh));
+    u3m_grab();
+    u3h_trim_to(har_p, 0);
+    u3_assert(0 == u3h_wyt(har_p));
+    u3_assert(u3_none == u3z_find(u3z_memo_toss, fresh));
+  }
+  else {
+    u3_assert(u3_none == u3z_find(u3z_memo_toss, fresh));
+    u3z_save(u3z_memo_toss, fresh, fresh);
+    u3_assert(c3y == u3h_slot_is_warm(har_u->sot_w[63]));
+    u3_assert(fresh == u3z_find(u3z_memo_toss, fresh));
+    u3_assert(u3_none == u3z_find(u3z_memo_toss, key));
+    u3z_save(u3z_memo_toss, fresh, fresh);
+    u3_assert(c3y == u3h_slot_is_warm(har_u->sot_w[63]));
+  }
   u3z(u3m_love(0));
 }
 
@@ -390,7 +405,8 @@ _test_hashtable(void)
   ret_i &= _test_skip_slot();
   ret_i &= _test_cache_trimming();
   _test_clock_order();
-  _test_memo_clock();
+  _test_memo_clock(255);
+  _test_memo_clock(256);
   u3m_hate(0);
   _test_batched_put();
   _test_release_spill();
