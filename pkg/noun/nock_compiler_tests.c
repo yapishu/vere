@@ -1204,6 +1204,53 @@ _native_dispatch(u3_noun parent)
   u3z(saved); u3z(gate); u3z(empty); u3z(bat);
 }
 
+// Give a prepared comparison gate a real jet registration on the test road.
+static u3_noun
+_sort_sample(u3_noun arg)
+{
+  u3_noun name = u3h(arg);
+  u3_noun root = u3nc(_lit(83011), 0);
+  u3_noun one = u3nc(_lit(83012), u3k(root));
+  u3_noun gate = u3nt(_lit(u3k(name)), 0, u3k(one));
+  u3j_mine(u3nt(u3i_string("k135"), _lit(0), 0), root);
+  u3j_mine(u3nt(u3i_string("one"), _slot(3), 0), one);
+  u3j_mine(u3nt(u3k(name), _slot(7), 0), u3k(gate));
+  u3_noun pro = u3qb_sort(u3t(arg), gate);
+  u3z(gate);
+  return pro;
+}
+
+static void
+_numeric_sort(void)
+{
+  const char* names[] = {"lth", "lte", "gth", "gte"};
+  c3_w flags = u3C.wag_h;
+  u3C.wag_h |= u3o_hashless;
+  for ( c3_w k = 0; k < c3_array_len(names); k++ ) {
+    u3_noun name = u3i_string(names[k]);
+    for ( c3_w wide = 0; wide < 2; wide++ ) {
+      u3_atom hi = wide ? u3qc_bex(130) : 19;
+      u3_noun list = u3nq(18, u3k(hi), 18, 0);
+      u3_noun want = k < 2 ? u3nq(18, 18, hi, 0) : u3nq(hi, 18, 18, 0);
+      u3_noun res = u3m_soft(0, _sort_sample, u3nc(u3k(name), list));
+      u3_assert(0 == u3h(res) && c3y == u3r_sing(want, u3t(res)));
+      u3z(res); u3z(want);
+    }
+    // A singleton never calls the comparator. A pair containing a cell does.
+    u3_noun single = u3nc(u3nc(2, 3), 0);
+    u3_noun res = u3m_soft(0, _sort_sample, u3nc(u3k(name), u3k(single)));
+    u3_assert(0 == u3h(res) && c3y == u3r_sing(single, u3t(res)));
+    u3z(res);
+    res = u3m_soft(0, _sort_sample, u3nc(u3k(name), u3nc(9, single)));
+    u3_assert(c3__fail == u3h(res));
+    u3z(res);
+    res = u3m_soft(0, _sort_sample, u3nc(name, u3nc(9, 7)));
+    u3_assert(c3__exit == u3h(res));
+    u3z(res);
+  }
+  u3C.wag_h = flags;
+}
+
 static void
 _prepared_native(void)
 {
@@ -2155,6 +2202,7 @@ main(void)
   _prepared_cases();
   _constructor_cases();
   _prepared_native();
+  _numeric_sort();
 #if defined(U3_CPU_DEBUG)
   _prepared_profile();
 #endif

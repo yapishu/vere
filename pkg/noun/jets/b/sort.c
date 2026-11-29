@@ -53,7 +53,9 @@ typedef struct {
   c3_w    pre_w;
 } _sort_key;
 
-typedef enum { _sort_custom, _sort_alpha, _sort_depth } _sort_kind;
+typedef enum {
+  _sort_custom, _sort_alpha, _sort_depth, _sort_asc, _sort_desc
+} _sort_kind;
 
 /* Gate preparation resolves the actual jet and checks its parent axis.
 ** Both noun orders are total. Distinct handles that tie denote equal
@@ -68,6 +70,10 @@ _sort_site(const u3j_site* sit_u)
        c3y == sit_u->ham_u->liv && c3y == sit_u->ham_u->ice ) {
     if ( u3wc_aor == sit_u->ham_u->fun_f ) return _sort_alpha;
     if ( u3wc_dor == sit_u->ham_u->fun_f ) return _sort_depth;
+    if ( !(u3C.wag_h & u3o_debug_ram) ) {
+      if ( u3wa_lth == sit_u->ham_u->fun_f || u3wa_lte == sit_u->ham_u->fun_f ) return _sort_asc;
+      if ( u3wa_gth == sit_u->ham_u->fun_f || u3wa_gte == sit_u->ham_u->fun_f ) return _sort_desc;
+    }
   }
 #endif
   return _sort_custom;
@@ -164,9 +170,57 @@ _sort_known(u3_noun list, c3_w len_w, _sort_kind kin_e)
 
   _sort_range(arr_u, arr_u + len_w, len_w, kin_e);
   u3_noun pro = u3_nul;
-  for ( c3_w i_w = len_w; i_w--; ) pro = u3nc(arr_u[i_w].noun, pro);
+  for ( c3_w i_w = len_w; i_w--; ) {
+    c3_w pos_w = (_sort_desc == kin_e) ? len_w - 1 - i_w : i_w;
+    pro = u3nc(arr_u[pos_w].noun, pro);
+  }
   u3a_free(arr_u);
   return pro;
+}
+
+/* On atoms the strict and inclusive gates differ only on equal values.
+** Preserve ordinary gate calls if any element is outside their domain.
+*/
+static u3_weak
+_sort_atoms(u3_noun list, _sort_kind kin_e)
+{
+  c3_t descending = (_sort_desc == kin_e);
+  c3_t ordered = 1;
+  c3_w len_w = 0;
+  u3_atom lo = u3_none, hi = 0, prev = 0;
+  for ( u3_noun cur = list; cur != u3_nul; cur = u3t(cur) ) {
+    u3_noun a = u3h(cur);
+    if ( c3n == u3ud(a) ) return u3_none;
+    if ( ordered && len_w ) {
+      int cmp = u3r_comp(prev, a);
+      ordered = descending ? cmp >= 0 : cmp <= 0;
+    }
+    lo = c3_min(lo, a);
+    hi = c3_max(hi, a);
+    prev = a;
+    len_w++;
+  }
+  if ( len_w > 1 ) u3n_arm_effect();
+  if ( ordered ) return u3k(list);
+
+  // A direct atom is its own key. Count a dense interval in O(length) space.
+  // https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/resources/mit6_006f11_lec07/
+  if ( c3y == u3a_is_cat(hi) && hi - lo < len_w ) {
+    c3_w span = hi - lo + 1;
+    c3_w* counts = u3a_calloc(span, sizeof(*counts));
+    for ( u3_noun cur = list; cur != u3_nul; cur = u3t(cur) ) {
+      counts[u3h(cur) - lo]++;
+    }
+    u3_noun pro = u3_nul;
+    for ( c3_w i_w = 0; i_w < span; i_w++ ) {
+      c3_w key = descending ? i_w : span - 1 - i_w;
+      for ( c3_w n_w = counts[key]; n_w; n_w-- ) pro = u3nc(lo + key, pro);
+    }
+    u3a_free(counts);
+    return pro;
+  }
+  // Numeric order on atoms is +dor. Emit the merged range in the requested order.
+  return _sort_known(list, len_w, kin_e);
 }
 
 //  RETAINS list, transfers product
@@ -177,6 +231,11 @@ _sort(u3j_site* sit_u, u3_noun list)
   if (u3_nul == list) return u3_nul;
 
   _sort_kind kin_e = _sort_site(sit_u);
+  if ( _sort_asc == kin_e || _sort_desc == kin_e ) {
+    u3_weak pro = _sort_atoms(list, kin_e);
+    if ( u3_none != pro ) return pro;
+    kin_e = _sort_custom;
+  }
   c3_t       ord_t = (_sort_custom != kin_e);
   c3_w       len_w = 1;
 
