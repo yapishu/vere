@@ -1865,7 +1865,21 @@ _test_play(void)
   _check_play(c3__noun, u3nt(c3__sand, 'f', 0), c3y, u3_none);
   _check_play(c3__noun, u3nt(c3__rock, c3__ud, u3nc(1, 2)), c3y, u3_none);
 
+  u3_noun bad = u3nt(c3__sand, 'f', 2);
+  u3_noun hand = u3nt(c3__hand, u3k(typ), u3nc(1, 42));
+  u3_noun cast = u3nt(c3__ktls, u3nt(c3__sggr, 'x', hand), u3k(bad));
+  _check_play(c3__void, u3k(cast), c3y, u3k(typ));
+  _check_play(c3__void, u3nc(c3__ktsg, cast), c3y, u3_none);
+  _check_play(c3__noun, u3nt(c3__ktcb, 0, bad), c3n, u3_none);
+  _check_play(c3__noun, u3nc(c3__zpcm, 0), c3n, u3_none);
+  _check_play(c3__noun, u3nc(c3__bust, c3__noun), c3y, u3_none);
+  _check_play(c3__noun, u3nc(c3__bust, c3__void), c3y, c3__void);
+  _check_play(c3__noun, u3nc(c3__bust, c3__null), c3y, u3nq(c3__atom, 'n', 0, 0));
+  _check_play(c3__noun, u3nt(c3__bust, c3__atom, c3__da), c3y, u3nt(c3__atom, c3__da, 0));
+  _check_play(c3__noun, u3nt(c3__bust, c3__atom, 'f'), c3y, u3_none);
+
   u3_noun rec = u3nt(c3__cell, c3__noun, u3nt(c3__face, 'x', u3k(typ)));
+  _check_play(u3k(rec), u3nt(c3__zpcm, u3nc(0, 3), 0), c3y, u3k(u3t(u3t(rec))));
   _check_play(u3k(rec), u3nc(0, 3), c3n, u3k(u3t(u3t(rec))));
   _check_play(u3k(rec), u3nc(c3__wing, u3nc('x', 0)), c3n, u3k(typ));
   _check_play(u3k(rec), u3nt(c3__cnts, u3nc('x', 0), 0), c3n, u3k(typ));

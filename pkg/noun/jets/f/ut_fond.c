@@ -537,10 +537,46 @@ u3wfu_play_135(u3_noun cor)
 {
   u3_noun gen, van, sut, tag, arg, wing, rig;
   if ( c3n == u3r_mean(cor, {u3x_sam, &gen}, {u3x_con, &van}) ||
-       c3n == u3r_cell(gen, &tag, &arg) ||
        u3_none == (sut = u3r_at(u3x_sam, van)) ) return u3_none;
 
+  // +play infers these forms from one child under the same subject.
+  // Inspect at most two wrappers. A punt retries the jet at the next child.
+  // https://github.com/urbit/urbit/blob/5a187feded/pkg/arvo/sys/hoon.hoon#L10560-L10584
+  //
+  c3_w fuel_w = 3;
+select:
+  if ( !fuel_w-- || c3n == u3r_cell(gen, &tag, &arg) ) return u3_none;
   switch ( tag ) {
+    case c3__ktls:
+    case c3__zpcm:
+      if ( c3n == u3r_cell(arg, &gen, 0) ) return u3_none;
+      goto select;
+    case c3__ktcb:
+    case c3__sggr:
+      if ( c3n == u3r_cell(arg, 0, &gen) ) return u3_none;
+      goto select;
+    case c3__ktsg:
+      gen = arg;
+      goto select;
+
+    case c3__dttr: return (c3y == u3du(arg)) ? c3__noun : u3_none;
+    case c3__zpts: return c3__noun;
+    case c3__lost:
+    case c3__zpzp: return c3__void;
+    case c3__hand: return (c3y == u3du(arg)) ? u3k(u3h(arg)) : u3_none;
+
+    // +example:ax opens a base mold to its default expression. Only
+    // the null aura retains its value in the inferred atom type.
+    // https://github.com/urbit/urbit/blob/5a187feded/pkg/arvo/sys/hoon.hoon#L7695-L7722
+    case c3__bust: {
+      u3_noun aura;
+      if ( arg == c3__void ) return c3__void;
+      if ( arg == c3__null ) aura = 'n';
+      else if ( c3n == u3r_p(arg, c3__atom, &aura) || c3n == u3ud(aura) ||
+                aura == 'f' ) return u3_none;
+      return (aura == 'n') ? u3nq(c3__atom, 'n', u3_nul, u3_nul)
+                           : u3nt(c3__atom, u3k(aura), u3_nul);
+    }
     // A fixed atom has a singleton type. An ordinary unfixed atom
     // carries only its aura. Hoon checks booleans and invalid nulls.
     // https://github.com/urbit/urbit/blob/5a187feded/pkg/arvo/sys/hoon.hoon#L10547-L10555
