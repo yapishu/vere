@@ -1,6 +1,8 @@
 # Vere runtime benchmarks by commit
 
-Review branch `review/noun-runtime` through [c8cf33d0e9](https://github.com/yapishu/vere/commit/c8cf33d0e91902710d6d469c81daccf5fe70fedf) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 28 November 2026
+Review branch `review/noun-runtime` through [6008a021a6](https://github.com/yapishu/vere/commit/6008a021a68f1be1f7ecb60adad68ef256fc801d) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 28 November 2026
+
+In two live Kelvin 135 Dojos, type inference on casts captured during Hoon, Lull and Zuse compilation takes **25.6–26.5% less time** than on the preceding review. Compiling 4,096 distinct casts to an atom mold with `+mint` takes **14.9–18.5% less time**. The event-16 desk rebuild reaches the new cases **798,153 times**. [6008a021a6](https://github.com/yapishu/vere/commit/6008a021a68f1be1f7ecb60adad68ef256fc801d)
 
 Resolving wings in the Kelvin 135 event-16 desk rebuild avoids **24,880,615 temporary cell allocations**. Its 2.30 million single-axis lookups use **16.4% fewer ticks per sampled call**. In two live Dojos, 4,096 one-axis lookups take **5.2–8.1% less time** and four-axis lookups take **23.0–28.9% less time** than the preceding review. [6c6fe6ce10](https://github.com/yapishu/vere/commit/6c6fe6ce10b3ac166814abaaabfb28290b8842ad) · [c8cf33d0e9](https://github.com/yapishu/vere/commit/c8cf33d0e91902710d6d469c81daccf5fe70fedf)
 
@@ -320,6 +322,9 @@ The index follows the review stack in first-parent order. Commits sharing a meas
 | [68a187db4e](https://github.com/yapishu/vere/commit/68a187db4ebb4ceb2e35d53f2c0cbee1fb8b9d05) | fill jet-location checks directly in verification order | [Incremental](#change-68a187db4e) |
 | [e613545fa2](https://github.com/yapishu/vere/commit/e613545fa2790f8d49cb0e8266e5dc964140a4f8) | reuse resolved workers across alternating gate calls | [Incremental and combined](#change-e613545fa2) |
 | [26e40d60b2](https://github.com/yapishu/vere/commit/26e40d60b2a678f26e76f8d20830d7cffcfe3b55) | infer the types of fixed and open atom literals | [Incremental](#change-26e40d60b2) |
+| [6c6fe6ce10](https://github.com/yapishu/vere/commit/6c6fe6ce10b3ac166814abaaabfb28290b8842ad) | reuse numeric wings as their resolved paths | [Incremental](#change-6c6fe6ce10) |
+| [c8cf33d0e9](https://github.com/yapishu/vere/commit/c8cf33d0e91902710d6d469c81daccf5fe70fedf) | start wing lookup directly on its subject | [Incremental](#change-c8cf33d0e9) |
+| [6008a021a6](https://github.com/yapishu/vere/commit/6008a021a68f1be1f7ecb60adad68ef256fc801d) | infer cast and base mold types from their selected expression | [Incremental](#change-6008a021a6) |
 
 ## Measurements by change
 
@@ -4375,3 +4380,55 @@ Seven alternating trials per build time each complete compiler event. Three cold
 | Cold replay through event 143 | 85.37 s | 87.07 s | 816.2 / 815.8 MiB |
 
 Eight native suites pass on each loom width. The preceding runtime and review agree on all 7,218,549 complete lookup results and punts during the desk rebuild. Both builds on both widths emit byte-identical traces for 32,768 generated cases, including forks, malformed wings, zero axes and lengths on either side of the native limit. Six live Dojo comparisons cover named and missing compiler arms, mixed wings and numeric selections through `+fond`, `+find` and `+play`. Both widths reproduce develop’s 162 canonical lengths and SHA-256 hashes across 34,718,861,096 bytes of replay and compiler products. Develop reopens review’s checkpoint at event 241 and replays through event 249.
+
+<a id="change-6008a021a6"></a>
+
+### Infer cast and base mold types directly
+
+In Kelvin 135, `+play:ut` infers several forms from one child under the original subject. For example, the left operand of `^-` supplies its result type. A Hoon expression that invokes raw Nock has type `%noun`. For an atom or null base mold, Vere derives the type of its default expression directly. The universal and flag molds go through Hoon’s expansion. The jet reads at most two wrappers per attempt so that Hoon can retry at successive children in linear time. The result uses the current subject and expression on every call. [6008a021a6](https://github.com/yapishu/vere/commit/6008a021a68f1be1f7ecb60adad68ef256fc801d) · [Preceding runtime](https://github.com/yapishu/vere/commit/c8cf33d0e91902710d6d469c81daccf5fe70fedf) · [Kelvin 135 type inference](https://github.com/urbit/urbit/blob/5a187fededc4582a34fcd6055c67bb63e0917b94/pkg/arvo/sys/hoon.hoon#L10535-L10592) · [Base mold expansion](https://github.com/urbit/urbit/blob/5a187fededc4582a34fcd6055c67bb63e0917b94/pkg/arvo/sys/hoon.hoon#L7695-L7722) · [Wadler and Hughes, *Projections for Strictness Analysis*](https://homepages.inf.ed.ac.uk/wadler/topics/strictness-analysis.html)
+
+An instrumented release compares every newly handled result with execution of the Hoon arm on the same core. The base mold column includes both direct and wrapped expressions.
+
+| Compiler workload | Newly handled calls | Through a wrapper | Base molds |
+|---|---:|---:|---:|
+| Hoon | 52,827 | 32,626 | 7,816 |
+| Lull | 45,691 | 30,642 | 1,287 |
+| Zuse | 19,242 | 13,338 | 1,826 |
+| Desk rebuild | 798,153 | 504,081 | 16,213 |
+
+In four shuffled Lull compilations, adding direct results for the universal and void molds to the wrapper and leaf cases takes 2.764 s, up from 2.204 s. In a separate five-round comparison, handling the universal mold only at the root still takes 2.754 s, versus 2.092 s with Hoon expanding it. In the Lull event, the preceding review records 26,766 misses in `+mint` and 34,375 in `+mull`. The shortcut raises those counts to 34,584 and 45,000. Review records 25,588 and 33,166.
+
+Live Dojo batches repeat captured expressions 32 times. The three compilers supply 43 base mold samples (13 distinct) and 48 cast samples (10 distinct). The desk supplies 16 of each (6 distinct molds and 9 distinct casts). The direct-leaf workload has 38 samples and two distinct expressions. Generated workloads use 4,096 different literal operands. Each column gives a median over thirteen timed rounds after one warm-up. Binaries alternate on the same physical core and check the full product digest outside the timer.
+
+| Live Dojo, ms | Develop | Preceding review | Review | Second boot, preceding / review | Wide loom, preceding / review |
+|---|---:|---:|---:|---:|---:|
+| Base molds from Hoon, Lull and Zuse | 1.572 | 0.799 | 0.641 | 0.788 / 0.634 | 0.764 / 0.616 |
+| Base molds from the desk rebuild | 0.565 | 0.288 | 0.223 | 0.291 / 0.224 | 0.279 / 0.219 |
+| Casts from Hoon, Lull and Zuse | 0.607 | 0.336 | 0.247 | 0.332 / 0.247 | 0.319 / 0.260 |
+| Casts from the desk rebuild | 0.211 | 0.115 | 0.092 | 0.116 / 0.090 | 0.112 / 0.093 |
+| Direct leaves from Hoon, Lull and Zuse | 0.369 | 0.212 | 0.192 | 0.214 / 0.190 | 0.205 / 0.198 |
+| 4,096 distinct casts to the universal mold | 4.747 | 2.302 | 2.074 | 2.293 / 2.102 | 2.342 / 2.202 |
+| 4,096 distinct casts to an atom mold | 4.310 | 2.132 | 0.640 | 2.103 / 0.649 | 2.381 / 1.148 |
+| 4,096 distinct casts to a null atom mold | 4.418 | 2.146 | 0.646 | 2.121 / 0.640 | 2.255 / 1.002 |
+| 4,096 distinct casts to the null mold | 4.359 | 2.215 | 0.732 | 2.235 / 0.707 | 2.166 / 0.764 |
+| Compile the 4,096 atom casts with `+mint` | 14.635 | 8.241 | 7.010 | 8.372 / 6.820 | 8.633 / 7.357 |
+| Compile the 4,096 universal casts with `+mint` | 14.325 | 8.449 | 8.058 | 8.166 / 7.883 | 8.106 / 7.924 |
+| 4,096 distinct casts to a raw Nock result | 1.690 | 1.050 | 0.780 | 0.990 / 0.777 | 1.243 / 1.259 |
+| Four nested wrappers around the raw Nock result | 3.525 | 1.570 | 1.245 | 1.531 / 1.270 | 1.628 / 1.732 |
+| Compile the 4,096 raw Nock casts with `+mint` | 10.738 | 6.776 | 6.638 | 6.754 / 6.682 | 6.919 / 6.731 |
+
+On the wide loom the generated four-wrapper raw Nock case takes 1.732 ms on review and 1.628 ms on the preceding review. The captured compiler casts take 0.260 ms and 0.319 ms, respectively.
+
+Sixteen calls through 512, 2,048 and 8,192 nested wrappers around a flag mold take 0.540 / 0.567, 5.043 / 5.141 and 17.461 / 17.823 ms respectively (preceding / review). Median combined king and worker PSS across the live workloads is 126.1 / 126.6 MiB and 126.1 / 126.5 MiB on the two default-loom boots and 167.7 / 167.7 MiB on the wide loom.
+
+Eight alternating runs per review binary time each compiler command after the other measurements finish. Develop runs each command three times on the same core, from checkpoints prepared by develop so its bytecode cache is warm. Four runs per build time each replay workload, rotating binaries across the same two physical cores. The desk starts at event 15 and plays event 16.
+
+| Workload, s | Develop | Preceding review | Review | Peak RSS, preceding / review, MiB |
+|---|---:|---:|---:|---:|
+| Compile Hoon | 10.278 | 2.530 | 2.564 | 216.7 / 216.8 |
+| Compile Lull | 8.233 | 1.869 | 1.778 | 228.1 / 228.0 |
+| Compile Zuse | 3.377 | 1.073 | 1.076 | 227.0 / 227.1 |
+| Cold replay through event 143 | — | 85.060 | 85.255 | 815.5 / 815.9 |
+| Desk rebuild at event 16 | — | 67.860 | 67.705 | 348.2 / 348.4 |
+
+Eight native suites pass on each loom width. Live comparisons with develop cover selected and discarded operands, subject-dependent wings, Hoon error tangs, nonstandard input shapes and 256 nested wrappers. Both widths match develop’s canonical lengths and SHA-256 hashes for 162 replay and compiler products totaling 34,718,861,096 bytes per width. Develop reopens the review checkpoint at event 241 and replays through event 249.
