@@ -2320,6 +2320,27 @@ _test_mull_push(void)
 }
 
 static void
+_test_mull_cond(void)
+{
+  u3_noun bad = u3nc(c3__hand, 41);
+  u3_noun val = u3nt(c3__rock, c3__ud, 17);
+  u3_noun cmp = u3nt(5, u3nc(0, u3x_sam_7), u3nc(1, u3k(bad)));
+  u3_noun bat = u3nq(6, cmp, u3nc(0, 0), u3nc(1, u3nc(c3__noun, c3__void)));
+  // A boolean result still requires both operands to pass their local checks.
+  for ( c3_w i = 0; i < 3; i++ ) {
+    u3_noun test = u3nt(c3__dtts, u3k(i == 1 ? bad : val), u3k(i == 2 ? bad : val));
+    u3_noun gen = u3nq(c3__wtcl, test, u3k(val), u3k(val));
+    u3_noun van = u3nt(0, c3__noun, u3nc(u3nt(0, 0, c3y), 0));
+    u3_noun cor = u3nt(u3k(bat), u3nt(c3__noun, c3__noun, gen), van);
+    u3_noun pro = u3m_soft(0, u3wfu_mull_135, cor);
+    if ( i ) u3_assert(u3h(pro) == c3__exit);
+    else u3_assert(!u3h(pro) && u3h(u3t(pro)) == c3__noun && u3t(u3t(pro)) == c3__void);
+    u3z(pro);
+  }
+  u3z(bat); u3z(val); u3z(bad);
+}
+
+static void
 _test_nest(void)
 {
   u3_noun atom = u3nt(c3__atom, 0, 0);
@@ -2919,6 +2940,7 @@ _test_jets(void)
   _test_toss_fork();
   _test_nest();
   _test_mull_push();
+  _test_mull_cond();
   _test_rest();
   _test_fuse();
   _test_crop();

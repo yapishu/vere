@@ -28,6 +28,69 @@ _mull_body(u3_noun cor)
   return u3n_nock_on(cor, u3k(u3h(cor)));
 }
 
+/* Check gen under the current sample and goal. Consumes gen. */
+static u3_noun
+_mull_gen(u3_noun cor, u3_noun gen)
+{
+  return _mull_body(u3i_molt(u3k(cor), {u3x_sam_7, gen}));
+}
+
+/* +mull checks the operands of .= and .? under %noun. Both tests produce
+** bool. A conditional uses only their successful check, so their operands
+** can run on the original battery without constructing the boolean type.
+** https://github.com/urbit/urbit/blob/5a187feded/pkg/arvo/sys/hoon.hoon#L10178-L10184
+*/
+static void
+_mull_test(u3_noun cor, u3_noun test, u3_noun tag, u3_noun arg)
+{
+  u3_noun a, b;
+  if ( tag == c3__dtts && c3y == u3r_cell(arg, &a, &b) ) {
+    b = u3k(b);
+    u3z(_mull_gen(cor, u3k(a)));
+    u3z(_mull_gen(cor, b));
+  }
+  else if ( tag == c3__dtwt ) {
+    u3z(_mull_gen(cor, u3k(arg)));
+  }
+  else {
+    a = u3nt(c3__atom, 'f', u3nc(0, 0));
+    b = u3nt(c3__atom, 'f', u3nc(0, 1));
+    u3_noun flag = u3kf_fork(u3nt(a, b, 0));
+    u3z(_mull_body(u3i_molt(u3k(cor), {u3x_sam_2, flag}, {u3x_sam_7, u3k(test)})));
+  }
+}
+
+/* With a universal goal and unchanged subjects distinct from %void, +mull checks
+** both arms in the same context and forks the two pairs componentwise.
+** ?> and ?< each supply one void arm.
+** https://github.com/urbit/urbit/blob/5a187feded/pkg/arvo/sys/hoon.hoon#L10221-L10243
+*/
+static u3_weak
+_mull_cond(u3_noun cor, u3_noun gen)
+{
+  u3_noun tag, arg, test, yes, no = u3_none, kind, data;
+  if ( c3n == u3r_cell(gen, &tag, &arg) ||
+       (tag != c3__wtcl && tag != c3__wtgr && tag != c3__wtgl) ||
+       c3n == u3r_cell(arg, &test, &yes) ||
+       (tag == c3__wtcl && c3n == u3r_cell(yes, &yes, &no)) ||
+       c3n == u3r_cell(test, &kind, &data) || !u3qfu_chip_same(kind, data) ||
+       u3x_at(u3x_sam_2, cor) != c3__noun ||
+       u3x_at(u3x_con_sam, cor) == c3__void ||
+       u3x_at(u3x_sam_6, cor) == c3__void ) return u3_none;
+
+  yes = u3k(yes);
+  if ( no != u3_none ) no = u3k(no);
+  _mull_test(cor, test, kind, data);
+
+  u3_noun hi = _mull_gen(cor, yes);
+  u3_noun lo = no == u3_none ? u3nc(c3__void, c3__void) : _mull_gen(cor, no);
+  if ( tag == c3__wtgl ) { u3_noun tmp = hi; hi = lo; lo = tmp; }
+  u3_noun left  = u3kf_fork(u3nt(u3k(u3h(hi)), u3k(u3h(lo)), u3_nul));
+  u3_noun right = u3kf_fork(u3nt(u3k(u3t(hi)), u3k(u3t(lo)), u3_nul));
+  u3z(hi); u3z(lo);
+  return u3nc(left, right);
+}
+
 static u3_noun
 _mull_walk(u3_noun cor)
 {
@@ -49,7 +112,10 @@ _mull_walk(u3_noun cor)
     cor = u3i_molt(cor, {u3x_sam_6, right}, {u3x_sam_7, body},
                         {u3x_con_sam, left});
   }
-  return _mull_body(cor);
+  u3_weak pro = _mull_cond(cor, u3x_at(u3x_sam_7, cor));
+  if ( pro == u3_none ) return _mull_body(cor);
+  u3z(cor);
+  return pro;
 }
 
 static u3_noun
