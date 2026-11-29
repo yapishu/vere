@@ -1255,6 +1255,8 @@ u3m_leap(c3_w pad_w)
       }
 
       u3e_ward(bot_p - 1, top_p);
+      // The first child can borrow the home stack's page padding until fall.
+      if ( u3R == &u3H->rod_u ) u3R->cap_p = top_p;
       rod_u->mat_p = rod_u->cap_p = bot_p;
       rod_u->rut_p = rod_u->hat_p = top_p;
 

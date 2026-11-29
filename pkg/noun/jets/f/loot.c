@@ -159,6 +159,32 @@ _loot_walk(u3_noun cog, u3_noun dom, c3_t note_t)
   return u3_nul;
 }
 
+// Home nouns live through every nested call until the first child exits.
+// Its heap grows down from rut. The reserved words above rut end at the
+// child's stack frame and never belong to the heap.
+static u3a_arm_entry*
+_arm_slot(u3_noun dom, u3_noun cog, c3_h hash)
+{
+  u3a_child_road* outer = u3to(u3a_child_road, u3H->rod_u.kid_p);
+  u3_road* road = &outer->road;
+  if ( c3n == u3a_is_north(road) &&
+       c3y == u3a_is_senior(road, dom) && c3y == u3a_is_senior(road, cog) ) {
+    u3a_arm_entry* tab = u3to(u3a_arm_entry, road->rut_p);
+    c3_s slots = outer->arm_slots_s;
+    if ( !slots ) {
+      c3_w room = (u3of(u3a_child_road, outer) - road->rut_p) / c3_wiseof(*tab);
+      slots = room < 64 ? 1 : 1U << (c3_bits_word(c3_min(room, 512)) - 1);
+      u3m_hold();
+      if ( slots > 1 ) memset(tab, 0, slots * sizeof(*tab));
+      outer->arm_slots_s = slots;
+      u3m_hold_done();
+    }
+    if ( slots > 1 ) return &tab[hash & (slots - 1)];
+  }
+  u3a_child_road* kid = (u3a_child_road*)u3R;
+  return &kid->arms[hash % c3_array_len(kid->arms)];
+}
+
 // A child can borrow a chapter tree, its arms and the name from suspended
 // ancestors. Only the name, tree and chapter layout determine the lookup.
 // https://bibliography.selflanguage.org/pics.html
@@ -170,9 +196,8 @@ _loot(u3_noun cog, u3_noun dom, c3_t note_t)
     return _loot_walk(cog, dom, note_t);
   }
 
-  u3a_child_road* kid = (u3a_child_road*)u3R;
   c3_h hash = (c3_h)cog * 2654435761u + (c3_h)dom * 2246822519u;
-  u3a_arm_entry* ent = &kid->arms[(hash ^ (hash >> 16)) % c3_array_len(kid->arms)];
+  u3a_arm_entry* ent = _arm_slot(dom, cog, hash ^ (hash >> 16));
   if ( ent->dom == dom && ent->cog == cog && ent->note_t == note_t ) {
     return ent->axis ? u3nt(0, ent->axis, u3k(ent->arm)) : u3_nul;
   }
@@ -180,8 +205,10 @@ _loot(u3_noun cog, u3_noun dom, c3_t note_t)
   u3_noun pro = _loot_walk(cog, dom, note_t);
   u3_atom axe = pro ? u3h(u3t(pro)) : 0;
   if ( c3y == u3a_is_cat(axe) ) {
+    u3m_hold();
     *ent = (u3a_arm_entry){ .dom = dom, .cog = cog, .note_t = note_t,
                             .axis = axe, .arm = pro ? u3t(u3t(pro)) : 0 };
+    u3m_hold_done();
   }
   return pro;
 }

@@ -1690,16 +1690,33 @@ _test_arm_axes(void)
   u3_noun both = u3nt(u3nc('x', u3k(gen)), u3nc('x', u3k(alt)), u3nc(0, 0));
   u3_noun dom = u3nt(u3nc('a', both), 0, 0);
   u3_noun empty = u3nt(u3nc('b', 0), 0, 0);
+  u3_noun named = u3nt(u3nc('c', u3nt(u3nc(u3qc_bex(80), u3k(gen)), 0, 0)), 0, 0);
   u3m_hate(0);
   for ( c3_w i = 0; i < 8; i++ ) {
+    u3m_hate(0);
+    u3_noun query = u3qc_bex(80 + (i & 1));
+    u3_noun local = u3nt(u3nc('a', u3nt(u3nc('x', u3nc(0, i)), 0, 0)), 0, 0);
+    u3m_hate(0);
     c3_t note_t = (i >> 1) & 1;
     u3_noun res = note_t ? u3qf_loot_136('x', dom) : u3qf_loot('x', dom);
     u3_assert(u3h(u3t(res)) == (note_t ? 1 : 2));
     u3_assert(c3y == u3r_sing(u3t(u3t(res)), note_t ? alt : gen));
     u3_assert(0 == u3qf_loot('x', empty));
     u3z(res);
+    // Siblings share home lookups. The middle road can reuse addresses for
+    // both a different name on a home tree and a different tree of its own.
+    res = u3qf_loot(query, named);
+    u3_assert((0 != res) == !(i & 1));
+    u3z(res);
+    res = u3qf_loot('x', local);
+    u3_assert(i == u3t(u3t(u3t(res))));
+    u3z(res);
+    u3z(u3m_love(0));
+    u3z(local); u3z(query);
+    u3z(u3m_love(0));
   }
   u3z(u3m_love(0));
+  u3z(named);
   u3z(dom); u3z(empty); u3z(alt);
   u3z(want); u3z(got); u3z(root); u3z(axe); u3z(dab); u3z(hit); u3z(miss); u3z(gen);
 }

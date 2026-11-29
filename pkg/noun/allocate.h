@@ -378,6 +378,7 @@ STATIC_ASSERT( u3a_vits <= u3a_min_log,
         c3_d            registry_d;
         c3_o            hashless_o;
         c3_t            gates_valid;
+        c3_s            arm_slots_s;   // entries in the home stack's page padding
         u3p(void)       gates_p;   // native gate dispatch, local to this road
         u3a_list_index  lists[2];
         u3a_arm_entry   arms[32];
