@@ -1615,6 +1615,36 @@ _inherited_registration(void)
   u3z(u3m_love(0));
 }
 
+// Distinct literals with the same mug also collide as program keys.
+static void
+_program_key_collisions(void)
+{
+  c3_d values[] = { UINT64_C(0xc001d00d0000b33f), UINT64_C(0xc001d00d00012a3e) };
+  u3p(u3n_prog) programs[2][2];
+  c3_h mug_h = 0;
+  for ( c3_w i = 0; i < 2; i++ ) {
+    for ( c3_w j = 0; j < 2; j++ ) {
+      u3_noun pre = u3i_chub(values[i]);
+      u3_noun fol = _lit(u3i_chub(values[j]));
+      if ( !i && !j ) mug_h = u3r_mug_cell(pre, fol);
+      u3_assert(mug_h == u3r_mug_cell(pre, fol));
+      programs[i][j] = u3n_find(pre, fol);
+      u3z(pre); u3z(fol);
+    }
+  }
+  for ( c3_w i = 0; i < 2; i++ ) {
+    for ( c3_w j = 0; j < 2; j++ ) {
+      u3_noun pre = u3i_chub(values[i]);
+      u3_noun fol = _lit(u3i_chub(values[j]));
+      u3p(u3n_prog) prog = u3n_find(pre, fol);
+      u3_assert(prog == programs[i][j] && prog != programs[1 - i][j]);
+      u3_noun got = u3n_burn(prog, 0);
+      u3_assert(c3y == u3r_sing(got, u3t(fol)));
+      u3z(got); u3z(fol); u3z(pre);
+    }
+  }
+}
+
 static void
 _prefix_cases(void)
 {
@@ -2164,6 +2194,7 @@ main(void)
   }
   _bind_cases();
   _prefix_cases();
+  _program_key_collisions();
   _factory_cases();
   _inherited_registration();
   _projection_cases();

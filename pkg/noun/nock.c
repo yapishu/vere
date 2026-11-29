@@ -2030,21 +2030,53 @@ _cn_meas_use(u3n_prog* pog_u)
   }
 }
 
+typedef struct {
+  u3_noun pre, fol, key;
+  c3_h    mug_h;
+} _n_prog_key;
+
+// Materialize the pair only for structural equality or insertion.
+static u3_noun
+_n_prog_key_noun(_n_prog_key* key_u)
+{
+  if ( u3_none == key_u->key ) {
+    key_u->key = u3nc(u3k(key_u->pre), u3k(key_u->fol));
+    ((u3a_cell*)u3a_to_ptr(key_u->key))->mug_w = key_u->mug_h;
+  }
+  return key_u->key;
+}
+
+static c3_o
+_n_prog_key_match(u3_noun ent, void* ptr_v)
+{
+  _n_prog_key* key_u = ptr_v;
+  if ( u3_none != key_u->key ) return u3r_sing(key_u->key, ent);
+  if ( c3n == u3du(ent) ) return c3n;
+  if ( key_u->pre == u3h(ent) && key_u->fol == u3t(ent) ) return c3y;
+
+  // A different stored mug rules out equality. A tie needs the whole key.
+  c3_w mug_w = ((u3a_cell*)u3a_to_ptr(ent))->mug_w;
+  if ( mug_w && !(mug_w >> 31) && mug_w != key_u->mug_h ) return c3n;
+  return u3r_sing(_n_prog_key_noun(key_u), ent);
+}
+
 /* _n_find(): return prog for given formula with prefix (u3_nul for none).
  *            RETAIN.
  */
 static u3n_prog*
 _n_find(u3_noun pre, u3_noun fol)
 {
-  u3_noun key = u3nc(u3k(pre), u3k(fol));
-  u3_weak pog = u3h_git(u3R->byc.har_p, key);
+  _n_prog_key key_u = { pre, fol, u3_none, u3r_mug_cell(pre, fol) };
+  u3_weak pog = u3h_git_with(u3R->byc.har_p, key_u.mug_h, _n_prog_key_match, &key_u);
   if ( u3_none != pog ) {
-    u3z(key);
+    if ( u3_none != key_u.key ) u3z(key_u.key);
     if ( &u3H->rod_u == u3R ) {
       _cn_meas_use(_cn_to_prog(pog));
     }
     return _cn_to_prog(pog);
   }
+
+  u3_noun key = _n_prog_key_noun(&key_u);
 
   //  a senior road's key is already canonical, and ours is dropped when
   //  the program merges back at road exit, so canonicalize only a new key
@@ -2083,7 +2115,7 @@ _n_find(u3_noun pre, u3_noun fol)
   key = u3m_sole_try(key);
 
   {
-    u3n_prog* gop = _n_bite(fol);
+    u3n_prog* gop = _n_bite(u3t(key));
     u3e_Meter.bcc_d++;
     if ( &u3H->rod_u == u3R ) {
       u3e_Meter.bca_d++;

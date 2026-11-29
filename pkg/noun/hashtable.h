@@ -204,6 +204,13 @@
         u3_weak
         u3h_git(u3p(u3h_root) har_p, u3_noun key);
 
+      /* u3h_git_with(): look up a prehashed key with a custom equality
+      **                 test. The matcher borrows each stored key.
+      */
+        u3_weak
+        u3h_git_with(u3p(u3h_root) har_p, c3_h mug_h,
+                     c3_o (*match_f)(u3_noun, void*), void* ptr_v);
+
       /* u3h_del(); delete from hashtable.
       **
       ** `key` is RETAINED

@@ -939,94 +939,63 @@ u3h_hum(u3p(u3h_root) har_p, c3_h mug_h)
   }
 }
 
-/* _ch_buck_git(): read in bucket.
+/* _ch_git_slot(): follow a mug to its leaf, collision bucket or empty slot.
 */
-static u3_weak
-_ch_buck_git(u3h_buck* hab_u, u3_noun key)
+static inline u3h_slot*
+_ch_git_slot(u3h_slot* sot_w, c3_h mug_h)
 {
-  c3_h i_h;
+  for ( c3_h rem_h = 25; rem_h && _(u3h_slot_is_node(*sot_w)); ) {
+    u3h_node* han_u = u3h_slot_to_node(*sot_w);
+    rem_h -= 5;
+    c3_h bit_h = (mug_h >> rem_h) & 31;
+    if ( !BIT_SET(han_u->map_h, bit_h) ) return 0;
+    sot_w = &han_u->sot_w[_ch_popcount(CUT_END(han_u->map_h, bit_h))];
+  }
+  return sot_w;
+}
 
-  for ( i_h = 0; i_h < hab_u->len_h; i_h++ ) {
+// Specialize ordinary noun lookups to a direct equality check.
+static inline __attribute__((always_inline)) u3_weak
+_ch_git(u3p(u3h_root) har_p, c3_h mug_h,
+        c3_o (*match_f)(u3_noun, void*), void* ptr_v)
+{
+  u3h_root* har_u = u3to(u3h_root, har_p);
+  u3h_slot* top_w = &har_u->sot_w[mug_h >> 25];
+  u3h_slot* sot_w = _ch_git_slot(top_w, mug_h);
+
+  if ( !sot_w || _(u3h_slot_is_null(*sot_w)) ) return u3_none;
+  if ( _(u3h_slot_is_noun(*sot_w)) ) {
+    u3_noun kev = u3h_slot_to_noun(*sot_w);
+    if ( c3n == match_f(u3h(kev), ptr_v) ) return u3_none;
+    if ( sot_w == top_w ) *sot_w = u3h_noun_be_warm(*sot_w);
+    return u3t(kev);
+  }
+
+  u3h_buck* hab_u = u3h_slot_to_node(*sot_w);
+  for ( c3_h i_h = 0; i_h < hab_u->len_h; i_h++ ) {
     u3_noun kev = u3h_slot_to_noun(hab_u->sot_w[i_h]);
-    if ( _(u3r_sing(key, u3h(kev))) ) {
-      return u3t(kev);
-    }
+    if ( c3y == match_f(u3h(kev), ptr_v) ) return u3t(kev);
   }
   return u3_none;
 }
 
-/* _ch_node_git(): read in node.
-*/
-static u3_weak
-_ch_node_git(u3h_node* han_u, c3_h lef_h, c3_h rem_h, u3_noun key)
+static c3_o
+_ch_git_match(u3_noun ent, void* ptr_v)
 {
-  c3_h bit_h, map_h;
-
-  lef_h -= 5;
-  bit_h = (rem_h >> lef_h);
-  rem_h = CUT_END(rem_h, lef_h);
-  map_h = han_u->map_h;
-
-  if ( !BIT_SET(map_h, bit_h) ) {
-    return u3_none;
-  }
-  else {
-    c3_h inx_h = _ch_popcount(CUT_END(map_h, bit_h));
-    u3h_slot sot_w = han_u->sot_w[inx_h];
-
-    if ( _(u3h_slot_is_noun(sot_w)) ) {
-      u3_noun kev = u3h_slot_to_noun(sot_w);
-
-      if ( _(u3r_sing(key, u3h(kev))) ) {
-        return u3t(kev);
-      }
-      else {
-        return u3_none;
-      }
-    }
-    else {
-      void* hav_v = u3h_slot_to_node(sot_w);
-
-      if ( 0 == lef_h ) {
-        return _ch_buck_git(hav_v, key);
-      }
-      else return _ch_node_git(hav_v, lef_h, rem_h, key);
-    }
-  }
+  return u3r_sing(*(u3_noun*)ptr_v, ent);
 }
 
-/* u3h_git(): read from hashtable.
-**
-** `key` is RETAINED; result is RETAINED.
-*/
 u3_weak
 u3h_git(u3p(u3h_root) har_p, u3_noun key)
 {
-  u3h_root* har_u = u3to(u3h_root, har_p);
-  c3_h      mug_h = u3r_mug(key);
-  c3_h      inx_h = (mug_h >> 25);
-  c3_h      rem_h = CUT_END(mug_h, 25);
-  u3h_slot      sot_w = har_u->sot_w[inx_h];
+  return _ch_git(har_p, u3r_mug(key), _ch_git_match, &key);
+}
 
-  if ( _(u3h_slot_is_null(sot_w)) ) {
-    return u3_none;
-  }
-  else if ( _(u3h_slot_is_noun(sot_w)) ) {
-    u3_noun kev = u3h_slot_to_noun(sot_w);
-
-    if ( _(u3r_sing(key, u3h(kev))) ) {
-      har_u->sot_w[inx_h] = u3h_noun_be_warm(sot_w);
-      return u3t(kev);
-    }
-    else {
-      return u3_none;
-    }
-  }
-  else {
-    u3h_node* han_u = u3h_slot_to_node(sot_w);
-
-    return _ch_node_git(han_u, 25, rem_h, key);
-  }
+u3_weak
+u3h_git_with(u3p(u3h_root) har_p, c3_h mug_h,
+             c3_o (*match_f)(u3_noun, void*), void* ptr_v)
+{
+  return _ch_git(har_p, mug_h, match_f, ptr_v);
 }
 
 /* u3h_get(): read from hashtable, incrementing refcount.
