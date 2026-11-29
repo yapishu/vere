@@ -251,7 +251,7 @@ _fond_anon(u3_noun sut, u3_noun skip, u3_noun vein)
 */
 static u3_weak
 _peek_axis(u3_noun sut, u3_noun way, c3_w axe_w, c3_w bit_w,
-           c3_w dep_w, c3_w* fuel_w);
+           c3_w dep_w, c3_w* fuel_w, c3_t forks_t);
 
 static c3_o
 _peek_fork(u3_noun set, u3_noun way, c3_w axe_w, c3_w bit_w,
@@ -267,7 +267,7 @@ _peek_fork(u3_noun set, u3_noun way, c3_w axe_w, c3_w bit_w,
   //
   u3k(lef); u3k(rit);
   c3_o ret_o = c3n;
-  u3_weak pro = _peek_axis(typ, way, axe_w, bit_w, dep_w-1, fuel_w);
+  u3_weak pro = _peek_axis(typ, way, axe_w, bit_w, dep_w-1, fuel_w, 1);
   if ( pro != u3_none ) {
     *types = u3nc(pro, *types);
     if ( c3y == _peek_fork(lef, way, axe_w, bit_w, dep_w-1, fuel_w, types) ) {
@@ -280,7 +280,7 @@ _peek_fork(u3_noun set, u3_noun way, c3_w axe_w, c3_w bit_w,
 
 static u3_weak
 _peek_axis(u3_noun sut, u3_noun way, c3_w axe_w, c3_w bit_w,
-           c3_w dep_w, c3_w* fuel_w)
+           c3_w dep_w, c3_w* fuel_w, c3_t forks_t)
 {
   while ( bit_w ) {
     if ( !dep_w || !*fuel_w ) return u3_none;
@@ -290,6 +290,7 @@ _peek_axis(u3_noun sut, u3_noun way, c3_w axe_w, c3_w bit_w,
     if ( c3n == u3du(sut) ) return u3_none;
     u3_noun tag = u3h(sut), p, q;
     if ( tag == c3__fork ) {
+      if ( !forks_t ) return u3_none;
       u3_noun types = u3_nul;
       if ( c3n == _peek_fork(u3t(sut), way, axe_w, bit_w, dep_w, fuel_w, &types) ) {
         u3z(types);
@@ -314,13 +315,23 @@ _peek_axis(u3_noun sut, u3_noun way, c3_w axe_w, c3_w bit_w,
   return u3k(sut);
 }
 
+/* Project a nonzero word axis. A read ahead of a memo lookup punts at a
+** fork so that it cannot construct a union on an already cached call.
+*/
+u3_weak
+u3qfu_peek_word(u3_noun sut, u3_noun way, c3_w axe_w, c3_t forks_t)
+{
+  if ( !axe_w ) return u3_none;
+  c3_w bit_w = ((c3_w)1 << (c3_bits_word(axe_w) - 1)) >> 1;
+  c3_w fuel_w = 512;
+  return _peek_axis(sut, way, axe_w, bit_w, 80, &fuel_w, forks_t);
+}
+
 static u3_weak
 _peek(u3_noun sut, u3_noun way, u3_atom axe)
 {
-  if ( !axe || c3n == u3a_is_cat(axe) ) return u3_none;
-  c3_w bit_w = ((c3_w)1 << (c3_bits_word(axe) - 1)) >> 1;
-  c3_w fuel_w = 512;
-  return _peek_axis(sut, way, axe, bit_w, 80, &fuel_w);
+  if ( c3n == u3a_is_cat(axe) ) return u3_none;
+  return u3qfu_peek_word(sut, way, axe, 1);
 }
 
 u3_weak

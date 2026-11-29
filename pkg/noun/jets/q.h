@@ -310,6 +310,8 @@
     u3_weak u3qfu_cool_literal(u3_noun van, u3_noun sut, c3_o how, u3_noun wing, u3_noun ref);
     u3_weak u3qfu_nest_find(u3_noun van, u3_noun sut, u3_noun ref);
     u3_weak u3qfu_fond(u3_noun van, u3_noun sut, u3_noun way, u3_noun hyp, c3_y kel);
+    // Returns an owned projection or u3_none. A zero forks flag skips unions.
+    u3_weak u3qfu_peek_word(u3_noun sut, u3_noun way, c3_w axe_w, c3_t forks_t);
     u3_weak u3qfu_rest_find(u3_noun van, u3_noun sut, c3_y kel);
     u3_noun u3qfu_rest_key(u3_noun van, u3_noun sut, u3_noun leg);
     void u3qf_test(const c3_c*, u3_noun);

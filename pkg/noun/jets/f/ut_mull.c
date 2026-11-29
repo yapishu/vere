@@ -118,6 +118,76 @@ _mull_walk(u3_noun cor)
   return pro;
 }
 
+/* +peg appends the direction bits below the leading one of the second axis. */
+static c3_w
+_mull_peg(c3_w a, c3_w b)
+{
+  if ( !a || !b ) return 0;
+  c3_w dep_w = c3_bits_word(b) - 1;
+  if ( a > (~(c3_w)0 >> dep_w) ) return 0;
+  return ((a - 1) << dep_w) + b;
+}
+
+/* Read-only => expressions compose left to right. +fond resolves the
+** numeric limbs of a wing from right to left. Limit the syntax inspected
+** before a memo lookup so that a long, already cached wing stays cheap.
+** https://github.com/urbit/urbit/blob/5a187feded/pkg/arvo/sys/hoon.hoon#L9359-L9397
+*/
+static c3_w
+_mull_path(u3_noun gen, c3_w* fuel_w)
+{
+  u3_noun tag, arg, hed, tel;
+  if ( !*fuel_w || c3n == u3r_cell(gen, &tag, &arg) ) return 0;
+  --*fuel_w;
+  switch ( tag ) {
+    case c3__tsgr: {
+      if ( c3n == u3r_cell(arg, &hed, &tel) ) return 0;
+      c3_w pre_w = _mull_path(hed, fuel_w);
+      return pre_w ? _mull_peg(pre_w, _mull_path(tel, fuel_w)) : 0;
+    }
+    case c3__limb:
+      if ( c3n == u3r_p(arg, c3y, &arg) ) return 0;
+      [[fallthrough]];
+    case 0:
+      return c3y == u3a_is_cat(arg) ? arg : 0;
+    case c3__cnts:
+      if ( c3n == u3r_cell(arg, &arg, &tel) || tel ) return 0;
+      [[fallthrough]];
+    case c3__wing: {
+      c3_w axe_w = 1;
+      while ( arg ) {
+        if ( !*fuel_w || c3n == u3r_cell(arg, &hed, &arg) ||
+             c3n == u3r_p(hed, c3y, &hed) || c3n == u3a_is_cat(hed) ) return 0;
+        --*fuel_w;
+        if ( !(axe_w = _mull_peg(hed, axe_w)) ) return 0;
+      }
+      return axe_w;
+    }
+    default: return 0;
+  }
+}
+
+/* Under %noun the two projections are the result. Nonvoid endpoints
+** rule out a void intermediate subject. The nonbranching +peek walker
+** punts on holds, forks and core tails with restricted access.
+** https://github.com/urbit/urbit/blob/5a187feded/pkg/arvo/sys/hoon.hoon#L10156-L10163
+** https://github.com/urbit/urbit/blob/5a187feded/pkg/arvo/sys/hoon.hoon#L10481-L10510
+*/
+static u3_weak
+_mull_read(u3_noun sut, u3_noun dox, u3_noun gen)
+{
+  c3_w fuel_w = 16, axe_w = _mull_path(gen, &fuel_w);
+  if ( !axe_w ) return u3_none;
+  u3_weak left = u3qfu_peek_word(sut, c3__read, axe_w, 0);
+  if ( left == u3_none || left == c3__void ) return u3_none;
+  u3_weak right = u3qfu_peek_word(dox, c3__read, axe_w, 0);
+  if ( right == u3_none || right == c3__void ) {
+    u3z(left);
+    return u3_none;
+  }
+  return u3nc(left, right);
+}
+
 static u3_noun
 _mull(u3_noun cor, c3_t push_t)
 {
@@ -134,6 +204,12 @@ _mull(u3_noun cor, c3_t push_t)
   }
   else {
     u3_weak vet = u3r_at(u3qfu_van_vet, van);
+    c3_t fast_t = push_t && (vet == c3y || vet == c3n) &&
+                  !(u3C.wag_h & (u3o_trace | u3o_debug_cpu));
+    if ( fast_t && gol == c3__noun ) {
+      u3_weak pro = _mull_read(sut, dox, gen);
+      if ( pro != u3_none ) return pro;
+    }
     c3_m  fun_m = 141 + c3__mull + ((!!vet) << 8);
     u3_noun key = u3z_key_5(fun_m, sut, gol, dox, gen, bat);
     u3_weak pro = u3z_find(u3z_memo_toss, key);
@@ -143,8 +219,7 @@ _mull(u3_noun cor, c3_t push_t)
       return pro;
     }
     else {
-      if ( push_t && (vet == c3y || vet == c3n) &&
-           !(u3C.wag_h & (u3o_trace | u3o_debug_cpu)) ) {
+      if ( fast_t ) {
         pro = _mull_walk(u3k(cor));
       }
       else {

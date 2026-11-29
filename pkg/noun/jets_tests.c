@@ -2341,6 +2341,45 @@ _test_mull_cond(void)
 }
 
 static void
+_test_mull_read(void)
+{
+  u3_noun atom = u3nt(c3__atom, c3__ud, 0);
+  u3_noun sut = u3nt(c3__cell, c3__void, u3qf_cell(atom, c3__noun));
+  u3_noun dox = u3nt(c3__cell, c3__noun, u3qf_cell(c3__noun, atom));
+  u3_noun wing = u3nt(u3nc(c3y, 2), u3nc(c3y, 3), 0);
+  u3_noun gen[] = {
+    u3nt(c3__tsgr, u3nc(0, 3), u3nc(0, 2)),
+    u3nt(c3__cnts, u3k(wing), 0),
+    u3nt(c3__tsgr, u3nt(c3__tsgr, u3nc(0, 1), u3nc(0, 3)), u3nc(0, 2)),
+    u3nt(c3__tsgr, u3nc(0, 2), u3nc(0, 1)),
+    u3nt(c3__cnts, wing, 1)
+  };
+  // The original battery returns 7 on a void intermediate or an edit.
+  for ( c3_w i = 0; i < sizeof(gen) / sizeof(*gen); i++ ) {
+    u3_noun van = u3nt(0, u3k(sut), u3nc(u3nt(0, 0, c3y), 0));
+    u3_noun cor = u3nt(u3nc(1, 7), u3nt(c3__noun, u3k(dox), gen[i]), van);
+    u3_noun pro = u3wfu_mull_135(cor);
+    if ( i < 3 ) u3_assert(c3y == u3r_p(pro, atom, 0) && u3t(pro) == c3__noun);
+    else u3_assert(pro == 7);
+    u3z(pro); u3z(cor);
+  }
+  // A gold core exposes its payload. A lead core delegates to the battery.
+  for ( c3_w i = 0; i < 2; i++ ) {
+    u3_noun coil = u3nq(u3nt(0, c3__dry, i ? c3__lead : c3__gold),
+                        c3__noun, 0, 0);
+    u3_noun core = u3nt(c3__core, u3k(atom), coil);
+    u3_noun van = u3nt(0, core, u3nc(u3nt(0, 0, c3y), 0));
+    u3_noun sam = u3nt(c3__noun, c3__noun, u3nc(0, 3));
+    u3_noun cor = u3nt(u3nc(1, 7), sam, van);
+    u3_noun pro = u3wfu_mull_135(cor);
+    if ( i ) u3_assert(pro == 7);
+    else u3_assert(c3y == u3r_p(pro, atom, 0) && u3t(pro) == c3__noun);
+    u3z(pro); u3z(cor);
+  }
+  u3z(sut); u3z(dox); u3z(atom);
+}
+
+static void
 _test_nest(void)
 {
   u3_noun atom = u3nt(c3__atom, 0, 0);
@@ -2941,6 +2980,7 @@ _test_jets(void)
   _test_nest();
   _test_mull_push();
   _test_mull_cond();
+  _test_mull_read();
   _test_rest();
   _test_fuse();
   _test_crop();
