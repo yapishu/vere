@@ -177,6 +177,12 @@
         u3_weak
         u3h_get_memo(u3_noun key);
 
+      /* u3h_get_memo_with(): probe the current road's transient cache.
+      ** The matcher borrows each stored key. A hit produces a reference.
+      */
+        u3_weak
+        u3h_get_memo_with(c3_h mug_h, c3_o (*match_f)(u3_noun, void*), void* ptr_v);
+
       /* u3h_put_batched(): insert, trimming large bounded caches in groups.
       ** RETAIN key, TRANSFER val.
       */

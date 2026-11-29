@@ -1074,14 +1074,11 @@ u3h_get(u3p(u3h_root) har_p, u3_noun key)
   return pro;
 }
 
-u3_weak
-u3h_get_memo(u3_noun key)
+static inline u3_weak
+_ch_memo_result(c3_h mug_h, u3_weak pro)
 {
   u3a_child_road* kid_u = (u3a_child_road*)u3R;
-  u3p(u3h_root) har_p = u3R->cax.har_p;
-  u3h_root* har_u = u3to(u3h_root, har_p);
-  c3_h      mug_h = u3r_mug(key);
-  u3_weak     pro = _ch_git(har_p, mug_h, _ch_git_match, &key);
+  u3h_root* har_u = u3to(u3h_root, u3R->cax.har_p);
 
   har_u->arm_u.ret_t = u3_none != pro;
   har_u->arm_u.hit_t |= har_u->arm_u.ret_t;
@@ -1109,6 +1106,21 @@ u3h_get_memo(u3_noun key)
     work->miss[i_h].tick_h = work->tick_h;
   }
   return pro;
+}
+
+u3_weak
+u3h_get_memo(u3_noun key)
+{
+  c3_h mug_h = u3r_mug(key);
+  return _ch_memo_result(mug_h, _ch_git(u3R->cax.har_p, mug_h, _ch_git_match, &key));
+}
+
+u3_weak
+u3h_get_memo_with(c3_h mug_h, c3_o (*match_f)(u3_noun, void*), void* ptr_v)
+{
+  u3_weak pro = _ch_git(u3R->cax.har_p, mug_h, match_f, ptr_v);
+  if ( u3R->par_p ) return _ch_memo_result(mug_h, pro);
+  return pro == u3_none ? u3_none : u3k(pro);
 }
 
 /* _ch_free_buck(): free bucket

@@ -5,12 +5,74 @@
 
 #include "noun.h"
 
+static c3_m
+_rest_fun(u3_weak vet)
+{
+  return 141 + c3__rest + ((!!vet) << 8);
+}
+
 u3_noun
 u3qfu_rest_key(u3_noun van, u3_noun sut, u3_noun leg)
 {
-  u3_weak vet = u3r_at(u3qfu_van_vet, van);
-  c3_m fun_m = 141 + c3__rest + ((!!vet) << 8);
-  return u3z_key_3(fun_m, sut, leg, u3h(van));
+  return u3z_key_3(_rest_fun(u3r_at(u3qfu_van_vet, van)), sut, leg, u3h(van));
+}
+
+typedef struct {
+  c3_m    fun_m;
+  u3_noun sut, leg, bat;
+  c3_h    mug_h, mid_h, end_h;
+  u3_weak key;
+} _rest_query;
+
+// The three fresh cells have the same mugs used to probe the table.
+static u3_noun
+_rest_key(_rest_query* q)
+{
+  if ( u3_none == q->key ) {
+    q->key = u3z_key_3(q->fun_m, q->sut, q->leg, q->bat);
+    u3a_cell* root = u3a_to_ptr(q->key);
+    u3a_cell* mid = u3a_to_ptr(root->tel);
+    u3a_cell* end = u3a_to_ptr(mid->tel);
+    root->mug_w = q->mug_h;
+    mid->mug_w = q->mid_h;
+    end->mug_w = q->end_h;
+  }
+  return q->key;
+}
+
+static c3_o
+_rest_match(u3_noun stored, void* ptr_v)
+{
+  _rest_query* q = ptr_v;
+  u3_noun sut, leg, bat;
+  if ( q->key != u3_none ) return u3r_sing(q->key, stored);
+  if ( u3r_mug(stored) != q->mug_h ) return c3n;
+  if ( c3y == u3r_pqr(stored, q->fun_m, &sut, &leg, &bat) && q->bat == bat ) {
+    if ( q->sut == sut && q->leg == leg ) return c3y;
+    // +repo asks for [[%hold leg] leg]. When both keys repeat their own
+    // leg, comparing it once settles both fields. Pin the query fields
+    // before equality can unify descendants.
+    if ( c3y == u3du(q->sut) && c3y == u3du(sut) &&
+         u3h(q->sut) == u3h(sut) && u3t(q->sut) == q->leg && u3t(sut) == leg ) {
+      _rest_key(q);
+      return u3r_sing(q->leg, leg);
+    }
+  }
+  return u3r_sing(_rest_key(q), stored);
+}
+
+// A miss produces the ordinary owning key when the caller can save it.
+static u3_weak
+_rest_find(c3_m fun_m, u3_noun sut, u3_noun leg, u3_noun bat, u3_noun* save)
+{
+  _rest_query q = { .fun_m = fun_m, .sut = sut, .leg = leg, .bat = bat, .key = u3_none };
+  q.end_h = u3r_mug_cell(leg, bat);
+  q.mid_h = u3r_mug_both(u3r_mug(sut), q.end_h);
+  q.mug_h = u3r_mug_both(u3r_mug_word(fun_m), q.mid_h);
+  u3_weak pro = u3h_get_memo_with(q.mug_h, _rest_match, &q);
+  if ( u3_none == pro && save ) *save = _rest_key(&q);
+  else if ( q.key != u3_none ) u3z(q.key);
+  return pro;
 }
 
 //  +repo in Kelvin 135 passes the leg itself. Kelvin 136 and 137 pass
@@ -19,12 +81,12 @@ u3qfu_rest_key(u3_noun van, u3_noun sut, u3_noun leg)
 u3_weak
 u3qfu_rest_find(u3_noun van, u3_noun sut, c3_y kel)
 {
-  if ( u3r_at(u3qfu_van_vet, van) > 1 ) return u3_none;
+  u3_weak vet = u3r_at(u3qfu_van_vet, van);
+  if ( vet > 1 ) return u3_none;
   u3_noun item = u3t(sut);
   u3_noun leg = kel == 135 ? u3k(item) : u3nc(u3k(item), u3_nul);
-  u3_noun key = u3qfu_rest_key(van, sut, leg);
-  u3_weak typ = u3z_find(u3z_memo_toss, key);
-  u3z(key); u3z(leg);
+  u3_weak typ = _rest_find(_rest_fun(vet), sut, leg, u3h(van), 0);
+  u3z(leg);
   return typ;
 }
 
@@ -55,15 +117,19 @@ _rest(u3_noun cor, c3_y kel_y)
     return u3m_bail(c3__fail);
   }
   else {
-    u3_noun key = u3qfu_rest_key(van, sut, leg);
-    u3_weak pro = u3z_find(u3z_memo_toss, key);
+    u3_noun key;
+    c3_m fun_m = _rest_fun(u3r_at(u3qfu_van_vet, van));
+    u3_weak pro = _rest_find(fun_m, sut, leg, u3h(van), &key);
 
     if ( u3_none != pro ) {
-      u3z(key);
       return pro;
     }
     else {
-      if ( 135 == kel_y ) pro = _rest_play(van, leg);
+      if ( 135 == kel_y ) {
+        // Equality can unify fields. Read the leg through its owning key.
+        leg = u3h(u3t(u3t(key)));
+        pro = _rest_play(u3x_at(u3x_con, cor), leg);
+      }
       if ( u3_none == pro ) {
         pro = u3n_nock_on(u3k(cor), u3k(u3x_at(u3x_bat, cor)));
       }

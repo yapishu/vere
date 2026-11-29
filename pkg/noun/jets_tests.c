@@ -2274,6 +2274,24 @@ _test_rest(void)
   u3_assert(c3y == u3r_sing(pro, expected));
   u3z(expected); u3z(pro); u3z(cor);
 
+  // Equal, separately allocated legs can share one check. Even a full
+  // key-mug collision must distinguish both fields of an arbitrary key.
+  u3_noun a = u3i_chub(UINT64_C(0xc001d00d0000b33f));
+  u3_noun b = u3i_chub(UINT64_C(0xc001d00d00012a3e));
+  u3_noun ha = u3nc(c3__hold, u3nc(0, a));
+  u3_noun hb = u3nc(c3__hold, u3nc(0, b));
+  u3_noun copy = u3nc(c3__hold, u3nc(0, u3k(a)));
+  u3_noun ka = u3qfu_rest_key(van, ha, u3t(ha));
+  u3_noun kb = u3qfu_rest_key(van, hb, u3t(hb));
+  u3_assert(u3r_mug(ka) == u3r_mug(kb));
+  u3z(u3z_save(u3z_memo_toss, ka, 41));
+  u3_assert(u3_none == u3qfu_rest_find(van, hb, 135));
+  u3z(u3z_save(u3z_memo_toss, kb, 42));
+  u3z(u3z_save(u3z_memo_toss, u3qfu_rest_key(van, ha, u3t(hb)), 43));
+  u3_assert(41 == u3qfu_rest_find(van, copy, 135));
+  u3_assert(42 == u3qfu_rest_find(van, hb, 135));
+  u3z(ha); u3z(hb); u3z(copy);
+
   // An active leg reaches the cycle arm on a cache miss.
   cor = u3nt(u3nc(1, 42), old, van);
   u3_assert(42 == u3wfu_rest_135(cor));
