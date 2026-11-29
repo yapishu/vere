@@ -1,6 +1,8 @@
 # Vere runtime benchmarks by commit
 
-Review branch `review/noun-runtime` through [d396e4afac](https://github.com/yapishu/vere/commit/d396e4afacd5b0f196bcb15819e0467010b3365b) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 29 November 2026 · [Commit index](#commit-index)
+Review branch `review/noun-runtime` through [60e709ec40](https://github.com/yapishu/vere/commit/60e709ec40fc38450374293f7f9a9c37a9003cf5) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 29 November 2026 · [Commit index](#commit-index)
+
+Checking 512 parsed numeric subject compositions takes **29.4% less time on the 32-bit loom and 28.3% less on the 64-bit loom** than on the preceding review. Inside a Kelvin 135 desk rebuild, the same 42,542 composed reads take 155.2 → 10.6 ms of worker CPU. [Implementation 60e709ec40](https://github.com/yapishu/vere/commit/60e709ec40fc38450374293f7f9a9c37a9003cf5) · [Wet-gate slot compositions](#change-60e709ec40)
 
 Compiling 128 applied wet gates that contain an equality-based conditional takes **14.8–16.1% less time** than on the preceding review in a live Kelvin 135 Dojo on two loom widths. The three-build comparison on the 32-bit loom measures 13.759 ms on develop, 4.306 ms on the preceding review and 3.810 ms with this change. [d396e4afac](https://github.com/yapishu/vere/commit/d396e4afacd5b0f196bcb15819e0467010b3365b) · [Conditionals in wet-gate type checking](#change-d396e4afac)
 
@@ -400,6 +402,7 @@ The index follows the review stack in first-parent order. Commits sharing a meas
 | [c5e8382dda](https://github.com/yapishu/vere/commit/c5e8382dda54b8dd9dde8e4a2d942bef785b57ec) | check deferred types during Kelvin 135 nesting | [Nesting checks on deferred types](#change-c5e8382dda) |
 | [4396b0e69d](https://github.com/yapishu/vere/commit/4396b0e69d28ef103a6372e327079e1d422eac9c) | check wet subject pushes without rebuilding the syntax tree | [Wet-gate subject pushes](#change-4396b0e69d) |
 | [d396e4afac](https://github.com/yapishu/vere/commit/d396e4afacd5b0f196bcb15819e0467010b3365b) | check both wet conditional arms under an unchanged subject | [Conditionals in wet-gate type checking](#change-d396e4afac) |
+| [60e709ec40](https://github.com/yapishu/vere/commit/60e709ec40fc38450374293f7f9a9c37a9003cf5) | read wet-gate slot compositions directly from both types | [Numeric slot compositions in wet-gate checks](#change-60e709ec40) |
 
 ## Measurements by change
 
@@ -5504,3 +5507,39 @@ A separate four-pair series on an efficiency core, using each binary’s own che
 Median peak RSS for the desk rebuild is 348.2 → 348.1 MiB. In a separate instrumented replay, the 2,661 eligible outermost calls take 199.0 → 199.3 ms of CPU. The executions have different ordered input fingerprints. The counted cell constructors make 5,097,537 → 4,797,675 cells inside the eligible checks.
 
 **Correctness.** Develop, the preceding review and both candidate loom widths agree on the complete products and failure diagnostics for 1,960 generated checks and 70 recursion-context and warm-cache cases. A second matrix matches on 62 batches of 40 evaluations and on the reported source stack of two rejected Dojo commands. During event 16, both loom widths independently compare all 2,660 eligible outermost type pairs with the original Hoon battery and every pair agrees. Both widths pass ten native test suites and match develop on the bootstrap core, all 155 replay products and six compiler records (34,718,861,096 canonical bytes per width). Develop resumes the candidate’s saved checkpoint through event 249.
+
+<a id="change-60e709ec40"></a>
+
+### Numeric slot compositions in wet-gate checks
+
+**[Implementation 60e709ec40](https://github.com/yapishu/vere/commit/60e709ec40fc38450374293f7f9a9c37a9003cf5)** · Kelvin 135 · x86-64 · ReleaseFast
+
+The wing `+2.+3` reads the head of the subject’s tail. Under the universal noun type, `+mull` can compose its axes once and read both types before building a memo key. It uses `+peek` for core access and defers long expressions, union traversal, deferred types and restricted core reads to the ordinary checker. [Hoon wing resolution](https://github.com/urbit/urbit/blob/5a187feded/pkg/arvo/sys/hoon.hoon#L9359-L9397) · [Hoon type projection](https://github.com/urbit/urbit/blob/5a187feded/pkg/arvo/sys/hoon.hoon#L10481-L10532)
+
+**Live Dojo.** Medians in milliseconds for 512 checks, with 18 measured rounds after warmup and rotating build order on one core. Each trial uses fresh subjects. Warm batches repeat one subject and expression 512 times.
+
+| Workload | Develop 32 | Preceding 32 | This change 32 | Preceding 64 | This change 64 |
+|---|---:|---:|---:|---:|---:|
+| Parsed numeric wing | 6.646 | 3.676 | 2.646 | 2.296 | 1.698 |
+| Parsed subject composition | 12.351 | 6.542 | 5.075 | 3.931 | 2.820 |
+| Three composed slots | 16.017 | 7.407 | 4.072 | 4.667 | 2.804 |
+| Warm parsed wing | 0.606 | 0.599 | 0.517 | 0.368 | 0.296 |
+| Warm parsed composition | 0.687 | 0.584 | 0.501 | 0.378 | 0.306 |
+
+The loom widths run in separate sessions. Full compilation of 128 applied wet gates with a tail selection takes 2.549 → 2.665 ms on the preceding review and this change. For a nested selection it takes 2.944 → 2.894 ms.
+
+A warm wing padded with 64 identity limbs exercises the syntax limit. Its 512 checks take 0.442 → 0.486 ms on the 32-bit loom and 0.426 → 0.506 ms on the 64-bit loom.
+
+In the second 32-bit session, the parsed composition takes 3.900 → 2.755 ms. Median combined king and worker PSS during the four-build session is 224.2 → 223.5 MiB on the 32-bit loom and 233.4 → 233.2 MiB on the 64-bit loom.
+
+**Desk rebuild.** Cell-constructor counters record 4,761,859 → 42,536 cells inside 42,542 and 42,536 composed reads. A second replay times both implementations on the same 42,542 compositions, alternating their order. They take 155.2 → 10.6 ms and return identical type pairs. Median wall time for the entire rebuild is 62.55 → 61.37 s across four pairs. Two more pairs after the live Dojo sessions give 55.03 → 52.91 s, with each build finishing first once. Median peak RSS in the latter pairs is 348.1 → 348.3 MiB. Each pair uses a common prepared checkpoint and the order rotates.
+
+**Whole compiler events.** Times are seconds. The three builds rotate on one core with their own prepared checkpoints. The six pairs overlap other builds and replays. The final two pairs follow the live Dojo sessions.
+
+| Compiler | Develop, three-build series | Preceding → this change, three-build series | Six pairs | Two additional pairs |
+|---|---:|---:|---:|---:|
+| Hoon | 12.957 | 3.163 → 2.993 | 3.744 → 4.361 | 2.591 → 2.580 |
+| Lull | 9.681 | 1.940 → 1.771 | 1.833 → 1.874 | 1.528 → 1.556 |
+| Zuse | 4.071 | 1.169 → 1.293 | 1.681 → 1.772 | 1.087 → 1.117 |
+
+**Correctness.** Develop, the preceding review and both candidate loom widths agree on the products and failure diagnostics of 9,480 generated checks, including all four core metals and paths wider than a machine word. Each loom width independently checks all 42,486 eligible outermost compositions in the desk replay against the original Hoon battery. Both widths pass ten native suites and match develop on 162 canonical records (34,718,861,096 bytes per width). Develop reopens the candidate checkpoint and replays through event 249.
