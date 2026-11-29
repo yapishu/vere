@@ -1,6 +1,8 @@
 # Vere runtime benchmarks by commit
 
-Review branch `review/noun-runtime` through [79dd3b90f8](https://github.com/yapishu/vere/commit/79dd3b90f84a88ba240e00e65efd11dae3fdf48b) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 28 November 2026
+Review branch `review/noun-runtime` through [3277005f80](https://github.com/yapishu/vere/commit/3277005f8084981efa84ee55f32b4d0dac305035) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 28 November 2026
+
+In two live Kelvin 135 Dojos, 4,096 checks against the universal noun type take **15.2–15.5% less time** than on the preceding review. A mixed batch of 140 captured compiler queries takes **7.9–9.1% less time**. The desk rebuild executes the optimized core construction and registration sequence **17,771,407 times**. [3277005f80](https://github.com/yapishu/vere/commit/3277005f8084981efa84ee55f32b4d0dac305035)
 
 Across two live Kelvin 135 Dojos, inferring types for 85 distinct named expressions captured during compilation takes **44.1–44.8% less time** than on the preceding review. The event-16 desk rebuild constructs **2,208,055 fewer noun cells** and takes 66.00 s versus 65.84 s. [79dd3b90f8](https://github.com/yapishu/vere/commit/79dd3b90f84a88ba240e00e65efd11dae3fdf48b)
 
@@ -92,7 +94,7 @@ Reusing a private core for prepared native calls cuts the time to sort 8,192 ato
 
 At `136deb1539`, the review stack reduces cold replay of the Kelvin 135 fake ~zod through event 143 from **331.21 to 114.06 seconds** and self-hosted Hoon compilation from **12.720 to 4.717 seconds**. Across 30 real application revisions, the two `+loss` commits at that revision cut time in the subsequence operation by **20.8%** and time in the complete Clay text diff by **4.8%**. The same two commits measured 1.0% slower on cold replay. [c45cfd8d75](https://github.com/yapishu/vere/commit/c45cfd8d752db1a63486c055eb7068f19452e218) · [136deb1539](https://github.com/yapishu/vere/commit/136deb15399dc0a52024ab31b00cb98ae9968362)
 
-[Named type inference](#change-79dd3b90f8) · [Type leg expansion](#change-bb44c08e87) · [Cast and mold inference](#change-6008a021a6) · [Wing resolution](#change-c8cf33d0e9) · [Atom literal types](#change-26e40d60b2) · [Alternating gate calls](#change-e613545fa2) · [Jet-location checks](#change-68a187db4e) · [Direct jet arguments](#change-87bcd429bb) · [List prefixes and concatenation](#change-b851065784) · [Cell and face type construction](#change-fba3eac77a) · [Persistent set union](#change-f7071de521) · [Type union construction](#change-1ca92b8bb5) · [Atom union subtraction](#change-a4a9e833c1) · [Tagged union intersections](#change-08ca6c937d) · [Positional list reads](#change-9eeefbb66f) · [Bytecode emission](#change-b7457d5253) · [Literal case dispatch](#change-9a5e8f5185) · [Bound value comparisons](#change-7deaab1acb) · [Paired field edits](#change-e8c7e899d0) · [Shared edit paths](#change-008e675a30) · [Checked cell projections](#change-8f9a769e5c) · [Integer hashing](#change-237752965a) · [Jet registry search](#change-bddf8ae0dc) · [Literal subject prefixes](#change-0ed82ca73a) · [Shared tree folds](#change-23f81a0172) · [Type intersection](#change-bb13666ea0) · [Tagged record alternatives](#change-76ff110c0d) · [Strict subtype checks](#change-c752c28e72) · [Named field emptiness](#change-9c79576c45) · [Held type expansion](#change-fce5bc4826) · [Anonymous type edits](#change-9be192a0ee) · [Literal type tests](#change-f5bfb46909) · [Predicate refinement](#change-f38a0997ef) · [Gate call expansion](#change-e39bbbe331) · [Field and arm types](#change-4d63ed61e7) · [Character runs](#change-1b502dc345) · [Native gate dispatch](#change-3c0ed69633) · [Hardware SHA-256](#change-9d47dd576c) · [Hashing atom storage](#change-c7aab99a51) · [Deterministic bit generation](#change-7f16135a2d) · [Short-lived gates](#change-0c171e9479) · [Prepared noun constructors](#change-78c2194073) · [Map and set difference](#change-0aebc87353) · [Map and set deletion](#change-52bac63838) · [Prepared native gate calls](#change-56b5327a55) · [Replay and compilers at `136deb1539`](#tip-totals) · [Boot, memory and public programs](#broader-snapshot) · [Real moon](#real-moon) · [Commit index](#commit-index) · [Measurement notes](#measurement-notes)
+[Literal core registration](#change-3277005f80) · [Named type inference](#change-79dd3b90f8) · [Type leg expansion](#change-bb44c08e87) · [Cast and mold inference](#change-6008a021a6) · [Wing resolution](#change-c8cf33d0e9) · [Atom literal types](#change-26e40d60b2) · [Alternating gate calls](#change-e613545fa2) · [Jet-location checks](#change-68a187db4e) · [Direct jet arguments](#change-87bcd429bb) · [List prefixes and concatenation](#change-b851065784) · [Cell and face type construction](#change-fba3eac77a) · [Persistent set union](#change-f7071de521) · [Type union construction](#change-1ca92b8bb5) · [Atom union subtraction](#change-a4a9e833c1) · [Tagged union intersections](#change-08ca6c937d) · [Positional list reads](#change-9eeefbb66f) · [Bytecode emission](#change-b7457d5253) · [Literal case dispatch](#change-9a5e8f5185) · [Bound value comparisons](#change-7deaab1acb) · [Paired field edits](#change-e8c7e899d0) · [Shared edit paths](#change-008e675a30) · [Checked cell projections](#change-8f9a769e5c) · [Integer hashing](#change-237752965a) · [Jet registry search](#change-bddf8ae0dc) · [Literal subject prefixes](#change-0ed82ca73a) · [Shared tree folds](#change-23f81a0172) · [Type intersection](#change-bb13666ea0) · [Tagged record alternatives](#change-76ff110c0d) · [Strict subtype checks](#change-c752c28e72) · [Named field emptiness](#change-9c79576c45) · [Held type expansion](#change-fce5bc4826) · [Anonymous type edits](#change-9be192a0ee) · [Literal type tests](#change-f5bfb46909) · [Predicate refinement](#change-f38a0997ef) · [Gate call expansion](#change-e39bbbe331) · [Field and arm types](#change-4d63ed61e7) · [Character runs](#change-1b502dc345) · [Native gate dispatch](#change-3c0ed69633) · [Hardware SHA-256](#change-9d47dd576c) · [Hashing atom storage](#change-c7aab99a51) · [Deterministic bit generation](#change-7f16135a2d) · [Short-lived gates](#change-0c171e9479) · [Prepared noun constructors](#change-78c2194073) · [Map and set difference](#change-0aebc87353) · [Map and set deletion](#change-52bac63838) · [Prepared native gate calls](#change-56b5327a55) · [Replay and compilers at `136deb1539`](#tip-totals) · [Boot, memory and public programs](#broader-snapshot) · [Real moon](#real-moon) · [Commit index](#commit-index) · [Measurement notes](#measurement-notes)
 
 <a id="tip-totals"></a>
 
@@ -331,6 +333,7 @@ The index follows the review stack in first-parent order. Commits sharing a meas
 | [6008a021a6](https://github.com/yapishu/vere/commit/6008a021a68f1be1f7ecb60adad68ef256fc801d) | infer cast and base mold types from their selected expression | [Incremental](#change-6008a021a6) |
 | [bb44c08e87](https://github.com/yapishu/vere/commit/bb44c08e8718237f86f56c4eb30bcd633e82b2fd) | expand type legs in their compiler context | [Incremental](#change-bb44c08e87) |
 | [79dd3b90f8](https://github.com/yapishu/vere/commit/79dd3b90f84a88ba240e00e65efd11dae3fdf48b) | infer named types from their child expression | [Incremental](#change-79dd3b90f8) |
+| [3277005f80](https://github.com/yapishu/vere/commit/3277005f8084981efa84ee55f32b4d0dac305035) | bind literal subjects directly into registered cores | [Incremental](#change-3277005f80) |
 
 ## Measurements by change
 
@@ -4520,3 +4523,38 @@ Each compiler command runs seven times per review binary and three times on deve
 | Desk rebuild at event 16 | — | 65.84 | 66.00 | 347.9 / 348.2 |
 
 Eight native suites pass on each loom width on x86-64. The AArch64 jets suite also passes on both loom widths under emulation. For 1,024 inputs per width, the jet and direct Hoon evaluation agree on the full results of `+mule`, including error tangs. Both widths match develop’s canonical lengths and SHA-256 hashes for 162 replay and compiler products totaling 34,718,861,096 bytes per width. Develop resumes the review checkpoint saved at event 241 and replays through event 249.
+
+<a id="change-3277005f80"></a>
+
+### Bind literal subjects directly into registered cores
+
+Nock 8 can bind a literal to its subject and immediately register the resulting core with a literal `%fast` hint. Vere recognizes one or two consecutive bindings in the existing bytecode. It constructs the core directly, registers it at the original site and continues at the next instruction. `+nest:ut` uses both forms when it enters its subtype worker. That worker receives the complete core and performs its usual memo lookups and failure handling. [3277005f80](https://github.com/yapishu/vere/commit/3277005f8084981efa84ee55f32b4d0dac305035) · [Preceding review eb99dec7d4](https://github.com/yapishu/vere/commit/eb99dec7d4b43f4a3364ab97e13915f30de38129)
+
+Each row gives median elapsed milliseconds across ten measured rounds after one warm-up on each of two fake ~zod boots. The three binaries rotate on one physical core per boot. Jam and SHA-256 run outside the timed expression and check each result. The mixed batch repeats 140 distinct, size-bounded queries from Hoon, Lull, Zuse and the desk rebuild 16 times, preserving the strictness argument.
+
+| Workload | Develop, boots A / B (ms) | Preceding review (ms) | This change (ms) | Less time vs preceding |
+|---|---:|---:|---:|---:|
+| 4,096 distinct atom types against `%noun` | 1.6705 / 1.6710 | 1.2090 / 1.1940 | 1.0220 / 1.0125 | 15.2–15.5% |
+| 4,096 record types against themselves | 2.0895 / 2.0950 | 1.4980 / 1.4640 | 1.3245 / 1.3035 | 11.0–11.6% |
+| 4,096 record types against their named form | 4.3765 / 4.4425 | 2.0925 / 2.0265 | 1.8580 / 1.8565 | 8.4–11.2% |
+| 4,096 record types against a cell of two nouns | 5.9900 / 5.9520 | 2.1180 / 2.0980 | 1.9670 / 1.9220 | 7.1–8.4% |
+| 41 captured universal or identical-type queries × 16 | 0.3325 / 0.3300 | 0.2530 / 0.2530 | 0.2325 / 0.2285 | 8.1–9.7% |
+| 140 captured mixed queries × 16 | 1.1815 / 1.1655 | 0.8885 / 0.8825 | 0.8185 / 0.8025 | 7.9–9.1% |
+
+The event-16 desk rebuild takes the one-binding path 9,131,594 times and the two-binding path 8,639,813 times. Median combined king and worker PSS across the live batches is 141.9 / 141.9 MiB on develop, 123.0 / 126.3 MiB on the preceding review, and 123.2 / 126.6 MiB on this change.
+
+In a separate desk rebuild, the instrumented interpreter randomly chooses the ordinary or combined instructions for every eligible sequence. It times one in 257 with the x86 timestamp counter. Across 69,150 samples, mean time for one binding is 214.0 → 159.3 ticks (25.6% less), and for two bindings it is 246.3 → 144.8 ticks (41.2% less). The interval starts after recognizing the sequence and ends when registration returns. Timer overhead is included.
+
+The compiler rows use five alternating trials on identical pre-command checkpoints. Replay rows give wall-clock medians across three paired trials on rotating cores. Independent workloads run concurrently.
+
+| Workload | Preceding review (s) | This change (s) |
+|---|---:|---:|
+| Self-hosted Hoon | 3.167 | 3.119 |
+| Lull | 2.257 | 2.224 |
+| Zuse | 1.397 | 1.316 |
+| Desk rebuild, event 16 | 71.140 | 70.090 |
+| Cold replay through event 143 | 91.450 | 88.310 |
+
+The three cold replay pairs take 91.45 / 96.51, 91.76 / 88.31 and 83.38 / 82.07 seconds (preceding review / this change). Median peak RSS is 815.9 / 815.8 MiB. In an independent control, `+open` on 169 captured expressions repeated 16 times takes 1.029 / 1.045 ms.
+
+Eight native suites pass on each loom width. Both reproduce develop’s bootstrap core, 155 replay products and six compiler products by canonical jam length and SHA-256, covering 34,718,861,096 bytes per width. Develop resumes a checkpoint the candidate writes at event 241 and completes events 242–249. A live strict subtype call following a loose negative and 160,000 intervening subtype checks reproduces develop’s full error noun on both widths.
