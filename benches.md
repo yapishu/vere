@@ -1,6 +1,8 @@
 # Vere runtime benchmarks by commit
 
-Review branch `review/noun-runtime` through [949a0ecc46](https://github.com/yapishu/vere/commit/949a0ecc46bad451f636047b333ede7ee1303a2a) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 29 November 2026
+Review branch `review/noun-runtime` through [c5e8382dda](https://github.com/yapishu/vere/commit/c5e8382dda54b8dd9dde8e4a2d942bef785b57ec) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 29 November 2026 · [Commit index](#commit-index)
+
+Checking 1,024 deferred type references takes **16.6% less time on the 32-bit loom and 15.8% less on the 64-bit loom** than on the preceding review. Checking two levels of deferred types takes **20.1% and 19.5% less time**. Whole Hoon, Lull, and Zuse compiler timings show no repeatable gain. [c5e8382dda](https://github.com/yapishu/vere/commit/c5e8382dda54b8dd9dde8e4a2d942bef785b57ec) · [Nesting checks on deferred types](#change-c5e8382dda)
 
 Inferring the types of 1,024 parsed Hoon assertions takes **1.000 ms** on review, **2.385 ms** on the preceding review and **9.453 ms** on develop. Across four live fake-ship sessions on two loom widths, eight passes over 205 conditionals from real compiler events take **52.0–72.2% less time** than on the preceding review. A full desk rebuild takes 59.450 → 59.365 s in separate single-core pairs. [949a0ecc46](https://github.com/yapishu/vere/commit/949a0ecc46bad451f636047b333ede7ee1303a2a) · [Conditional type inference](#change-949a0ecc46)
 
@@ -391,6 +393,7 @@ The index follows the review stack in first-parent order. Commits sharing a meas
 | [57bbb81289](https://github.com/yapishu/vere/commit/57bbb8128949b35024d0a2082a29b1c0bcf0b159) | check the write and edit union alternatives in one traversal | [Compiler and live union edits](#change-57bbb81289) |
 | [6594be857f](https://github.com/yapishu/vere/commit/6594be857f7ae845854fafc8f0131225a5a0a5e7) | project a pushed type directly during hold expansion | [Compiler type projections](#change-6594be857f) |
 | [949a0ecc46](https://github.com/yapishu/vere/commit/949a0ecc46bad451f636047b333ede7ee1303a2a) | infer branches together when a condition preserves the subject type | [Conditional type inference](#change-949a0ecc46) |
+| [c5e8382dda](https://github.com/yapishu/vere/commit/c5e8382dda54b8dd9dde8e4a2d942bef785b57ec) | check deferred types during Kelvin 135 nesting | [Nesting checks on deferred types](#change-c5e8382dda) |
 
 ## Measurements by change
 
@@ -5385,3 +5388,39 @@ Handling an outer conditional also changes which inner calls reach the public ga
 Median desk peak RSS is 350.2 / 348.4 / 348.1 MiB. Two cold replays through event 143 take 86.70 and 75.41 s on the preceding review, and 77.44 and 76.82 s on this change. The faster build differs between the two pairs.
 
 **Correctness.** Both loom widths pass ten native suites and agree with develop on 2,270 conditional cases, including narrowing tests, malformed forms, failing arms and nesting up to depth 50. Separate checks cover six expected types and four expected failures. Across four compiler and desk events, the full native result equals the Hoon result for 9,312 sampled calls on the 32-bit loom and 9,130 on the 64-bit loom. Develop and both widths match the canonical lengths and SHA-256 hashes of 162 records (34,718,861,096 bytes per width), covering the bootstrap core, 155 replay products and six compiler records. Develop resumes the candidate’s event-241 checkpoint through event 249.
+
+<a id="change-c5e8382dda"></a>
+
+### Check deferred types during Kelvin 135 nesting
+
+A deferred Hoon type (`%hold`) stores an expression and the subject under which to evaluate it. On a nesting memo miss, Vere checks the existing recursion assumptions, opens the type with the kernel’s `+repo`, and resumes the original `+dext` arm. The arm retains Hoon’s registration hint and strict failure continuation. [Implementation c5e8382dda](https://github.com/yapishu/vere/commit/c5e8382dda54b8dd9dde8e4a2d942bef785b57ec) · [Hoon’s nesting rules](https://github.com/urbit/urbit/blob/5a187fededc4582a34fcd6055c67bb63e0917b94/pkg/arvo/sys/hoon.hoon#L10452-L10478) · [Type expansion](https://github.com/urbit/urbit/blob/5a187fededc4582a34fcd6055c67bb63e0917b94/pkg/arvo/sys/hoon.hoon#L10812-L10830)
+
+Median milliseconds in live Kelvin 135 fake ships on the same pinned core. Each focused case checks 1,024 types. The timed expression checks the types and collects the verdicts into a list. Hashing the list happens outside the timer. The first of 19 rounds warms each session. The develop column uses the 32-bit loom.
+
+| Workload | Develop | Preceding review, 32-bit | This change, 32-bit | Preceding review, 64-bit | This change, 64-bit |
+|---|---:|---:|---:|---:|---:|
+| Deferred subject | 3.677 | 1.724 | 1.441 | 1.784 | 1.545 |
+| Deferred reference | 3.716 | 1.839 | 1.521 | 1.856 | 1.574 |
+| Deferred reference, check returns false | 3.920 | 1.823 | 1.514 | 1.883 | 1.560 |
+| Two successive expansions | 8.202 | 3.885 | 2.860 | 3.563 | 2.848 |
+| Deferred reference with a field name | 5.027 | 2.151 | 2.217 | 2.223 | 2.291 |
+| Mixed nesting queries captured during compilation | 2.135 | 1.653 | 1.923 | 1.589 | 1.579 |
+
+A separate run of the signed executables rotates both loom widths on one core for 22 measured rounds after warm-up. Checking 1,024 references that each need one expansion takes 1.749 → 1.458 ms on 32-bit and 1.867 → 1.573 ms on 64-bit. With two expansions per reference, the same batch takes 3.346 → 2.673 and 3.532 → 2.845 ms. The mixed queries take 0.3% and 1.5% longer. In another independent 32-bit session they take 5.2% less time. Median combined king and worker PSS in the signed run is 129.1 → 129.3 MiB on 32-bit and 162.3 → 162.0 MiB on 64-bit.
+
+Compiling 128 dry gates and 128 wet calls in a live ship takes 10.8% and 7.0% longer in an eleven-round, three-build series. In a fresh nineteen-round comparison the differences are +0.3% and +0.2%. Compiling the ship’s CSV library takes 1.4% less time in the first series and 1.0% more in the second.
+
+**Compiler replays.** An instrumented replay splits eligible calls into 64 buckets by their subject and reference types. It gives half the buckets to each implementation, then swaps them on the same event and core. Each call retains the assigned implementation through nested comparisons. Counts and ordered verdict fingerprints match in every bucket for each compiler. The times below count the outermost eligible calls once and include the cost of recursively expanding the types. Whole-compiler times come from separate uninstrumented release replays, rotating all three builds on one core for five rounds.
+
+| Workload | Eligible calls | CPU inside those calls, preceding → this change, ms | Complete command, develop / preceding / this change, s |
+|---|---:|---:|---:|
+| Compile Hoon | 4,582 | 361.4 → 356.8 | 11.982 / 2.723 / 2.774 |
+| Compile Lull | 4,085 | 112.2 → 108.6 | 9.612 / 1.665 / 1.718 |
+| Compile Zuse | 2,748 | 119.4 → 117.2 | 3.809 / 1.113 / 1.144 |
+| Rebuild desks | ≈67,800 | — | 268.060 / 53.490 / 58.930 |
+
+The desk timer measures wall time for event 16 from each release’s prepared event-15 checkpoint. Three rounds rotate all three builds. The first preceding-review run takes 96.33 s while other benchmarks are running. Three separate pairs on a dedicated core take 55.51 → 55.08 s. Three-way desk peak RSS is 350.2 / 348.4 / 348.2 MiB. Each compiler has four crossover pairs. In the desk replay the assignments encounter slightly different sequences of memo misses, so the table omits a matched-call timing. Develop and both assignments produce the same length and SHA-256 for the event-16 product.
+
+A separate nine-round series alternates the signed release and preceding review on a dedicated core. Median whole-compiler times are Hoon 2.499 → 2.538 s, Lull 1.539 → 1.530 s, Zuse 1.062 → 1.099 s.
+
+**Correctness.** Ten native suites pass on each loom width. The two widths, the preceding review, and develop agree on the outcomes and diagnostics of 972 strict and loose comparisons with varying recursion assumptions. Separate checks cover a memoized negative result before and after eviction and 13 independently specified outcomes. Both widths match develop’s canonical lengths and SHA-256 digests across the bootstrap core, 155 replay products, and six compiler products (34,718,861,096 bytes per width). Develop reopens the candidate’s event-241 checkpoint and replays it through event 249.
