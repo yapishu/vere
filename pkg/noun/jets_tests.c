@@ -1857,6 +1857,16 @@ _test_play(void)
 {
   u3_noun typ = u3nt(c3__atom, c3__ud, 0);
   u3_noun wide = u3i_chub(1ULL << 40);
+  u3_noun named = u3nt(c3__face, 'x', u3k(typ));
+  u3_noun leaf = u3nt(c3__hand, u3k(typ), u3nc(0, 0));
+  _check_play(u3k(typ), u3nc(c3__tune, 'x'), c3n, u3k(named));
+  _check_play(c3__void, u3nc(c3__tune, 'x'), c3n, c3__void);
+  _check_play(c3__noun, u3nt(c3__tsgr, u3k(leaf), u3nc(c3__tune, 'x')), c3y, u3k(named));
+  _check_play(c3__noun, u3nt(c3__tsgl, u3nc(c3__tune, 'x'), u3k(leaf)), c3n, u3k(named));
+  _check_play(c3__noun, u3nt(c3__ktts, 'y', u3nt(c3__ktts, 'x', u3k(leaf))),
+              c3n, u3nt(c3__face, 'y', named));
+  _check_play(c3__noun, u3nt(c3__ktts, u3nc(c3__base, c3__noun), leaf), c3n, u3_none);
+  _check_play(c3__noun, u3nt(c3__tsgr, u3nc(c3__tune, 'x'), u3nc(0, 1)), c3n, u3_none);
   _check_play(c3__noun, u3nt(c3__rock, c3__ud, u3k(wide)), c3y,
               u3nq(c3__atom, c3__ud, 0, u3k(wide)));
   _check_play(c3__noun, u3nt(c3__sand, c3__ud, wide), c3n, u3k(typ));

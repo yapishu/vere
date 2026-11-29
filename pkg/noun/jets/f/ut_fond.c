@@ -532,18 +532,13 @@ _play_fire(u3_noun van, u3_noun set)
 /* +open lowers a slot, limb or wing to %cnts with an empty edit list.
 ** +elbo then returns the leg type or fires the resolved arms.
 */
-u3_weak
-u3wfu_play_135(u3_noun cor)
+static u3_weak
+_play(u3_noun van, u3_noun sut, u3_noun gen, c3_w fuel_w)
 {
-  u3_noun gen, van, sut, tag, arg, wing, rig;
-  if ( c3n == u3r_mean(cor, {u3x_sam, &gen}, {u3x_con, &van}) ||
-       u3_none == (sut = u3r_at(u3x_sam, van)) ) return u3_none;
-
+  u3_noun tag, arg, wing, rig;
   // +play infers these forms from one child under the same subject.
-  // Inspect at most two wrappers. A punt retries the jet at the next child.
   // https://github.com/urbit/urbit/blob/5a187feded/pkg/arvo/sys/hoon.hoon#L10560-L10584
   //
-  c3_w fuel_w = 3;
 select:
   if ( !fuel_w-- || c3n == u3r_cell(gen, &tag, &arg) ) return u3_none;
   switch ( tag ) {
@@ -559,6 +554,32 @@ select:
       gen = arg;
       goto select;
 
+    // +grip opens a term annotation to [%tsgl [%tune name] child].
+    // The composed %tune attaches the face to the child's inferred type.
+    // https://github.com/urbit/urbit/blob/5a187feded/pkg/arvo/sys/hoon.hoon#L8248-L8254
+    case c3__ktts:
+    case c3__tsgl:
+    case c3__tsgr: {
+      u3_noun name, child;
+      if ( c3n == u3r_cell(arg, &name, &child) ) return u3_none;
+      if ( tag == c3__ktts ) {
+        if ( c3n == u3ud(name) ) return u3_none;
+      }
+      else {
+        if ( tag == c3__tsgr ) { child = name; name = u3t(arg); }
+        if ( c3n == u3r_p(name, c3__tune, &name) ) return u3_none;
+      }
+      u3k(name);
+      u3_weak typ = _play(van, sut, child, fuel_w);
+      if ( typ != u3_none ) {
+        u3_noun face = u3qf_face(name, typ);
+        u3z(typ);
+        typ = face;
+      }
+      u3z(name);
+      return typ;
+    }
+    case c3__tune: return u3qf_face(arg, sut);
     case c3__dttr: return (c3y == u3du(arg)) ? c3__noun : u3_none;
     case c3__zpts: return c3__noun;
     case c3__lost:
@@ -615,4 +636,13 @@ select:
   }
   u3z(port);
   return pro;
+}
+
+u3_weak
+u3wfu_play_135(u3_noun cor)
+{
+  u3_noun gen, van, sut;
+  if ( c3n == u3r_mean(cor, {u3x_sam, &gen}, {u3x_con, &van}) ||
+       u3_none == (sut = u3r_at(u3x_sam, van)) ) return u3_none;
+  return _play(van, sut, gen, 3);
 }
