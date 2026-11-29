@@ -1,6 +1,8 @@
 # Vere runtime benchmarks by commit
 
-Review branch `review/noun-runtime` through [23f8e099c2](https://github.com/yapishu/vere/commit/23f8e099c2ce584c376c5648025683b6d46728ad) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 29 November 2026
+Review branch `review/noun-runtime` through [f9b3bd1a3d](https://github.com/yapishu/vere/commit/f9b3bd1a3ddc435e3f49d87fe79f64ffaafd3717) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 29 November 2026
+
+On a Kelvin 135 desk rebuild, `+toss` makes **2,570,958 fewer noun cells** across 1,061,912 compiler calls (25.1% fewer). On sampled calls from that event, editing a field that keeps its arm list takes **51.5–52.1% less CPU time**. The other successful edits take **16.5–16.8% less CPU time**. [f9b3bd1a3d](https://github.com/yapishu/vere/commit/f9b3bd1a3ddc435e3f49d87fe79f64ffaafd3717) · [Type edit measurements](#change-f9b3bd1a3d)
 
 On a Kelvin 135 desk rebuild, comparing the repeated type leg in a `+rest` memo key once reduces sampled lookup time by **17.6–19.2%** in two runs. Expanding the same 2,048 field types four times in a live Dojo takes **15.7–18.6% less time** than on the preceding review. [23f8e099c2](https://github.com/yapishu/vere/commit/23f8e099c2ce584c376c5648025683b6d46728ad)
 
@@ -379,6 +381,7 @@ The index follows the review stack in first-parent order. Commits sharing a meas
 | [1ee5e52f79](https://github.com/yapishu/vere/commit/1ee5e52f791add12f72701cfd8bdd74cbb5c6a25) | reuse arm lookups on ancestor chapter trees | [Compiler and live arm lookup timings](#change-1ee5e52f79) |
 | [3e86f94e6c](https://github.com/yapishu/vere/commit/3e86f94e6c763d1fa3fcf5ddd4238f54fcadf5dc) | share home arm lookups in page padding | [Captured compiler work and complete ship timings](#change-3e86f94e6c) |
 | [23f8e099c2](https://github.com/yapishu/vere/commit/23f8e099c2ce584c376c5648025683b6d46728ad) | compare the repeated leg of a type expansion key once | [Compiler lookups and live type expansion](#change-23f8e099c2) |
+| [f9b3bd1a3d](https://github.com/yapishu/vere/commit/f9b3bd1a3ddc435e3f49d87fe79f64ffaafd3717) | reuse the enclosing type and arm list on an unchanged gate argument edit | [Desk allocation counts and live edits](#change-f9b3bd1a3d) |
 
 ## Measurements by change
 
@@ -5168,3 +5171,55 @@ A second Hoon comparison alternates the two review builds for nine pairs on anot
 A separate three-pair desk replay series measures 71.14 s on the preceding review and 69.08 s on this implementation. The series overlaps other build and validation work on the host. Median peak replay RSS is 348.0 and 348.2 MiB. Median combined king and worker PSS in the P-core Dojo is 133.9 MiB on develop, 125.2 MiB on the preceding review and 125.5 MiB with this change.
 
 Both loom widths pass ten native suites. A focused regression uses separately allocated equal legs and three different complete keys with the same mug. All 18,803 sampled queries across the desk, Hoon, Lull and Zuse events agree with ordinary lookup. Across the two loom widths, all nine live expression products match develop. The canonical lengths and SHA-256 hashes match develop for the cold bootstrap and replay through event 143 on both widths, for checkpoint events 233–249 on the 32-bit loom (33.28 GB across cold and checkpoint replay), and for the two audited event products from each of the three compiler fixtures on both widths. Develop reopens the candidate’s event-241 checkpoint and replays events 242–249.
+
+<a id="change-f9b3bd1a3d"></a>
+
+### Share the path of a gate argument type edit
+
+Implementation [f9b3bd1a3d](https://github.com/yapishu/vere/commit/f9b3bd1a3ddc435e3f49d87fe79f64ffaafd3717) · preceding runtime [23f8e099c2](https://github.com/yapishu/vere/commit/23f8e099c2ce584c376c5648025683b6d46728ad) · develop [baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b)
+
+For a gate argument addressed by a numeric axis and an anonymous limb, the compiler knows the field it wants to replace. Vere checks the writable path and records the enclosing type constructors and their other fields on a bounded stack. It rebuilds the path once for a changed field. An unchanged field can return the original arm list. The walk preserves the face at the tip, the rules for hints and voids, and the expansion of an unconstrained noun into a cell. [Hoon’s type edit](https://github.com/urbit/urbit/blob/5a187fededc4582a34fcd6055c67bb63e0917b94/pkg/arvo/sys/hoon.hoon#L10868-L10932) · [Huet, The Zipper](https://doi.org/10.1017/S0956796897002864)
+
+**Actual compiler calls.** An instrumented desk rebuild compares the complete result or punt with the preceding runtime on every call. The counts include every cell created by noun constructors inside those calls on the default loom, including cells used for wing lookup.
+
+| Desk event 16 | Calls | Previous cells | Current cells | Fewer cells |
+|---|---:|---:|---:|---:|
+| Keeps the input arm list | 411,117 | 2,982,081 | 411,117 | +86.2% |
+| Other successful edits | 594,870 | 6,546,580 | 6,546,580 | +0.0% |
+| Punts to Hoon | 55,925 | 694,739 | 694,745 | 6 more cells |
+| **Total** | **1,061,912** | **10,223,400** | **7,652,442** | **+25.1%** |
+
+A separate worker takes every 127th actual call, checks its product, and times 48 evaluations and releases per implementation in interleaved batches. Thread CPU time excludes descheduling. Each of the two measurements starts a fresh worker. Timings apply to repeated native calls on those inputs.
+
+| Desk sample | Inputs per run | Previous ns/call, two runs | Current ns/call, two runs | Less time |
+|---|---:|---:|---:|---:|
+| Keeps the arm list | 3,168 / 3,168 | 135.3 / 134.8 | 65.6 / 64.6 | 51.5–52.1% |
+| Other successful edits | 4,709 / 4,709 | 190.3 / 191.1 | 158.3 / 159.5 | 16.5–16.8% |
+
+**Live fake ~zod.** Each session rotates the release binaries on one core. After one warm-up, each default-loom session measures ten rounds and the wide-loom session measures nine. The timed expressions produce the complete lists, with canonical jam and SHA-256 checked outside the timer. Gate sample edits use the expanded type of `add` at axes 6, 12 and 13. Times are milliseconds. Positive percentages mean less time.
+
+| Workload | Develop | Previous | Current | Less time | Second session | 64-bit loom |
+|---|---:|---:|---:|---:|---:|---:|
+| 8,193 gate sample and argument edits | 90.377 | 4.476 | 3.765 | +15.9% | +6.7% | +32.5% |
+| 8,192 unchanged named fields | 64.446 | 3.283 | 2.620 | +20.2% | +14.2% | +7.7% |
+| 8,192 unchanged fields six cells deep | 135.631 | 4.733 | 2.837 | +40.1% | +37.4% | +16.3% |
+| 8,192 distinct replacements six cells deep | 131.225 | 5.678 | 4.282 | +24.6% | +29.1% | +43.6% |
+| 8,192 half-changed named fields | 67.947 | 3.622 | 3.255 | +10.1% | +8.0% | +18.3% |
+| 768 pairs of gain and lose refinements | 12.961 | 3.844 | 3.605 | +6.2% | -2.7% | +3.5% |
+
+Median combined king and worker PSS is 216.7 MiB on develop, 208.8 MiB on the previous review and 208.9 MiB on this change. On the wide loom the previous and current builds use 329.2 and 329.2 MiB.
+
+**Whole events.** The first compiler series uses the six possible orders for three binaries on prepared checkpoints. A second series alternates the two review builds in eight pairs on one core. Compiler values are event timer seconds. The desk row uses full wall time for event 16, with five pairs swapping cores and one develop run. Each timed replay excludes the first-run pier roll.
+
+| Workload | Develop | Previous | Current | Second series, previous → current |
+|---|---:|---:|---:|---:|
+| Compile Hoon | 12.704 | 3.678 | 3.249 | 3.171 → 3.180 |
+| Compile Lull | 9.859 | 2.124 | 2.013 | 1.992 → 1.993 |
+| Compile Zuse | 4.734 | 1.989 | 1.808 | 1.324 → 1.362 |
+| Rebuild desks | 270.34 | 67.13 | 68.11 | — |
+
+Median peak desk replay RSS is 350.2 MiB, 348.5 MiB and 348.2 MiB on develop, the previous review and this change respectively. Cold replay through event 143 runs twice per review build on one core in opposite orders. The previous revision takes 95.90 / 85.57 s and this change takes 90.64 / 93.09 s.
+
+In the eight-pair series Hoon and Lull stay within 1% of the previous review. Zuse takes 2.8% longer. The median desk rebuild takes 1.5% longer. Neither build consistently wins the cold replay.
+
+**Correctness.** Both loom widths pass ten native suites. Each also matches the preceding native implementation on 11,000 generated combinations, including void siblings, nested faces, hints of noun, and large axes. The Hoon oracle checks all 816 directly handled cases in a separate 6,048-case matrix. Both loom widths match develop on canonical jam lengths and SHA-256 for the bootstrap core, all 155 cold and checkpoint event products (33.28 GB), and six compiler-window products. Develop resumes the checkpoint written by this runtime at event 241 and replays through event 249.
