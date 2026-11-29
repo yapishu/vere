@@ -2760,6 +2760,47 @@ _n_prefix(const u3n_prog* prog, u3_noun subject)
   return subject;
 }
 
+#if !defined(U3_CPU_DEBUG) && !defined(U3_MEMORY_DEBUG) && !defined(VERBOSE_BYTECODE)
+// A two-literal prefix returns a gate. The caller selects its sample
+// from its own subject, edits axis 6 and kicks. A worker can use the
+// components of both cores directly (constructed product results).
+// https://www.microsoft.com/en-us/research/wp-content/uploads/2016/07/cpr.pdf
+static u3_weak
+_n_prefix_sample(const u3n_prog* gate, u3n_prog* caller, c3_w* ip,
+                 u3_noun context, c3_ys mov, c3_ys off, c3_t* keep)
+{
+  c3_y* ops = caller->byc_u.ops_y;
+  c3_w pos = *ip;
+  if ( ops[pos++] != SWAP || gate->lit_u.len_w != 2 + gate->reg_u.len_w ) return u3_none;
+  c3_y field = ops[pos++];
+  c3_w axis;
+  switch ( field ) {
+    case FABK: case FABL: axis = ops[pos++]; break;
+    case FASK: case FASL: axis = _n_resh(ops, &pos); break;
+    default: return u3_none;
+  }
+  *keep = (field == FABK || field == FASK);
+  c3_y edit = ops[pos++];
+  if ( edit != (*keep ? KUSM : MUSM) && edit != (*keep ? AKSM : ASAM) ) return u3_none;
+  c3_w index;
+  switch ( ops[pos++] ) {
+    case KICB: case TICB: index = ops[pos++]; break;
+    case KICS: case TICS: index = _n_resh(ops, &pos); break;
+    default: return u3_none;
+  }
+  u3j_site* site = &caller->cal_u.sit_u[index];
+  if ( site->loc == u3_none || site->jet_o != c3y || !site->ham_u->worker ) return u3_none;
+  u3_weak sample = u3r_at(axis, *_n_peet(mov, off));
+  if ( sample == u3_none ) return u3_none;
+  const u3_noun* heads = gate->lit_u.non;
+  u3j_rite* rite = gate->reg_u.len_w ? gate->reg_u.rit_u : NULL;
+  u3_weak product = u3j_site_sample(site, rite, rite ? heads[2] : u3_none,
+                                    heads[1], context, sample);
+  if ( product != u3_none ) *ip = pos;
+  return product;
+}
+#endif
+
 static inline u3_noun
 _n_proj_small(c3_h axis, u3_noun noun)
 {
@@ -3537,6 +3578,20 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off, c3_t in_arm,
         // A complete prefix returns to this instruction's caller directly.
         const u3n_prog* target = u3to(u3n_prog, sit_u->pog_p);
         if ( target->byc_u.ops_y[0] == PREF ) {
+#ifndef U3_MEMORY_DEBUG
+          c3_t keep;
+          u3_weak value = _n_prefix_sample(target, pog_u, &ip_w, o, mov, off, &keep);
+          if ( value != u3_none ) {
+            u3z(o);
+            if ( !keep ) {
+              _n_pop(mov);
+              top = _n_peek(off);
+              u3z(*top);
+            }
+            *top = value;
+            BURN();
+          }
+#endif
           *top = _n_prefix(target, o);
           BURN();
         }

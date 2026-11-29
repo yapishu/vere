@@ -310,6 +310,18 @@ _cj_warm_hump(c3_l jax_l, u3_noun huc)
 }
 
 static u3_noun
+_cj_cap_arg(u3_noun a, u3_noun unused)
+{
+  return u3qc_cap(u3x_atom(a));
+}
+
+static u3_noun
+_cj_mas_arg(u3_noun a, u3_noun unused)
+{
+  return u3qc_mas(u3x_atom(a));
+}
+
+static u3_noun
 _cj_mug_arg(u3_noun sample, u3_noun unused)
 {
   return u3r_mug(sample);
@@ -338,6 +350,8 @@ _cj_workers(u3j_harm* arm)
     { u3wa_min, u3qa_min, u3j_args_atoms },
     { u3wa_max, u3qa_max, u3j_args_atoms },
     { u3wc_mix, u3qc_mix, u3j_args_atoms },
+    { u3wc_cap, _cj_cap_arg, u3j_args_sample },
+    { u3wc_mas, _cj_mas_arg, u3j_args_sample },
     { u3wc_mug, _cj_mug_arg, u3j_args_sample },
     { u3wb_flop, _cj_flop_arg, u3j_args_sample },
     { u3we_pose, u3qe_pose, u3j_args_pair },
@@ -1987,6 +2001,17 @@ u3j_site_cue_return(u3_noun cor, u3j_site* site, u3_cue_plan** plan)
   return a;
 }
 
+static const u3j_worker*
+_cj_site_worker(const u3j_site* site)
+{
+  if ( site->loc == u3_none || site->axe != 2 || site->jet_o != c3y ||
+       (u3C.wag_h & (u3o_trace | u3o_debug_cpu | u3o_debug_ram)) ) return NULL;
+  const u3j_harm* arm = site->ham_u;
+  const u3j_worker* worker = arm->worker;
+  return (arm->liv == c3y && arm->ice == c3y && worker && worker->wrap == arm->fun_f)
+       ? worker : NULL;
+}
+
 /* The registered parent at axis 7 and the battery survive editing axis 6.
 ** The worker receives the fields that the core wrapper would read.
 ** See https://doi.org/10.1017/S0956796809007175 for worker/wrapper unboxing.
@@ -1994,13 +2019,8 @@ u3j_site_cue_return(u3_noun cor, u3j_site* site, u3_cue_plan** plan)
 u3_weak
 u3j_site_args(u3j_site* site, u3_noun gate, u3_noun a, u3_weak b)
 {
-  if ( site->loc == u3_none || site->axe != 2 || site->jet_o != c3y ||
-       !site->ham_u->worker || site->ham_u->worker->wrap != site->ham_u->fun_f ||
-       site->ham_u->liv != c3y || site->ham_u->ice != c3y ||
-       (u3C.wag_h & (u3o_trace | u3o_debug_cpu | u3o_debug_ram)) ||
-       c3n == u3du(gate) || c3n == u3du(u3t(gate)) ) return u3_none;
-
-  const u3j_worker* worker = site->ham_u->worker;
+  const u3j_worker* worker = _cj_site_worker(site);
+  if ( !worker || c3n == u3du(gate) || c3n == u3du(u3t(gate)) ) return u3_none;
   if ( b != u3_none &&
        (worker->args == u3j_args_context || worker->args == u3j_args_sample) )
     return u3_none;
@@ -2024,6 +2044,42 @@ u3j_site_args(u3j_site* site, u3_noun gate, u3_noun a, u3_weak b)
   u3_noun result = worker->call(a, b);
   u3t_on(noc_o);
   return result;
+}
+
+// Match [battery sample context] before it has any cells. A parent at
+// axis 7 makes the sample irrelevant to this registration. Only identical
+// batteries and a shared static ancestor qualify.
+static c3_t
+_cj_gate_parts(u3p(u3j_fink) ref, u3_noun battery, u3_noun context)
+{
+  const u3j_fink* fin = u3to(u3j_fink, ref);
+  if ( !fin->len_w || fin->fis_u[0].pax != 7 || fin->fis_u[0].bat != battery ) return 0;
+  for ( c3_w i = 1; i < fin->len_w; ++i ) {
+    const u3j_fist* step = &fin->fis_u[i];
+    if ( c3n == u3du(context) || step->bat != u3h(context) ) return 0;
+    context = u3r_at(step->pax, context);
+    if ( context == u3_none ) return 0;
+  }
+  return context == fin->sat;
+}
+
+u3_weak
+u3j_site_sample(u3j_site* site, u3j_rite* rite, u3_noun clue,
+                u3_noun battery, u3_noun context, u3_noun sample)
+{
+  const u3j_worker* worker = _cj_site_worker(site);
+  if ( !worker || worker->args != u3j_args_sample ||
+       (rite && (rite->clu != clue || !_cj_gate_parts(rite->fin_p, battery, context))) ||
+       !_cj_gate_parts(site->fin_p, battery, context) ) return u3_none;
+
+  if ( rite ) u3n_arm_watch(rite);
+  u3n_arm_watch(site);
+  u3n_arm_effect();
+  u3t_off(noc_o);
+  u3_noun product = worker->call(u3k(sample), u3_none);
+  u3t_on(noc_o);
+  u3z(sample);
+  return product;
 }
 
 /* u3j_site_kick(): kick a core with a u3j_site cache.

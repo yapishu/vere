@@ -2048,6 +2048,12 @@ _arm_result_cases(void)
   u3z(u3m_love(0));
 }
 
+static u3_noun
+_sample_mug(u3_noun sample, u3_noun unused)
+{
+  return u3r_mug(sample);
+}
+
 // Changing the sample preserves an axis-7 parent. A registration below
 // the sample must still be resolved on the constructed core.
 static void
@@ -2103,6 +2109,23 @@ _call_args(void)
   arm.fun_f = u3wa_add;
   u3_assert(42 == u3j_site_args(&site, gate, 20, 22));
   u3_assert(u3_none == u3j_site_args(&site, gate, xs, 22));
+  worker = (u3j_worker){ u3wc_mug, _sample_mug, u3j_args_sample };
+  arm.fun_f = u3wc_mug;
+  u3j_fink* registration = u3a_malloc(sizeof(*registration) + 2 * sizeof(u3j_fist));
+  registration->len_w = 2;
+  registration->fis_u[0] = (u3j_fist){bat, 7};
+  registration->fis_u[1] = (u3j_fist){u3h(context), 3};
+  registration->sat = u3t(context);
+  u3j_rite rite = { .clu = 42, .fin_p = u3of(u3j_fink, registration) };
+  u3_noun mug = u3r_mug(xs);
+  u3_assert(mug == u3j_site_sample(&site, NULL, u3_none, bat, context, xs));
+  u3_assert(mug == u3j_site_sample(&site, &rite, 42, bat, context, xs));
+  u3_assert(u3_none == u3j_site_sample(&site, &rite, 43, bat, context, xs));
+  registration->fis_u[1].pax = 2;
+  u3_assert(u3_none == u3j_site_sample(&site, &rite, 42, bat, context, xs));
+  fine->fis_u[0].pax = 6;
+  u3_assert(u3_none == u3j_site_sample(&site, NULL, u3_none, bat, context, xs));
+  u3a_free(registration);
   u3z(other); u3z(xs); u3z(sample); u3z(gate); u3z(context); u3z(bat);
   u3a_free(fine);
 }

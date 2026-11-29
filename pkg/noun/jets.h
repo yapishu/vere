@@ -311,6 +311,11 @@
         u3_weak
         u3j_site_args(u3j_site* site, u3_noun gate, u3_noun a, u3_weak b);
 
+      /* Call a sample worker from the battery and parent of a literal gate. RETAIN. */
+        u3_weak
+        u3j_site_sample(u3j_site* site, u3j_rite* rite, u3_noun clue,
+                        u3_noun battery, u3_noun context, u3_noun sample);
+
       /* u3j_site_kick(): kick a core with a u3j_site cache.
        */
         u3_weak
