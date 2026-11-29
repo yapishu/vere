@@ -2761,41 +2761,70 @@ _n_prefix(const u3n_prog* prog, u3_noun subject)
 }
 
 #if !defined(U3_CPU_DEBUG) && !defined(U3_MEMORY_DEBUG) && !defined(VERBOSE_BYTECODE)
-// A two-literal prefix returns a gate. The caller selects its sample
-// from its own subject, edits axis 6 and kicks. A worker can use the
-// components of both cores directly (constructed product results).
-// https://www.microsoft.com/en-us/research/wp-content/uploads/2016/07/cpr.pdf
-static u3_weak
-_n_prefix_sample(const u3n_prog* gate, u3n_prog* caller, c3_w* ip,
-                 u3_noun context, c3_ys mov, c3_ys off, c3_t* keep)
+// Read the caller's slot, edit of axis 6 and kick as one operation.
+static inline const u3j_site*
+_n_sample_kick(u3n_prog* caller, c3_w* ip, c3_w* axis, c3_t* keep, c3_y* kick)
 {
   c3_y* ops = caller->byc_u.ops_y;
   c3_w pos = *ip;
-  if ( ops[pos++] != SWAP || gate->lit_u.len_w != 2 + gate->reg_u.len_w ) return u3_none;
+  if ( ops[pos++] != SWAP ) return NULL;
   c3_y field = ops[pos++];
-  c3_w axis;
   switch ( field ) {
-    case FABK: case FABL: axis = ops[pos++]; break;
-    case FASK: case FASL: axis = _n_resh(ops, &pos); break;
-    default: return u3_none;
+    case FABK: case FABL: *axis = ops[pos++]; break;
+    case FASK: case FASL: *axis = _n_resh(ops, &pos); break;
+    default: return NULL;
   }
   *keep = (field == FABK || field == FASK);
   c3_y edit = ops[pos++];
-  if ( edit != (*keep ? KUSM : MUSM) && edit != (*keep ? AKSM : ASAM) ) return u3_none;
+  if ( edit != (*keep ? KUSM : MUSM) && edit != (*keep ? AKSM : ASAM) ) return NULL;
   c3_w index;
-  switch ( ops[pos++] ) {
+  *kick = ops[pos++];
+  switch ( *kick ) {
     case KICB: case TICB: index = ops[pos++]; break;
     case KICS: case TICS: index = _n_resh(ops, &pos); break;
-    default: return u3_none;
+    default: return NULL;
   }
-  u3j_site* site = &caller->cal_u.sit_u[index];
-  if ( site->loc == u3_none || site->jet_o != c3y || !site->ham_u->worker ) return u3_none;
-  u3_weak sample = u3r_at(axis, *_n_peet(mov, off));
-  if ( sample == u3_none ) return u3_none;
-  const u3_noun* heads = gate->lit_u.non;
-  u3j_rite* rite = gate->reg_u.len_w ? gate->reg_u.rit_u : NULL;
-  u3_weak product = u3j_site_sample(site, rite, rite ? heads[2] : u3_none,
-                                    heads[1], context, sample);
+  *ip = pos;
+  return &caller->cal_u.sit_u[index];
+}
+
+// A literal gate can return another literal gate. If both kicks select
+// registered arms, pass the fields directly to the final worker.
+// https://www.microsoft.com/en-us/research/wp-content/uploads/2016/07/cpr.pdf
+static u3_weak
+_n_prefix_sample(const u3n_prog* prefix, u3n_prog* caller, c3_w* ip,
+                 u3_noun context, c3_ys mov, c3_ys off, c3_t* keep)
+{
+  if ( prefix->lit_u.len_w != 2 + prefix->reg_u.len_w ) return u3_none;
+  c3_w pos = *ip, axis;
+  c3_y kick;
+  u3j_prefix_call gate = { .prefix = prefix };
+  gate.site = _n_sample_kick(caller, &pos, &axis, keep, &kick);
+  if ( !gate.site || gate.site->loc == u3_none ) return u3_none;
+
+  u3j_prefix_call door;
+  const u3j_prefix_call* parent = NULL;
+  if ( gate.site->jet_o == c3n ) {
+    // This kick keeps the caller's subject for the next slot. An arm in
+    // the battery depends only on the battery that locked its program.
+    if ( !*keep || (kick != KICB && kick != KICS) || !gate.site->pog_p ||
+         gate.site->bat != prefix->lit_u.non[1] || gate.site->axe < 2 ||
+         c3n == u3a_is_cat(gate.site->axe) || u3x_cap(gate.site->axe) != 2 ) return u3_none;
+    const u3n_prog* inner = u3to(u3n_prog, gate.site->pog_p);
+    if ( inner->byc_u.ops_y[0] != PREF || inner->lit_u.len_w != 2 + inner->reg_u.len_w )
+      return u3_none;
+    door = gate;
+    door.sample = u3r_at(axis, *_n_peet(mov, off));
+    if ( door.sample == u3_none ) return u3_none;
+    parent = &door;
+    gate.prefix = inner;
+    gate.site = _n_sample_kick(caller, &pos, &axis, keep, &kick);
+    if ( !gate.site || gate.site->loc == u3_none ) return u3_none;
+  }
+  if ( gate.site->jet_o != c3y || !gate.site->ham_u->worker ) return u3_none;
+  gate.sample = u3r_at(axis, *_n_peet(mov, off));
+  if ( gate.sample == u3_none ) return u3_none;
+  u3_weak product = u3j_site_sample(context, &gate, parent);
   if ( product != u3_none ) *ip = pos;
   return product;
 }

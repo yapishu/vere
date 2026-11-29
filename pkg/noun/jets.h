@@ -149,6 +149,13 @@
         };
       } u3j_site;
 
+      /* A literal prefix constructs a gate whose caller supplies its sample. */
+      typedef struct {
+        const struct _u3n_prog* prefix;
+        const u3j_site*         site;
+        u3_noun                 sample;
+      } u3j_prefix_call;
+
       /* u3j_hank: cached hook information.
        */
       typedef struct {
@@ -311,10 +318,10 @@
         u3_weak
         u3j_site_args(u3j_site* site, u3_noun gate, u3_noun a, u3_weak b);
 
-      /* Call a sample worker from the battery and parent of a literal gate. RETAIN. */
+      /* Call a worker with one or two unboxed literal gates. RETAIN. */
         u3_weak
-        u3j_site_sample(u3j_site* site, u3j_rite* rite, u3_noun clue,
-                        u3_noun battery, u3_noun context, u3_noun sample);
+        u3j_site_sample(u3_noun context, const u3j_prefix_call* gate,
+                        const u3j_prefix_call* door);
 
       /* u3j_site_kick(): kick a core with a u3j_site cache.
        */

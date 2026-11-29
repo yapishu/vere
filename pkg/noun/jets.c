@@ -358,6 +358,9 @@ _cj_workers(u3j_harm* arm)
     { u3we_pfix, u3qe_pfix, u3j_args_pair },
     { u3we_plug, u3qe_plug, u3j_args_pair },
     { u3we_sfix, u3qe_sfix, u3j_args_pair },
+    { u3wdi_has, u3qdi_has, u3j_args_context },
+    { u3wdi_put, u3qdi_put, u3j_args_context },
+    { u3wdb_get, u3qdb_get, u3j_args_context },
     { u3we_just_fun, u3qe_just_fun, u3j_args_context },
     { u3we_shim_fun, u3qe_shim_fun, u3j_args_context },
     { u3we_mask_fun, u3qe_mask_fun, u3j_args_context },
@@ -2050,11 +2053,17 @@ u3j_site_args(u3j_site* site, u3_noun gate, u3_noun a, u3_weak b)
 // axis 7 makes the sample irrelevant to this registration. Only identical
 // batteries and a shared static ancestor qualify.
 static c3_t
-_cj_gate_parts(u3p(u3j_fink) ref, u3_noun battery, u3_noun context)
+_cj_gate_parts(u3p(u3j_fink) ref, u3_noun battery, u3_weak parent, u3_noun context)
 {
   const u3j_fink* fin = u3to(u3j_fink, ref);
   if ( !fin->len_w || fin->fis_u[0].pax != 7 || fin->fis_u[0].bat != battery ) return 0;
-  for ( c3_w i = 1; i < fin->len_w; ++i ) {
+  c3_w i = 1;
+  if ( parent != u3_none ) {
+    if ( fin->len_w < 2 || fin->fis_u[1].pax != 7 || fin->fis_u[1].bat != parent )
+      return 0;
+    ++i;
+  }
+  for ( ; i < fin->len_w; ++i ) {
     const u3j_fist* step = &fin->fis_u[i];
     if ( c3n == u3du(context) || step->bat != u3h(context) ) return 0;
     context = u3r_at(step->pax, context);
@@ -2063,22 +2072,52 @@ _cj_gate_parts(u3p(u3j_fink) ref, u3_noun battery, u3_noun context)
   return context == fin->sat;
 }
 
-u3_weak
-u3j_site_sample(u3j_site* site, u3j_rite* rite, u3_noun clue,
-                u3_noun battery, u3_noun context, u3_noun sample)
+static c3_t
+_cj_prefix_fine(const u3j_prefix_call* call, u3_weak parent, u3_noun context)
 {
-  const u3j_worker* worker = _cj_site_worker(site);
-  if ( !worker || worker->args != u3j_args_sample ||
-       (rite && (rite->clu != clue || !_cj_gate_parts(rite->fin_p, battery, context))) ||
-       !_cj_gate_parts(site->fin_p, battery, context) ) return u3_none;
+  const u3n_prog* prefix = call->prefix;
+  const u3_noun* heads = prefix->lit_u.non;
+  if ( prefix->reg_u.len_w ) {
+    const u3j_rite* rite = prefix->reg_u.rit_u;
+    if ( rite->clu != heads[2] || !_cj_gate_parts(rite->fin_p, heads[1], parent, context) )
+      return 0;
+  }
+  return _cj_gate_parts(call->site->fin_p, heads[1], parent, context);
+}
 
-  if ( rite ) u3n_arm_watch(rite);
-  u3n_arm_watch(site);
+u3_weak
+u3j_site_sample(u3_noun context, const u3j_prefix_call* gate, const u3j_prefix_call* door)
+{
+  const u3j_worker* worker = _cj_site_worker(gate->site);
+  if ( !worker || (worker->args != u3j_args_sample && worker->args != u3j_args_context) )
+    return u3_none;
+  u3_weak parent = u3_none;
+  if ( door ) {
+    if ( !_cj_prefix_fine(door, u3_none, context) ) return u3_none;
+    parent = door->prefix->lit_u.non[1];
+  }
+  if ( !_cj_prefix_fine(gate, parent, context) ) return u3_none;
+
+  u3_noun a = gate->sample;
+  u3_weak b = u3_none;
+  if ( worker->args == u3j_args_context ) {
+    b = a;
+    a = door ? door->sample : u3r_at(u3x_sam, context);
+    if ( a == u3_none ) return u3_none;
+    u3k(b);
+  }
+  if ( door ) {
+    if ( door->prefix->reg_u.len_w ) u3n_arm_watch(door->prefix->reg_u.rit_u);
+    u3n_arm_watch(door->site);
+  }
+  if ( gate->prefix->reg_u.len_w ) u3n_arm_watch(gate->prefix->reg_u.rit_u);
+  u3n_arm_watch(gate->site);
   u3n_arm_effect();
   u3t_off(noc_o);
-  u3_noun product = worker->call(u3k(sample), u3_none);
+  u3_noun product = worker->call(u3k(a), b);
   u3t_on(noc_o);
-  u3z(sample);
+  u3z(a);
+  if ( b != u3_none ) u3z(b);
   return product;
 }
 
