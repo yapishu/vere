@@ -1485,7 +1485,9 @@ static u3_noun
 _factory_formula(c3_w index, u3_noun clue)
 {
   u3_noun battery = _lit(0x10000 + index);
-  u3_noun core = u3nt(8, _lit(index), u3nc(_lit(battery), _slot(1)));
+  u3_noun build = (index & 1) ? u3nt(8, _lit(battery), _slot(1))
+                              : u3nc(_lit(battery), _slot(1));
+  u3_noun core = u3nt(8, _lit(index), build);
   return u3nt(7, core, u3nt(11, u3nc(c3__fast, _lit(clue)), _slot(1)));
 }
 
@@ -1658,6 +1660,23 @@ _factory_cases(void)
   // registration. Other clues exercise the jet dashboard's rejection path.
   u3m_hate(0);
   u3_noun clue = u3nt(u3i_string("shape"), _lit(0), 0);
+  // A kick after registration observes the new core with either prefix.
+  for ( c3_w two = 0; two < 2; ++two ) {
+    u3_noun register_core = u3nt(11, u3nc(c3__fast, _lit(u3k(clue))), _slot(1));
+    u3_noun make = u3nt(8, _lit(_slot(3)), register_core);
+    u3_noun subject = u3nc(71, 72);
+    u3_noun want = u3k(subject);
+    if ( two ) {
+      make = u3nt(8, _lit(u3nc(41, 42)), make);
+      want = u3nc(u3nc(41, 42), want);
+    }
+    u3_noun call = u3nt(7, make, u3nt(9, 2, _slot(1)));
+    u3n_prog* prog = u3to(u3n_prog, u3n_find(0, call));
+    u3_noun got = u3n_nock_on(subject, call);
+    u3_assert(c3y == u3r_sing(got, want));
+    u3_assert(prog->reg_u.len_w == 1 && prog->reg_u.rit_u[0].clu != u3_none);
+    u3z(got); u3z(want);
+  }
   u3_noun formula = _factory_formula(260, u3k(clue));
   for ( c3_w i = 260; i-- > 0; ) {
     formula = u3nc(_factory_formula(i, u3nc(i, 0)), formula);

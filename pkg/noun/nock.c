@@ -3271,6 +3271,28 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off, c3_t in_arm,
     do_lisk:
       x = pog_u->lit_u.non[_n_resh(pog, &ip_w)];
     lit_in:
+      // Bind literals to the subject, then register that core. The literal
+      // pool owns the clue throughout registration.
+      // https://doi.org/10.1145/1059579.1059583
+      if ( pog[ip_w] == SNOL && pog[ip_w + 1] == LIBK ) {
+        c3_w end = ip_w + 3;
+        c3_t two = (pog[end] == SNOL && pog[end + 1] == LIBK);
+        if ( two ) end += 3;
+        if ( pog[end] == SWAP && pog[end + 1] == BALT ) {
+          top = _n_peek(off);
+          if ( two ) {
+            u3_noun next = pog_u->lit_u.non[pog[ip_w + 2]];
+            *top = u3nt(u3k(next), u3k(x), *top);
+          }
+          else *top = u3nc(u3k(x), *top);
+          u3t_off(noc_o);
+          u3j_rite_mine_keep(&pog_u->reg_u.rit_u[pog[end + 2]],
+                             pog_u->lit_u.non[pog[end - 1]], *top);
+          u3t_on(noc_o);
+          ip_w = end + 3;
+          BURN();
+        }
+      }
       if ( pog[ip_w] == SWAP && pog[ip_w + 1] == AULT ) {
         ip_w += 2;
         top = _n_peek(off);
