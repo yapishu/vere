@@ -1,6 +1,8 @@
 # Vere runtime benchmarks by commit
 
-Review branch `review/noun-runtime` through [c5e8382dda](https://github.com/yapishu/vere/commit/c5e8382dda54b8dd9dde8e4a2d942bef785b57ec) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 29 November 2026 · [Commit index](#commit-index)
+Review branch `review/noun-runtime` through [4396b0e69d](https://github.com/yapishu/vere/commit/4396b0e69d28ef103a6372e327079e1d422eac9c) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 29 November 2026 · [Commit index](#commit-index)
+
+Compiling 128 applied wet gates with two local bindings takes **10.1–11.6% less time** than on the preceding review across three live Kelvin 135 fake-ship comparisons. Checking 512 two-push expressions directly takes **39–40% less time** on both loom widths in the signed-build comparison. [Implementation 4396b0e69d](https://github.com/yapishu/vere/commit/4396b0e69d28ef103a6372e327079e1d422eac9c) · [Wet-gate subject pushes](#change-4396b0e69d)
 
 Checking 1,024 deferred type references takes **16.6% less time on the 32-bit loom and 15.8% less on the 64-bit loom** than on the preceding review. Checking two levels of deferred types takes **20.1% and 19.5% less time**. Whole Hoon, Lull, and Zuse compiler timings show no repeatable gain. [c5e8382dda](https://github.com/yapishu/vere/commit/c5e8382dda54b8dd9dde8e4a2d942bef785b57ec) · [Nesting checks on deferred types](#change-c5e8382dda)
 
@@ -394,6 +396,7 @@ The index follows the review stack in first-parent order. Commits sharing a meas
 | [6594be857f](https://github.com/yapishu/vere/commit/6594be857f7ae845854fafc8f0131225a5a0a5e7) | project a pushed type directly during hold expansion | [Compiler type projections](#change-6594be857f) |
 | [949a0ecc46](https://github.com/yapishu/vere/commit/949a0ecc46bad451f636047b333ede7ee1303a2a) | infer branches together when a condition preserves the subject type | [Conditional type inference](#change-949a0ecc46) |
 | [c5e8382dda](https://github.com/yapishu/vere/commit/c5e8382dda54b8dd9dde8e4a2d942bef785b57ec) | check deferred types during Kelvin 135 nesting | [Nesting checks on deferred types](#change-c5e8382dda) |
+| [4396b0e69d](https://github.com/yapishu/vere/commit/4396b0e69d28ef103a6372e327079e1d422eac9c) | check wet subject pushes without rebuilding the syntax tree | [Wet-gate subject pushes](#change-4396b0e69d) |
 
 ## Measurements by change
 
@@ -5424,3 +5427,41 @@ The desk timer measures wall time for event 16 from each release’s prepared ev
 A separate nine-round series alternates the signed release and preceding review on a dedicated core. Median whole-compiler times are Hoon 2.499 → 2.538 s, Lull 1.539 → 1.530 s, Zuse 1.062 → 1.099 s.
 
 **Correctness.** Ten native suites pass on each loom width. The two widths, the preceding review, and develop agree on the outcomes and diagnostics of 972 strict and loose comparisons with varying recursion assumptions. Separate checks cover a memoized negative result before and after eviction and 13 independently specified outcomes. Both widths match develop’s canonical lengths and SHA-256 digests across the bootstrap core, 155 replay products, and six compiler products (34,718,861,096 bytes per width). Develop reopens the candidate’s event-241 checkpoint and replays it through event 249.
+
+<a id="change-4396b0e69d"></a>
+
+### Check a wet gate under an extended subject
+
+Hoon expands `=+(a b)` into `=>([a +1] b)`. In Kelvin 135, `+mull` checks `a` under the universal goal, pairs each resulting type with its corresponding subject, then checks `b` under those two subjects and the original goal. Vere does this directly for the surface and expanded forms, so the checker can skip constructing the intermediate syntax tree and walking its identity projection. Each recursive check runs the compiler’s local Nock arm with its ordinary recursion context. A prototype that uses the public, memoized gate returns a different paired type from develop after warming the memo under another wet-gate recursion set (`rib`). [Implementation 4396b0e69d](https://github.com/yapishu/vere/commit/4396b0e69d28ef103a6372e327079e1d422eac9c) · [Hoon expansion](https://github.com/urbit/urbit/blob/5a187fededc4582a34fcd6055c67bb63e0917b94/pkg/arvo/sys/hoon.hoon#L8674-L8676) · [Paired type checking](https://github.com/urbit/urbit/blob/5a187fededc4582a34fcd6055c67bb63e0917b94/pkg/arvo/sys/hoon.hoon#L10156-L10168) · [Composition](https://github.com/urbit/urbit/blob/5a187fededc4582a34fcd6055c67bb63e0917b94/pkg/arvo/sys/hoon.hoon#L10212-L10214) · [Wadler on eliminating intermediate trees](https://doi.org/10.1016/0304-3975(90)90147-A)
+
+Median milliseconds in a live fake ship on one pinned core. The first three rows time `+mint` compiling 128 distinct parsed Hoon expressions that apply a gate. One two-binding input is `(|*(a=* =+(b=[a 17] =+(c=[b a] [c b]))) 17)`. The remaining rows time 512 calls to `+mull`. Each batch collects its full products inside the timer and hashes the resulting list afterward. The first round warms each ship. The three-build series measures 16 compilation rounds and 18 checker rounds. The separate signed-build comparison measures 18 and 20.
+
+| Workload | Develop, 32-bit | Preceding review, 32-bit | This change, 32-bit | Signed builds, 32-bit preceding → this change | Signed builds, 64-bit preceding → this change |
+|---|---:|---:|---:|---:|---:|
+| Compile wet gates with one local | 16.125 | 4.846 | 4.587 | 4.811 → 4.413 | — |
+| Compile wet gates with two locals | 21.264 | 6.447 | 5.793 | 6.350 → 5.611 | — |
+| Compile dry gates with one local | 11.561 | 3.784 | 3.649 | 3.625 → 3.576 | — |
+| Check a subject push | 7.654 | 3.221 | 2.221 | 2.959 → 2.010 | 3.156 → 2.155 |
+| Check two successive pushes | 12.940 | 4.990 | 3.021 | 4.627 → 2.757 | 4.880 → 2.965 |
+| Check the expanded form | 7.311 | 3.341 | 2.375 | 3.002 → 2.138 | 3.182 → 2.286 |
+| Check a parsed subject push | 7.325 | 3.206 | 2.317 | 2.992 → 2.006 | 3.162 → 2.191 |
+| Check a literal control | 2.871 | 1.860 | 1.962 | 1.618 → 1.583 | 1.650 → 1.652 |
+
+A third session compiles the gates with two locals in 6.346 → 5.679 ms. Across the two source-control series, compiling 128 wet calls without a push takes 4.335 → 4.473 and 4.131 → 4.064 ms. Compiling the ship’s CSV library takes 15.738 → 16.208 and 14.442 → 14.311 ms. Median combined king and worker PSS in the signed gate-compilation run is 151.2 → 152.3 MiB. During the larger direct-check run it is 221.1 → 225.2 MiB on 32-bit and 229.7 → 229.3 MiB on 64-bit.
+
+**Complete compiler and desk replays.** Compiler columns give the in-ship command time in seconds. The desk row measures wall time for the rebuild at event 16. Each executable starts from a copy of its own prepared checkpoint, with the copy and first roll outside the timer. Five rounds rotate the three builds on one core for each compiler, and seven fresh rounds alternate the two review builds. The desk has two three-build rounds and four independent pairs on a separate efficiency core.
+
+| Workload | Develop, 32-bit | Preceding review, 32-bit | This change, 32-bit | Independent pairs, preceding → this change |
+|---|---:|---:|---:|---:|
+| Compile Hoon | 12.702 | 2.916 | 2.901 | 2.586 → 2.629 |
+| Compile Lull | 9.520 | 1.695 | 1.750 | 1.594 → 1.529 |
+| Compile Zuse | 4.035 | 1.183 | 1.219 | 1.072 → 1.127 |
+| Rebuild desks | 279.590 | 55.745 | 55.475 | 83.525 → 85.635 |
+
+Desk peak RSS is 350.2 / 348.2 / 348.2 MiB. In two instrumented desk pairs, the aggregate CPU time inside eligible outermost checks falls 11.3% and 4.3%. The executions see 14,199 and 14,195 calls, respectively. Assigning inputs to 64 buckets and swapping the implementations gives identical call counts and ordered input/result fingerprints in every bucket for Hoon and Zuse. CPU inside the matched calls falls 2.4% for Hoon and 3.5% for Zuse. On the desk rebuild the three-build series and the separate paired series favor different builds.
+
+A separate run counts cells created by the ordinary and deferred cell constructors, including the two-cell triple constructor. Across 1,273 matched Hoon checks the count falls 13,923,158 → 13,546,837. Across 415 matched Zuse checks it falls 2,476,872 → 2,385,353. Over the full desk event the constructors produce 76,628,137 → 72,970,876 cells inside the eligible checks.
+
+To check the effect of the starting checkpoint, separate runs alternate both signed executables on copies of both prepared checkpoints. On the preceding and candidate checkpoints, respectively, Hoon takes 2.594 → 2.578 s and 2.580 → 2.525 s. Zuse takes 1.124 → 1.105 s and 1.096 → 1.099 s.
+
+**Correctness.** Both loom widths pass ten native suites. Develop, the preceding review and both candidate widths agree on the returned type pairs and full diagnostics for 980 generated checks, plus 70 cases covering recursion context, warm memo entries, strict goals and malformed forms. In the desk replay, all 59 shared sampled gate inputs agree on the canonical length and SHA-256 of the full returned pair. Both widths match develop across the bootstrap core, 155 replay products and six compiler records (34,718,861,096 bytes per width). Develop resumes the candidate’s event-241 checkpoint through event 249.
