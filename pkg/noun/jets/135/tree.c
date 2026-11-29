@@ -332,7 +332,7 @@ static u3j_core _135_pen__ut_nest_d[] =
     {}
   };
 
-static u3j_harm _135_pen__ut_rest_a[] = {{".2", u3wfu_rest}, {}};
+static u3j_harm _135_pen__ut_rest_a[] = {{".2", u3wfu_rest_135}, {}};
 
 static u3j_core _135_pen__ut_d[] =
   {

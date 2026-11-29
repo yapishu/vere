@@ -2187,6 +2187,32 @@ _test_nest(void)
   _test_nest_tags();
 }
 
+static void
+_test_rest(void)
+{
+  // The +play gate returns its core, exposing its sample and compiler context.
+  u3_noun bat = u3nc(u3nc(1, u3nc(0, 1)), u3nc(u3nc(1, 0), u3nc(0, 1)));
+  for ( c3_w axe_w = u3qfu_van_play_135; axe_w > 2; axe_w >>= 1 ) {
+    bat = (axe_w & 1) ? u3nc(0, bat) : u3nc(bat, 0);
+  }
+  u3_noun leg = u3nc(81, 82);
+  u3_noun old = u3nc(91, 92);
+  u3_noun fan = u3qdi_put(0, old);
+  u3_noun van = u3nt(bat, 11, u3nc(u3nt(u3k(fan), 12, c3y), 13));
+  u3_noun cor = u3nt(u3nc(1, 42), u3k(leg), u3k(van));
+  u3_noun pro = u3wfu_rest_135(cor);
+  u3_noun set = u3qdi_put(fan, leg);
+  u3_noun dut = u3i_molt(u3k(van), {u3x_sam, 81}, {u3qfu_van_fan, set});
+  u3_noun expected = u3nt(u3nc(0, 1), 82, dut);
+  u3_assert(c3y == u3r_sing(pro, expected));
+  u3z(expected); u3z(pro); u3z(cor);
+
+  // An active leg reaches the cycle arm on a cache miss.
+  cor = u3nt(u3nc(1, 42), old, van);
+  u3_assert(42 == u3wfu_rest_135(cor));
+  u3z(cor); u3z(fan); u3z(leg);
+}
+
 /* The trap returns bix so the cycle case exposes the restored subject. */
 static u3_noun
 _fuse_core(u3_noun sut, u3_noun ref, u3_noun repo)
@@ -2696,6 +2722,7 @@ _test_jets(void)
   _test_play();
   _test_toss();
   _test_nest();
+  _test_rest();
   _test_fuse();
   _test_crop();
   _test_type_pairs();

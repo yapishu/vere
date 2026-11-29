@@ -407,6 +407,7 @@
     u3_noun u3wfu_play(u3_noun);
     u3_noun u3wfu_repo(u3_noun);
     u3_noun u3wfu_rest(u3_noun);
+    u3_noun u3wfu_rest_135(u3_noun);
 
   /** Tier 7.
   **/
