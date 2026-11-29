@@ -2292,6 +2292,34 @@ _test_nest_hold(c3_t left, c3_t seen, c3_t assumed)
 }
 
 static void
+_test_mull_push(void)
+{
+  u3_noun head = u3nc(c3__hand, 17);
+  u3_noun tail = u3nc(c3__hand, 19);
+  u3_noun atom = u3nt(c3__atom, 0, 0);
+  // The head returns its goal and reference. The body returns its subject,
+  // reference, goal, and expression so the test observes both edits.
+  u3_noun cond = u3nt(5, u3nc(0, u3x_sam_7), u3nc(1, u3k(head)));
+  u3_noun pre = u3nc(u3nc(0, u3x_sam_2), u3nc(0, u3x_sam_6));
+  u3_noun post = u3nq(u3nc(0, u3x_con_sam), u3nc(0, u3x_sam_6),
+                       u3nc(0, u3x_sam_2), u3nc(0, u3x_sam_7));
+  u3_noun bat = u3nq(6, cond, pre, post);
+  for ( c3_w i = 0; i < 3; i++ ) {
+    u3_noun gen = (i == 0) ? u3nt(c3__tsls, u3k(head), u3k(tail))
+                           : u3nt(c3__tsgr, u3nc(u3k(head), u3nc(0, i)), u3k(tail));
+    u3_noun van = u3nt(0, c3__noun, u3nc(u3nt(0, 0, c3y), 0));
+    u3_noun cor = u3nt(u3k(bat), u3nt(u3k(atom), u3k(atom), u3k(gen)), van);
+    u3_noun want = (i == 2) ? u3nq(c3__noun, u3k(atom), u3k(atom), u3k(gen))
+                            : u3nq(u3qf_cell(c3__noun, c3__noun), u3qf_cell(atom, atom),
+                                   u3k(atom), u3k(tail));
+    u3_noun pro = u3wfu_mull_135(cor);
+    u3_assert(c3y == u3r_sing(pro, want));
+    u3z(pro); u3z(want); u3z(cor); u3z(gen);
+  }
+  u3z(bat); u3z(atom); u3z(head); u3z(tail);
+}
+
+static void
 _test_nest(void)
 {
   u3_noun atom = u3nt(c3__atom, 0, 0);
@@ -2890,6 +2918,7 @@ _test_jets(void)
   _test_toss();
   _test_toss_fork();
   _test_nest();
+  _test_mull_push();
   _test_rest();
   _test_fuse();
   _test_crop();

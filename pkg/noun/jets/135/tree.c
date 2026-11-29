@@ -316,7 +316,7 @@ static u3j_harm _135_pen__ut_play_a[] = {{".2", u3wfu_play_135}, {}};
 static u3j_harm _135_pen__ut_redo_dext_a[] = {{".22", u3wfu_redo_dext_135}, {}};
 static u3j_harm _135_pen__ut_redo_a[] = {{".2", u3wfu_redo_135}, {}};
 static u3j_harm _135_pen__ut_mint_a[] = {{".2", u3wfu_mint}, {}};
-static u3j_harm _135_pen__ut_mull_a[] = {{".2", u3wfu_mull}, {}};
+static u3j_harm _135_pen__ut_mull_a[] = {{".2", u3wfu_mull_135}, {}};
 
 static u3j_harm _135_pen__ut_nest_dext_a[] = {{".2", u3wfu_nest_dext_135}, {}};
 static u3j_harm _135_pen__ut_nest_dext2_a[] = {{".2", u3wfu_nest_dext2}, {}};
