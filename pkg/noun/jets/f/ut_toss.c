@@ -60,16 +60,17 @@ typedef struct {
   c3_o how;
   c3_w fuel;
   const _take_hold* holds;
-} _take_refine;
+  c3_t* found;
+} _take_walk;
 
 static u3_weak
 _take(u3_noun sut, u3_noun ref, const _take_path* path, c3_w len,
-      c3_w depth, _take_refine* walk);
+      c3_w depth, _take_walk* walk);
 
 /* Prepending in left-root-right order gives ~(tap in set) directly. */
 static c3_o
 _take_fork(u3_noun set, u3_noun ref, const _take_path* path, c3_w len,
-           c3_w depth, _take_refine* walk, u3_noun* types)
+           c3_w depth, _take_walk* walk, u3_noun* types)
 {
   if ( !set ) return c3y;
   u3_noun typ, lef, rit;
@@ -98,7 +99,7 @@ _take_fork(u3_noun set, u3_noun ref, const _take_path* path, c3_w len,
 */
 static u3_weak
 _take_hold_type(u3_noun sut, u3_noun ref, const _take_path* path, c3_w len,
-                c3_w depth, _take_refine* walk)
+                c3_w depth, _take_walk* walk)
 {
   for ( const _take_hold* at = walk->holds; at; at = at->prev ) {
     if ( c3y == u3r_sing(at->sut, sut) ) return u3_none;
@@ -142,9 +143,9 @@ _take_literal(u3_noun sut, u3_noun tag, u3_noun p, u3_noun q,
 
 static u3_weak
 _take(u3_noun sut, u3_noun ref, const _take_path* path, c3_w len,
-      c3_w depth, _take_refine* walk)
+      c3_w depth, _take_walk* walk)
 {
-  if ( !len && !walk ) return u3k(ref);
+  if ( !len && (!walk || walk->found) ) return u3k(ref);
   if ( !depth || (walk && !walk->fuel) ) return u3_none;
   if ( walk ) --walk->fuel;
 
@@ -154,7 +155,11 @@ _take(u3_noun sut, u3_noun ref, const _take_path* path, c3_w len,
     if ( c3n == u3r_cell(sut, &tag, &q) ||
          tag == c3__noun || tag == c3__void ) return u3_none;
     if ( tag == c3__hold ) {
-      return walk ? _take_hold_type(sut, ref, path, len, depth-1, walk) : u3_none;
+      if ( !walk ) return u3_none;
+      u3k(sut);
+      u3_weak pro = _take_hold_type(sut, ref, path, len, depth-1, walk);
+      u3z(sut);
+      return pro;
     }
     if ( tag == c3__fork ) {
       u3_noun types = u3_nul;
@@ -168,6 +173,7 @@ _take(u3_noun sut, u3_noun ref, const _take_path* path, c3_w len,
   }
   if ( tag == c3__face || tag == c3__hint ) {
     c3_w next = len - (len && !step && tag == c3__face);
+    if ( walk && walk->found && next != len ) *walk->found = 1;
     u3k(p);
     u3_weak child = _take(q, ref, path, next, depth-1, walk);
     u3_weak pro = child;
@@ -179,8 +185,19 @@ _take(u3_noun sut, u3_noun ref, const _take_path* path, c3_w len,
     return pro;
   }
   if ( !len ) return _take_literal(sut, tag, p, q, ref, walk->how);
-  if ( !step ) return _take(sut, ref, path, len-1, depth-1, walk);
+  if ( !step ) {
+    if ( walk && walk->found && tag != c3__void ) {
+      if ( tag != c3__atom && tag != c3__cell && tag != c3__core && tag != c3__noun ) return u3_none;
+      *walk->found = 1;
+    }
+    return _take(sut, ref, path, len-1, depth-1, walk);
+  }
   if ( tag == c3__atom || tag == c3__void ) return c3__void;
+  if ( tag == c3__core && walk && walk->found ) {
+    u3_weak met = u3r_at(59, sut);
+    if ( step != 3 || (met != c3__gold &&
+         !(met == c3__iron && len > 1 && path->steps[len-2] == 2)) ) return u3_none;
+  }
   if ( tag == c3__core && step == 2 ) {
     tag = c3__cell;
     q = p;
@@ -212,7 +229,7 @@ u3qfu_cool_literal(u3_noun van, u3_noun sut, c3_o how, u3_noun wing, u3_noun ref
     if ( c3y == u3du(port) && c3y == u3h(port) ) {
       _take_path path = {0};
       if ( _take_axis(u3h(u3t(port)), &path) != u3_none ) {
-        _take_refine walk = {.van = van, .how = how, .fuel = 512};
+        _take_walk walk = {.van = van, .how = how, .fuel = 512};
         pro = _take(sut, ref, &path, path.len_w, 128, &walk);
       }
     }
@@ -220,6 +237,18 @@ u3qfu_cool_literal(u3_noun van, u3_noun sut, c3_o how, u3_noun wing, u3_noun ref
   }
   u3z(van); u3z(sut);
   return pro;
+}
+
+static u3_atom
+_toss_slot_axis(u3_noun wing)
+{
+  u3_noun anon, limb, end, skip, name, axe;
+  if ( c3n == u3r_trel(wing, &anon, &limb, &end) || end ||
+       c3n == u3r_pq(anon, c3n, &skip, &name) || skip || name ||
+       c3n == u3r_p(limb, c3y, &axe) || !axe || c3n == u3a_is_cat(axe) ) {
+    return 0;
+  }
+  return axe;
 }
 
 /* +open:ap addresses a gate argument by an axis and an anonymous limb.
@@ -230,15 +259,8 @@ u3qfu_cool_literal(u3_noun van, u3_noun sut, c3_o how, u3_noun wing, u3_noun ref
 ** https://github.com/urbit/urbit/blob/5a187feded/pkg/arvo/sys/hoon.hoon#L8507-L8519
 */
 static u3_weak
-_toss_slot(u3_noun wing, u3_noun mur, u3_noun men)
+_toss_slot(u3_atom axe, u3_noun mur, u3_noun men)
 {
-  u3_noun anon, limb, end, skip, name, axe;
-  if ( c3n == u3r_trel(wing, &anon, &limb, &end) || end ||
-       c3n == u3r_pq(anon, c3n, &skip, &name) || skip || name ||
-       c3n == u3r_p(limb, c3y, &axe) || !axe || c3n == u3a_is_cat(axe) ) {
-    return u3_none;
-  }
-
   struct {
     u3_noun tag, other;
     c3_t    tail;
@@ -297,6 +319,30 @@ _toss_slot(u3_noun wing, u3_noun mur, u3_noun men)
   return u3nt(axe, u3nc(typ, u3k(u3t(u3h(men)))), u3_nul);
 }
 
+/* Through a fork, +peek and +take visit each alternative at the same axis.
+** The anonymous limb returns the same vein wherever it matches. Track whether
+** any alternative matches while rebuilding the type, without constructing
+** the union of projected types. A missing limb or blocked write punts.
+** https://doi.org/10.1145/258949.258964
+** https://github.com/urbit/urbit/blob/5a187feded/pkg/arvo/sys/hoon.hoon#L9400-L9436
+*/
+static u3_weak
+_toss_slot_type(u3_noun van, u3_noun sut, u3_atom axe, u3_noun mur)
+{
+  _take_path path = {.len_w = 1};  // terminal anonymous limb
+  for ( u3_atom at = axe; at > 1; at >>= 1 ) {
+    path.steps[path.len_w++] = 2 + (at & 1);
+  }
+  c3_t found = 0;
+  _take_walk walk = {.van = van, .fuel = 4096, .found = &found};
+  u3_weak typ = _take(sut, mur, &path, path.len_w, 128, &walk);
+  if ( typ != u3_none && !found ) {
+    u3z(typ);
+    return u3_none;
+  }
+  return typ;
+}
+
 /* +toss checks that all candidate arms agree on the edit axis. With one
 ** arm the axis follows directly from +fond. Multiple arms use Hoon.
 */
@@ -309,12 +355,22 @@ _toss(u3_noun cor, c3_y kel_y)
        c3n == u3du(men) || u3_nul != u3t(men) ||
        c3n == u3r_cell(u3h(men), &sut, &foot) ) return u3_none;
 
-  u3_weak slot = _toss_slot(wing, mur, men);
-  if ( slot != u3_none ) return slot;
+  u3_atom axe = _toss_slot_axis(wing);
+  if ( axe ) {
+    u3_weak pro = _toss_slot(axe, mur, men);
+    if ( pro != u3_none ) return pro;
+  }
 
-  u3k(sut); u3k(foot); u3k(mur);
-  u3_weak port = u3qfu_fond(van, sut, c3__rite, wing, kel_y);
+  u3k(sut); u3k(foot); u3k(mur); u3k(van); u3k(wing);
   u3_weak pro = u3_none;
+  if ( axe && kel_y == 135 ) {
+    u3_weak typ = _toss_slot_type(van, sut, axe, mur);
+    if ( typ != u3_none ) {
+      pro = u3nt(axe, u3nc(typ, u3k(foot)), u3_nul);
+      goto done;
+    }
+  }
+  u3_weak port = u3qfu_fond(van, sut, c3__rite, wing, kel_y);
   if ( port != u3_none ) {
     if ( port != u3_nul && u3h(port) == c3y ) {
       _take_path path = {0};
@@ -326,7 +382,8 @@ _toss(u3_noun cor, c3_y kel_y)
     }
     u3z(port);
   }
-  u3z(mur); u3z(foot); u3z(sut);
+done:
+  u3z(wing); u3z(van); u3z(mur); u3z(foot); u3z(sut);
   return pro;
 }
 

@@ -2076,6 +2076,31 @@ _test_toss(void)
   u3z(cor); u3z(note); u3z(atom);
 }
 
+// +find accepts the common axis if any alternative has a matching limb.
+// A blocked core in another alternative still prevents the write.
+//
+static void
+_test_toss_fork(void)
+{
+  u3_noun atom = u3nt(c3__atom, c3__ud, 0);
+  u3_noun pair = u3nt(c3__cell, c3__noun, c3__noun);
+  u3_noun typ = u3qf_forq(atom, pair);
+  u3_noun wing = u3nt(u3nt(c3n, 0, 0), u3nc(0, 3), 0);
+  u3_noun foot = u3nt(c3__dry, 0, 1);
+  u3_noun men = u3nc(u3nc(typ, u3k(foot)), 0);
+  u3_noun cor = u3nt(0, u3nt(wing, u3k(atom), men), u3nt(0, c3__noun, 0));
+  u3_weak pro = u3wfu_toss_135(cor);
+  u3_noun out = u3nt(3, u3nc(u3nt(c3__cell, c3__noun, u3k(atom)), foot), 0);
+  u3_assert(pro != u3_none && c3y == u3r_sing(pro, out));
+  u3z(pro); u3z(out);
+
+  u3_noun coil = u3nq(u3nt(0, c3__dry, c3__lead), c3__noun, 0, 0);
+  u3_noun core = u3nt(c3__core, c3__noun, coil);
+  cor = u3i_edit(cor, u3qc_peg(u3x_sam_7, 4), u3qf_forq(core, pair));
+  u3_assert(u3wfu_toss_135(cor) == u3_none);
+  u3z(cor); u3z(core); u3z(pair); u3z(atom);
+}
+
 static void
 _test_fond_record(void)
 {
@@ -2818,6 +2843,7 @@ _test_jets(void)
   _test_open_calls();
   _test_play();
   _test_toss();
+  _test_toss_fork();
   _test_nest();
   _test_rest();
   _test_fuse();
