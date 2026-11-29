@@ -1,6 +1,8 @@
 # Vere runtime benchmarks by commit
 
-Review branch `review/noun-runtime` through [4396b0e69d](https://github.com/yapishu/vere/commit/4396b0e69d28ef103a6372e327079e1d422eac9c) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 29 November 2026 · [Commit index](#commit-index)
+Review branch `review/noun-runtime` through [d396e4afac](https://github.com/yapishu/vere/commit/d396e4afacd5b0f196bcb15819e0467010b3365b) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 29 November 2026 · [Commit index](#commit-index)
+
+Compiling 128 applied wet gates that contain an equality-based conditional takes **14.8–16.1% less time** than on the preceding review in a live Kelvin 135 Dojo on two loom widths. The three-build comparison on the 32-bit loom measures 13.759 ms on develop, 4.306 ms on the preceding review and 3.810 ms with this change. [d396e4afac](https://github.com/yapishu/vere/commit/d396e4afacd5b0f196bcb15819e0467010b3365b) · [Conditionals in wet-gate type checking](#change-d396e4afac)
 
 Compiling 128 applied wet gates with two local bindings takes **10.1–11.6% less time** than on the preceding review across three live Kelvin 135 fake-ship comparisons. Checking 512 two-push expressions directly takes **39–40% less time** on both loom widths in the signed-build comparison. [Implementation 4396b0e69d](https://github.com/yapishu/vere/commit/4396b0e69d28ef103a6372e327079e1d422eac9c) · [Wet-gate subject pushes](#change-4396b0e69d)
 
@@ -397,6 +399,7 @@ The index follows the review stack in first-parent order. Commits sharing a meas
 | [949a0ecc46](https://github.com/yapishu/vere/commit/949a0ecc46bad451f636047b333ede7ee1303a2a) | infer branches together when a condition preserves the subject type | [Conditional type inference](#change-949a0ecc46) |
 | [c5e8382dda](https://github.com/yapishu/vere/commit/c5e8382dda54b8dd9dde8e4a2d942bef785b57ec) | check deferred types during Kelvin 135 nesting | [Nesting checks on deferred types](#change-c5e8382dda) |
 | [4396b0e69d](https://github.com/yapishu/vere/commit/4396b0e69d28ef103a6372e327079e1d422eac9c) | check wet subject pushes without rebuilding the syntax tree | [Wet-gate subject pushes](#change-4396b0e69d) |
+| [d396e4afac](https://github.com/yapishu/vere/commit/d396e4afacd5b0f196bcb15819e0467010b3365b) | check both wet conditional arms under an unchanged subject | [Conditionals in wet-gate type checking](#change-d396e4afac) |
 
 ## Measurements by change
 
@@ -5465,3 +5468,39 @@ A separate run counts cells created by the ordinary and deferred cell constructo
 To check the effect of the starting checkpoint, separate runs alternate both signed executables on copies of both prepared checkpoints. On the preceding and candidate checkpoints, respectively, Hoon takes 2.594 → 2.578 s and 2.580 → 2.525 s. Zuse takes 1.124 → 1.105 s and 1.096 → 1.099 s.
 
 **Correctness.** Both loom widths pass ten native suites. Develop, the preceding review and both candidate widths agree on the returned type pairs and full diagnostics for 980 generated checks, plus 70 cases covering recursion context, warm memo entries, strict goals and malformed forms. In the desk replay, all 59 shared sampled gate inputs agree on the canonical length and SHA-256 of the full returned pair. Both widths match develop across the bootstrap core, 155 replay products and six compiler records (34,718,861,096 bytes per width). Develop resumes the candidate’s event-241 checkpoint through event 249.
+
+<a id="change-d396e4afac"></a>
+
+### Conditionals in wet-gate type checking
+
+In a wet gate, `+mull` checks each expression against two subject types. When the goal is `%noun` and the predicate leaves both subjects unchanged, each arm can run directly against the original subjects. Equality (`.=`) and cell tests (`.?`) always produce a boolean on success. Vere checks their operands in order using the original Nock battery and skips constructing the boolean type pair that the conditional discards. Narrowing predicates and strict goals use the ordinary checker. The optimization adds no persistent table. [d396e4afac](https://github.com/yapishu/vere/commit/d396e4afacd5b0f196bcb15819e0467010b3365b) · [Kelvin 135 conditional rule](https://github.com/urbit/urbit/blob/5a187fededc4582a34fcd6055c67bb63e0917b94/pkg/arvo/sys/hoon.hoon#L10221-L10243) · [Predicate rules](https://github.com/urbit/urbit/blob/5a187fededc4582a34fcd6055c67bb63e0917b94/pkg/arvo/sys/hoon.hoon#L10178-L10184)
+
+**Live fake ~zod.** Each compilation batch applies `+mint` to 128 distinct parsed expressions, including wet gates such as `(|*(a=* ?:(=(a 17) a %no)) 17)`. Direct batches check 512 expressions with `+mull`. Each trial rotates the four executables on one core and compares SHA-256 over the complete ordered products. Times are medians in milliseconds over 18 compilation trials and 16 direct trials after warmup.
+
+| Workload | Preceding 32-bit | This change, 32-bit | Preceding 64-bit | This change, 64-bit |
+|---|---:|---:|---:|---:|
+| Compile wet conditionals | 4.469 | 3.748 | 4.512 | 3.842 |
+| Compile conditionals comparing pairs | 5.380 | 4.676 | 5.527 | 4.845 |
+| Compile wet assertions | 4.445 | 3.576 | 4.459 | 3.827 |
+| Compile nested wet conditionals | 5.629 | 5.087 | 5.654 | 5.327 |
+| Compile dry gates | 2.181 | 2.083 | 2.248 | 2.237 |
+| Check parsed conditionals | 4.796 | 3.397 | 5.102 | 3.555 |
+| Check assertions | 4.609 | 3.058 | 4.777 | 3.257 |
+| Check narrowing predicates | 8.236 | 8.113 | 8.918 | 8.768 |
+
+In a separate 32-bit session, the same wet conditional compilation takes 13.759 / 4.306 / 3.810 ms on develop, the preceding review and this change. Across the two 32-bit sessions and two 64-bit sessions, the reduction against the preceding review ranges from 11.5% to 16.1%. The dry-gate and ship CSV compilation controls in a separate 14-round comparison take 2.034 → 2.030 ms and 14.722 → 14.674 ms. During the four-executable compilation session, median combined king and worker PSS is 191.8 → 195.4 MiB on the 32-bit loom and 230.6 → 230.8 MiB on the 64-bit loom.
+
+**Whole ship workloads.** Each pair starts both binaries from copies of the same prepared checkpoint. Both execution orders occur equally often in the desk rebuild trials. The starting checkpoint rotates between the two builds. Times are seconds on one core, using the in-ship timer for Hoon, Lull and Zuse and full replay wall time for the event-16 desk rebuild.
+
+| Workload | Paired trials | Preceding review | This change |
+|---|---:|---:|---:|
+| Compile Hoon | 6 | 2.595 | 2.571 |
+| Compile Lull | 6 | 1.512 | 1.471 |
+| Compile Zuse | 6 | 1.069 | 1.055 |
+| Rebuild desks | 4 | 55.740 | 54.875 |
+
+A separate four-pair series on an efficiency core, using each binary’s own checkpoint while other benchmarks run, takes 86.54 → 105.15 s.
+
+Median peak RSS for the desk rebuild is 348.2 → 348.1 MiB. In a separate instrumented replay, the 2,661 eligible outermost calls take 199.0 → 199.3 ms of CPU. The executions have different ordered input fingerprints. The counted cell constructors make 5,097,537 → 4,797,675 cells inside the eligible checks.
+
+**Correctness.** Develop, the preceding review and both candidate loom widths agree on the complete products and failure diagnostics for 1,960 generated checks and 70 recursion-context and warm-cache cases. A second matrix matches on 62 batches of 40 evaluations and on the reported source stack of two rejected Dojo commands. During event 16, both loom widths independently compare all 2,660 eligible outermost type pairs with the original Hoon battery and every pair agrees. Both widths pass ten native test suites and match develop on the bootstrap core, all 155 replay products and six compiler records (34,718,861,096 canonical bytes per width). Develop resumes the candidate’s saved checkpoint through event 249.
