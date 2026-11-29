@@ -29,6 +29,27 @@ _chip_literal(u3_noun van, u3_noun sut, c3_o how, u3_noun arg)
 ** and wings stop at %cnts. Calls and subject pushes stop at %tsgr.
 ** https://github.com/urbit/urbit/blob/5a187feded/pkg/arvo/sys/hoon.hoon#L9755-L9774
 */
+c3_t
+u3qfu_chip_same(u3_noun tag, u3_noun arg)
+{
+  switch ( tag ) {
+    case 0:        case c3__limb: case c3__wing: case c3__cnts:
+    case c3__tsgr: case c3__wtcl: case c3__rock: case c3__sand:
+    case c3__dtts: case c3__dtwt: case c3__dttr: case c3__fits:
+      return 1;
+
+    case c3__cnhp: case c3__tsgl: case c3__tsls:
+      return c3y == u3du(arg);
+
+    case c3__cncl:
+      if ( c3n == u3r_cell(arg, 0, &arg) ) return 0;
+      while ( c3y == u3du(arg) ) arg = u3t(arg);
+      return arg == u3_nul;
+
+    default: return 0;
+  }
+}
+
 u3_weak
 u3wfu_chip_135(u3_noun cor)
 {
@@ -44,20 +65,7 @@ u3wfu_chip_135(u3_noun cor)
         if ( c3n == u3r_cell(arg, 0, &gen) ) return u3_none;
         continue;
 
-      case 0:        case c3__limb: case c3__wing: case c3__cnts:
-      case c3__tsgr: case c3__wtcl: case c3__rock: case c3__sand:
-      case c3__dtts: case c3__dtwt: case c3__dttr: case c3__fits:
-        return u3k(sut);
-
-      case c3__cnhp: case c3__tsgl: case c3__tsls:
-        return (c3y == u3du(arg)) ? u3k(sut) : u3_none;
-
-      case c3__cncl:
-        if ( c3n == u3r_cell(arg, 0, &arg) ) return u3_none;
-        while ( c3y == u3du(arg) ) arg = u3t(arg);
-        return arg ? u3_none : u3k(sut);
-
-      default: return u3_none;
+      default: return u3qfu_chip_same(tag, arg) ? u3k(sut) : u3_none;
     }
   }
   return u3_none;

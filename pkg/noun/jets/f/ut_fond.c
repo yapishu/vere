@@ -542,6 +542,35 @@ _play(u3_noun van, u3_noun sut, u3_noun gen, c3_w fuel_w)
 select:
   if ( !fuel_w-- || c3n == u3r_cell(gen, &tag, &arg) ) return u3_none;
   switch ( tag ) {
+    // +play forks the two branch types. If +chip preserves the subject in
+    // both directions, only the arms need inference. ?> and ?< supply one
+    // void arm. +fork also normalizes a lone, possibly nested alternative.
+    // https://github.com/urbit/urbit/blob/5a187feded/pkg/arvo/sys/hoon.hoon#L10572-L10576
+    //
+    case c3__wtcl:
+    case c3__wtgl:
+    case c3__wtgr: {
+      u3_noun test, yes, no = u3_none, kind, data;
+      if ( c3n == u3r_cell(arg, &test, &yes) ||
+           (tag == c3__wtcl && c3n == u3r_cell(yes, &yes, &no)) ||
+           c3n == u3r_cell(test, &kind, &data) || !u3qfu_chip_same(kind, data) ) return u3_none;
+      if ( sut == c3__void ) return c3__void;
+
+      if ( no == u3_none ) {
+        u3_weak typ = _play(van, sut, yes, fuel_w);
+        return typ == u3_none ? u3_none : u3kf_fork(u3nc(typ, u3_nul));
+      }
+
+      // The first lookup can unify fields used by the second.
+      u3k(van); u3k(sut); u3k(no);
+      u3_weak a = _play(van, sut, yes, fuel_w);
+      u3_weak b = a == u3_none ? u3_none : _play(van, sut, no, fuel_w);
+      u3z(no); u3z(sut); u3z(van);
+      if ( b != u3_none ) return u3kf_fork(u3nt(a, b, u3_nul));
+      if ( a != u3_none ) u3z(a);
+      return u3_none;
+    }
+
     case c3__ktls:
     case c3__zpcm:
       if ( c3n == u3r_cell(arg, &gen, 0) ) return u3_none;

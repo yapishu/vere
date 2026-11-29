@@ -1945,6 +1945,17 @@ _test_play(void)
   _check_play(c3__noun, u3nt(c3__bust, c3__atom, c3__da), c3y, u3nt(c3__atom, c3__da, 0));
   _check_play(c3__noun, u3nt(c3__bust, c3__atom, 'f'), c3y, u3_none);
 
+  u3_noun test = u3nt(c3__dtts, u3nc(0, 2), u3nc(0, 3));
+  u3_noun one = u3nt(c3__hand, u3nc(c3__fork, u3nt(u3k(typ), 0, 0)), 0);
+  u3_noun two = u3nc(c3__zpts, 0);
+  _check_play(c3__noun, u3nt(c3__wtgr, u3k(test), u3k(one)), c3n, u3k(typ));
+  _check_play(c3__noun, u3nt(c3__wtgl, u3k(test), u3k(one)), c3n, u3k(typ));
+  _check_play(c3__noun, u3nq(c3__wtcl, u3k(test), u3k(one), u3k(two)), c3n,
+              u3qf_forq(typ, c3__noun));
+  _check_play(c3__void, u3nt(c3__wtgr, u3k(test), 0), c3n, c3__void);
+  _check_play(c3__noun, u3nq(c3__wtcl, test, one, 0), c3n, u3_none);
+  _check_play(c3__noun, u3nt(c3__wtgr, u3nt(c3__wtts, 0, 0), two), c3n, u3_none);
+
   u3_noun rec = u3nt(c3__cell, c3__noun, u3nt(c3__face, 'x', u3k(typ)));
   _check_play(u3k(rec), u3nt(c3__zpcm, u3nc(0, 3), 0), c3y, u3k(u3t(u3t(rec))));
   _check_play(u3k(rec), u3nc(0, 3), c3n, u3k(u3t(u3t(rec))));

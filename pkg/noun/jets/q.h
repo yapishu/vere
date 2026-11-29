@@ -306,6 +306,7 @@
 #   define u3qfu_van_rib  58
 #   define u3qfu_van_vet  59
 
+    c3_t    u3qfu_chip_same(u3_noun tag, u3_noun arg);
     u3_weak u3qfu_cool_literal(u3_noun van, u3_noun sut, c3_o how, u3_noun wing, u3_noun ref);
     u3_weak u3qfu_nest_find(u3_noun van, u3_noun sut, u3_noun ref);
     u3_weak u3qfu_fond(u3_noun van, u3_noun sut, u3_noun way, u3_noun hyp, c3_y kel);
