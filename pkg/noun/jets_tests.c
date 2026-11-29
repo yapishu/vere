@@ -2038,6 +2038,18 @@ _test_toss(void)
   u3_noun hint = u3nt(c3__hint, u3k(note), name);
   u3_noun pair = u3nt(c3__cell, c3__noun, hint);
 
+  //  A write of the same field retains the arm list.
+  //
+  u3_noun subj = u3nt(c3__cell, c3__noun, u3k(atom));
+  u3_noun keep = u3nc(u3nc(subj, u3nt(c3__dry, 0, 1)), 0);
+  u3_noun call = u3nt(0, u3nt(u3k(wing), u3k(atom), keep), u3nt(0, c3__noun, 0));
+  u3_weak same = u3wfu_toss_135(call);
+  u3_assert(same != u3_none && u3h(same) == 3 && u3t(same) == keep);
+  u3z(same); u3z(call);
+
+  _check_toss(u3nt(c3__cell, c3__void, u3k(atom)), u3k(wing), u3k(atom),
+              u3nc(3, c3__void));
+
   //  A hint preserves the anonymous step for the named field below it.
   //
   name = u3nt(c3__face, 'x', u3k(atom));

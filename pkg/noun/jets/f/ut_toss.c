@@ -12,7 +12,6 @@
 typedef struct {
   c3_y steps[64];
   c3_w len_w;
-  c3_t slot;
 } _take_path;
 
 static u3_weak
@@ -180,14 +179,8 @@ _take(u3_noun sut, u3_noun ref, const _take_path* path, c3_w len,
     return pro;
   }
   if ( !len ) return _take_literal(sut, tag, p, q, ref, walk->how);
-  if ( !step ) {
-    if ( path->slot && tag != c3__atom && tag != c3__cell &&
-         tag != c3__core && tag != c3__noun ) return u3_none;
-    return _take(sut, ref, path, len-1, depth-1, walk);
-  }
-  if ( tag == c3__atom || tag == c3__void ) return path->slot ? u3_none : c3__void;
-  if ( path->slot && tag == c3__core &&
-       (step == 2 || u3r_at(59, sut) != c3__gold) ) return u3_none;
+  if ( !step ) return _take(sut, ref, path, len-1, depth-1, walk);
+  if ( tag == c3__atom || tag == c3__void ) return c3__void;
   if ( tag == c3__core && step == 2 ) {
     tag = c3__cell;
     q = p;
@@ -231,11 +224,13 @@ u3qfu_cool_literal(u3_noun van, u3_noun sut, c3_o how, u3_noun wing, u3_noun ref
 
 /* +open:ap addresses a gate argument by an axis and an anonymous limb.
 ** +fond first projects the axis with %rite access. The anonymous limb
-** keeps the face at its tip. +take checks that path while rebuilding it.
+** keeps the face at its tip. Save each enclosing constructor and its other
+** field while checking access, then rebuild the path from the replacement.
+** https://doi.org/10.1017/S0956796897002864
 ** https://github.com/urbit/urbit/blob/5a187feded/pkg/arvo/sys/hoon.hoon#L8507-L8519
 */
 static u3_weak
-_toss_slot(u3_noun sut, u3_noun wing, u3_noun mur, u3_noun foot)
+_toss_slot(u3_noun wing, u3_noun mur, u3_noun men)
 {
   u3_noun anon, limb, end, skip, name, axe;
   if ( c3n == u3r_trel(wing, &anon, &limb, &end) || end ||
@@ -244,12 +239,62 @@ _toss_slot(u3_noun sut, u3_noun wing, u3_noun mur, u3_noun foot)
     return u3_none;
   }
 
-  _take_path path = {.len_w = 1, .slot = 1};
-  for ( c3_w at = axe; at > 1; at >>= 1 ) {
-    path.steps[path.len_w++] = 2 + (at & 1);
+  struct {
+    u3_noun tag, other;
+    c3_t    tail;
+  } path[128];
+  u3_noun sut = u3h(u3h(men));
+  c3_w len = 0, bit = ((c3_w)1 << u3x_dep(axe)) >> 1;
+  c3_t reuse = 1;
+
+  for (;;) {
+    u3_noun tag, p, q;
+    c3_t tail, last = 0;
+    if ( sut == c3__noun ) {
+      if ( !bit ) break;
+      tag = c3__cell;
+      p = q = c3__noun;
+      reuse = 0;  // +take exposes a cell before writing into %noun
+    }
+    else if ( c3n == u3r_trel(sut, &tag, &p, &q) ) return u3_none;
+
+    if ( tag == c3__face || tag == c3__hint ) {
+      tail = 1;
+      last = tag == c3__face && !bit;
+      if ( tag == c3__hint && q == c3__noun ) reuse = 0;  // +hint absorbs %noun
+    }
+    else {
+      if ( tag != c3__core && tag != c3__cell && tag != c3__atom ) return u3_none;
+      if ( !bit ) break;
+      tail = !!(axe & bit);
+      bit >>= 1;
+      if ( tag == c3__core ) {
+        if ( !tail || u3r_at(59, sut) != c3__gold ) return u3_none;
+        tail = 0;  // the payload is the first field of a core type
+      }
+      else if ( tag == c3__atom ) return u3_none;
+      else if ( (tail ? p : q) == c3__void ) mur = c3__void;
+    }
+
+    if ( len == c3_array_len(path) ) return u3_none;
+    path[len].tag = tag;
+    path[len].other = tail ? p : q;
+    path[len++].tail = tail;
+    sut = tail ? q : p;
+    if ( last ) break;
   }
-  u3_weak typ = _take(sut, mur, &path, path.len_w, 128, 0);
-  return typ == u3_none ? u3_none : u3nt(axe, u3nc(typ, u3k(foot)), u3_nul);
+
+  if ( reuse && sut == mur && mur != c3__void ) return u3nc(axe, u3k(men));
+
+  u3_noun typ = u3k(mur);
+  while ( len && typ != c3__void ) {
+    --len;
+    u3_noun tag = path[len].tag;
+    if ( tag == c3__hint && typ == c3__noun ) continue;
+    u3_noun other = u3k(path[len].other);
+    typ = path[len].tail ? u3nt(tag, other, typ) : u3nt(tag, typ, other);
+  }
+  return u3nt(axe, u3nc(typ, u3k(u3t(u3h(men)))), u3_nul);
 }
 
 /* +toss checks that all candidate arms agree on the edit axis. With one
@@ -264,7 +309,7 @@ _toss(u3_noun cor, c3_y kel_y)
        c3n == u3du(men) || u3_nul != u3t(men) ||
        c3n == u3r_cell(u3h(men), &sut, &foot) ) return u3_none;
 
-  u3_weak slot = _toss_slot(sut, wing, mur, foot);
+  u3_weak slot = _toss_slot(wing, mur, men);
   if ( slot != u3_none ) return slot;
 
   u3k(sut); u3k(foot); u3k(mur);
