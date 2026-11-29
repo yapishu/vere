@@ -1118,6 +1118,30 @@ _test_noun_order(void)
   return ret_i;
 }
 
+static void
+_test_can(void)
+{
+  u3_atom dat = u3qc_bex(100);
+  u3_noun lis = u3nc(u3nc(13, dat), u3_nul);
+  u3_atom all = u3qc_can(3, lis);
+  u3_assert(all == dat);
+  u3z(lis);
+
+  lis = u3nc(u3nc(100, u3k(all)), u3_nul);
+  u3_assert(0 == u3qc_can(0, lis));
+  u3z(lis);
+  u3_assert(1 == u3r_bit(100, all));
+  u3z(all);
+
+  lis = u3nq(u3nc(1, 0x1234), u3nc(0, 42), u3nc(7, 0x56), u3_nul);
+  lis = u3nc(u3nc(5, 0xab), lis);
+  c3_y    byt_y[] = {0xab, 0, 0, 0, 0, 0x34, 0x56};
+  u3_atom     pro = u3qc_can(3, lis);
+  u3_atom     exp = u3i_bytes(sizeof(byt_y), byt_y);
+  u3_assert(c3y == u3r_sing(pro, exp));
+  u3z(lis); u3z(pro); u3z(exp);
+}
+
 static c3_i
 _test_cut(void)
 {
@@ -2958,6 +2982,7 @@ int
 main(int argc, char* argv[])
 {
   _setup();
+  _test_can();
   _test_list_tail();
   _test_list_prefix();
 
