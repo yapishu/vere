@@ -1,6 +1,8 @@
 # Vere runtime benchmarks by commit
 
-Review branch `review/noun-runtime` through [3277005f80](https://github.com/yapishu/vere/commit/3277005f8084981efa84ee55f32b4d0dac305035) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 28 November 2026
+Review branch `review/noun-runtime` through [211fe35281](https://github.com/yapishu/vere/commit/211fe3528138bfb808ffa6a72bee48f518b9cde0) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 28 November 2026
+
+On the Vere source manifest, updating all 1,329 entries in the path-to-blob map takes **28.0% less time on the 32-bit loom and 20.3% less on the 64-bit loom** than on the preceding review. In a live Kelvin 135 Dojo, building a map from Lull source chunks takes **15.8% less time** and updating its values takes **12.2% less time**. [211fe35281](https://github.com/yapishu/vere/commit/211fe3528138bfb808ffa6a72bee48f518b9cde0)
 
 In two live Kelvin 135 Dojos, 4,096 checks against the universal noun type take **15.2–15.5% less time** than on the preceding review. A mixed batch of 140 captured compiler queries takes **7.9–9.1% less time**. The desk rebuild executes the optimized core construction and registration sequence **17,771,407 times**. [3277005f80](https://github.com/yapishu/vere/commit/3277005f8084981efa84ee55f32b4d0dac305035)
 
@@ -334,6 +336,7 @@ The index follows the review stack in first-parent order. Commits sharing a meas
 | [bb44c08e87](https://github.com/yapishu/vere/commit/bb44c08e8718237f86f56c4eb30bcd633e82b2fd) | expand type legs in their compiler context | [Incremental](#change-bb44c08e87) |
 | [79dd3b90f8](https://github.com/yapishu/vere/commit/79dd3b90f84a88ba240e00e65efd11dae3fdf48b) | infer named types from their child expression | [Incremental](#change-79dd3b90f8) |
 | [3277005f80](https://github.com/yapishu/vere/commit/3277005f8084981efa84ee55f32b4d0dac305035) | bind literal subjects directly into registered cores | [Incremental](#change-3277005f80) |
+| [211fe35281](https://github.com/yapishu/vere/commit/211fe3528138bfb808ffa6a72bee48f518b9cde0) | compare pivot hashes during map and set insertion | [Incremental](#change-211fe35281) |
 
 ## Measurements by change
 
@@ -4558,3 +4561,51 @@ The compiler rows use five alternating trials on identical pre-command checkpoin
 The three cold replay pairs take 91.45 / 96.51, 91.76 / 88.31 and 83.38 / 82.07 seconds (preceding review / this change). Median peak RSS is 815.9 / 815.8 MiB. In an independent control, `+open` on 169 captured expressions repeated 16 times takes 1.029 / 1.045 ms.
 
 Eight native suites pass on each loom width. Both reproduce develop’s bootstrap core, 155 replay products and six compiler products by canonical jam length and SHA-256, covering 34,718,861,096 bytes per width. Develop resumes a checkpoint the candidate writes at event 241 and completes events 242–249. A live strict subtype call following a loose negative and 160,000 intervening subtype checks reproduces develop’s full error noun on both widths.
+
+<a id="change-211fe35281"></a>
+
+### Compare pivot hashes during map and set insertion
+
+Vere orders map and set keys by their 31-bit noun hash (mug). Point insertion carries the query mug down the tree and reads the pivot mug already used to place each key. Different mugs select a branch immediately. On a mug tie, distinct handles still require full noun equality. Unequal keys with the same mug use the usual noun ordering. A root match needs no hash. The change adds no fields to tree nodes. [211fe35281](https://github.com/yapishu/vere/commit/211fe3528138bfb808ffa6a72bee48f518b9cde0) · [Preceding review 7c122206b7](https://github.com/yapishu/vere/commit/7c122206b74b9c1b3f3ff0e8bb802bd8fdc1bbd1)
+
+The manifest fixtures use path-component lists as keys and Git blob IDs as map values. Fresh construction inserts revision one into an empty tree. An update puts each entry from revision two into the original tree. Arvo supplies 671 and 531 paths and Vere supplies 1,306 and 1,329. Times are median CPU milliseconds per complete manifest. Each of twelve rotating trials times 35 passes per implementation on a pinned core. The two loom widths run on separate cores. [Fixture revisions and workload](#change-aa4bb8c2c5)
+
+| Fixture | Operation | 32-bit preceding → this (ms) | Less time | 64-bit preceding → this (ms) | Less time |
+|---|---|---:|---:|---:|---:|
+| Arvo | Fresh map | 0.536 → 0.486 | 9.4% | 0.797 → 0.717 | 10.1% |
+| Arvo | Update map | 0.421 → 0.376 | 10.7% | 0.652 → 0.590 | 9.5% |
+| Arvo | Fresh set | 0.476 → 0.475 | 0.1% | 0.745 → 0.679 | 8.8% |
+| Arvo | Update set | 0.266 → 0.255 | 4.3% | 0.421 → 0.385 | 8.5% |
+| Vere | Fresh map | 1.167 → 1.075 | 7.8% | 1.834 → 1.658 | 9.6% |
+| Vere | Update map | 0.359 → 0.258 | 28.0% | 0.511 → 0.407 | 20.3% |
+| Vere | Fresh set | 1.102 → 1.097 | 0.5% | 1.766 → 1.636 | 7.4% |
+| Vere | Update set | 0.277 → 0.254 | 8.3% | 0.418 → 0.346 | 17.2% |
+
+A running Kelvin 135 fake ~zod splits Lull source into 8,192 consecutive 16-byte keys. The build cases fold the ordinary insertion gate over the keys. The update traverses the keys again and writes each key plus one as its value. Separate set controls apply each key independently to the same empty or twelve-element set. The Dojo reports elapsed time inside the computation. Each trial rotates builds on one core and checks the SHA-256 of the jammed result. The first three rows use twelve trials and the controls use ten.
+
+| Live Dojo workload | Develop (ms) | Preceding review (ms) | This change (ms) |
+|---|---:|---:|---:|
+| Build map | 6.897 | 5.494 | 4.627 |
+| Update map | 8.869 | 7.186 | 6.310 |
+| Build set | 6.662 | 4.891 | 4.710 |
+| Insert into empty set | 1.599 | 0.902 | 0.909 |
+| Insert into twelve-element set | 2.598 | 1.667 | 1.645 |
+| Membership in twelve-element set | 1.917 | 1.117 | 1.174 |
+
+Median combined king and worker PSS across the live build and update cases is 177.1 MiB on develop, 164.7 MiB on the preceding review and 165.1 MiB on this change. Keeping the original manifest root, every sixteenth update and the final root gives identical live loom word counts on both implementations for each fixture and width.
+
+The event-16 desk rebuild calls set insertion 11,270,479 times. Two diagnostic runs sample one call in 313, randomly time the preceding or current insertion body first, then check the other product for equality. The second run reverses the assignment of implementations to timer branches. For 25,786 nonempty-set samples per run, mean elapsed ticks fall from 1,017 to 580 and from 1,040 to 511 (42.9% and 50.9%). These intervals include timer overhead. On empty sets the sign changes when the timer branches switch. The live empty-set row above measures that case independently.
+
+Compiler medians cover five alternating trials from fixed pre-command checkpoints. Replay medians cover four alternating pairs per workload with independent workloads on separate cores.
+
+| Workload | Preceding review (s) | This change (s) |
+|---|---:|---:|
+| Self-hosted Hoon | 2.968 | 2.856 |
+| Lull | 1.968 | 1.984 |
+| Zuse | 1.287 | 1.257 |
+| Desk rebuild, event 16 | 62.17 | 63.53 |
+| Cold replay through event 143 | 82.10 | 79.09 |
+
+Four additional cold replay pairs run simultaneously on separate physical cores and swap cores between builds. Their times in seconds are 83.49 / 82.93, 82.72 / 79.52, 74.25 / 75.70, 72.07 / 71.95 (preceding / this), a median paired reduction of 0.4%. Cold replay peak RSS is 815.8 MiB on the preceding review and 815.7 MiB on this change.
+
+Each loom width matches develop’s insertion functions on 13,824 canonical and unordered-tree products and 18 malformed-input product or bail comparisons. All retained manifest versions match by canonical bytes across widths. Eight native test suites pass per width. Both widths reproduce develop’s canonical jam lengths and SHA-256 digests for the bootstrap core, 155 replay products and six compiler products (34,718,861,096 bytes per width). Develop reopens this runtime’s event-241 checkpoint and completes events 242–249.
