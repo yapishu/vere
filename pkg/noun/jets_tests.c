@@ -1685,6 +1685,22 @@ _test_arm_axes(void)
   got = u3qf_loot('x', root);
   want = u3nt(0, 2, u3k(gen));
   u3_assert(c3y == u3r_sing(want, got));
+  // The same tree has different arms under the two chapter layouts.
+  u3_noun alt = u3nc(c3__dtls, 1);
+  u3_noun both = u3nt(u3nc('x', u3k(gen)), u3nc('x', u3k(alt)), u3nc(0, 0));
+  u3_noun dom = u3nt(u3nc('a', both), 0, 0);
+  u3_noun empty = u3nt(u3nc('b', 0), 0, 0);
+  u3m_hate(0);
+  for ( c3_w i = 0; i < 8; i++ ) {
+    c3_t note_t = (i >> 1) & 1;
+    u3_noun res = note_t ? u3qf_loot_136('x', dom) : u3qf_loot('x', dom);
+    u3_assert(u3h(u3t(res)) == (note_t ? 1 : 2));
+    u3_assert(c3y == u3r_sing(u3t(u3t(res)), note_t ? alt : gen));
+    u3_assert(0 == u3qf_loot('x', empty));
+    u3z(res);
+  }
+  u3z(u3m_love(0));
+  u3z(dom); u3z(empty); u3z(alt);
   u3z(want); u3z(got); u3z(root); u3z(axe); u3z(dab); u3z(hit); u3z(miss); u3z(gen);
 }
 

@@ -109,7 +109,7 @@ u3qf_look(u3_noun cog, u3_noun dab)
 }
 
 static u3_noun
-_loot(u3_noun cog, u3_noun dom, c3_t note_t)
+_loot_walk(u3_noun cog, u3_noun dom, c3_t note_t)
 {
   u3a_pile pil_u;
   u3a_pile_prep(&pil_u, sizeof(_arm_frame), alignof(_arm_frame));
@@ -157,6 +157,33 @@ _loot(u3_noun cog, u3_noun dom, c3_t note_t)
   }
   u3R->cap_p = pil_u.beg_p;
   return u3_nul;
+}
+
+// A child can borrow a chapter tree, its arms and the name from suspended
+// ancestors. Only the name, tree and chapter layout determine the lookup.
+// https://bibliography.selflanguage.org/pics.html
+static u3_noun
+_loot(u3_noun cog, u3_noun dom, c3_t note_t)
+{
+  if ( !u3R->par_p || !dom ||
+       c3n == u3a_is_senior(u3R, dom) || c3n == u3a_is_senior(u3R, cog) ) {
+    return _loot_walk(cog, dom, note_t);
+  }
+
+  u3a_child_road* kid = (u3a_child_road*)u3R;
+  c3_h hash = (c3_h)cog * 2654435761u + (c3_h)dom * 2246822519u;
+  u3a_arm_entry* ent = &kid->arms[(hash ^ (hash >> 16)) % c3_array_len(kid->arms)];
+  if ( ent->dom == dom && ent->cog == cog && ent->note_t == note_t ) {
+    return ent->axis ? u3nt(0, ent->axis, u3k(ent->arm)) : u3_nul;
+  }
+
+  u3_noun pro = _loot_walk(cog, dom, note_t);
+  u3_atom axe = pro ? u3h(u3t(pro)) : 0;
+  if ( c3y == u3a_is_cat(axe) ) {
+    *ent = (u3a_arm_entry){ .dom = dom, .cog = cog, .note_t = note_t,
+                            .axis = axe, .arm = pro ? u3t(u3t(pro)) : 0 };
+  }
+  return pro;
 }
 
 u3_noun

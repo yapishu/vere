@@ -344,6 +344,13 @@ STATIC_ASSERT( u3a_vits <= u3a_min_log,
         u3_noun a, b;
       } u3a_equal_pair;
 
+      // An axis of zero records an absent arm.
+      typedef struct {
+        u3_noun dom, cog, arm;
+        u3_atom axis;
+        c3_t    note_t;
+      } u3a_arm_entry;
+
       typedef struct {
         u3_noun parent, location;
       } u3a_jet_parent;
@@ -373,6 +380,7 @@ STATIC_ASSERT( u3a_vits <= u3a_min_log,
         c3_t            gates_valid;
         u3p(void)       gates_p;   // native gate dispatch, local to this road
         u3a_list_index  lists[2];
+        u3a_arm_entry   arms[32];
         u3a_equal_pair  pairs[8];
         u3a_equal_pair  nested;    // inner matches preserve the eight root entries
         c3_y            next_y;
