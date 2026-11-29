@@ -359,11 +359,43 @@ u3qfu_fond(u3_noun van, u3_noun sut, u3_noun way, u3_noun hyp, c3_y kel_y)
     return u3nq(c3y, wing, c3y, typ);
   }
 
-  u3_noun port = u3nq(c3y, u3_nul, c3y, u3k(sut));
-  while ( len_w ) {
+  //  The first limb reads sut directly. Later limbs borrow their
+  //  subject and vein from the preceding port.
+  //
+  u3_noun owner = u3k(sut), vein = u3_nul;
+  for (;;) {
+    u3_noun limb = limbs[--len_w];
+    u3_weak port = u3_none;
+    if ( c3y == u3ud(limb) ) {
+      port = _fond_name(sut, limb, way, vein, 0, 40, &walk);
+    }
+    else if ( u3h(limb) == c3y && c3y == u3a_is_cat(u3t(limb)) ) {
+      c3_w axe_w = u3t(limb);
+      u3_weak typ = _peek(sut, way, axe_w);
+      if ( typ != u3_none ) {
+        port = u3nq(c3y, u3nc(u3nc(u3_nul, axe_w), u3k(vein)), c3y, typ);
+      }
+    }
+    else {
+      u3_noun tag, skip, unit, mark, name;
+      if ( c3y == u3r_trel(limb, &tag, &skip, &unit) && tag == c3n &&
+           c3y == u3a_is_cat(skip) ) {
+        if ( unit == u3_nul ) {
+          port = _fond_anon(sut, skip, vein);
+        }
+        else if ( !skip && c3y == u3r_cell(unit, &mark, &name) &&
+                  mark == u3_nul && c3y == u3ud(name) ) {
+          port = _fond_name(sut, name, way, vein, 0, 40, &walk);
+        }
+      }
+    }
+    u3z(owner);
+    if ( port == u3_none || !len_w ) return port;
     if ( port == u3_nul ) return u3_none;
     if ( u3h(port) == c3n ) return port;
-    u3_noun vein = u3h(u3t(port)), match = u3t(u3t(port));
+    owner = port;
+    vein = u3h(u3t(port));
+    u3_noun match = u3t(u3t(port));
     if ( u3h(match) == c3y ) sut = u3t(match);
     else {
       u3_noun set = u3t(u3t(match));
@@ -373,37 +405,7 @@ u3qfu_fond(u3_noun van, u3_noun sut, u3_noun way, u3_noun hyp, c3_y kel_y)
       }
       sut = u3h(u3h(set));
     }
-
-    u3_noun limb = limbs[--len_w];
-    u3_weak next = u3_none;
-    if ( c3y == u3ud(limb) ) {
-      next = _fond_name(sut, limb, way, vein, 0, 40, &walk);
-    }
-    else if ( u3h(limb) == c3y && c3y == u3a_is_cat(u3t(limb)) ) {
-      c3_w axe_w = u3t(limb);
-      u3_weak typ = _peek(sut, way, axe_w);
-      if ( typ != u3_none ) {
-        next = u3nq(c3y, u3nc(u3nc(u3_nul, axe_w), u3k(vein)), c3y, typ);
-      }
-    }
-    else {
-      u3_noun tag, skip, unit, mark, name;
-      if ( c3y == u3r_trel(limb, &tag, &skip, &unit) && tag == c3n &&
-           c3y == u3a_is_cat(skip) ) {
-        if ( unit == u3_nul ) {
-          next = _fond_anon(sut, skip, vein);
-        }
-        else if ( !skip && c3y == u3r_cell(unit, &mark, &name) &&
-                  mark == u3_nul && c3y == u3ud(name) ) {
-          next = _fond_name(sut, name, way, vein, 0, 40, &walk);
-        }
-      }
-    }
-    u3z(port);
-    if ( next == u3_none ) return u3_none;
-    port = next;
   }
-  return port;
 }
 
 static c3_o
