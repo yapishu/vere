@@ -385,7 +385,7 @@ _mug_block(uint32_t hash, uint32_t word)
 }
 
 static inline ur_mug
-_mug_finish(uint32_t hash, uint8_t len)
+_mug_finish(uint32_t hash, uint32_t len)
 {
   hash ^= len;
   hash ^= hash >> 16;
@@ -394,6 +394,108 @@ _mug_finish(uint32_t hash, uint8_t len)
   hash *= 0xc2b2ae35U;
   hash ^= hash >> 16;
   return (hash >> 31) ^ ur_mask_31(hash);
+}
+
+typedef struct {
+  ur_mug_input *input;
+  uint32_t      pos, hash;
+} _mug_stream;
+
+typedef uint32_t _mug_vec __attribute__((vector_size(16)));
+
+static inline _mug_vec
+_mug_step4(_mug_vec hash, _mug_vec word)
+{
+  word *= 0xcc9e2d51U;
+  hash ^= ((word << 15) | (word >> 17)) * 0x1b873593U;
+  return ((hash << 13) | (hash >> 19)) * 5U + 0xe6546b64U;
+}
+
+// Four independent Murmur states. Transpose four consecutive words from
+// each input so every lane processes its own words in their original order.
+// https://www.intel.com/content/www/us/en/docs/crypto-primitives-library/developer-guide-reference/2026-0/multi-buffer-cryptography-functions.html
+static void
+_mug_blocks4(_mug_stream streams[4], uint32_t len)
+{
+  _mug_vec hash;
+  const uint8_t *bytes[4];
+  for ( unsigned i = 0; i < 4; i++ ) {
+    hash[i] = streams[i].hash;
+    bytes[i] = streams[i].input->bytes + streams[i].pos;
+  }
+  for ( uint32_t pos = 0; pos < len; pos += 16 ) {
+    _mug_vec a, b, c, d;
+    memcpy(&a, bytes[0] + pos, 16);
+    memcpy(&b, bytes[1] + pos, 16);
+    memcpy(&c, bytes[2] + pos, 16);
+    memcpy(&d, bytes[3] + pos, 16);
+
+    _mug_vec ab = __builtin_shufflevector(a, b, 0, 4, 1, 5);
+    _mug_vec cd = __builtin_shufflevector(c, d, 0, 4, 1, 5);
+    hash = _mug_step4(hash, __builtin_shufflevector(ab, cd, 0, 1, 4, 5));
+    hash = _mug_step4(hash, __builtin_shufflevector(ab, cd, 2, 3, 6, 7));
+    ab = __builtin_shufflevector(a, b, 2, 6, 3, 7);
+    cd = __builtin_shufflevector(c, d, 2, 6, 3, 7);
+    hash = _mug_step4(hash, __builtin_shufflevector(ab, cd, 0, 1, 4, 5));
+    hash = _mug_step4(hash, __builtin_shufflevector(ab, cd, 2, 3, 6, 7));
+  }
+  for ( unsigned i = 0; i < 4; i++ ) {
+    streams[i].hash = hash[i];
+    streams[i].pos += len;
+  }
+}
+
+static void
+_mug_end(_mug_stream stream)
+{
+  ur_mug_input *input = stream.input;
+  for ( uint32_t seed = 0xcafebabeU; seed < 0xcafebabeU + 8; seed++ ) {
+    uint32_t pos = stream.pos, tail = 0;
+    uint32_t hash = stream.hash;
+    for ( ; input->len - pos >= 4; pos += 4 ) {
+      uint32_t word;
+      memcpy(&word, input->bytes + pos, sizeof(word));
+      hash = _mug_block(hash, _mug_word(word));
+    }
+    for ( unsigned i = 0; i < input->len - pos; i++ ) {
+      tail |= (uint32_t)input->bytes[pos + i] << (8 * i);
+    }
+    input->mug = _mug_finish(hash ^ _mug_word(tail), input->len);
+    if ( input->mug ) return;
+    stream.pos = 0;
+    stream.hash = seed + 1;
+  }
+  input->mug = 0x7fff;
+}
+
+void
+ur_mug_many(ur_mug_input *inputs, unsigned count)
+{
+  _mug_stream streams[4];
+  unsigned active = 0;
+  while ( active || count ) {
+    while ( count && active < 4 ) {
+      streams[active++] = (_mug_stream){inputs++, 0, 0xcafebabeU};
+      count--;
+    }
+    if ( active == 1 ) {
+      _mug_end(streams[0]);
+      return;
+    }
+    for ( unsigned i = active; i < 4; i++ ) streams[i] = streams[0];
+    uint32_t len = UINT32_MAX;
+    for ( unsigned i = 0; i < active; i++ ) {
+      uint32_t left = streams[i].input->len - streams[i].pos;
+      if ( left < len ) len = left;
+    }
+    if ( len >= 16 ) _mug_blocks4(streams, len & ~15U);
+    for ( unsigned i = active; i-- > 0; ) {
+      if ( streams[i].input->len - streams[i].pos < 16 ) {
+        _mug_end(streams[i]);
+        streams[i] = streams[--active];
+      }
+    }
+  }
 }
 
 static inline ur_mug

@@ -5,7 +5,6 @@
 #include "allocate.h"
 #include "events.h"
 #include "imprison.h"
-#include "murmur3.h"
 #include "trace.h"
 #include "ur/hashcons.h"
 #include "vortex.h"
@@ -1919,25 +1918,7 @@ c3_m
 u3r_mug_bytes(const c3_y *buf_y,
               c3_h        len_h)
 {
-  c3_h syd_h = 0xcafebabe;
-  c3_h   i_h = 0;
-
-  while ( i_h < 8 ) {
-    c3_h haz_h;
-    c3_m ham_m;
-
-    MurmurHash3_x86_32(buf_y, len_h, syd_h, &haz_h);
-    ham_m = (haz_h >> 31) ^ (haz_h & 0x7fffffff);
-
-    if ( 0 == ham_m ) {
-      syd_h++; i_h++;
-    }
-    else {
-      return ham_m;
-    }
-  }
-
-  return 0x7fff;
+  return ur_mug_bytes(buf_y, len_h);
 }
 
 /* u3r_mug_c(): Compute the mug of `a`, LSB first.
@@ -2063,10 +2044,80 @@ typedef struct {
   u3_cell cel;
 } _cr_mugf;
 
+/* _cr_mug_wide(): enough full blocks to hash beside another atom.
+*/
+static inline c3_t
+_cr_mug_wide(u3a_atom* atom)
+{
+  return atom->len_w >= 16384 / sizeof(c3_w) &&
+         atom->len_w <= UINT32_MAX / sizeof(c3_w) && atom->buf_w[atom->len_w - 1];
+}
+
+/* _cr_mug_batch(): collect wide leaves from tails the walk still needs.
+**   A cached subtree needs no visit. Limit the search in a sparse or
+**   shared tree, and start the longest streams first to keep lanes busy.
+*/
+static void
+_cr_mug_batch(const u3a_pile* pile, u3a_atom* first)
+{
+  enum { capacity = 48 };
+  u3a_atom* atoms[capacity];
+  atoms[0] = first;
+  unsigned count = 1, visits = 0, budget = 384;
+
+  for ( u3_post pos = u3R->cap_p; pos != pile->top_p && visits++ < budget;
+        pos -= pile->mov_ws ) {
+    _cr_mugf* frame = u3to(_cr_mugf, pos + pile->off_ws);
+    if ( frame->mug_h ) continue;
+
+    u3_noun pending[64];
+    pending[0] = u3t(frame->cel);
+    unsigned depth = 1;
+    while ( depth && visits++ < budget ) {
+      u3_noun noun = pending[--depth];
+      if ( _(u3a_is_cat(noun)) ) continue;
+      u3a_noun* ptr = u3a_to_ptr(noun);
+      if ( ptr->mug_w ) continue;
+
+      if ( _(u3a_is_atom(noun)) ) {
+        u3a_atom* atom = (u3a_atom*)ptr;
+        if ( !_cr_mug_wide(atom) ) continue;
+        unsigned i = 0;
+        while ( i < count && atoms[i] != atom ) i++;
+        if ( i < count ) continue;
+        for ( ; i && atoms[i - 1]->len_w < atom->len_w; i-- ) {
+          atoms[i] = atoms[i - 1];
+        }
+        atoms[i] = atom;
+        if ( ++count == capacity ) goto hash;
+        budget += 96;
+      }
+      else if ( depth + 2 <= sizeof(pending) / sizeof(*pending) ) {
+        u3a_cell* cell = (u3a_cell*)ptr;
+        pending[depth++] = cell->tel;
+        pending[depth++] = cell->hed;
+      }
+    }
+  }
+
+hash:
+  if ( count >= 2 ) {
+    ur_mug_input inputs[capacity];
+    for ( unsigned i = 0; i < count; i++ ) {
+      u3a_atom* atom = atoms[i];
+      c3_w last = atom->len_w - 1;
+      inputs[i].bytes = (const c3_y*)atom->buf_w;
+      inputs[i].len = last * sizeof(c3_w) + (c3_bits_word(atom->buf_w[last]) + 7) / 8;
+    }
+    ur_mug_many(inputs, count);
+    for ( unsigned i = 0; i < count; i++ ) atoms[i]->mug_w = inputs[i].mug;
+  }
+}
+
 /* _cr_mug_next(): advance mug calculation, pushing cells onto the stack.
 */
 static inline c3_h
-_cr_mug_next(u3a_pile* pil_u, u3_noun veb)
+_cr_mug_next(u3a_pile* pil_u, u3_noun veb, c3_t* wide_t)
 {
   while ( 1 ) {
     //  veb is a direct atom, mug is not memoized
@@ -2095,9 +2146,16 @@ _cr_mug_next(u3a_pile* pil_u, u3_noun veb)
       //
       else if ( c3y == u3a_is_atom(veb) ) {
         u3a_atom* vat_u = (u3a_atom*)veb_u;
-        c3_h      mug_h = u3r_mug_words(vat_u->buf_w, vat_u->len_w);
-        vat_u->mug_w = mug_h;
-        return mug_h;
+        if ( pil_u->top_p != u3R->cap_p && _cr_mug_wide(vat_u) ) {
+          // Only search ahead once this walk finds a second wide leaf.
+          if ( *wide_t ) {
+            _cr_mug_batch(pil_u, vat_u);
+            if ( vat_u->mug_w ) return vat_u->mug_w;
+          }
+          *wide_t = 1;
+        }
+        vat_u->mug_w = u3r_mug_words(vat_u->buf_w, vat_u->len_w);
+        return vat_u->mug_w;
       }
       //  veb is a cell, push a stack frame to mark head-recursion
       //  and read the head
@@ -2133,7 +2191,8 @@ u3r_mug(u3_noun veb)
 
   //  commence mugging
   //
-  mug_h = _cr_mug_next(&pil_u, veb);
+  c3_t wide_t = 0;
+  mug_h = _cr_mug_next(&pil_u, veb, &wide_t);
 
   //  process cell results
   //
@@ -2147,7 +2206,7 @@ u3r_mug(u3_noun veb)
         u3a_cell* cel_u = u3a_to_ptr(fam_u->cel);
 
         fam_u->mug_h = mug_h;
-        mug_h        = _cr_mug_next(&pil_u, cel_u->tel);
+        mug_h        = _cr_mug_next(&pil_u, cel_u->tel, &wide_t);
         fam_u        = u3a_peek(&pil_u);
       }
       //  tail-frame: calculate/memoize cell mug and pop the stack

@@ -494,6 +494,23 @@ _test_mug(void)
       u3_assert(u3r_mug_word(word) == u3r_mug_words(&word, 1));
     }
   }
+  {
+    c3_h words[4104];
+    c3_y* bytes = (c3_y*)words;
+    u3_noun list = u3_nul;
+    c3_h expected = u3r_mug(list);
+
+    for ( size_t i = 0; i < sizeof(words); i++ ) bytes[i] = 1 + i % 251;
+    for ( c3_w i = 0; i < 13; i++ ) {
+      c3_w len = 16384 + i;
+      u3_atom a = u3i_bytes(len, bytes);
+      list = u3nc(u3nc(u3k(a), a), list);
+      c3_h mug = u3r_mug_bytes(bytes, len);
+      expected = u3r_mug_both(u3r_mug_both(mug, mug), expected);
+    }
+    u3_assert(expected == u3r_mug(list));
+    u3z(list);
+  }
   if __(fal_o)
     exit(1);
 }

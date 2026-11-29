@@ -1830,6 +1830,24 @@ _test_bsr(void)
        & _test_bsr_token();
 }
 
+static int
+_test_mug_many(void)
+{
+  uint32_t words[16];
+  ur_mug_input inputs[17];
+  for ( unsigned i = 0; i < 16; i++ ) words[i] = i + 0x6ddb5cd6;
+  for ( unsigned n = 1; n <= 17; n++ ) {
+    for ( unsigned i = 0; i < n; i++ ) {
+      inputs[i] = (ur_mug_input){(const uint8_t*)words, (4 * i + n) % 65, 0};
+    }
+    ur_mug_many(inputs, n);
+    for ( unsigned i = 0; i < n; i++ ) {
+      if ( inputs[i].mug != ur_mug_bytes(inputs[i].bytes, inputs[i].len) ) return 0;
+    }
+  }
+  return 1;
+}
+
 /* A byte string and its integer share one canonical atom. */
 static int
 _test_coin(void)
@@ -2105,6 +2123,11 @@ _test_ur(void)
 
   if ( !_test_bsr() ) {
     fprintf(stderr, "ur test bsr failed\r\n");
+    ret = 0;
+  }
+
+  if ( !_test_mug_many() ) {
+    fprintf(stderr, "ur test mug failed\r\n");
     ret = 0;
   }
 

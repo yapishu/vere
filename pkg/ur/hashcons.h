@@ -219,6 +219,18 @@ ur_cons(ur_root_t *r, ur_nref hed, ur_nref tal);
 ur_mug ur_mug32(uint32_t x);
 ur_mug ur_mug64(uint64_t x);
 
+ur_mug ur_mug_bytes(const uint8_t *bytes, uint64_t len);
+
+/* Mug independent byte strings. Each result belongs to its input. */
+typedef struct {
+  const uint8_t *bytes;
+  uint32_t       len;
+  ur_mug         mug;
+} ur_mug_input;
+
+void
+ur_mug_many(ur_mug_input *inputs, unsigned count);
+
 /* Combine the mugs of a cell's head and tail.
 */
 ur_mug
