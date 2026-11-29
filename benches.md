@@ -1,6 +1,8 @@
 # Vere runtime benchmarks by commit
 
-Review branch `review/noun-runtime` through [401377c8f2](https://github.com/yapishu/vere/commit/401377c8f25aec755ed96e87e4f88634e5829cec) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 29 November 2026
+Review branch `review/noun-runtime` through [fee2af07ea](https://github.com/yapishu/vere/commit/fee2af07eaa8bbb3c5bb091c658c2ee405bc54cc) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 29 November 2026
+
+On six jam streams captured inside Kelvin 135 `%receive` events, decoding the payloads takes **39.4% less CPU time on the first pass and 49.1% less on repeated passes** than on the preceding review. [fee2af07ea](https://github.com/yapishu/vere/commit/fee2af07eaa8bbb3c5bb091c658c2ee405bc54cc)
 
 On a Kelvin 135 fake ~zod, promoting 104.5 MB of large atoms from six `%receive` events takes **28.3% less CPU time** than on the preceding review. The largest of those events takes **8.0–8.5% less CPU time** across two series. [401377c8f2](https://github.com/yapishu/vere/commit/401377c8f25aec755ed96e87e4f88634e5829cec)
 
@@ -110,7 +112,7 @@ Reusing a private core for prepared native calls cuts the time to sort 8,192 ato
 
 At `136deb1539`, the review stack reduces cold replay of the Kelvin 135 fake ~zod through event 143 from **331.21 to 114.06 seconds** and self-hosted Hoon compilation from **12.720 to 4.717 seconds**. Across 30 real application revisions, the two `+loss` commits at that revision cut time in the subsequence operation by **20.8%** and time in the complete Clay text diff by **4.8%**. The same two commits measured 1.0% slower on cold replay. [c45cfd8d75](https://github.com/yapishu/vere/commit/c45cfd8d752db1a63486c055eb7068f19452e218) · [136deb1539](https://github.com/yapishu/vere/commit/136deb15399dc0a52024ab31b00cb98ae9968362)
 
-[Atom promotion](#change-401377c8f2) · [Cost-aware memo eviction](#change-3b5be6d26c) · [Nested door calls](#change-0bb2d1f40c) · [Numeric sorting](#change-34bf418767) · [Literal gate samples](#change-472cfcaa1c) · [Prepared gate arguments](#change-e3a773afcc) · [Program cache keys](#change-daf1081039) · [Map and set insertion](#change-211fe35281) · [Literal core registration](#change-3277005f80) · [Named type inference](#change-79dd3b90f8) · [Type leg expansion](#change-bb44c08e87) · [Cast and mold inference](#change-6008a021a6) · [Wing resolution](#change-c8cf33d0e9) · [Atom literal types](#change-26e40d60b2) · [Alternating gate calls](#change-e613545fa2) · [Jet-location checks](#change-68a187db4e) · [Direct jet arguments](#change-87bcd429bb) · [List prefixes and concatenation](#change-b851065784) · [Cell and face type construction](#change-fba3eac77a) · [Persistent set union](#change-f7071de521) · [Type union construction](#change-1ca92b8bb5) · [Atom union subtraction](#change-a4a9e833c1) · [Tagged union intersections](#change-08ca6c937d) · [Positional list reads](#change-9eeefbb66f) · [Bytecode emission](#change-b7457d5253) · [Literal case dispatch](#change-9a5e8f5185) · [Bound value comparisons](#change-7deaab1acb) · [Paired field edits](#change-e8c7e899d0) · [Shared edit paths](#change-008e675a30) · [Checked cell projections](#change-8f9a769e5c) · [Integer hashing](#change-237752965a) · [Jet registry search](#change-bddf8ae0dc) · [Literal subject prefixes](#change-0ed82ca73a) · [Shared tree folds](#change-23f81a0172) · [Type intersection](#change-bb13666ea0) · [Tagged record alternatives](#change-76ff110c0d) · [Strict subtype checks](#change-c752c28e72) · [Named field emptiness](#change-9c79576c45) · [Held type expansion](#change-fce5bc4826) · [Anonymous type edits](#change-9be192a0ee) · [Literal type tests](#change-f5bfb46909) · [Predicate refinement](#change-f38a0997ef) · [Gate call expansion](#change-e39bbbe331) · [Field and arm types](#change-4d63ed61e7) · [Character runs](#change-1b502dc345) · [Native gate dispatch](#change-3c0ed69633) · [Hardware SHA-256](#change-9d47dd576c) · [Hashing atom storage](#change-c7aab99a51) · [Deterministic bit generation](#change-7f16135a2d) · [Short-lived gates](#change-0c171e9479) · [Prepared noun constructors](#change-78c2194073) · [Map and set difference](#change-0aebc87353) · [Map and set deletion](#change-52bac63838) · [Prepared native gate calls](#change-56b5327a55) · [Replay and compilers at `136deb1539`](#tip-totals) · [Boot, memory and public programs](#broader-snapshot) · [Real moon](#real-moon) · [Commit index](#commit-index) · [Measurement notes](#measurement-notes)
+[Wide atom decoding](#change-fee2af07ea) · [Atom promotion](#change-401377c8f2) · [Cost-aware memo eviction](#change-3b5be6d26c) · [Nested door calls](#change-0bb2d1f40c) · [Numeric sorting](#change-34bf418767) · [Literal gate samples](#change-472cfcaa1c) · [Prepared gate arguments](#change-e3a773afcc) · [Program cache keys](#change-daf1081039) · [Map and set insertion](#change-211fe35281) · [Literal core registration](#change-3277005f80) · [Named type inference](#change-79dd3b90f8) · [Type leg expansion](#change-bb44c08e87) · [Cast and mold inference](#change-6008a021a6) · [Wing resolution](#change-c8cf33d0e9) · [Atom literal types](#change-26e40d60b2) · [Alternating gate calls](#change-e613545fa2) · [Jet-location checks](#change-68a187db4e) · [Direct jet arguments](#change-87bcd429bb) · [List prefixes and concatenation](#change-b851065784) · [Cell and face type construction](#change-fba3eac77a) · [Persistent set union](#change-f7071de521) · [Type union construction](#change-1ca92b8bb5) · [Atom union subtraction](#change-a4a9e833c1) · [Tagged union intersections](#change-08ca6c937d) · [Positional list reads](#change-9eeefbb66f) · [Bytecode emission](#change-b7457d5253) · [Literal case dispatch](#change-9a5e8f5185) · [Bound value comparisons](#change-7deaab1acb) · [Paired field edits](#change-e8c7e899d0) · [Shared edit paths](#change-008e675a30) · [Checked cell projections](#change-8f9a769e5c) · [Integer hashing](#change-237752965a) · [Jet registry search](#change-bddf8ae0dc) · [Literal subject prefixes](#change-0ed82ca73a) · [Shared tree folds](#change-23f81a0172) · [Type intersection](#change-bb13666ea0) · [Tagged record alternatives](#change-76ff110c0d) · [Strict subtype checks](#change-c752c28e72) · [Named field emptiness](#change-9c79576c45) · [Held type expansion](#change-fce5bc4826) · [Anonymous type edits](#change-9be192a0ee) · [Literal type tests](#change-f5bfb46909) · [Predicate refinement](#change-f38a0997ef) · [Gate call expansion](#change-e39bbbe331) · [Field and arm types](#change-4d63ed61e7) · [Character runs](#change-1b502dc345) · [Native gate dispatch](#change-3c0ed69633) · [Hardware SHA-256](#change-9d47dd576c) · [Hashing atom storage](#change-c7aab99a51) · [Deterministic bit generation](#change-7f16135a2d) · [Short-lived gates](#change-0c171e9479) · [Prepared noun constructors](#change-78c2194073) · [Map and set difference](#change-0aebc87353) · [Map and set deletion](#change-52bac63838) · [Prepared native gate calls](#change-56b5327a55) · [Replay and compilers at `136deb1539`](#tip-totals) · [Boot, memory and public programs](#broader-snapshot) · [Real moon](#real-moon) · [Commit index](#commit-index) · [Measurement notes](#measurement-notes)
 
 <a id="tip-totals"></a>
 
@@ -358,6 +360,7 @@ The index follows the review stack in first-parent order. Commits sharing a meas
 | [0bb2d1f40c](https://github.com/yapishu/vere/commit/0bb2d1f40cc982a098b46ee28ba7ebe873ef67d6) | pass fields through nested literal doors to their worker | [Live sets, maps and prettyprinting](#change-0bb2d1f40c) |
 | [3b5be6d26c](https://github.com/yapishu/vere/commit/3b5be6d26cf933987d88921837d0622319f3cb00) | give costly transient memo entries extra clock passes | [Compiler and replay measurements](#change-3b5be6d26c) |
 | [401377c8f2](https://github.com/yapishu/vere/commit/401377c8f25aec755ed96e87e4f88634e5829cec) | copy promoted atom payloads in bulk | [Receive events and atom promotion](#change-401377c8f2) |
+| [fee2af07ea](https://github.com/yapishu/vere/commit/fee2af07eaa8bbb3c5bb091c658c2ee405bc54cc) | decode wide atom payloads a word at a time | [Cue and receive events](#change-fee2af07ea) |
 
 ## Measurements by change
 
@@ -4881,3 +4884,45 @@ The three-binary replay rotates all six build orders on one core after warm-up. 
 An allocation trace follows each large atom from the cue decoder through its promotions. In 105 of the 141 copies the source address, length and SHA-256 match an earlier destination in the same event. Those copies account for 77,486,492 bytes. In event 72 one 7,809,552-byte atom crosses three nested roads and then the home road.
 
 Ten native suites pass on each loom width. On the 64-bit loom the allocator suite requests a 1 TiB virtual mapping. The test run uses Linux `MAP_NORESERVE` for that mapping so it can exercise the full address range on this host. On each loom width, 1,216 focused cases check complete atom bytes and shared references after one to four road exits, including sizes adjacent to powers of two through 8 MiB. Both loom widths reproduce develop’s canonical jam lengths and SHA-256 hashes for 162 replay and compiler products totaling 34,718,861,096 bytes per width. Develop reopens the checkpoint the candidate writes at event 241 and completes events 242–249.
+
+<a id="change-fee2af07ea"></a>
+
+### Decode wide atom payloads a word at a time
+
+Implementation [fee2af07ea](https://github.com/yapishu/vere/commit/fee2af07eaa8bbb3c5bb091c658c2ee405bc54cc) · preceding runtime [401377c8f2](https://github.com/yapishu/vere/commit/401377c8f25aec755ed96e87e4f88634e5829cec) · develop [baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b)
+
+A jam atom can start at any bit offset. Two adjacent input words supply eight output bytes at once, and the reader carries the second word into the next iteration. Aligned reads use `memcpy`. When constructing a noun, cue clears the suffix missing from the input and the padding to the next loom word. The decode uses the ordinary road allocation and reference counts.
+
+| Six captured receive payloads | Develop | Preceding review | This change |
+|---|---:|---:|---:|
+| First decode per input, ms CPU | 10.348 | 10.483 | 6.350 |
+| Repeated decode, ms CPU | 6.152 | 6.203 | 3.159 |
+| Process peak RSS, MiB | 74.77 | 64.58 | 64.46 |
+
+The six inputs to `u3s_cue_atom` in events 67–72 total 27,607,630 bytes. They include three distinct streams, of which the largest is 21,780,543 bytes. Each process decodes each input six times. The table sums the time across inputs for each pass and uses the median of passes two through six for the repeated decode. Each binary runs 12 measured trials after warm-up, rotating all six build orders on one pinned x86-64 core. The timer covers cue alone. Re-encoding and checking the length and SHA-256 of each full result happens outside it. RSS includes that check. Excluding event 72, the first-pass total for the other five inputs falls from 1.181 to 0.582 ms (50.8%).
+
+| Fake ~zod replay from event 16 | Develop | Preceding review | This change |
+|---|---:|---:|---:|
+| Six receive events, ms worker CPU | 190.46 | 93.45 | 91.44 |
+| Largest receive event, ms worker CPU | 145.21 | 69.70 | 67.47 |
+| All 127 events through 143, ms worker CPU | 425.96 | 204.44 | 204.77 |
+| Replay process wall time, s | 6.08 | 1.67 | 1.69 |
+| Replay process peak RSS, MiB | 1,054.52 | 730.92 | 730.36 |
+
+Each replay starts from a compatible checkpoint. Six trials rotate through all six binary orders on one core. The medians exclude one warm-up per binary. Worker thread CPU time brackets Nock event evaluation. Wall time and RSS cover the entire replay process with the same timing probes. In a separate 12-pair series on one core, the six complete receive events take 110.93 ms on the preceding review and 108.07 ms on this change.
+
+| Decode across all 143 ship event records | Develop, ms | Preceding review, ms | This change, ms |
+|---|---:|---:|---:|
+| Nock `+cue` gate | 3,924.6 | 472.5 | 443.1 |
+| Pier decoder | 2,995.5 | 340.8 | 304.4 |
+| Read axes 2 and 14 | 3,354.0 | 147.4 | 155.2 |
+
+The three workload series run concurrently on separate logical CPUs. Each timing sums elapsed time inside the decoder or projection calls, including index construction for the two-axis read. Each process reads the 143 records in order and checks each result outside the timer. Develop projects the axes from a full decode. The review builds use the index. All 143 results agree with develop for each operation on both candidate loom widths.
+
+A second comparison runs one process at a time on a single core after the replay audits. Across eight alternating pairs, Nock cue falls from 340.4 to 316.8 ms (6.9%), and the pier decoder falls from 265.5 to 238.6 ms (10.1%). The two-axis read takes 85.4 and 85.7 ms.
+
+A control cycling through 64 distinct two-atom messages decodes and releases 20,000 nouns in 0.46 ms on the preceding review and 0.46 ms on this change. For 20,000 16-byte atoms the times are 0.75 and 0.76 ms. For 3,000 4 KiB atoms they are 1.71 and 0.32 ms. Each number is the median of 15 alternating trials.
+
+Decoding and discarding 48 one-MiB atoms in a single outer transaction peaks at 6.00 MiB on the preceding review and 6.06 MiB on this change. Discarding twelve 24 MiB atoms and then touching an unrelated 32 MiB buffer peaks at 105.94 and 106.00 MiB.
+
+The bit reader matches the preceding implementation on 345,557 cases per target, including input ending at a protected page, all eight bit offsets, truncated payloads and overlapping unaligned buffers. The comparisons cover native x86-64 with AddressSanitizer and UndefinedBehaviorSanitizer, native 32-bit x86, and emulated AArch64 and big-endian s390x. Ten native suites pass on each loom width. Both widths match develop’s canonical jam lengths and SHA-256 hashes for 162 replay and compiler products totaling 34,718,861,096 bytes per width. Develop opens the checkpoint the candidate saves at event 241 and completes events 242–249.
