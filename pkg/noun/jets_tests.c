@@ -2013,6 +2013,13 @@ _test_fond(void)
   u3_noun axis = u3nc(0, 3);
   u3_noun path = u3nt(0, u3nc(0, 1), u3nc(u3k(axis), 0));
 
+  // A numeric wing is its vein. Resolve its axes from right to left.
+  u3_noun tree = u3nt(c3__cell, c3__void, u3nt(c3__cell, c3__noun, c3__void));
+  u3_noun axes = u3nt(u3nc(0, 2), u3k(axis), 0);
+  _check_fond(tree, u3k(axes), u3nq(0, axes, 0, c3__noun));
+  _check_fond(u3k(pair), u3nt(u3nc(0, 0), u3k(axis), 0), u3_none);
+  _check_fond(u3k(pair), 0, u3nq(0, 0, 0, u3k(pair)));
+
   // Resolve axis 3 first, then x at the root of that leg.
   _check_fond(u3k(pair), u3nt('x', u3k(axis), 0), u3nq(0, path, 0, c3__noun));
   _check_fond(pair, u3nc('y', 0), u3nt(1, 0, 0));

@@ -326,13 +326,37 @@ _peek(u3_noun sut, u3_noun way, u3_atom axe)
 u3_weak
 u3qfu_fond(u3_noun van, u3_noun sut, u3_noun way, u3_noun hyp, c3_y kel_y)
 {
-  u3_noun limbs[16];
+  u3_noun wing = hyp, limbs[16];
+  c3_o axes_o = c3y;
   c3_w len_w = 0;
   _fond_walk walk = {.van = van, .fuel = 256, .kel_y = kel_y};
   while ( hyp != u3_nul ) {
     if ( len_w == 16 || c3n == u3du(hyp) ) return u3_none;
-    limbs[len_w++] = u3h(hyp);
+    u3_noun limb = u3h(hyp);
+    if ( c3n == u3du(limb) || u3h(limb) != c3y ||
+         c3n == u3a_is_cat(u3t(limb)) ) axes_o = c3n;
+    limbs[len_w++] = limb;
     hyp = u3t(hyp);
+  }
+
+  //  A wing of axes is already its own vein. Retain the path and
+  //  carry just the projected type from one axis to the next. A fork
+  //  can unify nouns during projection, so take the direct axes first.
+  //
+  if ( c3y == axes_o ) {
+    for ( c3_w i = 0; i < len_w; i++ ) limbs[i] = u3t(limbs[i]);
+    u3k(wing);
+    u3_noun typ = u3k(sut);
+    while ( len_w ) {
+      u3_weak next = _peek(typ, way, limbs[--len_w]);
+      u3z(typ);
+      if ( next == u3_none ) {
+        u3z(wing);
+        return u3_none;
+      }
+      typ = next;
+    }
+    return u3nq(c3y, wing, c3y, typ);
   }
 
   u3_noun port = u3nq(c3y, u3_nul, c3y, u3k(sut));
