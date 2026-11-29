@@ -2187,6 +2187,26 @@ _call_args(void)
   u3_assert(u3_none == u3j_site_sample(context, &call, NULL));
   fine->fis_u[0].pax = 7;
 
+  // The caller owns the sample while its two fields go to the worker.
+  worker = (u3j_worker){ u3wb_weld, u3qb_weld, u3j_args_pair };
+  arm.fun_f = u3wb_weld;
+  call.sample = sample;
+  actual = u3j_site_sample(context, &call, NULL);
+  u3_assert(actual == xs);
+  u3z(actual);
+  call.sample = 42;
+  u3_assert(u3_none == u3j_site_sample(context, &call, NULL));
+
+  worker = (u3j_worker){ u3wc_peg, u3qc_peg, u3j_args_atoms };
+  arm.fun_f = u3wc_peg;
+  call.sample = u3nc(6, 3);
+  u3_assert(13 == u3j_site_sample(context, &call, NULL));
+  u3z(call.sample);
+  call.sample = u3nc(u3k(xs), 1);
+  // The boxed +peg wrapper accepts a cell prefix for the identity axis.
+  u3_assert(u3_none == u3j_site_sample(context, &call, NULL));
+  u3z(call.sample);
+
   // The inner gate registers under the door. Its worker reads the new
   // door sample, independently of either prefix's default sample.
   u3j_fink* inner = u3a_malloc(sizeof(*inner) + 2 * sizeof(u3j_fist));

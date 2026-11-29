@@ -350,6 +350,7 @@ _cj_workers(u3j_harm* arm)
     { u3wa_min, u3qa_min, u3j_args_atoms },
     { u3wa_max, u3qa_max, u3j_args_atoms },
     { u3wc_mix, u3qc_mix, u3j_args_atoms },
+    { u3wc_peg, u3qc_peg, u3j_args_atoms },
     { u3wc_cap, _cj_cap_arg, u3j_args_sample },
     { u3wc_mas, _cj_mas_arg, u3j_args_sample },
     { u3wc_mug, _cj_mug_arg, u3j_args_sample },
@@ -2089,8 +2090,7 @@ u3_weak
 u3j_site_sample(u3_noun context, const u3j_prefix_call* gate, const u3j_prefix_call* door)
 {
   const u3j_worker* worker = _cj_site_worker(gate->site);
-  if ( !worker || (worker->args != u3j_args_sample && worker->args != u3j_args_context) )
-    return u3_none;
+  if ( !worker ) return u3_none;
   u3_weak parent = u3_none;
   if ( door ) {
     if ( !_cj_prefix_fine(door, u3_none, context) ) return u3_none;
@@ -2104,8 +2104,13 @@ u3j_site_sample(u3_noun context, const u3j_prefix_call* gate, const u3j_prefix_c
     b = a;
     a = door ? door->sample : u3r_at(u3x_sam, context);
     if ( a == u3_none ) return u3_none;
-    u3k(b);
   }
+  else if ( worker->args != u3j_args_sample ) {
+    if ( c3n == u3r_cell(a, &a, &b) ) return u3_none;
+    if ( worker->args == u3j_args_atoms && (c3n == u3ud(a) || c3n == u3ud(b)) )
+      return u3_none;
+  }
+  if ( b != u3_none ) u3k(b);
   if ( door ) {
     if ( door->prefix->reg_u.len_w ) u3n_arm_watch(door->prefix->reg_u.rit_u);
     u3n_arm_watch(door->site);

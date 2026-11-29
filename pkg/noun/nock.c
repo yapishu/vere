@@ -2763,7 +2763,8 @@ _n_prefix(const u3n_prog* prog, u3_noun subject)
 #if !defined(U3_CPU_DEBUG) && !defined(U3_MEMORY_DEBUG) && !defined(VERBOSE_BYTECODE)
 // Read the caller's slot, edit of axis 6 and kick as one operation.
 static inline const u3j_site*
-_n_sample_kick(u3n_prog* caller, c3_w* ip, c3_w* axis, c3_t* keep, c3_y* kick)
+_n_sample_kick(u3n_prog* caller, c3_w* ip, c3_w* axis, c3_t* keep,
+               c3_y* kick, c3_t* cell)
 {
   c3_y* ops = caller->byc_u.ops_y;
   c3_w pos = *ip;
@@ -2775,6 +2776,9 @@ _n_sample_kick(u3n_prog* caller, c3_w* ip, c3_w* axis, c3_t* keep, c3_y* kick)
     default: return NULL;
   }
   *keep = (field == FABK || field == FASK);
+  // Reconstructing a pair from its sibling slots checks their common parent.
+  *cell = ops[pos] == CELL;
+  if ( *cell ) pos++;
   c3_y edit = ops[pos++];
   if ( edit != (*keep ? KUSM : MUSM) && edit != (*keep ? AKSM : ASAM) ) return NULL;
   c3_w index;
@@ -2798,8 +2802,9 @@ _n_prefix_sample(const u3n_prog* prefix, u3n_prog* caller, c3_w* ip,
   if ( prefix->lit_u.len_w != 2 + prefix->reg_u.len_w ) return u3_none;
   c3_w pos = *ip, axis;
   c3_y kick;
+  c3_t cell;
   u3j_prefix_call gate = { .prefix = prefix };
-  gate.site = _n_sample_kick(caller, &pos, &axis, keep, &kick);
+  gate.site = _n_sample_kick(caller, &pos, &axis, keep, &kick, &cell);
   if ( !gate.site || gate.site->loc == u3_none ) return u3_none;
 
   u3j_prefix_call door;
@@ -2815,15 +2820,15 @@ _n_prefix_sample(const u3n_prog* prefix, u3n_prog* caller, c3_w* ip,
       return u3_none;
     door = gate;
     door.sample = u3r_at(axis, *_n_peet(mov, off));
-    if ( door.sample == u3_none ) return u3_none;
+    if ( door.sample == u3_none || (cell && c3n == u3du(door.sample)) ) return u3_none;
     parent = &door;
     gate.prefix = inner;
-    gate.site = _n_sample_kick(caller, &pos, &axis, keep, &kick);
+    gate.site = _n_sample_kick(caller, &pos, &axis, keep, &kick, &cell);
     if ( !gate.site || gate.site->loc == u3_none ) return u3_none;
   }
   if ( gate.site->jet_o != c3y || !gate.site->ham_u->worker ) return u3_none;
   gate.sample = u3r_at(axis, *_n_peet(mov, off));
-  if ( gate.sample == u3_none ) return u3_none;
+  if ( gate.sample == u3_none || (cell && c3n == u3du(gate.sample)) ) return u3_none;
   u3_weak product = u3j_site_sample(context, &gate, parent);
   if ( product != u3_none ) *ip = pos;
   return product;
