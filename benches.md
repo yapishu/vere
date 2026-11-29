@@ -1,6 +1,8 @@
 # Vere runtime benchmarks by commit
 
-Review branch `review/noun-runtime` through [3e86f94e6c](https://github.com/yapishu/vere/commit/3e86f94e6c763d1fa3fcf5ddd4238f54fcadf5dc) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 29 November 2026
+Review branch `review/noun-runtime` through [23f8e099c2](https://github.com/yapishu/vere/commit/23f8e099c2ce584c376c5648025683b6d46728ad) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 29 November 2026
+
+On a Kelvin 135 desk rebuild, comparing the repeated type leg in a `+rest` memo key once reduces sampled lookup time by **17.6–19.2%** in two runs. Expanding the same 2,048 field types four times in a live Dojo takes **15.7–18.6% less time** than on the preceding review. [23f8e099c2](https://github.com/yapishu/vere/commit/23f8e099c2ce584c376c5648025683b6d46728ad)
 
 Replaying compiler arm lookups on the four chapter trees with the most node visits during a Kelvin 135 Lull compilation takes **66.3–76.2% less CPU time** than on the preceding review. In the full desk rebuild, sampled time per `+loot` call falls **33.3%**. The shared table fits in existing page padding. [3e86f94e6c](https://github.com/yapishu/vere/commit/3e86f94e6c763d1fa3fcf5ddd4238f54fcadf5dc)
 
@@ -376,6 +378,7 @@ The index follows the review stack in first-parent order. Commits sharing a meas
 | [212cc4421a](https://github.com/yapishu/vere/commit/212cc4421a39e9a7177b6dcf607b84e98a90c4a6) | pass a checked pair field to a registered native worker | [Live gate calls and compiler events](#change-212cc4421a) |
 | [1ee5e52f79](https://github.com/yapishu/vere/commit/1ee5e52f791add12f72701cfd8bdd74cbb5c6a25) | reuse arm lookups on ancestor chapter trees | [Compiler and live arm lookup timings](#change-1ee5e52f79) |
 | [3e86f94e6c](https://github.com/yapishu/vere/commit/3e86f94e6c763d1fa3fcf5ddd4238f54fcadf5dc) | share home arm lookups in page padding | [Captured compiler work and complete ship timings](#change-3e86f94e6c) |
+| [23f8e099c2](https://github.com/yapishu/vere/commit/23f8e099c2ce584c376c5648025683b6d46728ad) | compare the repeated leg of a type expansion key once | [Compiler lookups and live type expansion](#change-23f8e099c2) |
 
 ## Measurements by change
 
@@ -5121,3 +5124,47 @@ Compiler timings use six permutations of build order on independently prepared s
 An initial cold series overlaps release builds. Its two-run wall-time medians favor different binaries on different core classes. On performance cores, the preceding review takes 160.22 s and this change takes 100.19 s. On efficiency cores the medians are 127.08 s and 164.03 s, with one develop reference at 684.63 s. The first pair takes 196–225 s under load.
 
 Median peak desk replay RSS is 350.2 MiB on develop, 348.1 MiB on the preceding review, 348.1 MiB on this change. Median combined king and worker PSS in the third live session is 190.6 MiB on develop, 175.3 MiB on the preceding review, 174.8 MiB on this change. Both loom widths pass ten native suites, 18,540 direct comparisons with the ordinary search, and stack canary checks at every reachable table capacity. The five live products match across both widths and develop. The two widths also match develop on the canonical lengths and SHA-256 hashes of 162 replay and compiler products totaling 34,718,861,096 bytes per width. Develop reopens the candidate's event-241 checkpoint and completes events 242–249.
+
+<a id="change-23f8e099c2"></a>
+### Compare the repeated leg in a type expansion key once
+
+Implementation [23f8e099c2](https://github.com/yapishu/vere/commit/23f8e099c2ce584c376c5648025683b6d46728ad) · preceding runtime [3e86f94e6c](https://github.com/yapishu/vere/commit/3e86f94e6c763d1fa3fcf5ddd4238f54fcadf5dc) · develop [baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b)
+
+The compiler asks `+rest` for a type expansion using a key of the form `[fun sut leg battery]`. When `+repo` opens a hold, `sut` already contains the leg. Vere probes the current road’s transient table with the four fields. If the battery is identical and both keys repeat their own leg under the same head, one comparison of the two legs settles both fields. A hash tie with another shape uses ordinary noun equality. A miss that needs saving produces the complete key. The algorithm adds no table or persistent state. The general technique of probing a table from a different key representation is described in [P0919R3](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2018/p0919r3.html).
+
+In each compiler event, a diagnostic worker randomly selects ordinary lookup or the field probe per call and times about one call in 32. Each row gives mean timestamp-counter ticks per sampled lookup across hits and misses, on two different assignment seeds. The repeated-leg column counts visits to that comparison among the approximately half of lookups assigned to the field probe. The timer covers key construction, lookup and disposal or handoff of the key to the caller.
+
+| Kelvin 135 event | Ordinary → field probe, run 1 | Ordinary → field probe, run 2 | Repeated-leg comparisons, run 1 / run 2 |
+|---|---:|---:|---:|
+| Desk rebuild | 1,299 → 1,071 | 1,246 → 1,007 | 1,083,006 / 1,091,443 |
+| Hoon | 1,229 → 1,121 | 1,203 → 974 | 153,957 / 161,607 |
+| Lull | 1,383 → 1,107 | 1,345 → 1,396 | 50,826 / 50,428 |
+| Zuse | 1,113 → 872 | 1,164 → 952 | 49,297 / 48,045 |
+
+**Live fake ~zod.** Medians of twelve measured rounds per core class after a warm-up. Three release binaries take turns on the same core in each session. Each gate returns its complete product for a canonical jam and SHA-256 check outside the timer. Field types carry distinct atom values. The separate-input case constructs four lists independently before timing. Times are milliseconds. Positive percentages indicate less time than the preceding review.
+
+| Workload | Develop, P-core | Previous review, P-core | This change, P-core | Less time, P-core | Less time, E-core |
+|---|---:|---:|---:|---:|---:|
+| 2,048 literal legs | 2.062 | 0.771 | 0.747 | +3.1% | +4.8% |
+| 2,048 cast legs | 3.700 | 0.767 | 0.745 | +2.9% | +4.2% |
+| 2,048 field legs | 4.329 | 0.838 | 0.810 | +3.3% | -2.2% |
+| Four passes over the 2,048 field legs | 5.168 | 1.409 | 1.146 | +18.6% | +15.7% |
+| Open 2,048 holds through `+repo` | 4.740 | 1.218 | 1.176 | +3.4% | -2.8% |
+| Open four lists sharing their input legs | 7.074 | 2.799 | 2.566 | +8.3% | +4.0% |
+| Open four independently constructed equal lists | 8.889 | 4.025 | 3.728 | +7.4% | +4.3% |
+| Structural subtype control | 6.135 | 2.107 | 2.130 | -1.1% | -1.7% |
+| Universal subtype control | 1.704 | 1.065 | 1.095 | -2.8% | -2.6% |
+
+**Whole compiler events.** Six release runs per build on one performance core, with rotating build order. The review builds share a prepared checkpoint. Develop starts at the same event with its own prepared checkpoint. Timing excludes pier rolls and bytecode invalidation. Times are the ship’s evaluation timer in seconds.
+
+| Compiler | Develop | Previous review | This change |
+|---|---:|---:|---:|
+| Hoon | 12.079 | 2.948 | 3.034 |
+| Lull | 9.138 | 1.760 | 1.765 |
+| Zuse | 3.770 | 1.237 | 1.236 |
+
+A second Hoon comparison alternates the two review builds for nine pairs on another performance core. Its medians are 2.834 s on the preceding review and 2.748 s with this change.
+
+A separate three-pair desk replay series measures 71.14 s on the preceding review and 69.08 s on this implementation. The series overlaps other build and validation work on the host. Median peak replay RSS is 348.0 and 348.2 MiB. Median combined king and worker PSS in the P-core Dojo is 133.9 MiB on develop, 125.2 MiB on the preceding review and 125.5 MiB with this change.
+
+Both loom widths pass ten native suites. A focused regression uses separately allocated equal legs and three different complete keys with the same mug. All 18,803 sampled queries across the desk, Hoon, Lull and Zuse events agree with ordinary lookup. Across the two loom widths, all nine live expression products match develop. The canonical lengths and SHA-256 hashes match develop for the cold bootstrap and replay through event 143 on both widths, for checkpoint events 233–249 on the 32-bit loom (33.28 GB across cold and checkpoint replay), and for the two audited event products from each of the three compiler fixtures on both widths. Develop reopens the candidate’s event-241 checkpoint and replays events 242–249.
