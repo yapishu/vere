@@ -1037,7 +1037,7 @@
       }
       result = rud;
       while ( c3n == u3a_pile_done(&pile) ) {
-        result = u3j_gate_slam(&reducer, u3nc(*top, result));
+        result = u3j_gate_pair(&reducer, *top, result);
         top = u3a_pop(&pile);
       }
     }

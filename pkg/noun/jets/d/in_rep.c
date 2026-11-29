@@ -21,7 +21,7 @@ _in_rep(u3_noun a, u3j_site* sit_u, u3_noun* out)
     u3k(l_a);
     u3k(r_a);
 
-    *out = u3j_gate_slam(sit_u, u3nc(n_a, *out));
+    *out = u3j_gate_pair(sit_u, n_a, *out);
 
     _in_rep(l_a, sit_u, out);
     _in_rep(r_a, sit_u, out);

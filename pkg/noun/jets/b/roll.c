@@ -20,7 +20,7 @@
       do {
         i = u3h(a);
 
-        pro = u3j_gate_slam(&sit_u, u3nc(u3k(i), pro));
+        pro = u3j_gate_pair(&sit_u, u3k(i), pro);
         
         t = u3k(u3t(a));
         u3z(a), a = t;

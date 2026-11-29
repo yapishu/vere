@@ -29,8 +29,7 @@ _quicksort(u3_noun* restrict arr_u,
   c3_w lef_w = 0, rit_w = 0;
   for (c3_w i_w = 1; i_w < len_w; i_w++)
   {
-    u3_noun sam = u3nc(u3k(arr_u[i_w]), u3k(pivot));
-    c3_o hoz_o = u3x_loob(u3j_gate_slam(sit_u, sam));
+    c3_o hoz_o = u3x_loob(u3j_gate_pair(sit_u, u3k(arr_u[i_w]), u3k(pivot)));
     if ( _(hoz_o) )
     {
       lef_u[lef_w++] = arr_u[i_w];

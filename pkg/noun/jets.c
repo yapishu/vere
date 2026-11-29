@@ -2544,6 +2544,15 @@ u3j_gate_prep_owned(u3j_site* site, u3_noun cor)
   _cj_gate_prep(site, cor, 0);
 }
 
+static c3_t
+_cj_gate_native_ready(const u3j_site* site)
+{
+  const u3j_harm* arm = site->ham_u;
+  return arm->liv == c3y && arm->ice == c3y && arm->fun_f &&
+         !(u3C.wag_h & (u3o_trace | u3o_debug_cpu | u3o_debug_ram)) &&
+         c3y == u3a_is_mutable(u3R, site->sample_core);
+}
+
 // A prepared jet borrows its core. Reuse the two cells while both remain
 // private. A jet can retain either cell, including inside its product.
 // https://doi.org/10.1145/3453483.3454032
@@ -2573,6 +2582,32 @@ _cj_gate_native(u3j_site* site, u3_noun sam)
     u3z(cor);
   }
   return pro;
+}
+
+/* A prepared native gate already has a checked parent. Its two-argument
+** worker can consume the fields before the caller constructs the sample.
+** https://doi.org/10.1017/S0956796809007175
+*/
+u3_noun
+u3j_gate_pair(u3j_site* site, u3_noun a, u3_noun b)
+{
+  if ( site->sample_y == gate_native && _cj_gate_native_ready(site) ) {
+    const u3j_worker* worker = site->ham_u->worker;
+    if ( worker && worker->wrap == site->ham_u->fun_f &&
+         (worker->args == u3j_args_pair ||
+          (worker->args == u3j_args_atoms && c3y == u3ud(a) && c3y == u3ud(b))) ) {
+      u3n_arm_effect();
+      u3_weak product = worker->call(a, b);
+      if ( product != u3_none ) {
+        u3z(a); u3z(b);
+        return product;
+      }
+      // A punt resumes the compiled arm with the complete gate.
+      return u3n_burn(site->pog_p, u3nt(u3k(u3h(site->bat)), u3nc(a, b),
+                                        u3k(u3t(u3t(site->bat)))));
+    }
+  }
+  return u3j_gate_slam(site, u3nc(a, b));
 }
 
 /* u3j_gate_slam(): slam a site prepared by u3j_gate_prep() with sample.
@@ -2608,9 +2643,7 @@ u3j_gate_slam(u3j_site* sit_u, u3_noun sam)
         return pro;
       case gate_native:
         // A caller on a daughter road borrows the prepared site.
-        if ( sit_u->ham_u->liv != c3y || sit_u->ham_u->ice != c3y ||
-             !sit_u->ham_u->fun_f || (u3C.wag_h & u3o_debug_ram) ||
-             c3n == u3a_is_mutable(u3R, sit_u->sample_core) ) goto full;
+        if ( !_cj_gate_native_ready(sit_u) ) goto full;
         u3t_off(glu_o);
         return _cj_gate_native(sit_u, sam);
       case gate_program:

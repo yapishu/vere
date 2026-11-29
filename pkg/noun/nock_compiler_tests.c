@@ -1223,6 +1223,7 @@ _prepared_native(void)
     u3j_site site;
     u3j_gate_prep(&site, u3k(gate));
     u3_assert(site.loc != u3_none && site.jet_o == c3y);
+    u3_assert(42 == u3j_gate_pair(&site, 20, 22));
     u3j_harm jet = *site.ham_u;
     jet.fun_f = _native_field;
     site.ham_u = &jet;

@@ -342,6 +342,10 @@
         c3_o
         u3j_gate_read_only(const u3j_site* site);
 
+      /* u3j_gate_pair(): slam a prepared gate with [a b]. Both are transferred. */
+        u3_noun
+        u3j_gate_pair(u3j_site* site, u3_noun a, u3_noun b);
+
       /* u3j_gate_slam(): slam a site prepared by u3j_gate_prep() with sample.
        */
         u3_noun

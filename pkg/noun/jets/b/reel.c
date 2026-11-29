@@ -30,7 +30,7 @@
       u3j_gate_prep(&sit_u, u3k(b));
 
       while ( c3n == u3a_pile_done(&pil_u) ) {
-        pro = u3j_gate_slam(&sit_u, u3nc(*top, pro));
+        pro = u3j_gate_pair(&sit_u, *top, pro);
         top = u3a_pop(&pil_u);
       }
 
