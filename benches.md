@@ -1,6 +1,8 @@
 # Vere runtime benchmarks by commit
 
-Review branch `review/noun-runtime` through [3b5be6d26c](https://github.com/yapishu/vere/commit/3b5be6d26cf933987d88921837d0622319f3cb00) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 29 November 2026
+Review branch `review/noun-runtime` through [401377c8f2](https://github.com/yapishu/vere/commit/401377c8f25aec755ed96e87e4f88634e5829cec) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 29 November 2026
+
+On a Kelvin 135 fake ~zod, promoting 104.5 MB of large atoms from six `%receive` events takes **28.3% less CPU time** than on the preceding review. The largest of those events takes **8.0–8.5% less CPU time** across two series. [401377c8f2](https://github.com/yapishu/vere/commit/401377c8f25aec755ed96e87e4f88634e5829cec)
 
 On Kelvin 135, compiling Lull from two fixed starting checkpoints takes **13.5–18.0% less time** than on the preceding review. A separate three-binary comparison measures **8.3% less time**. A child road counts nested memo lookups to identify results that are expensive to recompute. It gives those entries up to four additional CLOCK passes. [3b5be6d26c](https://github.com/yapishu/vere/commit/3b5be6d26cf933987d88921837d0622319f3cb00)
 
@@ -108,7 +110,7 @@ Reusing a private core for prepared native calls cuts the time to sort 8,192 ato
 
 At `136deb1539`, the review stack reduces cold replay of the Kelvin 135 fake ~zod through event 143 from **331.21 to 114.06 seconds** and self-hosted Hoon compilation from **12.720 to 4.717 seconds**. Across 30 real application revisions, the two `+loss` commits at that revision cut time in the subsequence operation by **20.8%** and time in the complete Clay text diff by **4.8%**. The same two commits measured 1.0% slower on cold replay. [c45cfd8d75](https://github.com/yapishu/vere/commit/c45cfd8d752db1a63486c055eb7068f19452e218) · [136deb1539](https://github.com/yapishu/vere/commit/136deb15399dc0a52024ab31b00cb98ae9968362)
 
-[Cost-aware memo eviction](#change-3b5be6d26c) · [Nested door calls](#change-0bb2d1f40c) · [Numeric sorting](#change-34bf418767) · [Literal gate samples](#change-472cfcaa1c) · [Prepared gate arguments](#change-e3a773afcc) · [Program cache keys](#change-daf1081039) · [Map and set insertion](#change-211fe35281) · [Literal core registration](#change-3277005f80) · [Named type inference](#change-79dd3b90f8) · [Type leg expansion](#change-bb44c08e87) · [Cast and mold inference](#change-6008a021a6) · [Wing resolution](#change-c8cf33d0e9) · [Atom literal types](#change-26e40d60b2) · [Alternating gate calls](#change-e613545fa2) · [Jet-location checks](#change-68a187db4e) · [Direct jet arguments](#change-87bcd429bb) · [List prefixes and concatenation](#change-b851065784) · [Cell and face type construction](#change-fba3eac77a) · [Persistent set union](#change-f7071de521) · [Type union construction](#change-1ca92b8bb5) · [Atom union subtraction](#change-a4a9e833c1) · [Tagged union intersections](#change-08ca6c937d) · [Positional list reads](#change-9eeefbb66f) · [Bytecode emission](#change-b7457d5253) · [Literal case dispatch](#change-9a5e8f5185) · [Bound value comparisons](#change-7deaab1acb) · [Paired field edits](#change-e8c7e899d0) · [Shared edit paths](#change-008e675a30) · [Checked cell projections](#change-8f9a769e5c) · [Integer hashing](#change-237752965a) · [Jet registry search](#change-bddf8ae0dc) · [Literal subject prefixes](#change-0ed82ca73a) · [Shared tree folds](#change-23f81a0172) · [Type intersection](#change-bb13666ea0) · [Tagged record alternatives](#change-76ff110c0d) · [Strict subtype checks](#change-c752c28e72) · [Named field emptiness](#change-9c79576c45) · [Held type expansion](#change-fce5bc4826) · [Anonymous type edits](#change-9be192a0ee) · [Literal type tests](#change-f5bfb46909) · [Predicate refinement](#change-f38a0997ef) · [Gate call expansion](#change-e39bbbe331) · [Field and arm types](#change-4d63ed61e7) · [Character runs](#change-1b502dc345) · [Native gate dispatch](#change-3c0ed69633) · [Hardware SHA-256](#change-9d47dd576c) · [Hashing atom storage](#change-c7aab99a51) · [Deterministic bit generation](#change-7f16135a2d) · [Short-lived gates](#change-0c171e9479) · [Prepared noun constructors](#change-78c2194073) · [Map and set difference](#change-0aebc87353) · [Map and set deletion](#change-52bac63838) · [Prepared native gate calls](#change-56b5327a55) · [Replay and compilers at `136deb1539`](#tip-totals) · [Boot, memory and public programs](#broader-snapshot) · [Real moon](#real-moon) · [Commit index](#commit-index) · [Measurement notes](#measurement-notes)
+[Atom promotion](#change-401377c8f2) · [Cost-aware memo eviction](#change-3b5be6d26c) · [Nested door calls](#change-0bb2d1f40c) · [Numeric sorting](#change-34bf418767) · [Literal gate samples](#change-472cfcaa1c) · [Prepared gate arguments](#change-e3a773afcc) · [Program cache keys](#change-daf1081039) · [Map and set insertion](#change-211fe35281) · [Literal core registration](#change-3277005f80) · [Named type inference](#change-79dd3b90f8) · [Type leg expansion](#change-bb44c08e87) · [Cast and mold inference](#change-6008a021a6) · [Wing resolution](#change-c8cf33d0e9) · [Atom literal types](#change-26e40d60b2) · [Alternating gate calls](#change-e613545fa2) · [Jet-location checks](#change-68a187db4e) · [Direct jet arguments](#change-87bcd429bb) · [List prefixes and concatenation](#change-b851065784) · [Cell and face type construction](#change-fba3eac77a) · [Persistent set union](#change-f7071de521) · [Type union construction](#change-1ca92b8bb5) · [Atom union subtraction](#change-a4a9e833c1) · [Tagged union intersections](#change-08ca6c937d) · [Positional list reads](#change-9eeefbb66f) · [Bytecode emission](#change-b7457d5253) · [Literal case dispatch](#change-9a5e8f5185) · [Bound value comparisons](#change-7deaab1acb) · [Paired field edits](#change-e8c7e899d0) · [Shared edit paths](#change-008e675a30) · [Checked cell projections](#change-8f9a769e5c) · [Integer hashing](#change-237752965a) · [Jet registry search](#change-bddf8ae0dc) · [Literal subject prefixes](#change-0ed82ca73a) · [Shared tree folds](#change-23f81a0172) · [Type intersection](#change-bb13666ea0) · [Tagged record alternatives](#change-76ff110c0d) · [Strict subtype checks](#change-c752c28e72) · [Named field emptiness](#change-9c79576c45) · [Held type expansion](#change-fce5bc4826) · [Anonymous type edits](#change-9be192a0ee) · [Literal type tests](#change-f5bfb46909) · [Predicate refinement](#change-f38a0997ef) · [Gate call expansion](#change-e39bbbe331) · [Field and arm types](#change-4d63ed61e7) · [Character runs](#change-1b502dc345) · [Native gate dispatch](#change-3c0ed69633) · [Hardware SHA-256](#change-9d47dd576c) · [Hashing atom storage](#change-c7aab99a51) · [Deterministic bit generation](#change-7f16135a2d) · [Short-lived gates](#change-0c171e9479) · [Prepared noun constructors](#change-78c2194073) · [Map and set difference](#change-0aebc87353) · [Map and set deletion](#change-52bac63838) · [Prepared native gate calls](#change-56b5327a55) · [Replay and compilers at `136deb1539`](#tip-totals) · [Boot, memory and public programs](#broader-snapshot) · [Real moon](#real-moon) · [Commit index](#commit-index) · [Measurement notes](#measurement-notes)
 
 <a id="tip-totals"></a>
 
@@ -355,6 +357,7 @@ The index follows the review stack in first-parent order. Commits sharing a meas
 | [34bf418767](https://github.com/yapishu/vere/commit/34bf41876735e32201d0e21aa1e71e8a311f6b06) | sort numeric samples by their verified atom order | [Numeric sorting](#change-34bf418767) |
 | [0bb2d1f40c](https://github.com/yapishu/vere/commit/0bb2d1f40cc982a098b46ee28ba7ebe873ef67d6) | pass fields through nested literal doors to their worker | [Live sets, maps and prettyprinting](#change-0bb2d1f40c) |
 | [3b5be6d26c](https://github.com/yapishu/vere/commit/3b5be6d26cf933987d88921837d0622319f3cb00) | give costly transient memo entries extra clock passes | [Compiler and replay measurements](#change-3b5be6d26c) |
+| [401377c8f2](https://github.com/yapishu/vere/commit/401377c8f25aec755ed96e87e4f88634e5829cec) | copy promoted atom payloads in bulk | [Receive events and atom promotion](#change-401377c8f2) |
 
 ## Measurements by change
 
@@ -4845,3 +4848,36 @@ A separate instrumented Lull run varies the initial CLOCK position while recordi
 | Two nested memo hints, random subjects | 62.78 | 63.95 |
 
 Each synthetic timing is the median of 17 trials. The inputs run a memoized chain of 512 Nock increments. Miss counts agree with the preceding review on 18 fixed distributions and four changes of working set. Both loom widths pass eight native suites. The bootstrap core and replay and compiler products match develop by canonical jam length and SHA-256 across 162 products totaling 34,718,861,096 bytes per width. Develop reopens the candidate checkpoint at event 241 and replays through event 249.
+
+<a id="change-401377c8f2"></a>
+
+### Copy promoted atom payloads in bulk
+
+Implementation [401377c8f2](https://github.com/yapishu/vere/commit/401377c8f25aec755ed96e87e4f88634e5829cec) · preceding runtime [3b5be6d26c](https://github.com/yapishu/vere/commit/3b5be6d26cf933987d88921837d0622319f3cb00) · develop [baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b)
+
+When an indirect atom outlives a child road, the parent allocates space for it and copies its words with `memcpy`. A separately timed replay of events 17–143 on a Kelvin 135 fake ~zod finds 141 promotions of at least 64 KiB. All occur in six `%receive` events and total 104,478,372 bytes. In nine alternating pairs on a single instrumented binary, allocation and copying together take 23.163 ms with the word loop and 16.603 ms with `memcpy` (28.3% less). Timing just the payload copy gives 23.053 and 16.495 ms.
+
+| Worker CPU on the default loom | Preceding review, ms | This change, ms | Less time |
+|---|---:|---:|---:|
+| Largest receive event (72) | 70.13 / 70.90 | 64.15 / 65.25 | 8.5% / 8.0% |
+| Six receive events (67–72) | 90.94 / 92.46 | 84.62 / 86.19 | 6.9% / 6.8% |
+| All 127 events (17–143) | 200.51 / 205.28 | 194.48 / 196.81 | 3.0% / 4.1% |
+
+Each column gives the median in two independent series with 11 measured pairs per series. The two builds alternate on one pinned core per series and start from copies of the same checkpoint. One warm-up pair is excluded. A thread CPU clock brackets the worker call that evaluates each event. The other 121 events take 109.99 / 110.51 ms on the preceding review and 110.14 / 110.63 ms on this change. Whole-process wall time is 1.46 / 1.49 s on the preceding review and 1.45 / 1.49 s on this change.
+
+| Kelvin 135 workload | Develop | Preceding review | This change |
+|---|---:|---:|---:|
+| Largest receive event, ms CPU | 145.69 | 77.25 | 72.41 |
+| Six receive events, ms CPU | 189.62 | 103.33 | 96.36 |
+| All 127 events, ms CPU | 423.47 | 221.70 | 213.28 |
+| Replay process, s wall | 5.63 | 1.56 | 1.59 |
+| Replay process peak RSS, MiB | 1052.10 | 730.73 | 730.39 |
+| Compile Hoon, s | 11.843 | 3.027 | 2.975 |
+| Compile Lull, s | 9.392 | 1.823 | 1.842 |
+| Compile Zuse, s | 3.776 | 1.228 | 1.226 |
+
+The three-binary replay rotates all six build orders on one core after warm-up. The CPU rows use identical timing probes. Wall time and peak RSS come from uninstrumented releases and include startup and checkpoint I/O. Each replay starts at event 17 after the runtime has loaded and saved a compatible checkpoint. The compiler controls use three trials on develop and six on each review, with compatible checkpoints prepared before timing. All measurements run on x86-64 Linux.
+
+An allocation trace follows each large atom from the cue decoder through its promotions. In 105 of the 141 copies the source address, length and SHA-256 match an earlier destination in the same event. Those copies account for 77,486,492 bytes. In event 72 one 7,809,552-byte atom crosses three nested roads and then the home road.
+
+Ten native suites pass on each loom width. On the 64-bit loom the allocator suite requests a 1 TiB virtual mapping. The test run uses Linux `MAP_NORESERVE` for that mapping so it can exercise the full address range on this host. On each loom width, 1,216 focused cases check complete atom bytes and shared references after one to four road exits, including sizes adjacent to powers of two through 8 MiB. Both loom widths reproduce develop’s canonical jam lengths and SHA-256 hashes for 162 replay and compiler products totaling 34,718,861,096 bytes per width. Develop reopens the checkpoint the candidate writes at event 241 and completes events 242–249.
