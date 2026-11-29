@@ -1,6 +1,8 @@
 # Vere runtime benchmarks by commit
 
-Review branch `review/noun-runtime` through [6594be857f](https://github.com/yapishu/vere/commit/6594be857f7ae845854fafc8f0131225a5a0a5e7) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 29 November 2026
+Review branch `review/noun-runtime` through [949a0ecc46](https://github.com/yapishu/vere/commit/949a0ecc46bad451f636047b333ede7ee1303a2a) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 29 November 2026
+
+Inferring the types of 1,024 parsed Hoon assertions takes **1.000 ms** on review, **2.385 ms** on the preceding review and **9.453 ms** on develop. Across four live fake-ship sessions on two loom widths, eight passes over 205 conditionals from real compiler events take **52.0–72.2% less time** than on the preceding review. A full desk rebuild takes 59.450 → 59.365 s in separate single-core pairs. [949a0ecc46](https://github.com/yapishu/vere/commit/949a0ecc46bad451f636047b333ede7ee1303a2a) · [Conditional type inference](#change-949a0ecc46)
 
 When a compiler expression pushes a value and then selects it, Vere can infer its type directly. In three live fake-ship sessions, expanding 205 type legs built from captured compiler expressions takes **24.9–42.6% less time** than on the preceding review. Batches of 1,024 legs with three intervening pushes take **56.0–65.9% less time**. [6594be857f](https://github.com/yapishu/vere/commit/6594be857f7ae845854fafc8f0131225a5a0a5e7) · [Type projection measurements](#change-6594be857f)
 
@@ -388,6 +390,7 @@ The index follows the review stack in first-parent order. Commits sharing a meas
 | [f9b3bd1a3d](https://github.com/yapishu/vere/commit/f9b3bd1a3ddc435e3f49d87fe79f64ffaafd3717) | reuse the enclosing type and arm list on an unchanged gate argument edit | [Desk allocation counts and live edits](#change-f9b3bd1a3d) |
 | [57bbb81289](https://github.com/yapishu/vere/commit/57bbb8128949b35024d0a2082a29b1c0bcf0b159) | check the write and edit union alternatives in one traversal | [Compiler and live union edits](#change-57bbb81289) |
 | [6594be857f](https://github.com/yapishu/vere/commit/6594be857f7ae845854fafc8f0131225a5a0a5e7) | project a pushed type directly during hold expansion | [Compiler type projections](#change-6594be857f) |
+| [949a0ecc46](https://github.com/yapishu/vere/commit/949a0ecc46bad451f636047b333ede7ee1303a2a) | infer branches together when a condition preserves the subject type | [Conditional type inference](#change-949a0ecc46) |
 
 ## Measurements by change
 
@@ -5332,3 +5335,53 @@ The different-slot control takes 37.4% longer in the three-build session. The tw
 Desk peak RSS is 350.2 / 348.2 / 348.2 MiB. Cold replay through event 143 takes 155.00 / 82.45 s on the preceding review and 82.72 / 78.05 s on this change. The first review replay overlaps active compilation and timing jobs. The remaining three finish within five seconds of one another.
 
 **Correctness.** The two loom widths pass ten native suites each. Develop, the preceding review and both candidate widths produce identical SHA-256 digests for four complete result lists comprising 1,284 entries. The cases cover successful projections, different slots, void subjects, failures and chains up to 64 pushes. A separate check confirms five expected inferred types and three expected failures. A paired diagnostic compares the complete products of 14,375 sampled matching calls during Hoon, Lull, Zuse and the desk rebuild. Both widths match develop’s canonical lengths and SHA-256 for the bootstrap core, 155 replay products and six compiler-window products. Develop opens the candidate’s event-241 checkpoint and replays through event 249.
+
+<a id="change-949a0ecc46"></a>
+
+### Infer conditional branches under an unchanged subject type
+
+When inferring a conditional, Kelvin 135 Hoon normally computes the subject type for each arm using `+gain` and `+lose`. For tests such as equality, both return the incoming type. Vere uses the same predicate as its `+chip` jet, infers the reachable arms with that subject, then combines their types with Hoon’s existing fork normalizer. Tests that narrow the subject follow the ordinary inference path. [Implementation 949a0ecc46](https://github.com/yapishu/vere/commit/949a0ecc46bad451f636047b333ede7ee1303a2a) · [Hoon subject refinement](https://github.com/urbit/urbit/blob/5a187fededc4582a34fcd6055c67bb63e0917b94/pkg/arvo/sys/hoon.hoon#L9754-L9775) · [Hoon conditional inference](https://github.com/urbit/urbit/blob/5a187fededc4582a34fcd6055c67bb63e0917b94/pkg/arvo/sys/hoon.hoon#L10572-L10576)
+
+**Hoon source in a live Dojo.** Each expression is parsed before timing. Each trial sets the named subject field to a different singleton type. Times are medians of seven warm rounds in milliseconds. Each comparison checks the complete resulting list by SHA-256 after timing.
+
+| Workload | Develop | Previous review | Current | Less time vs previous |
+|---|---:|---:|---:|---:|
+| Infer 1,024 assertions, `?>(=(a N) a)` | 9.453 | 2.385 | 1.000 | +58.1% |
+| Compile 128 dry gates containing assertions | 9.817 | 4.254 | 4.222 | +0.8% |
+| Compile 128 applied wet gates containing assertions | 24.068 | 8.052 | 8.196 | -1.8% |
+| Compile the source of `/lib/csv/hoon` | 114.383 | 26.297 | 25.888 | +1.6% |
+
+**Inputs from real compiler events.** The capture contains 205 distinct conditionals from Hoon, Lull, Zuse and a desk rebuild. The live registered `+play` gate receives each syntax tree as captured, with subject type `%noun`. The first three columns are 32-bit loom medians in milliseconds. The rightmost column shows the range of time reductions across two sessions per width, each with 10 or 12 warm rounds.
+
+| Workload | Develop | Previous review | Current | Less time vs previous, four sessions |
+|---|---:|---:|---:|---:|
+| 205 captured conditionals, one pass | 1.232 | 0.779 | 0.482 | 27.3–40.0% |
+| 205 captured conditionals, eight passes | 14.645 | 6.992 | 2.758 | 52.0–72.2% |
+| 1,024 two-arm conditionals | 14.280 | 7.868 | 5.081 | 30.2–40.3% |
+| 1,024 nested conditionals | 36.225 | 12.248 | 5.636 | 54.0–67.8% |
+
+A control infers 1,640 plain literal types. On the 64-bit loom it takes 32.4% and 13.6% longer in the mixed workload. In separate literal-control sessions with 24 warm rounds, it takes 1.2% longer on the 64-bit loom and 0.7% less time on the 32-bit loom. A native driver takes 1.5% and 2.0% longer for 524,288 literal calls on the respective 32- and 64-bit looms. Combined king and worker PSS in the three-build Dojo session is 222.3 / 188.3 / 188.0 MiB.
+
+**Calls during compilation.** A separate build times every seventeenth qualifying call to `+play`, excluding nested calls during a timed sample. For each run we divide sampled CPU time by the number of sampled `?>` calls. The table gives the median across runs, with call counts from the current build. The compiler events use four pairs, the desk two.
+
+| Event | Qualifying `?>` calls | Handled by the jet | Previous µs/call | Current µs/call |
+|---|---:|---:|---:|---:|
+| Compile Hoon | 3,243 | 3,239 | 3.43 | 1.37 |
+| Compile Lull | 3,868 | 3,865 | 3.28 | 1.11 |
+| Compile Zuse | 1,679 | 1,657 | 5.13 | 1.55 |
+| Rebuild desks | 140,470 | 140,467 | 3.06 | 1.28 |
+
+Handling an outer conditional also changes which inner calls reach the public gate. On the desk, eligible explicit `?:` entries fall from 251,128 to 112,993. The median total sampled CPU time across all three conditional forms is 1,281 → 1,261 ms.
+
+**Whole workloads.** Each binary prepares its own fake-ship checkpoint before timing. The three-build compiler series rotates all six build orders. The separate compiler series uses seven alternating pairs on one core. Desk wall times use three pairs and one develop reference, followed by two pairs on a single core. All times are seconds.
+
+| Workload | Develop | Previous review | Current | Separate pairs, previous → current |
+|---|---:|---:|---:|---:|
+| Compile Hoon | 12.133 | 3.094 | 2.911 | 2.719 → 2.678 |
+| Compile Lull | 11.253 | 2.673 | 2.703 | 1.625 → 1.630 |
+| Compile Zuse | 4.972 | 2.465 | 2.298 | 1.096 → 1.168 |
+| Rebuild desks | 284.360 | 66.370 | 65.650 | 59.450 → 59.365 |
+
+Median desk peak RSS is 350.2 / 348.4 / 348.1 MiB. Two cold replays through event 143 take 86.70 and 75.41 s on the preceding review, and 77.44 and 76.82 s on this change. The faster build differs between the two pairs.
+
+**Correctness.** Both loom widths pass ten native suites and agree with develop on 2,270 conditional cases, including narrowing tests, malformed forms, failing arms and nesting up to depth 50. Separate checks cover six expected types and four expected failures. Across four compiler and desk events, the full native result equals the Hoon result for 9,312 sampled calls on the 32-bit loom and 9,130 on the 64-bit loom. Develop and both widths match the canonical lengths and SHA-256 hashes of 162 records (34,718,861,096 bytes per width), covering the bootstrap core, 155 replay products and six compiler records. Develop resumes the candidate’s event-241 checkpoint through event 249.
