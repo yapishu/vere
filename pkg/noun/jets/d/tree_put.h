@@ -3,6 +3,7 @@
 
 #include "jets/q.h"
 #include "noun.h"
+#include "tree_find.h"
 
 static inline u3_noun
 _put_node(u3_noun key, u3_noun value, c3_t map_t)
@@ -26,27 +27,27 @@ _put_walk(u3_noun tree, u3_noun key, u3_noun value, c3_t map_t,
 {
   u3_noun node, branches, left, right, pivot;
   u3x_cell(tree, &node, &branches);
+  u3_noun val = u3_nul;
   if ( map_t ) {
-    u3_noun val;
     u3x_cell(branches, &left, &right);
     u3x_cell(node, &pivot, &val);
-    if ( c3y == u3r_sing(pivot, key) ) {
-      *priority = key_mug ? u3r_mug_word(key_mug) : 0;
-      return (c3y == u3r_sing(val, value)) ? u3k(tree)
-             : u3nt(_put_node(key, value, map_t), u3k(left), u3k(right));
-    }
   }
   else {
     pivot = node;
-    if ( c3y == u3r_sing(pivot, key) ) {
-      *priority = key_mug ? u3r_mug_word(key_mug) : 0;
+  }
+  // At the root both mugs are zero. Deeper comparisons need a mug tie.
+  c3_w mug = (key_mug && key != pivot) ? _find_mug(pivot) : 0;
+  if ( key == pivot || (key_mug == mug && c3y == u3r_sing(pivot, key)) ) {
+    *priority = key_mug ? u3r_mug_word(key_mug) : 0;
+    if ( !map_t || c3y == u3r_sing(val, value) ) {
       return u3k(tree);
     }
-    u3x_cell(branches, &left, &right);
+    return u3nt(_put_node(key, value, map_t), u3k(left), u3k(right));
   }
-
-  if ( !key_mug ) key_mug = u3r_mug(key);
-  c3_w mug = u3r_mug(pivot), rank = u3r_mug_word(mug);
+  if ( !map_t ) u3x_cell(branches, &left, &right);
+  if ( !key_mug ) key_mug = _find_mug(key);
+  if ( !mug ) mug = _find_mug(pivot);
+  c3_w rank = u3r_mug_word(mug);
   c3_o left_o = _put_before(key, key_mug, pivot, mug);
   u3_noun child = (c3y == left_o) ? left : right;
   u3_noun result;

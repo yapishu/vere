@@ -1,7 +1,6 @@
 /// @file
 
 #include "jets/k.h"
-#include "jets/q.h"
 #include "jets/w.h"
 
 #include "tree_put.h"
