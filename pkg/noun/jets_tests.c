@@ -2261,6 +2261,36 @@ _test_nest_tags(void)
   u3z(a); u3z(b);
 }
 
+// The repo hook selects the held type's leg subject. The dext arm checks
+// both child types and all three recursion sets after the edit.
+static void
+_test_nest_hold(c3_t left, c3_t seen, c3_t assumed)
+{
+  u3_noun atom = u3nt(c3__atom, 0, 0);
+  u3_noun hold = u3nt(c3__hold, u3k(atom), 42);
+  u3_noun sut = left ? hold : atom, ref = left ? atom : hold;
+  u3_noun pair = u3nc(u3k(sut), u3k(ref));
+  u3_noun seg = u3qdi_put(0, left && seen ? hold : 98);
+  u3_noun reg = u3qdi_put(0, !left && seen ? hold : 99);
+  u3_noun gil = u3qdi_put(0, assumed ? pair : 100);
+
+  u3_noun sets = u3nt(left ? u3qdi_put(seg, hold) : u3k(seg),
+                      left ? u3k(reg) : u3qdi_put(reg, hold),
+                      u3qdi_put(gil, pair));
+  u3_noun want = u3nt(sets, u3k(atom), u3k(atom));
+  u3_noun fields = u3nt(u3nc(0, 6), u3nc(0, 126), u3nc(0, 61));
+  u3_noun dext = u3nt(5, fields, u3nc(1, want));
+  u3_noun battery = u3nq(0, 0, 0, u3nc(dext, 0));
+  // A discharged hypothesis must return before the expansion.
+  u3_noun repo = u3nt(0, 0, u3nc(u3nc(0, (seen || assumed) ? 0 : 26), 0));
+  u3_noun van = u3nt(repo, u3k(sut), u3nc(u3nt(0, 0, c3y), 0));
+  u3_noun nest = u3nt(0, u3nc(c3n, u3k(ref)), van);
+  u3_noun cor = u3nc(u3nc(1, c3n), u3nt(battery, u3nt(seg, reg, gil), nest));
+  u3_noun pro = u3wfu_nest_dext_135(cor);
+  u3_assert(pro == ((left && seen) ? c3n : c3y));
+  u3z(pro); u3z(cor); u3z(pair); u3z(hold); u3z(atom);
+}
+
 static void
 _test_nest(void)
 {
@@ -2300,6 +2330,9 @@ _test_nest(void)
               u3nt(0, 0, 0), c3y, c3y);
   u3z(atom);
   _test_nest_tags();
+  for ( c3_w mode = 0; mode < 8; ++mode ) {
+    _test_nest_hold(mode & 1, mode & 2, mode & 4);
+  }
 }
 
 static void

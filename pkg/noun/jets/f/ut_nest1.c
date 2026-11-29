@@ -1,5 +1,6 @@
 /// @file
 
+#include "jets/k.h"
 #include "jets/q.h"
 #include "jets/w.h"
 
@@ -248,8 +249,54 @@ _nest_struct(const _nest_walk* wal_u, u3_noun sut, u3_noun ref,
   return u3_none;
 }
 
-u3_noun
-u3wfu_nest_dext1(u3_noun dext_core)
+/* A hold unfolds under the active recursion sets. Resume +dext on the
+** updated +nest-in core so its trap runs the ordinary registration hint.
+** https://github.com/urbit/urbit/blob/5a187feded/pkg/arvo/sys/hoon.hoon#L10455-L10483
+*/
+static u3_weak
+_nest_hold(u3_noun in, u3_noun sut, u3_noun ref)
+{
+  c3_t left = c3y == u3du(sut) && u3h(sut) == c3__hold;
+  if ( !left ) {
+    if ( c3n == u3du(ref) || u3h(ref) != c3__hold ) return u3_none;
+    // These subject types reach +sint when the reference is a hold.
+    if ( sut != c3__void ) {
+      if ( c3n == u3du(sut) ) return u3_none;
+      switch ( u3h(sut) ) {
+        case c3__atom: case c3__cell: case c3__core: case c3__fork: break;
+        default: return u3_none;
+      }
+    }
+  }
+
+  u3_noun hold = left ? sut : ref;
+  u3_noun seen = u3x_at(left ? u3x_sam_2 : u3x_sam_6, in);
+  if ( c3y == u3qdi_has(seen, hold) ) return left ? c3n : c3y;
+
+  u3_noun pair = u3nc(u3k(sut), u3k(ref));
+  if ( c3y == u3qdi_has(u3x_at(u3x_sam_7, in), pair) ) {
+    u3z(pair);
+    return c3y;
+  }
+
+  u3_noun seg, reg, gil;
+  u3x_trel(u3h(u3t(in)), &seg, &reg, &gil);
+  u3_noun other = u3k(left ? reg : seg);
+  gil = u3k(gil);
+  seen = u3qdi_put(left ? seg : reg, hold);
+  gil = u3kdi_put(gil, pair);
+  u3_noun sets = left ? u3nt(seen, other, gil) : u3nt(other, seen, gil);
+
+  u3_noun bat = u3k(u3h(in)), nest = u3k(u3t(u3t(in)));
+  u3_noun van = u3t(u3t(nest));
+  van = left ? u3k(van) : u3i_edit(u3k(van), u3x_sam, u3k(ref));
+  u3_noun typ = u3j_kink(van, u3qfu_van_repo_135);
+  nest = u3i_edit(nest, left ? u3x_con_sam : u3x_sam_3, typ);
+  return u3j_kink(u3nt(bat, sets, nest), 46);
+}
+
+static u3_noun
+_nest_dext(u3_noun dext_core, c3_t open_t)
 {
   u3_noun nest_in_core, nest_core;
   u3_noun bat, sut, ref, van, seg, reg, gil;
@@ -286,6 +333,9 @@ u3wfu_nest_dext1(u3_noun dext_core)
         sut = u3k(u3h(args)); ref = u3k(u3h(rest));
         // Bound native recursion. Deeper branches continue in Nock.
         pro = _nest_struct(&wal_u, sut, ref, 0, 24);
+        if ( open_t && u3_none == pro ) {
+          pro = _nest_hold(u3t(dext_core), sut, ref);
+        }
         u3z(sut); u3z(ref); u3z(wal_u.bat);
         if ( pro == c3n && tel == c3y ) pro = _nest_fail(u3k(dext_core));
       }
@@ -295,4 +345,16 @@ u3wfu_nest_dext1(u3_noun dext_core)
       return _nest_save(key, pro, seg_t, reg_t);
     }
   }
+}
+
+u3_noun
+u3wfu_nest_dext1(u3_noun cor)
+{
+  return _nest_dext(cor, 0);
+}
+
+u3_noun
+u3wfu_nest_dext_135(u3_noun cor)
+{
+  return _nest_dext(cor, 1);
 }

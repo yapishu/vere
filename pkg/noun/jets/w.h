@@ -402,6 +402,7 @@
     u3_weak u3wfu_fond_137(u3_noun);
     u3_noun u3wfu_mull(u3_noun);
     u3_noun u3wfu_nest_dext1(u3_noun);
+    u3_noun u3wfu_nest_dext_135(u3_noun);
     u3_noun u3wfu_nest_dext2(u3_noun);
     u3_weak u3wfu_peek(u3_noun);
     u3_noun u3wfu_play(u3_noun);
