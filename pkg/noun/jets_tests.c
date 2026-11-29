@@ -2299,7 +2299,8 @@ _test_rest(void)
   for ( c3_w axe_w = u3qfu_van_play_135; axe_w > 2; axe_w >>= 1 ) {
     bat = (axe_w & 1) ? u3nc(0, bat) : u3nc(bat, 0);
   }
-  u3_noun leg = u3nc(81, 82);
+  u3_noun gen = u3nt(c3__tsls, u3nt(c3__rock, c3__ud, 82), u3nc(0, 2));
+  u3_noun leg = u3nc(81, u3k(gen));
   u3_noun old = u3nc(91, 92);
   u3_noun fan = u3qdi_put(0, old);
   u3_noun van = u3nt(bat, 11, u3nc(u3nt(u3k(fan), 12, c3y), 13));
@@ -2307,7 +2308,7 @@ _test_rest(void)
   u3_noun pro = u3wfu_rest_135(cor);
   u3_noun set = u3qdi_put(fan, leg);
   u3_noun dut = u3i_molt(u3k(van), {u3x_sam, 81}, {u3qfu_van_fan, set});
-  u3_noun expected = u3nt(u3nc(0, 1), 82, dut);
+  u3_noun expected = u3nt(u3nc(0, 1), gen, dut);
   u3_assert(c3y == u3r_sing(pro, expected));
   u3z(expected); u3z(pro); u3z(cor);
 

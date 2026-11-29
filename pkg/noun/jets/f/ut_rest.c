@@ -90,6 +90,28 @@ u3qfu_rest_find(u3_noun van, u3_noun sut, c3_y kel)
   return typ;
 }
 
+// A subject push puts its value at slot 2. Each further push moves that
+// value down the tail. +play gives these intervening expressions an
+// inhabited type without evaluating their operands.
+// https://github.com/urbit/urbit/blob/5a187feded/pkg/arvo/sys/hoon.hoon#L10542-L10591
+static u3_weak
+_rest_pushed(u3_noun gen)
+{
+  u3_noun val, body, head, tag, axis;
+  c3_w slot = 2;
+  if ( c3n == u3r_pq(gen, c3__tsls, &val, &body) ) return u3_none;
+  while ( c3y == u3r_pq(body, c3__tsls, &head, &body) ) {
+    if ( slot >= (1U << 30) || c3n == u3r_cell(head, &tag, 0) ) return u3_none;
+    switch ( tag ) {
+      case c3__dtts: case c3__dtwt: case c3__fits: case c3__wthx:
+      case c3__dtls: case c3__dttr: case c3__zpts: break;
+      default: return u3_none;
+    }
+    slot = (slot + 1) << 1;
+  }
+  return (c3y == u3r_p(body, 0, &axis) && axis == slot) ? val : u3_none;
+}
+
 // +rest checks the active leg before adding it to fan and calling +play.
 // https://github.com/urbit/urbit/blob/5a187fededc4582a34fcd6055c67bb63e0917b94/pkg/arvo/sys/hoon.hoon#L10823-L10830
 //
@@ -103,7 +125,28 @@ _rest_play(u3_noun van, u3_noun leg)
   u3_noun set = u3qdi_put(fan, leg);
   u3_noun gen = u3k(u3t(leg));
   van = u3i_molt(u3k(van), {u3x_sam, u3k(u3h(leg))}, {u3qfu_van_fan, set});
-  return u3n_slam_on(u3j_kink(van, u3qfu_van_play_135), gen);
+  u3_noun gate = u3j_kink(van, u3qfu_van_play_135);
+  u3_weak val = _rest_pushed(gen);
+  if ( val == u3_none ) return u3n_slam_on(gate, gen);
+
+  u3k(val);
+  u3j_site site;
+  u3j_gate_prep_owned(&site, gate);
+  const u3j_harm* arm = u3j_gate_driver(&site);
+  u3_weak sut = u3r_at(u3x_con_sam, site.bat);
+  c3_t empty = 0;
+  if ( arm && arm->fun_f == u3wfu_play_135 && sut != u3_none ) {
+    empty = (sut == c3__void);
+    u3z(gen);
+    gen = val;
+  }
+  else u3z(val);
+
+  u3_noun typ = u3j_gate_slam(&site, gen);
+  u3j_gate_lose(&site);
+  // A void subject makes the pushed cell void after its head is inferred.
+  if ( empty ) { u3z(typ); return c3__void; }
+  return typ;
 }
 
 static u3_noun
