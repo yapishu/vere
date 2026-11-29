@@ -374,6 +374,24 @@ ur_bsr64_any(ur_bsr_t *bsr, uint8_t len)
   }
 }
 
+static inline uint64_t
+_bsr_little64(uint64_t word)
+{
+#if __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
+  return __builtin_bswap64(word);
+#else
+  return word;
+#endif
+}
+
+static inline uint64_t
+_bsr_load64(const uint8_t *bytes)
+{
+  uint64_t word;
+  memcpy(&word, bytes, sizeof(word));
+  return _bsr_little64(word);
+}
+
 void
 ur_bsr_bytes_any(ur_bsr_t *bsr, uint64_t len, uint8_t *out)
 {
@@ -421,9 +439,21 @@ ur_bsr_bytes_any(ur_bsr_t *bsr, uint64_t len, uint8_t *out)
       //  loop over all the bytes we need (or all that remain)
       //
       {
-        uint64_t i;
+        uint64_t i = 0;
 
-        for ( i = 0; i < max; i++ ) {
+        // Two adjacent words supply eight shifted bytes. Carry the second
+        // word into the next iteration. Forward-overlapping output keeps
+        // the byte reader's order of reads and writes.
+        if ( max >= 16 && (uintptr_t)out - (uintptr_t)b > max ) {
+          uint64_t lo = _bsr_load64(b);
+          for ( ; i + 16 <= max; i += 8 ) {
+            uint64_t hi = _bsr_load64(b + i + 8);
+            uint64_t word = _bsr_little64((lo >> off) | (hi << (64 - off)));
+            memcpy(out + i, &word, sizeof(word));
+            lo = hi;
+          }
+        }
+        for ( ; i < max; i++ ) {
           out[i] = (b[i] >> off) ^ (b[i + 1] << rest);
         }
 
@@ -692,14 +722,7 @@ ur_bsr_rub_len(ur_bsr_t *bsr, uint64_t *out)
 static inline uint64_t
 _bsr_window(const uint8_t *bytes, uint64_t left)
 {
-  if ( left >= 8 ) {
-    uint64_t word;
-    memcpy(&word, bytes, sizeof(word));
-#if __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
-    word = __builtin_bswap64(word);
-#endif
-    return word;
-  }
+  if ( left >= 8 ) return _bsr_load64(bytes);
   if ( left >= 4 ) {
     uint32_t lo, hi;
     memcpy(&lo, bytes, sizeof(lo));

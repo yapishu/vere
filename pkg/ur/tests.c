@@ -1340,9 +1340,36 @@ _test_bsr_bytes_any_loop(const char *cap, uint8_t len, uint8_t val)
 }
 
 static int
+_test_bsr_bytes_words(void)
+{
+  uint8_t bytes[97], expected[99], actual[99];
+  for ( size_t i = 0; i < sizeof(bytes); i++ ) bytes[i] = 37 * i + (i >> 3);
+
+  for ( unsigned off = 0; off < 8; off++ ) {
+    for ( size_t bits = 0; bits <= 8 * sizeof(bytes) + 8; bits++ ) {
+      ur_bsr_t a = {.left = sizeof(bytes), .off = off, .bits = off, .bytes = bytes};
+      ur_bsr_t b = a;
+      memset(expected, 0, sizeof(expected));
+      memset(actual, 0xa5, sizeof(actual));
+      size_t written = ur_min(sizeof(bytes), (bits + 7) >> 3);
+      _bsr_bytes_any_slow(&a, bits, expected);
+      ur_bsr_bytes_any(&b, bits, actual);
+      if ( a.bits != b.bits || a.off != b.off || a.left != b.left ||
+           a.bytes != b.bytes || memcmp(expected, actual, written) ||
+           actual[written] != 0xa5 ) {
+        fprintf(stderr, "bsr bytes words: off %u, bits %zu\r\n", off, bits);
+        return 0;
+      }
+    }
+  }
+  return 1;
+}
+
+static int
 _test_bsr_bytes_any(void)
 {
-  return _test_bsr_bytes_any_loop("bsr bytes nought", 0, 0x0)
+  return _test_bsr_bytes_words()
+       & _test_bsr_bytes_any_loop("bsr bytes nought", 0, 0x0)
        & _test_bsr_bytes_any_loop("bsr bytes ones odd", 3, 0xff)
        & _test_bsr_bytes_any_loop("bsr bytes ones even", 4, 0xff)
        & _test_bsr_bytes_any_loop("bsr bytes zeros odd", 5, 0x0)

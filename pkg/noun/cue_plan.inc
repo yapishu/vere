@@ -94,10 +94,7 @@ u3s_cue_plan_take(u3_cue_plan* plan, u3_atom a)
         c3_d off = atom.value >> 3;
         ur_bsr_t reader = {.left = len_w - off, .bits = atom.value,
                            .off = atom.value & 7, .bytes = bytes + off};
-        u3i_slab slab;
-        u3i_slab_init(&slab, 0, atom.width);
-        ur_bsr_bytes_any(&reader, atom.width, slab.buf_y);
-        node->noun = u3i_slab_mint_bytes(&slab);
+        node->noun = _cue_read_atom(&reader, atom.width);
       }
     }
   }

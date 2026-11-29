@@ -723,15 +723,25 @@ _test_cue_return(void)
   ur_bsw_t writer = {0};
   ur_bsw_init(&writer, 13, 21);
   ur_bsw_atom_bytes(&writer, sizeof(bytes) * 8, bytes);
+  c3_d header = writer.bits - sizeof(bytes) * 8;
   c3_d len;
   c3_y* jam;
   ur_bsw_done(&writer, &len, &jam);
-  u3_atom short_atom = u3i_bytes(len - 1, jam);
-  c3_free(jam);
+  size_t prefix = len / 2;
+  u3_atom short_atom = u3i_bytes(prefix, jam);
   u3_post cap = u3R->cap_p;
   u3_assert(!u3s_cue_plan_read(short_atom) && cap == u3R->cap_p);
+
+  size_t bits = prefix * 8 - header;
+  bytes[bits >> 3] &= (1u << (bits & 7)) - 1;
+  u3_atom expected = u3i_bytes((bits + 7) >> 3, bytes);
   u3_noun value = u3s_cue_atom(short_atom);
-  u3z(value); u3z(short_atom);
+  u3_assert(c3y == u3r_sing(expected, value));
+  u3z(value);
+  value = u3s_cue_xeno(prefix, jam);
+  u3_assert(value != u3_none && c3y == u3r_sing(expected, value));
+  u3z(value); u3z(expected); u3z(short_atom);
+  c3_free(jam);
 }
 
 /* main(): run all test cases.

@@ -101,7 +101,8 @@ uint64_t
 ur_bsr64_any(ur_bsr_t *bsr, uint8_t len);
 
 /*
-**  read N bits into a zero-initialized byte array.
+**  read N bits, writing at most the number of bytes left in the stream.
+**  For zero extension, the caller clears any remaining output bytes.
 */
 void
 ur_bsr_bytes_any(ur_bsr_t *bsr, uint64_t len, uint8_t *out);

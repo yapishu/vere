@@ -6,6 +6,7 @@
 #include <fcntl.h>
 
 #include "allocate.h"
+#include "cue_atom.h"
 #include "cue_pages.h"
 #include "hashtable.h"
 #include "jets/k.h"
@@ -255,17 +256,8 @@ _cs_cue_xeno_next(u3a_pile* pil_u, ur_bsr_t* red_u,
           *out = len_d < u3a_word_bits ? (u3_noun)token.value : u3i_chub(token.value);
         }
         else {
-          c3_d     byt_d = (len_d + 0x7) >> 3;
-          u3i_slab sab_u;
-
-          if ( c3_w_max < byt_d) {
-            return ur_cue_meme;
-          }
-          else {
-            u3i_slab_init(&sab_u, 3, byt_d);
-            ur_bsr_bytes_any(red_u, len_d, sab_u.buf_y);
-            *out = u3i_slab_mint_bytes(&sab_u);
-          }
+          if ( c3_w_max < ((len_d + 7) >> 3) ) return ur_cue_meme;
+          *out = _cue_read_atom(red_u, len_d);
         }
 
         if ( ur_cue_may_reference(&sil_u->targets, bit_d) ) {
@@ -480,11 +472,7 @@ _cs_cue_bytes_next(u3a_pile*     pil_u,
           vat = len_d < u3a_word_bits ? (u3_noun)token.value : u3i_chub(token.value);
         }
         else {
-          u3i_slab sab_u;
-          u3i_slab_init(&sab_u, 0, len_d);
-
-          ur_bsr_bytes_any(red_u, len_d, sab_u.buf_y);
-          vat = u3i_slab_mint_bytes(&sab_u);
+          vat = _cue_read_atom(red_u, len_d);
         }
 
         _cue_refs_finish(refs, _cue_refs_open(refs, bit_d), vat);

@@ -2,6 +2,7 @@
 
 #include "serial.h"
 
+#include "cue_atom.h"
 #include "cue_pages.h"
 #include "retrieve.h"
 #include "ur/ur.h"
@@ -130,10 +131,7 @@ _cue_view_atom(u3_cue_view* v, c3_d bit)
   c3_d width;
   u3_assert(ur_cue_good == ur_bsr_rub_len(&r, &width));
   if ( width < u3a_word_bits ) return (u3_noun)ur_bsrn_any(&r, width);
-  u3i_slab slab;
-  u3i_slab_init(&slab, 3, (width + 7) >> 3);
-  ur_bsr_bytes_any(&r, width, slab.buf_y);
-  return u3i_slab_mint_bytes(&slab);
+  return _cue_read_atom(&r, width);
 }
 
 // Borrow completed nouns from pending frames and the growing result. Wipe
