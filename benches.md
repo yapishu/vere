@@ -1,6 +1,8 @@
 # Vere runtime benchmarks by commit
 
-Review branch `review/noun-runtime` through [57bbb81289](https://github.com/yapishu/vere/commit/57bbb8128949b35024d0a2082a29b1c0bcf0b159) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 29 November 2026
+Review branch `review/noun-runtime` through [6594be857f](https://github.com/yapishu/vere/commit/6594be857f7ae845854fafc8f0131225a5a0a5e7) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 29 November 2026
+
+When a compiler expression pushes a value and then selects it, Vere can infer its type directly. In three live fake-ship sessions, expanding 205 type legs built from captured compiler expressions takes **24.9–42.6% less time** than on the preceding review. Batches of 1,024 legs with three intervening pushes take **56.0–65.9% less time**. [6594be857f](https://github.com/yapishu/vere/commit/6594be857f7ae845854fafc8f0131225a5a0a5e7) · [Type projection measurements](#change-6594be857f)
 
 On a Kelvin 135 desk rebuild, Vere handles **10,164 more edits through union types** in C. A sample of those compiler calls takes **90.8% less CPU time** than the Hoon body. In live Dojo batches of 2,048 writes through unions, the reduction is **89.9–92.4%** against the preceding review. [57bbb81289](https://github.com/yapishu/vere/commit/57bbb8128949b35024d0a2082a29b1c0bcf0b159) · [Union type edits](#change-57bbb81289)
 
@@ -385,6 +387,7 @@ The index follows the review stack in first-parent order. Commits sharing a meas
 | [23f8e099c2](https://github.com/yapishu/vere/commit/23f8e099c2ce584c376c5648025683b6d46728ad) | compare the repeated leg of a type expansion key once | [Compiler lookups and live type expansion](#change-23f8e099c2) |
 | [f9b3bd1a3d](https://github.com/yapishu/vere/commit/f9b3bd1a3ddc435e3f49d87fe79f64ffaafd3717) | reuse the enclosing type and arm list on an unchanged gate argument edit | [Desk allocation counts and live edits](#change-f9b3bd1a3d) |
 | [57bbb81289](https://github.com/yapishu/vere/commit/57bbb8128949b35024d0a2082a29b1c0bcf0b159) | check the write and edit union alternatives in one traversal | [Compiler and live union edits](#change-57bbb81289) |
+| [6594be857f](https://github.com/yapishu/vere/commit/6594be857f7ae845854fafc8f0131225a5a0a5e7) | project a pushed type directly during hold expansion | [Compiler type projections](#change-6594be857f) |
 
 ## Measurements by change
 
@@ -5281,3 +5284,51 @@ In a separate three-build series with concurrent workloads and checks, Hoon take
 Across the two desk series the median rebuild takes 2.0–4.0% longer than on the previous review. Each build wins one run in each cold-replay series.
 
 **Correctness.** Both loom widths pass ten native suites. The generated matrix compares all 1,860 directly handled combinations against Hoon on each width, including nested forks, faces, hints, void branches, different access metals and wide axes. Each width also checks native products throughout Hoon, Lull, Zuse and the full desk rebuild. Both widths match develop’s canonical jam lengths and SHA-256 for the bootstrap core, all 155 cold and checkpoint event products (33.28 GB), and six compiler-window products. Develop resumes the candidate’s event-241 checkpoint and replays through event 249.
+
+<a id="change-6594be857f"></a>
+
+### Project the inferred type of a pushed expression
+
+On a Kelvin 135 `+rest` miss, the compiler can push a value onto the subject, push other values, then return the first one by slot. The slot is 2 for an immediate selection, 6 after one more push and 14 after two. When each intervening expression has a fixed, inhabited inferred type, the registered `+play` gate can infer the selected value in its original subject. An empty starting subject still evaluates the selected expression and collapses the result to `%void`. This removes intermediate type cells and slot lookups and needs no new cache. The general idea of eliminating an intermediate tree is deforestation. The selection rule follows from Hoon’s subject push, cell construction and type inference. [6594be857f](https://github.com/yapishu/vere/commit/6594be857f7ae845854fafc8f0131225a5a0a5e7) · [Subject push](https://github.com/urbit/urbit/blob/5a187fededc4582a34fcd6055c67bb63e0917b94/pkg/arvo/sys/hoon.hoon#L8674-L8676) · [Cell construction](https://github.com/urbit/urbit/blob/5a187fededc4582a34fcd6055c67bb63e0917b94/pkg/arvo/sys/hoon.hoon#L7222-L7226) · [Type inference](https://github.com/urbit/urbit/blob/5a187fededc4582a34fcd6055c67bb63e0917b94/pkg/arvo/sys/hoon.hoon#L10542-L10591) · [Wadler on deforestation](https://homepages.inf.ed.ac.uk/wadler/topics/deforestation.html)
+
+This Dojo expression infers the singleton type for 42 after pushing an equality test. The final slot is 6.
+
+```hoon
+=rproj ~(rest ut %noun)
+(rproj [%noun [%tsls [%rock %ud 42] [%tsls [%dtts [%$ 14] [%$ 2]] [%$ 6]]]])
+```
+
+**Live fake ~zod.** The first row places 205 distinct conditional expressions captured from Hoon, Lull, Zuse and a desk rebuild into the observed push-and-select form under `%noun`. The other rows use distinct literal heads. Every batch uses the public `+rest` gate with a fresh outer subject on each round. Each session pins its ships to a single core, rotates the build order and checks the digest of the complete result list. Times are warm median milliseconds. Positive percentages mean less time than the preceding review. The three-build session has nine measured rounds. The independent review pairs have twelve and eleven. Develop is [baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b). The preceding review is [7c8dfd5087](https://github.com/yapishu/vere/commit/7c8dfd5087743c6625d0dca88f559b29c837e80e).
+
+| Batch | Develop (ms) | Previous (ms) | Current (ms) | Less time, three builds | Second session | Third session |
+|---|---:|---:|---:|---:|---:|---:|
+| 205 captured conditional heads | 7.554 | 1.641 | 0.942 | +42.6% | +32.0% | +24.9% |
+| 1,024 legs, immediate selection | 23.488 | 6.093 | 5.529 | +9.3% | +32.9% | +20.3% |
+| 1,024 legs, one intervening push | 35.806 | 7.629 | 5.404 | +29.2% | +47.9% | +44.6% |
+| 1,024 legs, three intervening pushes | 59.443 | 12.844 | 5.648 | +56.0% | +65.9% | +62.2% |
+| 1,024 legs, void starting type | 30.887 | 7.536 | 5.523 | +26.7% | +50.3% | +44.8% |
+| 1,024 legs, select a different slot | 32.391 | 7.719 | 10.603 | -37.4% | -1.4% | +1.2% |
+
+The different-slot control takes 37.4% longer in the three-build session. The two review-only comparisons put that control within 1.4% of its baseline. Median combined king and worker PSS is 222.0 / 172.7 / 173.7 MiB in the three-build session.
+
+**Calls inside the compiler.** Two instrumented paths run in independent processes from the same checkpoint. They time the complete expansion of matching legs with the thread CPU clock, including gate setup, and exclude nested calls already inside a timed expansion. Compilers use four alternating pairs and the desk uses two. Counts are per measured event and times are median aggregate milliseconds.
+
+| Event | Matching calls, previous / current | Previous (ms) | Current (ms) | Less CPU time |
+|---|---:|---:|---:|---:|
+| Compile Hoon | 4,583 / 4,583 | 130.35 | 126.73 | +2.8% |
+| Compile Lull | 3,920 / 3,920 | 208.59 | 200.80 | +3.7% |
+| Compile Zuse | 3,158 / 3,158 | 62.19 | 61.39 | +1.3% |
+| Rebuild desks | 162,956 / 162,956 | 7290.15 | 6944.06 | +4.7% |
+
+**Whole workloads.** The three-build compiler series rotates all six orders on one core per workload. The separate review series runs seven alternating pairs per compiler on one shared core. Timed compiler and desk events start after each binary prepares its checkpoint. The desk uses three pairs with rotating core assignments and one develop reference. All values are seconds.
+
+| Workload | Develop | Previous | Current | Separate pairs, previous → current |
+|---|---:|---:|---:|---:|
+| Compile Hoon | 13.307 | 3.294 | 3.144 | 2.840 → 2.762 |
+| Compile Lull | 10.689 | 2.110 | 2.369 | 1.664 → 1.679 |
+| Compile Zuse | 7.011 | 2.208 | 2.190 | 1.200 → 1.142 |
+| Rebuild desks | 286.36 | 65.23 | 65.50 | — |
+
+Desk peak RSS is 350.2 / 348.2 / 348.2 MiB. Cold replay through event 143 takes 155.00 / 82.45 s on the preceding review and 82.72 / 78.05 s on this change. The first review replay overlaps active compilation and timing jobs. The remaining three finish within five seconds of one another.
+
+**Correctness.** The two loom widths pass ten native suites each. Develop, the preceding review and both candidate widths produce identical SHA-256 digests for four complete result lists comprising 1,284 entries. The cases cover successful projections, different slots, void subjects, failures and chains up to 64 pushes. A separate check confirms five expected inferred types and three expected failures. A paired diagnostic compares the complete products of 14,375 sampled matching calls during Hoon, Lull, Zuse and the desk rebuild. Both widths match develop’s canonical lengths and SHA-256 for the bootstrap core, 155 replay products and six compiler-window products. Develop opens the candidate’s event-241 checkpoint and replays through event 249.
