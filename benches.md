@@ -1,6 +1,8 @@
 # Vere runtime benchmarks by commit
 
-Review branch `review/noun-runtime` through [60e709ec40](https://github.com/yapishu/vere/commit/60e709ec40fc38450374293f7f9a9c37a9003cf5) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 29 November 2026 · [Commit index](#commit-index)
+Review branch `review/noun-runtime` through [0acd3925a0](https://github.com/yapishu/vere/commit/0acd3925a02f2f27d7e474878856a7cebcdbddab) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 29 November 2026 · [Commit index](#commit-index)
+
+Passing two sample fields straight to a registered jet takes **22.5–31.6% less time on the 32-bit loom and 18.6–32.5% less on the 64-bit loom** across seven live workloads of 65,536 records. A Kelvin 135 desk rebuild takes this path 7,489,011 times and allocates 21,917,410 fewer cells (1.53%). [Implementation 0acd3925a0](https://github.com/yapishu/vere/commit/0acd3925a02f2f27d7e474878856a7cebcdbddab) · [Paired samples in Nock gate calls](#change-0acd3925a0)
 
 Checking 512 parsed numeric subject compositions takes **29.4% less time on the 32-bit loom and 28.3% less on the 64-bit loom** than on the preceding review. Inside a Kelvin 135 desk rebuild, the same 42,542 composed reads take 155.2 → 10.6 ms of worker CPU. [Implementation 60e709ec40](https://github.com/yapishu/vere/commit/60e709ec40fc38450374293f7f9a9c37a9003cf5) · [Wet-gate slot compositions](#change-60e709ec40)
 
@@ -403,6 +405,7 @@ The index follows the review stack in first-parent order. Commits sharing a meas
 | [4396b0e69d](https://github.com/yapishu/vere/commit/4396b0e69d28ef103a6372e327079e1d422eac9c) | check wet subject pushes without rebuilding the syntax tree | [Wet-gate subject pushes](#change-4396b0e69d) |
 | [d396e4afac](https://github.com/yapishu/vere/commit/d396e4afacd5b0f196bcb15819e0467010b3365b) | check both wet conditional arms under an unchanged subject | [Conditionals in wet-gate type checking](#change-d396e4afac) |
 | [60e709ec40](https://github.com/yapishu/vere/commit/60e709ec40fc38450374293f7f9a9c37a9003cf5) | read wet-gate slot compositions directly from both types | [Numeric slot compositions in wet-gate checks](#change-60e709ec40) |
+| [0acd3925a0](https://github.com/yapishu/vere/commit/0acd3925a02f2f27d7e474878856a7cebcdbddab) | pass two sample fields directly to the registered jet | [Paired samples in Nock gate calls](#change-0acd3925a0) |
 
 ## Measurements by change
 
@@ -5543,3 +5546,48 @@ In the second 32-bit session, the parsed composition takes 3.900 → 2.755 ms. M
 | Zuse | 4.071 | 1.169 → 1.293 | 1.681 → 1.772 | 1.087 → 1.117 |
 
 **Correctness.** Develop, the preceding review and both candidate loom widths agree on the products and failure diagnostics of 9,480 generated checks, including all four core metals and paths wider than a machine word. Each loom width independently checks all 42,486 eligible outermost compositions in the desk replay against the original Hoon battery. Both widths pass ten native suites and match develop on 162 canonical records (34,718,861,096 bytes per width). Develop reopens the candidate checkpoint and replays through event 249.
+
+<a id="change-0acd3925a0"></a>
+
+### Paired samples in Nock gate calls
+
+**[Implementation 0acd3925a0](https://github.com/yapishu/vere/commit/0acd3925a02f2f27d7e474878856a7cebcdbddab)** · Kelvin 135 · x86-64 · ReleaseFast
+
+A call such as `(peg x z)` can read its arguments from different parts of the subject. When a literal gate returns to a caller that edits its sample, the Nock compiler records the two slots or constants together. The interpreter passes the fields directly to a registered jet after checking its battery, parent and argument types. The ordinary path builds the sample and executes the original edit and kick. The gate return adapts constructed product result analysis to consume the fields of a known constructor directly. [Single-field gate return](https://github.com/yapishu/vere/commit/472cfcaa1c1ac39e407b7d6049ae4ec66b0a495b) · [Baker-Finch, Glynn and Peyton Jones](https://users.cecs.anu.edu.au/~Clem.Baker-Finch/Research/cpr/)
+
+**Live gate calls.** Capture small-atom argument pairs from a desk rebuild and from self-hosted Hoon, Lull and Zuse compilation. For each row take 128 evenly spaced observations of the relevant call shape, repeat them 512 times, and place the operands in separate fields of the subject. Each live Dojo applies the gate with `+turn` and checks the SHA-256 of the jammed result outside the timer. Times are medians in milliseconds for 65,536 records over 18 measured rounds after warmup. The executables rotate on the same core. The two-child workload calls `+peg` twice per record.
+
+| Gate expression | Develop 32 | Preceding 32 | This change 32 | Preceding 64 | This change 64 |
+|---|---:|---:|---:|---:|---:|
+| `(peg x 2)` | 6.718 | 4.317 | 3.187 | 4.977 | 3.692 |
+| `(peg x 3)` | 6.870 | 4.389 | 3.280 | 4.566 | 3.455 |
+| `(peg 2 z)` | 6.817 | 4.744 | 3.372 | 5.091 | 3.586 |
+| `(peg x z)` | 6.569 | 4.378 | 3.353 | 4.908 | 3.996 |
+| `(gth x z)` | 6.919 | 4.476 | 3.469 | 4.717 | 3.835 |
+| `(sub x z)` | 6.769 | 4.347 | 3.349 | 4.500 | 3.472 |
+| `[(peg x 2) (peg x 3)]` | 12.658 | 8.356 | 5.720 | 9.533 | 6.436 |
+| Field reads alone | 1.496 | 0.579 | 0.551 | 1.984 | 2.116 |
+
+In separate 8,192-record runs the seven gate workloads take 14.6–27.5% less time on the 32-bit loom. The 64-bit results range from 0.3% for `(peg x 3)` to 37.6% for the two-child workload. On 4,841 records derived from Lull source lines, native addition and XOR take 19.7–24.6% less time. Three interpreted gate controls take 4.8–7.7% longer (0.398–0.404 ms on the preceding review and 0.417–0.435 ms with this change).
+
+**Compiler allocation counts.** A separate replay counts cell allocations across the event, including bulk constructors. During the desk rebuild, the direct calls include 5,266,596 to `+peg`, 1,596,194 to `+gth` and 324,480 to `+sub`.
+
+| Event | Preceding cells | This change cells | Direct calls |
+|---|---:|---:|---:|
+| Desk rebuild | 1,433,227,050 | 1,411,309,640 | 7,489,011 |
+| Self-hosted Hoon | 64,214,146 | 63,264,873 | 327,022 |
+| Lull | 39,378,955 | 39,122,399 | 91,058 |
+| Zuse | 29,274,884 | 28,415,375 | 286,575 |
+
+**Whole workloads.** Times are in seconds. The three-build series has six trials per compiler. Desk entries use three alternating pairs and one independent develop run. The last two columns come from a separate series of four alternating pairs per workload on one core. Each executable prepares its own checkpoint before timing. The desk row uses whole replay wall time for event 16. Compiler rows use the Dojo evaluation timer.
+
+| Workload | Develop | Preceding | This change | Separate preceding | Separate this change |
+|---|---:|---:|---:|---:|---:|
+| Desk rebuild | 291.640 | 62.710 | 63.880 | 56.065 | 56.000 |
+| Self-hosted Hoon | 12.512 | 2.936 | 2.987 | 2.552 | 2.546 |
+| Lull | 9.849 | 1.717 | 1.657 | 1.492 | 1.527 |
+| Zuse | 3.963 | 1.166 | 1.187 | 1.093 | 1.059 |
+
+The complete desk and compiler timings show no consistent double-digit incremental gain. Median desk peak RSS in the four paired runs is 348.28 → 348.21 MiB. After the 65,536-record Dojo workloads, combined king and worker PSS is 142.34 → 144.97 MiB on the 32-bit loom and 198.34 → 199.96 MiB on the 64-bit loom.
+
+**Correctness.** Ten native suites pass on each loom width. The Nock compiler comparison covers 8,513 products and 9,302 expected exits, plus 131,070 short-axis products and 1,858 expected exits. The replay audit matches develop on the bootstrap core, all 155 cold and checkpoint event products and six compiler records, covering 34,718,861,096 canonical bytes per loom width by length and SHA-256. Develop opens the checkpoint this change writes at event 241 and completes event 249.
