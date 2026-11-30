@@ -56,6 +56,7 @@
 #   define c3__bcbn   c3_s4('b','c','b','n')
 #   define c3__bcbr   c3_s4('b','c','b','r')
 #   define c3__bccb   c3_s4('b','c','c','b')
+#   define c3__bccl   c3_s4('b','c','c','l')
 #   define c3__bccn   c3_s4('b','c','c','n')
 #   define c3__bcdg   c3_s4('b','c','d','g')
 #   define c3__bcdt   c3_s4('b','c','d','t')

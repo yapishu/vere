@@ -1862,6 +1862,45 @@ _check_factory(u3_noun spec, u3_weak want)
   u3z(pro); u3z(want);
 }
 
+/* Check the two expressions inside the normalizing gate independently. */
+static void
+_check_mold(u3_noun spec, u3_noun sample, u3_noun body)
+{
+  u3_noun cast = u3nt(c3__ktls, u3nc(c3__bust, c3__noun), sample);
+  u3_noun equal = u3nt(c3__dtts, u3nc(0, 14), u3nc(0, 2));
+  _check_factory(spec, u3nt(c3__brcl, u3nc(c3__ktsg, cast),
+                            u3nt(c3__tsls, body, u3nt(c3__tsls, equal, u3nc(0, 6)))));
+}
+
+static void
+_test_structured_mold(void)
+{
+  u3_noun home = u3nc(c3__wing, u3nc(u3nc(c3y, 7), 0));
+  u3_noun call = u3nq(c3__cncl, u3nt(c3__tsgr, u3k(home), 'g'), u3nc(0, 6), 0);
+  u3_noun spec = u3nt(c3__bcts, 'f', u3nt(c3__dbug, 3, u3nc(c3__bcmc, 'g')));
+  u3_noun note = u3nt(c3__made, 'x', 0);
+  spec = u3nt(c3__dbug, 1, u3nt(c3__dbug, 2, u3nt(c3__name, 'x', spec)));
+  u3_noun val = u3nt(c3__tsgl, u3nc(0, 6), 'g');
+  val = u3nt(c3__ktts, 'f', u3nt(c3__dbug, 3, val));
+  val = u3nt(c3__dbug, 2, u3nt(c3__dbug, 1, val));
+  call = u3nt(c3__dbug, 3, u3nt(c3__dbug, 2, u3nt(c3__dbug, 1, call)));
+  _check_mold(spec, val, u3nt(c3__ktts, 'f', u3nt(c3__note, u3k(note), call)));
+
+  u3_noun leaf = u3nt(c3__leaf, c3__ud, 42);
+  u3_noun items = u3nq(leaf, u3nc(c3__bccb, 'a'), u3nc(c3__bccb, 'b'), 0);
+  val = u3nt(c3__rock, 'n', 0);
+  u3_noun rock = u3nt(c3__rock, c3__ud, 42);
+  call = u3nt(c3__wtgr, u3nt(c3__dtts, u3nc(0, 12), u3nt(c3__rock, 0, 42)), u3k(rock));
+  u3_noun a = u3nt(c3__tsgr, u3k(home), 'a'), b = u3nt(c3__tsgr, home, 'b');
+  b = u3nt(c3__note, u3k(note), b);
+  a = u3nt(c3__note, u3k(note), u3nc(a, b));
+  _check_mold(u3nt(c3__name, 'x', u3nc(c3__bccl, items)),
+              u3nt(rock, u3k(val), val), u3nt(c3__note, note, u3nc(call, a)));
+
+  _check_factory(u3nc(c3__bccl, u3nc(u3nc(c3__bccb, 0), 1)), u3_none);
+  _check_factory(u3nc(c3__bccl, u3nt(u3nc(c3__bccb, 0), 42, 0)), u3_none);
+}
+
 static void
 _test_open_factory(void)
 {
@@ -3008,6 +3047,7 @@ _test_jets(void)
   _test_chip_literal();
   _test_open_calls();
   _test_open_factory();
+  _test_structured_mold();
   _test_play();
   _test_toss();
   _test_toss_fork();
