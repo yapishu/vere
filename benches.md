@@ -1,6 +1,8 @@
 # Vere runtime benchmarks by commit
 
-Review branch `review/noun-runtime` through [a1a7de2b0c](https://github.com/yapishu/vere/commit/a1a7de2b0cb2d599a3dd375c99ee4b51add25e85) · latest comparison [develop 8737fb2e2e](https://github.com/urbit/vere/commit/8737fb2e2e967f303659d10369a5b1554153ade8) · 30 November 2026 · [Commit index](#commit-index)
+Review branch `review/noun-runtime` through [e375b392f2](https://github.com/yapishu/vere/commit/e375b392f2b60382a9e89575e43a51813bfd069d) · latest comparison [develop 8737fb2e2e](https://github.com/urbit/vere/commit/8737fb2e2e967f303659d10369a5b1554153ade8) · 30 November 2026 · [Commit index](#commit-index)
+
+Parsing 128 mixed-case HTTPS URLs takes **14.9% / 14.9% less time** on the 32- and 64-bit looms than on the preceding review. Tlon’s Metagrab expands a relative link against 57 base URLs in **8.6% / 6.1% less time**. [Implementation e375b392f2](https://github.com/yapishu/vere/commit/e375b392f2b60382a9e89575e43a51813bfd069d) · [Measurements](#change-e375b392f2)
 
 Harness message-history search takes **75.3% / 73.6% less time** for an absent term on the 32- and 64-bit looms. A common term takes **56.0% / 54.1% less time** than the preceding review. [Implementation a1a7de2b0c](https://github.com/yapishu/vere/commit/a1a7de2b0cb2d599a3dd375c99ee4b51add25e85) · [History pages, HTTP and tape workloads](#change-a1a7de2b0c)
 
@@ -499,6 +501,7 @@ The index follows the review stack in first-parent order. Each benchmark section
 | [3c9ac11b47](https://github.com/yapishu/vere/commit/3c9ac11b475616e05cb3f24b9a668d0a71be6e47) | stream atom blocks through verified split, map and pack calls | [Mapping fixed-width atom blocks without temporary lists](#change-3c9ac11b47) |
 | [68730d6f00](https://github.com/yapishu/vere/commit/68730d6f00c6cac58d169c7ca81b841e811b1ff7) | translate byte intervals through verified arithmetic gates | [Translating verified byte ranges in Nock callbacks](#change-68730d6f00) |
 | [a1a7de2b0c](https://github.com/yapishu/vere/commit/a1a7de2b0cb2d599a3dd375c99ee4b51add25e85) | share unchanged tape tails under verified byte guards | [Mapping byte ranges over noun lists and sharing the unchanged suffix](#change-a1a7de2b0c) |
+| [e375b392f2](https://github.com/yapishu/vere/commit/e375b392f2b60382a9e89575e43a51813bfd069d) | follow verified parser choices on the original input | [Following ordered character parsers on one input](#change-e375b392f2) |
 
 ## Measurements by change
 
@@ -6930,3 +6933,35 @@ Median combined king and worker PSS is measured in MiB.
 The separate case-insensitive Channels atom-block controls use 12 measured rounds per build. A miss takes 19.901 → 20.175 / 20.546 → 20.547 ms on the 32- and 64-bit looms, respectively. A hit takes 5.776 → 5.878 / 6.085 → 6.098 ms. The 32-bit self-hosted Hoon and Lull compiles take 2.445 → 2.437 s and 1.400 → 1.364 s across 12 alternating trials each. Checkpoint replay through events 234–249 takes 0.375 → 0.375 s across eight trials per build with the binary roll outside timing.
 
 An independent implementation computes the canonical jam and SHA-256 of all nine HTTP and tape workloads and all three returned history pages, including the matched messages, scan count and continuation. Both loom widths match develop. A branch that scries a present or absent Clay path returns the corresponding value on every build. A logging branch emits all six expected messages across three rounds, and protected subtraction returns the same failure. Native tests check all 256 bytes, pointer sharing, a substituted constructor, inactive drivers, a cell element and an improper tail. All 25 native suite runs pass on each loom width. The 64-bit allocator test uses Linux `MAP_NORESERVE` for its 1 TiB virtual mapping. The Nock compiler suite also passes under AArch64 Linux emulation. Both loom widths reproduce develop’s 784 canonical Nock traces, the bootstrap core, 138 cold-replay products and 17 saved-pier products by jam length and SHA-256 (33,279,069,693 bytes per width). Develop and the preceding review reopen the 32-bit candidate checkpoint and reproduce all nine stored workloads.
+
+<a id="change-e375b392f2"></a>
+### Following ordered character parsers on one input
+
+An ordered parser tries the left alternative first. When that parser rejects a character without consuming it, the right alternative starts at the same position. Vere recognizes the compiled choice and checks its literal constructor, registration site and active character worker. It can then try successive literals, ranges and masks directly on the input. An unknown parser receives the original nail, and its result is combined with the furthest position reached. The runtime uses the existing per-road gate table and program header. [Implementation e375b392f2](https://github.com/yapishu/vere/commit/e375b392f2b60382a9e89575e43a51813bfd069d) · [Ierusalimschy on ordered choice and lookahead](https://www.inf.puc-rio.br/~roberto/docs/peg.pdf)
+
+The Kelvin 135 fake ships compile the original Tlon library arms through Clay. Metagrab expands either `../preview.png` or an absolute link for each of the 57 base URLs that the kernel accepts from 60 desk literals. HTTP utilities parses the path and query of all 60. The XML inputs are five SVG assets. The source parses, full URL parses and header cases call the stock kernel arms. The table gives medians in milliseconds across 18 measured rounds per build after one warmup. Builds alternate on the same physical core. Setup and hashing the complete products are outside the interval. The two review revisions share a version stamp for timing. Separate 32- and 64-bit builds stamped with the implementation commit reproduce all three application digests. [Metagrab](https://github.com/tloncorp/tlon-apps/blob/b40110971b0f80f867169de9e2fc4a338ff1aec3/desk/lib/metagrab.hoon#L212-L269) · [HTTP utilities](https://github.com/tloncorp/tlon-apps/blob/b40110971b0f80f867169de9e2fc4a338ff1aec3/desk/lib/http-utils.hoon#L13-L16) · [Develop](https://github.com/urbit/vere/commit/8737fb2e2e967f303659d10369a5b1554153ade8) · [Preceding review](https://github.com/yapishu/vere/commit/5b71076f637247e148a1f3f05b4e4f60a0df749d)
+
+| Workload | Develop 32 | Prior 32 | Review 32 | Prior 64 | Review 64 | Less time vs. prior, 32 / 64 |
+|---|---:|---:|---:|---:|---:|---:|
+| Metagrab, expand a relative link for 57 base URLs | 6.961 | 4.054 | 3.704 | 4.136 | 3.882 | +8.6% / +6.1% |
+| Metagrab, expand an absolute link for 57 base URLs | 6.378 | 3.652 | 3.327 | 3.780 | 3.391 | +8.9% / +10.3% |
+| HTTP utilities, parse 60 request targets | 4.032 | 2.199 | 2.009 | 2.291 | 2.062 | +8.6% / +10.0% |
+| Parse 60 URL literals from Tlon desks | 6.421 | 3.739 | 3.224 | 3.687 | 3.311 | +13.7% / +10.2% |
+| Parse five SVG assets as XML | 8.915 | 5.216 | 4.659 | 5.423 | 4.894 | +10.7% / +9.8% |
+| Parse Clay source with `+ream` | 484.896 | 230.586 | 238.954 | 235.510 | 232.482 | -3.6% / +1.3% |
+| Parse Lull source with `+ream` | 292.620 | 149.276 | 149.050 | 153.735 | 152.780 | +0.2% / +0.6% |
+| Parse 128 mixed-case HTTPS URLs | 15.358 | 8.447 | 7.186 | 8.854 | 7.536 | +14.9% / +14.9% |
+| Parse 256 valid HTTP fields | 19.312 | 10.037 | 9.564 | 10.584 | 9.918 | +4.7% / +6.3% |
+| Reject 256 fields outside the token grammar | 9.725 | 4.529 | 4.581 | 4.812 | 4.709 | -1.1% / +2.1% |
+
+Median combined king and worker PSS is measured in MiB.
+
+| Workload | Develop 32 | Prior 32 | Review 32 | Prior 64 | Review 64 |
+|---|---:|---:|---:|---:|---:|
+| Metagrab and HTTP utilities | 289.99 | 228.14 | 227.68 | 277.57 | 277.17 |
+| Desk URLs, SVGs, Clay and Lull | 293.95 | 237.42 | 237.10 | 294.00 | 293.60 |
+| HTTP fields and mixed-case URLs | 290.47 | 227.73 | 227.34 | 277.58 | 277.15 |
+
+The self-hosted Hoon compile takes 2.494 → 2.504 s and Lull takes 1.420 → 1.427 s across eight alternating pairs on the 32-bit loom. Checkpoint replay of events 234–249 takes 0.37 → 0.38 s wall time across six pairs, with the initial roll outside the interval.
+
+All ten timed products agree with develop on both loom widths. An independent implementation matches the complete Metagrab and request-target outputs, and the full parse edges for all 256 byte values. Fallback tests cover earlier, later, and tied error positions, logging, present and absent Clay paths, malformed positions, and overflowing position counters. The 784 canonical Nock traces and every audited jam length and SHA-256 match develop across the bootstrap core, 138 cold-replay products and 17 saved-pier products, totaling 33,279,069,693 bytes per width. All 25 native suite runs pass per width, with Linux `MAP_NORESERVE` for the 64-bit allocator test’s 1 TiB virtual mapping. The compiler tests also pass under AArch64 Linux emulation. Develop and the preceding review reopen the candidate’s 32-bit checkpoint and reproduce all three stored application workloads.
