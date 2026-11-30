@@ -61,6 +61,7 @@
 #   define c3__bcdt   c3_s4('b','c','d','t')
 #   define c3__bckt   c3_s4('b','c','k','t')
 #   define c3__bclc   c3_s4('b','c','l','c')
+#   define c3__bcmc   c3_s4('b','c','m','c')
 #   define c3__bcmt   c3_s4('b','c','m','t')
 #   define c3__bcpm   c3_s4('b','c','p','m')
 #   define c3__bcpt   c3_s4('b','c','p','t')

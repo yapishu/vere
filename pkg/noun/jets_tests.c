@@ -1852,6 +1852,39 @@ _test_chip_literal(void)
 }
 
 static void
+_check_factory(u3_noun spec, u3_weak want)
+{
+  u3_noun cor = u3nt(0, u3nc(c3__ktcl, spec), 0);
+  u3_weak pro = u3wfp_open(cor);
+  u3z(cor);
+  if ( want == u3_none ) { u3_assert(pro == u3_none); return; }
+  u3_assert(pro != u3_none && c3y == u3r_sing(pro, want));
+  u3z(pro); u3z(want);
+}
+
+static void
+_test_open_factory(void)
+{
+  u3_noun wing = u3nc('a', 0), name = u3nc(c3__wing, u3k(wing));
+  _check_factory(u3nc(c3__bcmc, u3k(name)), u3k(name));
+  _check_factory(u3nc(c3__loop, 'x'), u3nc(c3__limb, 'x'));
+  _check_factory(u3nt(c3__like, u3k(wing), 0), u3k(name));
+  _check_factory(u3nt(c3__make, 'f', 0), u3nt(c3__cncl, 'f', 0));
+  u3_noun rest = u3nt('b', 'c', 0);
+  u3_noun seq = u3nt(c3__tsgl, u3k(name),
+                      u3nt(c3__tsgl, u3nc(c3__wing, 'b'), u3nc(c3__wing, 'c')));
+  _check_factory(u3nt(c3__like, u3k(wing), u3k(rest)), seq);
+  _check_factory(u3nt(c3__make, 'f', rest),
+                 u3nt(c3__cncl, 'f', u3nt(u3nc(c3__ktcl, 'b'), u3nc(c3__ktcl, 'c'), 0)));
+  _check_factory(u3nt(c3__dbug, 1, u3nt(c3__dbug, 2, u3nc(c3__bcmc, u3k(name)))),
+                 u3nt(c3__dbug, 2, u3nt(c3__dbug, 1, u3k(name))));
+  _check_factory(u3nt(c3__like, u3k(wing), u3nc('b', 1)), u3_none);
+  _check_factory(u3nt(c3__make, 'f', u3nc('b', 1)), u3_none);
+  _check_factory(u3nt(c3__bcsg, u3nc(c3__loop, 'x'), 'y'), u3_none);
+  u3z(wing); u3z(name);
+}
+
+static void
 _test_open_calls(void)
 {
   for ( c3_w n = 0; n <= 70; ++n ) {
@@ -2974,6 +3007,7 @@ _test_jets(void)
   _test_chip();
   _test_chip_literal();
   _test_open_calls();
+  _test_open_factory();
   _test_play();
   _test_toss();
   _test_toss_fork();
