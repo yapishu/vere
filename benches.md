@@ -1,6 +1,8 @@
 # Vere runtime benchmarks by commit
 
-Review branch `review/noun-runtime` through [8fd3108da3](https://github.com/yapishu/vere/commit/8fd3108da319f03b79aff2f6eb6052ad3cffd053) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 30 November 2026 · [Commit index](#commit-index)
+Review branch `review/noun-runtime` through [4bd5eee711](https://github.com/yapishu/vere/commit/4bd5eee7117e0acc8e5cea30f0e62d8894b73b14) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 30 November 2026 · [Commit index](#commit-index)
+
+Sorting 540 paths from the base desk by mug takes **14.0–17.5% less time** than on the preceding review across the two loom widths. Sorting 4,096 type keys takes **13.7–17.1% less time**. [4bd5eee711](https://github.com/yapishu/vere/commit/4bd5eee7117e0acc8e5cea30f0e62d8894b73b14) · [Reading the mug before walking a noun](#change-4bd5eee711)
 
 A batch of 12,288 field lookups through previously expanded types takes **11.1–11.9% less time** than on the preceding review across the two loom widths. The recorded 32-bit desk rebuild allocates **6,593,118 fewer memo-key cells**. [8fd3108da3](https://github.com/yapishu/vere/commit/8fd3108da319f03b79aff2f6eb6052ad3cffd053) · [Matching type expansions through shared subtrees](#change-8fd3108da3)
 
@@ -448,6 +450,7 @@ The index follows the review stack in first-parent order. Each benchmark section
 | [25f84fd0f1](https://github.com/yapishu/vere/commit/25f84fd0f1c44efd911f93ba1974cea913e37d3d) | fuse resolved prefix comparisons in list filters | [Comparing path prefixes in Clay reads](#change-25f84fd0f1) |
 | [e5b8c42f9b](https://github.com/yapishu/vere/commit/e5b8c42f9b4e05c34567ddc260684afbf9889f8f) | reuse edited cores across mapped gate calls | [Reusing edited cores in mapped gate calls](#change-e5b8c42f9b) |
 | [8fd3108da3](https://github.com/yapishu/vere/commit/8fd3108da319f03b79aff2f6eb6052ad3cffd053) | use shared subtrees to match type expansion keys | [Matching type expansions through shared subtrees](#change-8fd3108da3) |
+| [4bd5eee711](https://github.com/yapishu/vere/commit/4bd5eee7117e0acc8e5cea30f0e62d8894b73b14) | start the mug traversal only for uncached cells | [Reading the mug before walking a noun](#change-4bd5eee711) |
 
 ## Measurements by change
 
@@ -6170,3 +6173,45 @@ A second comparison switches the lookup implementation before the timed expressi
 Whole Hoon and Lull compiler commands measure 4.98 → 4.97 s and 2.90 → 2.91 s over six alternating trials per build on efficiency cores. Four desk rebuilds per build rotate across performance cores and measure 52.08 → 52.18 s. Four paired cold replays through event 143 measure 74.21 → 73.42 s, with peak RSS of 816.34 → 815.67 MiB. Median combined king and worker PSS over the live commands is 132.30 → 131.41 MiB on the 32-bit loom and 170.87 → 170.25 MiB on the 64-bit loom.
 
 Both loom widths match develop’s canonical lengths and SHA-256 hashes for the bootstrap core, all 155 replay products and four compiler records, totaling 34,238,910,561 bytes per width. Develop reopens the candidate’s event-241 checkpoint and replays through event 249. Ten native suites pass on each width, and the jets suite passes on both widths on emulated AArch64. Focused tests put distinct legs with the same full key mug on alternating left and right edges, including paths longer than four edges.
+
+<a id="change-4bd5eee711"></a>
+
+### Reading the mug before walking a noun
+
+Indirect nouns store their 31-bit hash, or mug, in the noun header. In a recorded Kelvin 135 desk rebuild, 214,526,981 of 270,364,127 calls to `u3r_mug` find the mug there. Self-hosted Hoon compilation has 7,875,814 hits in 9,996,613 calls. The reader returns a cached mug immediately, hashes atoms directly and prepares the traversal stack only for an uncached cell. A forwarding header redirects the reader to the copy. [Implementation 4bd5eee711](https://github.com/yapishu/vere/commit/4bd5eee7117e0acc8e5cea30f0e62d8894b73b14)
+
+The live fixtures run on independent copies of the same fake ~zod checkpoint. The five ships take turns on one physical core, with the run order rotating each round. Each table cell gives a median in milliseconds across 12 rounds after one warmup. Each row compares the SHA-256 of the jammed Dojo result across all five ships in every round. Preparation hashes the shared path and type fixtures before measurement. The two path batches each repeat their operation 24 times. The type sort runs once. [Preceding review implementation](https://github.com/yapishu/vere/commit/8fd3108da319f03b79aff2f6eb6052ad3cffd053)
+
+| Live Dojo workload | Develop (32) | Review (32) | This change (32) | Review (64) | This change (64) |
+|---|---:|---:|---:|---:|---:|
+| Sort the 540 base-desk paths with `+gor` | 2.860 | 2.864 | 2.362 | 2.788 | 2.398 |
+| Sort 4,096 type keys with `+gor` | 1.395 | 1.422 | 1.179 | 1.655 | 1.428 |
+| Read the mugs of the 540 paths | 0.222 | 0.160 | 0.133 | 0.169 | 0.139 |
+| Hash 4,096 fresh pairs | 0.241 | 0.208 | 0.199 | 0.395 | 0.363 |
+| Hash a freshly built nested list | 4.034 | 2.954 | 3.045 | 5.158 | 4.199 |
+| Build the nested list | 2.252 | 0.503 | 0.527 | 1.284 | 1.218 |
+| Build and hash the nested list | 6.333 | 3.471 | 3.577 | 6.153 | 5.510 |
+
+Repeating the two review builds per width on a second core gives 19.2% and 14.5% less time for the path sort on 32 and 64 bits, respectively. Building and hashing the fresh nested list takes 4.2% more time on 32 bits and 6.9% less on 64 bits.
+
+The path sort uses these Dojo expressions.
+
+```hoon
+=hz .^((list path) %ct /~zod/base/1)
+=hreps (gulf 1 24)
+=esort |=  xs=(list *)  ~>(%bout (turn hreps |=(i=@ud (sort xs gor))))
+(shax (jam (esort hz)))
+```
+
+The nested list contains 24 batches of 4,096 freshly allocated pairs over shared types. For the hash-only measurement, the list is constructed as the argument to a gate and only the gate body is timed. For the construction measurement, the completed list is hashed outside the timed gate. The combined measurement times both operations.
+
+| Complete 32-bit command | Pairs | Preceding review (s) | This change (s) | Peak RSS, review / change (MiB) |
+|---|---:|---:|---:|---:|
+| Self-hosted Hoon | 6 | 3.02 | 3.12 | 218.1 / 217.8 |
+| Lull compiler | 6 | 1.83 | 1.85 | 231.7 / 231.5 |
+| Desk rebuild at event 16 | 4 | 57.28 | 56.44 | 348.3 / 348.0 |
+| Cold replay through event 143 | 4 | 75.00 | 74.22 | 816.0 / 815.7 |
+
+The compiler commands alternate on one core per workload. The desk and cold replay pairs rotate builds across two cores per workload. The timings include process startup. In a second compiler series with 12 alternating pairs, self-hosted Hoon takes 3.04 → 3.07 s and Lull takes 1.84 → 1.83 s. Median combined king and worker PSS during the live commands is 141.3 → 141.2 MiB on the 32-bit loom and 191.0 → 190.4 MiB on the 64-bit loom.
+
+Both loom widths match develop’s canonical lengths and SHA-256 for the bootstrap core, 155 replay products and four compiler records, totaling 34,238,910,561 bytes per width. Develop reopens the 32-bit candidate checkpoint at event 241 and replays through 249. Ten native suites pass on each width. The retrieve suite also passes on emulated AArch64 with both loom widths, including forwarded roots and children.
