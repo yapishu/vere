@@ -45,6 +45,32 @@ _ud_etch(c3_d num_d, const c3_c* num_c)
 }
 
 static c3_i
+_test_scot_p(void)
+{
+  const struct {
+    c3_d        lo_d, hi_d;
+    const c3_c* txt_c;
+  } cases[] = {
+    { 0, 0, "~zod" },
+    { 255, 0, "~fes" },
+    { 256, 0, "~marzod" },
+    { 0x10000, 0, "~dapnep-ronmyl" },
+    { 0xffffffffaaaabbbbULL, 0, "~fipfes-fipfes-motwyn-solpen" },
+    { 0, 1, "~doznec--dozzod-dozzod-dozzod-dozzod" },
+  };
+  c3_i ret_i = 1;
+  for ( c3_w i_w = 0; i_w < c3_array_len(cases); i_w++ ) {
+    c3_d    num_d[2] = {cases[i_w].lo_d, cases[i_w].hi_d};
+    u3_atom who = u3i_chubs(2, num_d);
+    u3_atom txt = u3qe_scot(c3__p, who);
+    ret_i &= (u3_none != txt && c3y == u3r_sing_c(cases[i_w].txt_c, txt));
+    if ( u3_none != txt ) u3z(txt);
+    u3z(who);
+  }
+  return ret_i;
+}
+
+static c3_i
 _test_etch_ud(void)
 {
   c3_i ret_i = 1;
@@ -3183,6 +3209,11 @@ _test_jets(void)
 
   if ( !_test_rub() ) {
     fprintf(stderr, "test jets: rub: failed\r\n");
+    ret_i = 0;
+  }
+
+  if ( !_test_scot_p() ) {
+    fprintf(stderr, "test jets: scot p: failed\r\n");
     ret_i = 0;
   }
 
