@@ -1,6 +1,8 @@
 # Vere runtime benchmarks by commit
 
-Review branch `review/noun-runtime` through [83b775254a](https://github.com/yapishu/vere/commit/83b775254a3add02a660573b0c69b49745a0f861) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 29 November 2026 · [Commit index](#commit-index)
+Review branch `review/noun-runtime` through [41c03924fa](https://github.com/yapishu/vere/commit/41c03924fa99c55fd49cda571b2b36290c152163) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 29 November 2026 · [Commit index](#commit-index)
+
+Inferring the types of 32 freshly named record molds takes **49.7–56.5% less time** on the two loom widths in a live Kelvin 135 Dojo. The desk rebuild uses the shared traversal 90,320 times and allocates **13,255,343 fewer cells** (0.94%). [41c03924fa](https://github.com/yapishu/vere/commit/41c03924fa99c55fd49cda571b2b36290c152163) · [Mold samples and normalizers](#change-41c03924fa)
 
 Expanding mold references and builder applications takes **81.1% less time on the 32-bit loom and 79.2% less on the 64-bit loom** than on the preceding review. Among 2,048 expansions drawn from a full desk rebuild, including other mold forms, one pass takes **12.9% less time** and expansion to a fixed point takes **18.2% less time**. The complete desk event allocates 4,476,544 fewer cells. [83b775254a](https://github.com/yapishu/vere/commit/83b775254a3add02a660573b0c69b49745a0f861) · [Indirect mold factories](#change-83b775254a)
 
@@ -409,6 +411,7 @@ The index follows the review stack in first-parent order. Commits sharing a meas
 | [60e709ec40](https://github.com/yapishu/vere/commit/60e709ec40fc38450374293f7f9a9c37a9003cf5) | read wet-gate slot compositions directly from both types | [Numeric slot compositions in wet-gate checks](#change-60e709ec40) |
 | [0acd3925a0](https://github.com/yapishu/vere/commit/0acd3925a02f2f27d7e474878856a7cebcdbddab) | pass two sample fields directly to the registered jet | [Paired samples in Nock gate calls](#change-0acd3925a0) |
 | [83b775254a](https://github.com/yapishu/vere/commit/83b775254a3add02a660573b0c69b49745a0f861) | expand indirect molds in the Kelvin 135 open jet | [Indirect mold factories](#change-83b775254a) |
+| [41c03924fa](https://github.com/yapishu/vere/commit/41c03924fa99c55fd49cda571b2b36290c152163) | build a mold sample and its normalizer in one traversal | [Mold samples and normalizers](#change-41c03924fa) |
 
 ## Measurements by change
 
@@ -5662,3 +5665,52 @@ A separate experiment uses the same executable and checkpoint for eight alternat
 Desk peak RSS is 348.21 → 348.16 MiB. Combined king and worker PSS after the focused live tests is 98.65 → 98.71 MiB on the 32-bit loom and 164.49 → 164.48 MiB on the 64-bit loom.
 
 **Correctness.** An instrumented binary also interprets the original `+open` body for all 236,892 handled calls in the four compiler workloads and checks noun equality. A separate comparison exercises 480 generated inputs across all four forms, including up to 128 wings or builder arguments and five nested source annotations. Ten native suites pass on each loom width. The replay audits agree with develop on the bootstrap core, 155 cold and checkpoint event products and six compiler records, totaling 34,718,861,096 canonical jam bytes per width. Develop reopens the candidate's event-241 checkpoint and completes event 249.
+
+<a id="change-41c03924fa"></a>
+
+### Mold samples and normalizers
+
+To expand `%ktcl`, the Hoon compiler needs a default sample (`+spore`) and an expression that normalizes the input (`+relative`). For tuples, field annotations and supported leaf forms, the runtime computes both outputs during the same walk over the tuple fields. The two results share the expansion of a referenced gate. Each field keeps its input axis, name and source locations. The C traversal handles up to 64 tuple fields per call and returns to Hoon at its bound or on an unsupported form. Its temporary state lasts one call. [Kelvin 135 factory](https://github.com/urbit/urbit/blob/5a187feded/pkg/arvo/sys/hoon.hoon#L7876-L7909) · [Bransen, Dijkstra and Swierstra on tupling](https://ics-archive.science.uu.nl/research/techreps/repo/CS-2014/2014-013.pdf) · [41c03924fa](https://github.com/yapishu/vere/commit/41c03924fa99c55fd49cda571b2b36290c152163)
+
+**Compiling Hoon source.** Each live Dojo command infers types with `+play` or emits Nock with `+mint` for 32 parsed mold declarations. Each workload and trial uses fresh declaration names and a distinct subject type. Parsing happens before timing. Record fields have types `tape`, `(list @ud)` and `cord`. The builder declarations use `(list (unit @ud))`. Across three-build and two-build comparisons, every timed result has the same canonical jam SHA-256 on both loom widths. Times are median milliseconds over 13 rounds after one warmup.
+
+| 32 declarations | Develop 32-bit | Preceding 32-bit | This change 32-bit | Preceding 64-bit | This change 64-bit |
+|---|---:|---:|---:|---:|---:|
+| Named records, infer type | 0.373 | 0.186 | 0.081 | 0.193 | 0.097 |
+| Named records, compile | 13.877 | 4.333 | 3.813 | 4.220 | 4.044 |
+| Named list builders, infer type | 0.293 | 0.146 | 0.073 | 0.151 | 0.084 |
+| Named list builders, compile | 8.113 | 2.717 | 2.388 | 2.544 | 2.558 |
+| Atom molds, infer type | 0.272 | 0.128 | 0.119 | 0.125 | 0.128 |
+| Atom molds, compile | 5.137 | 1.662 | 1.605 | 1.642 | 1.584 |
+
+In a separate call-counting run, a record type-inference command enters the new worker 51 times and the scalar control enters it 19 times, a difference of 32 for 32 declarations. The builder type-inference batch takes 44.4–50.0% less time on the release binaries.
+
+**Captured compiler inputs.** A desk rebuild and the Hoon, Lull and Zuse compiler workloads supply 3,844 sampled `%ktcl` expressions. Each row takes 128 evenly spaced occurrences from its population and repeats them 16 times. The mixed row includes 82 distinct expressions. Other named molds pass back to Hoon. Times are median milliseconds for 2,048 expansions over 17 timed rounds. All output digests agree across builds and widths.
+
+| Mold expansion | Develop 32-bit | Preceding 32-bit | This change 32-bit | Preceding 64-bit | This change 64-bit |
+|---|---:|---:|---:|---:|---:|
+| Mixed capture, one step | 2.951 | 1.477 | 1.117 | 1.459 | 1.134 |
+| Mixed capture, to a fixed point | 5.514 | 2.452 | 1.981 | 2.345 | 1.998 |
+| Named molds | 5.867 | 3.578 | 2.874 | 3.535 | 2.968 |
+| Tuples with supported fields | 4.996 | 2.780 | 1.201 | 2.920 | 1.899 |
+| Named references and builder calls | 3.507 | 2.130 | 0.480 | 2.149 | 0.627 |
+| All newly handled forms | 3.932 | 2.394 | 0.647 | 2.393 | 0.733 |
+| Previously handled references | 1.775 | 0.263 | 0.256 | 0.291 | 0.288 |
+| Other named molds | 8.800 | 5.565 | 5.661 | 5.492 | 5.829 |
+
+For the other named molds that fall back to Hoon, median single-step time rises 1.7–6.1% across the two widths. Nine of the mixed sample’s 128 occurrences take that fallback. In a separate 32,768-reference control, the preceding review takes 2.991 ms. A prototype routing known source locations through the general annotation handler takes 3.101 ms. The dedicated source-location loop takes 3.003 ms.
+
+A prototype comparison isolates the benefit of sharing the walk. For 2,048 named tuple expansions, the preceding review takes 2.268 ms, two native passes take 1.001 ms, and the combined native pass takes 0.835 ms (16.6% less than the two-pass implementation).
+
+**Desk and compiler events.** Of the 90,320 newly handled calls in desk event 16, 43,509 have a name at the root and 25,958 have a tuple there after stripping leading source annotations. In two separately instrumented desk replays with reversed build order, median sampled TSC ticks for named molds are 38,965 → 11,856 and 36,426 → 11,348. These samples include calls that return to Hoon.
+
+| Workload | Develop s | Preceding s | This change s | Separate preceding s | Separate this change s | Cell allocation change |
+|---|---:|---:|---:|---:|---:|---:|
+| Desk rebuild | 331.120 | 62.465 | 64.480 | 51.480 | 51.025 | -13,255,343 |
+| Self-hosted Hoon | 12.527 | 2.996 | 3.163 | 2.611 | 2.641 | +101,243 |
+| Lull | 9.930 | 1.670 | 1.786 | 1.526 | 1.506 | -1,059,249 |
+| Zuse | 3.993 | 1.216 | 1.226 | 1.121 | 1.109 | +10,720 |
+
+Each binary prepares its checkpoint before timing. Desk times are whole-event wall times from four alternating pairs and one independent develop run. A separate two-pair desk series runs in ABBA order after the replay audits and compiler trials finish. Compiler times use the Dojo evaluation timer across six trials per build, with six more alternating pairs in the separate series. In the separate compiler series, the change in median time is under 2% for each of Hoon, Lull and Zuse. Allocation counts include bulk cell constructors. The desk allocation count is 1,406,833,096 → 1,393,577,753. Desk peak RSS is 348.26 → 348.17 MiB. Combined king and worker PSS after the captured-input run is 118.61 → 119.23 MiB on the 32-bit loom and 162.40 → 167.33 MiB on the 64-bit loom. At the end of the fresh-declaration run, summed PSS is 162.88 → 163.81 MiB and 249.77 → 249.50 MiB respectively. Baselines are upstream [baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) and preceding review [d11c1c4f96](https://github.com/yapishu/vere/commit/d11c1c4f9603311688d1e8dad1ad4644c0ef65af).
+
+**Correctness.** A separate build runs the Hoon arm alongside the jet for 98,848 newly handled calls and 236,892 previously handled references across the four workloads on the 32-bit loom. Every noun agrees. The three compiler windows on the 64-bit loom give the same call counts and products. On each width, a generated comparison checks 518 expanded products and the fallback at tuple lengths 65 and 96. A live Dojo also expands tuples of 30, 31, 32, 48, 63, 64, 65 and 96 fields through the public gate. The complete results match develop on both widths, including the two cases that return to Hoon. Ten native suites pass per width. The bootstrap core, 155 replay event products and six compiler records match develop by canonical length and SHA-256 across 34,718,861,096 bytes per width. Develop reopens the candidate’s checkpoint at event 241 and completes event 249.
