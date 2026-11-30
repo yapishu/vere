@@ -509,6 +509,49 @@ _effects(void)
 }
 
 static void
+_trace_frames(void)
+{
+  u3m_hate(0);
+  u3_noun saved = 0, frame = 0;
+  for ( c3_w pass = 0; pass < 3; pass++ ) {
+    u3_noun expected = 0;
+    for ( c3_w i = 0; i < 24; i++ ) {
+      u3t_push_hint(c3__spot, u3nc(pass, i));
+      expected = u3nc(u3nc(c3__spot, u3nc(pass, i)), expected);
+      u3_assert(u3r_mug(u3R->bug.tax) == u3r_mug(expected));
+    }
+    if ( pass == 0 ) saved = u3k(u3R->bug.tax);
+    if ( pass == 1 ) frame = u3k(u3h(u3R->bug.tax));
+    for ( c3_w i = 0; i < 24; i++ ) u3t_drop();
+    u3_assert(u3R->bug.tax == 0);
+    u3z(expected);
+  }
+  for ( c3_w i = 24; i--; ) {
+    u3_noun top = u3h(saved);
+    u3_assert(u3h(top) == c3__spot && u3h(u3t(top)) == 0 && u3t(u3t(top)) == i);
+    u3_noun next = u3k(u3t(saved));
+    u3z(saved);
+    saved = next;
+  }
+  u3_assert(u3h(frame) == c3__spot && u3h(u3t(frame)) == 1 && u3t(u3t(frame)) == 23);
+  u3z(frame);
+  u3m_grab();
+  u3a_reclaim();
+  u3z(u3m_love(0));
+
+  for ( c3_w axis = 0; axis <= 1; axis++ ) {
+    u3_noun inner = u3nt(11, u3nc(c3__mean, _slot(axis)), _slot(0));
+    u3_noun fol = u3nt(11, u3nc(c3__spot, _lit(u3nc(2, 3))), inner);
+    u3_noun got = u3m_soft_run(0, u3n_nock_on, u3nc(4, 5), fol);
+    u3_noun trace = u3nc(u3nt(c3__spot, 2, 3), 0);
+    if ( axis ) trace = u3nc(u3nt(c3__mean, 4, 5), trace);
+    u3_noun want = u3nc(2, trace);
+    u3_assert(c3y == u3r_sing(got, want));
+    u3z(want); u3z(got);
+  }
+}
+
+static void
 _indexed(void)
 {
   // Duplicate tags, hash collisions, non-direct subjects, failed guards,
@@ -2634,6 +2677,7 @@ main(void)
   _fold_check();
   u3z(u3m_love(0));
   _effects();
+  _trace_frames();
   _prepared_cases();
   _constructor_cases();
   _prepared_native();

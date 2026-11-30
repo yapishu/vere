@@ -386,6 +386,10 @@ STATIC_ASSERT( u3a_vits <= u3a_min_log,
         u3a_equal_pair  nested;    // inner matches preserve the eight root entries
         c3_y            next_y;
         struct {
+          u3_noun spare;          // empty pairs of trace cells, linked by the tail
+          c3_y    len_y;
+        } trace;
+        struct {
           u3p(void) work_p;       // transient memo replacement costs
           c3_h      mug_h, probes_h;
         } memo;

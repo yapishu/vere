@@ -2976,6 +2976,9 @@ u3a_mark_road()
   qua_u[1] = c3_calloc(sizeof(*qua_u[1]));
   qua_u[1]->nam_c = strdup("trace stack");
   qua_u[1]->siz_w = u3a_mark_noun(u3R->bug.tax) * sizeof(c3_w);
+  if ( u3R->par_p ) {
+    qua_u[1]->siz_w += u3a_mark_noun(((u3a_child_road*)u3R)->trace.spare) * sizeof(c3_w);
+  }
 
   qua_u[2] = c3_calloc(sizeof(*qua_u[2]));
   qua_u[2]->nam_c = strdup("trace buffer");
@@ -3219,6 +3222,9 @@ u3a_reclaim(void)
       u3a_wfree(u3a_into(kid_u->memo.work_p));
     }
     memset(&kid_u->memo, 0, sizeof(kid_u->memo));
+    u3_noun spare = kid_u->trace.spare;
+    memset(&kid_u->trace, 0, sizeof(kid_u->trace));
+    u3z(spare);
   }
   u3h_free(u3R->cax.har_p);
   u3R->cax.har_p = u3h_new();
@@ -3232,6 +3238,9 @@ u3a_rewrite_compact(void)
   //  XX relocate cel_p
   u3a_relocate_noun(&(u3R->ski.gul));
   u3a_relocate_noun(&(u3R->bug.tax));
+  if ( u3R->par_p ) {
+    u3a_relocate_noun(&((u3a_child_road*)u3R)->trace.spare);
+  }
   u3a_relocate_noun(&(u3R->bug.mer));
   u3a_relocate_noun(&(u3R->pro.don));
   u3a_relocate_noun(&(u3R->pro.day));

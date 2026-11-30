@@ -85,6 +85,11 @@
       void
       u3t_push(u3_noun mon);
 
+    /* u3t_push_hint(): push [tag clue] on the trace stack. TRANSFER both.
+    */
+      void
+      u3t_push_hint(u3_noun tag, u3_noun clue);
+
     /* u3t_mean(): push `[%mean roc]` on trace stack.
     */
       void

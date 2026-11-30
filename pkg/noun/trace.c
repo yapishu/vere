@@ -49,12 +49,37 @@ u3t_push(u3_noun mon)
   u3R->bug.tax = u3nc(mon, u3R->bug.tax);
 }
 
+/* u3t_push_hint(): fill a spare pair of cells or allocate a new frame.
+*/
+void
+u3t_push_hint(u3_noun tag, u3_noun clue)
+{
+  if ( u3R->par_p ) {
+    u3a_child_road* kid = (u3a_child_road*)u3R;
+    u3_noun top = kid->trace.spare;
+    if ( top ) {
+      u3a_cell* node = u3a_to_ptr(top);
+      u3a_cell* frame = u3a_to_ptr(node->hed);
+      u3m_hold();
+      kid->trace.spare = node->tel;
+      --kid->trace.len_y;
+      frame->hed = tag;
+      frame->tel = clue;
+      node->tel = u3R->bug.tax;
+      u3R->bug.tax = top;
+      u3m_hold_done();
+      return;
+    }
+  }
+  u3t_push(u3nc(tag, clue));
+}
+
 /* u3t_mean(): push `[%mean roc]` on trace stack.
 */
 void
 u3t_mean(u3_noun roc)
 {
-  u3R->bug.tax = u3nc(u3nc(c3__mean, roc), u3R->bug.tax);
+  u3t_push_hint(c3__mean, roc);
 }
 
 /* u3t_drop(): drop from meaning stack.
@@ -63,12 +88,33 @@ void
 u3t_drop(void)
 {
   u3_assert(_(u3du(u3R->bug.tax)));
-  {
-    u3_noun tax = u3R->bug.tax;
-
-    u3R->bug.tax = u3k(u3t(tax));
-    u3z(tax);
+  u3_noun tax = u3R->bug.tax;
+  if ( u3R->par_p ) {
+    u3a_child_road* kid = (u3a_child_road*)u3R;
+    // A saved trace can own either cell. Reuse only an unobserved pair,
+    // and release its payload as soon as the frame leaves the stack.
+    // https://doi.org/10.1145/3453483.3454032
+    u3m_hold();
+    if ( kid->trace.len_y < 16 && c3y == u3a_is_mutable(u3R, tax) &&
+         c3y == u3a_is_mutable(u3R, u3h(tax)) ) {
+      u3a_cell* node = u3a_to_ptr(tax);
+      u3a_cell* frame = u3a_to_ptr(node->hed);
+      u3_noun tag = frame->hed, clue = frame->tel;
+      u3R->bug.tax = node->tel;
+      frame->hed = frame->tel = 0;
+      frame->mug_w = node->mug_w = 0;
+      node->tel = kid->trace.spare;
+      kid->trace.spare = tax;
+      ++kid->trace.len_y;
+      u3m_hold_done();
+      u3z(tag);
+      u3z(clue);
+      return;
+    }
+    u3m_hold_done();
   }
+  u3R->bug.tax = u3k(u3t(tax));
+  u3z(tax);
 }
 
 /* u3t_slog(): print directly.

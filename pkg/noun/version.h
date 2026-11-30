@@ -26,7 +26,8 @@ typedef c3_h       u3n_version;
 #define U3N_VER_CASE (u3n_version)9  // direct tag dispatch
 #define U3N_VER_ARGS (u3n_version)10  // calls with direct sample operands
 #define U3N_VER_SAMPLE (u3n_version)11  // paired gate samples
-#define U3N_VERLAT U3N_VER_SAMPLE
+#define U3N_VER_HINT (u3n_version)12  // quoted trace clues
+#define U3N_VERLAT U3N_VER_HINT
 
 /*  snapshot patch format
  */

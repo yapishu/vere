@@ -1285,8 +1285,13 @@ _n_bint(_n_ops* ops, u3_noun hif, u3_noun nef, c3_o los_o, c3_o tel_o)
       case c3__lose:
       case c3__mean:
       case c3__spot:
-        _n_comp(ops, hod, c3n, c3n);
-        _n_emit(ops, u3nc(BUSH, zep)); // overflows to SUSH
+        if ( c3y == u3r_p(hod, 1, NULL) ) {
+          _n_emit(ops, u3nc(BUSH, u3k(hif)));
+        }
+        else {
+          _n_comp(ops, hod, c3n, c3n);
+          _n_emit(ops, u3nc(BUSH, zep));
+        }
         _n_comp(ops, nef, los_o, c3n);
         _n_emit(ops, DROP);
         break;
@@ -3817,9 +3822,16 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off, c3_t in_arm,
     do_bush:
       x = pog[ip_w++];
     cush_in:
-      x = u3k(pog_u->lit_u.non[x]);
-      o = _n_pep(mov, off);
-      u3t_push(u3nc(x, o));
+      x = pog_u->lit_u.non[x];
+      if ( c3y == u3du(x) ) {
+        // The literal table owns the original hint [tag 1 clue].
+        o = u3k(u3t(u3t(x)));
+        x = u3h(x);
+      }
+      else {
+        o = _n_pep(mov, off);
+      }
+      u3t_push_hint(x, o);
       BURN();
 
     do_drop:
