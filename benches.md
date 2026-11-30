@@ -1,6 +1,8 @@
 # Vere runtime benchmarks by commit
 
-Review branch `review/noun-runtime` through [3c9ac11b47](https://github.com/yapishu/vere/commit/3c9ac11b475616e05cb3f24b9a668d0a71be6e47) · latest comparison [develop 8737fb2e2e](https://github.com/urbit/vere/commit/8737fb2e2e967f303659d10369a5b1554153ade8) · 30 November 2026 · [Commit index](#commit-index)
+Review branch `review/noun-runtime` through [68730d6f00](https://github.com/yapishu/vere/commit/68730d6f00c6cac58d169c7ca81b841e811b1ff7) · latest comparison [develop 8737fb2e2e](https://github.com/urbit/vere/commit/8737fb2e2e967f303659d10369a5b1554153ade8) · 30 November 2026 · [Commit index](#commit-index)
+
+On 128 lines, case-insensitive Channels search takes **26.9–38.8% less time** than the preceding review. The public DM matcher searches 128 formatted stories in **25.8–38.6% less time**. Both ranges cover hits, misses and the two loom widths. [Implementation 68730d6f00](https://github.com/yapishu/vere/commit/68730d6f00c6cac58d169c7ca81b841e811b1ff7) · [Byte ranges, search timings and memory](#change-68730d6f00)
 
 Case-insensitive Channels search over 128 public text lines takes **11.1–14.1% less time** than the preceding review across hits, misses and the two loom widths. Searching 128 formatted direct-message stories takes **10.7–13.3% less time**. [Implementation 3c9ac11b47](https://github.com/yapishu/vere/commit/3c9ac11b475616e05cb3f24b9a668d0a71be6e47) · [Search timings and ship memory](#change-3c9ac11b47)
 
@@ -493,6 +495,7 @@ The index follows the review stack in first-parent order. Each benchmark section
 | [7d869d09ec](https://github.com/yapishu/vere/commit/7d869d09ecb94e97e54fae2b0c66fafaebf9db2a) | merge upstream sand accounting | [Presence decoding with upstream sand accounting](#change-7d869d09ec) |
 | [e7146598bc](https://github.com/yapishu/vere/commit/e7146598bc8fb709d1f1489a282d6fe4ac58e2a4) | recognize bounded byte searches at program entry | [Searching consecutive byte windows in atoms](#change-e7146598bc) |
 | [3c9ac11b47](https://github.com/yapishu/vere/commit/3c9ac11b475616e05cb3f24b9a668d0a71be6e47) | stream atom blocks through verified split, map and pack calls | [Mapping fixed-width atom blocks without temporary lists](#change-3c9ac11b47) |
+| [68730d6f00](https://github.com/yapishu/vere/commit/68730d6f00c6cac58d169c7ca81b841e811b1ff7) | translate byte intervals through verified arithmetic gates | [Translating verified byte ranges in Nock callbacks](#change-68730d6f00) |
 
 ## Measurements by change
 
@@ -6854,3 +6857,37 @@ On an existing 32-bit pier saved by the preceding review, 20 measured rounds tak
 A single bytewise identity map over the joined text takes 0.186 → 0.200 ms and 0.266 → 0.287 ms on the 32- and 64-bit looms, respectively. Mapping every byte to zero takes 0.229 → 0.256 ms and 0.364 → 0.353 ms. Lowercasing the input as 128 separate atoms takes 1.762 → 1.612 ms and 1.708 → 1.472 ms. Each of these comparisons uses 14 measured rounds per build. The 32-bit self-hosted Hoon and Lull captures take 2.444 → 2.442 s and 1.383 → 1.362 s inside the event over 12 alternating trials per build. Checkpoint replay through events 234–249 takes 0.370 → 0.385 s wall time over eight trials per build, with the binary roll outside timing.
 
 Both loom widths match develop’s 784 canonical nested Nock traces and the jam lengths and SHA-256 hashes of the bootstrap core, 138 cold-replay products and 17 checkpoint products (33,279,069,693 bytes per width). A custom gate named `run` returns its literal 42 on all builds. The native regression disables the packer during a callback and checks its full input, including leading zeroes and values wider than the block. A 32-bit run with a 512 MiB atom and substituted constructors returns 881 on develop, preceding review and review. All 25 native suite runs pass at 32 bits. At 64 bits, the allocator test uses Linux `MAP_NORESERVE` for its 1 TiB virtual mapping and the other 24 pass directly.
+
+<a id="change-68730d6f00"></a>
+
+### Translating verified byte ranges in Nock callbacks
+
+Vere recognizes a byte callback that compares its sample against two literal bounds, adds or subtracts a constant inside the interval and returns the sample outside it. The interval may include or exclude either endpoint. The runtime checks the actual comparison and arithmetic drivers in the callback’s library and proves that every translated byte stays in 0–255. The block mapper can then select the input or translated byte directly. A substituted constructor, an observable hint, a scry or a possible arithmetic failure takes the ordinary callback path. The check runs once per input atom and stores no callback results. [Implementation 68730d6f00](https://github.com/yapishu/vere/commit/68730d6f00c6cac58d169c7ca81b841e811b1ff7) · [If-conversion, Allen et al.](https://doi.org/10.1145/567067.567085)
+
+On the preceding review, 91 of 181 worker CPU samples from five case-insensitive Channels misses fall inside the byte callback. A separate instrumented candidate resolves 20,904 of 20,905 eligible block maps and computes 83,616 byte results directly. The case-sensitive query never enters the block mapper. [Channels search](https://github.com/tloncorp/tlon-apps/blob/78e1505fa13cb7fe7b31fba45b6d7824f8687b67/desk/app/channels.hoon#L3504-L3542) · [DM story matcher](https://github.com/tloncorp/tlon-apps/blob/78e1505fa13cb7fe7b31fba45b6d7824f8687b67/desk/lib/dm.hoon#L572-L627)
+
+Each Kelvin 135 fake ship compiles the public search arms through Clay. The term `the` occurs in 110 of the 128 distinct text lines, ignoring case. The term `zqxj` is absent. The DM fixture places each line inside bold and inline code and includes a rule and a link. Each build runs on the same physical core. Values are median milliseconds over 24 measured Channels rounds, 20 DM rounds and 14 byte-transform rounds after warmup. Each search timing covers the complete result list. [Input selection and story structure](#change-3c9ac11b47)
+
+| Workload | Develop 32 | Prior 32 | Review 32 | Prior 64 | Review 64 | Less time vs. prior, 32 / 64 |
+|---|---:|---:|---:|---:|---:|---:|
+| Channels, case-insensitive miss | 53.606 | 32.740 | 20.044 | 32.373 | 20.468 | +38.8% / +36.8% |
+| Channels, case-insensitive hit | 13.132 | 8.213 | 5.788 | 8.328 | 6.088 | +29.5% / +26.9% |
+| DM story, miss | 59.522 | 36.869 | 22.635 | 36.906 | 23.973 | +38.6% / +35.0% |
+| DM story, hit | 13.973 | 9.088 | 6.371 | 9.055 | 6.721 | +29.9% / +25.8% |
+| Channels, case-sensitive miss | 10.377 | 7.500 | 7.486 | 7.481 | 7.612 | +0.2% / -1.8% |
+| Channels, case-sensitive hit | 3.034 | 2.392 | 2.353 | 2.568 | 2.567 | +1.6% / +0.1% |
+| Translate digits in 128 text lines | 3.958 | 1.677 | 0.347 | 1.526 | 0.354 | +79.3% / +76.8% |
+| Uppercase 32 complete byte alphabets | 1.351 | 0.615 | 0.052 | 0.560 | 0.068 | +91.5% / +87.9% |
+| Identity on the same alphabets | 0.205 | 0.038 | 0.041 | 0.038 | 0.040 | -7.9% / -5.3% |
+| Wide callback results on the same alphabets | 2.200 | 1.018 | 1.065 | 0.944 | 0.968 | -4.7% / -2.6% |
+
+The digit callback subtracts 48 from bytes in 48–57. The uppercase callback subtracts 32 from bytes in 97–122. The wide-result control includes a sum above 255. Median combined king and worker PSS is measured in MiB.
+
+| Workload | Develop 32 | Prior 32 | Review 32 | Prior 64 | Review 64 |
+|---|---:|---:|---:|---:|---:|
+| Channels | 290.58 | 227.74 | 228.27 | 278.03 | 278.38 |
+| DM stories | 294.69 | 236.47 | 236.42 | 292.33 | 292.69 |
+
+On a 32-bit pier saved by the preceding review, the case-insensitive miss takes 34.199 → 20.765 ms and the hit takes 8.804 → 6.221 ms over 16 measured rounds. Develop and preceding review also reopen the candidate’s saved pier and reproduce all four query results. The 32-bit self-hosted Hoon and Lull captures take 2.441 → 2.458 s and 1.376 → 1.365 s inside the event across 12 alternating trials per build. Checkpoint replay of events 234–249 takes 0.380 → 0.380 s wall time over eight trials per build, with the initial binary roll outside timing.
+
+An independent Python implementation computes the expected output bytes, canonical jam and SHA-256 for ten workloads. All five binaries match, including reversed subtraction, a zero high byte, results wider than a byte, and callbacks that scry a present and an absent Clay path. Each binary also reproduces the same protected subtraction failure and emits all nine expected log messages across three invocations. The native tests check every byte for inclusive and exclusive intervals with addition and subtraction, disable each arithmetic driver in turn, and substitute a constructor that returns 177. All 25 native suite runs pass on each loom width. The 64-bit allocator test uses Linux `MAP_NORESERVE` for its 1 TiB virtual mapping. The focused Nock compiler suite also passes under AArch64 Linux emulation. Both loom widths match develop’s 784 canonical Nock traces and the jam lengths and SHA-256 hashes of the bootstrap core, 138 cold-replay products and 17 checkpoint products (33,279,069,693 bytes per width).
