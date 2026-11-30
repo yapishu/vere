@@ -1951,6 +1951,31 @@ _fold_kick(c3_w axis, u3_noun value, c3_w base)
   return u3nt(9, axis, u3nt(10, u3nc(6, value), _slot(base)));
 }
 
+// An ordered choice only has its usual meaning under the active pose
+// worker. An identically shaped call through another constructor runs Nock.
+static void
+_choice_cases(void)
+{
+  u3_noun lib = u3nt(_lit(u3nt(_lit(55), 0, 0)), 0, 0);
+  u3_noun rule = u3nt(_lit(u3nc(u3nc(1, 1), 0)), 0, 0);
+  for ( c3_w sample = 6; sample <= 7; ++sample ) {
+    u3_noun make = u3nt(7, _slot(7), u3nt(9, 2, _slot(7)));
+    u3_noun left = u3nt(7, _slot(3), u3nt(8, _slot(14), _fold_kick(2, _slot(14), 2)));
+    u3_noun right = u3nt(7, _slot(3), u3nt(10, u3nc(6, _slot(sample)), _slot(30)));
+    u3_noun bat = u3nt(8, make, _fold_kick(2, u3nc(left, right), 2));
+    u3p(u3n_prog) ref = u3n_find(0, bat);
+#if !defined(U3_CPU_DEBUG) && !defined(U3_MEMORY_DEBUG) && !defined(VERBOSE_BYTECODE)
+    u3_assert(u3to(u3n_prog, ref)->byc_u.entry_s == (sample == 6 ? 31 : 0));
+#endif
+    u3_noun nail = u3nc(u3nc(1, 1), u3nc(65, 0));
+    u3_noun gate = u3nt(bat, nail, u3nt(u3k(rule), u3k(rule), u3k(lib)));
+    for ( c3_w i = 0; i < 3; ++i ) u3_assert(55 == u3n_burn(ref, u3k(gate)));
+    u3z(gate);
+  }
+  u3z(rule);
+  u3z(lib);
+}
+
 static u3_noun
 _fold_child(c3_w axis)
 {
@@ -2995,6 +3020,7 @@ int
 main(void)
 {
   u3m_boot_lite(1 << 27);
+  _choice_cases();
   _call_args();
   _parent_registration();
   _late_registration();

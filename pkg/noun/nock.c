@@ -1065,6 +1065,8 @@ _n_prog_entry(u3n_prog* pog_u, u3_noun fol)
 #ifndef VERBOSE_BYTECODE
   else if ( pog_u->cal_u.len_w == 6 && u3n_is_block_map(fol, pog_u->cal_u.sit_u) )
     pog_u->byc_u.entry_s = 2;
+  else if ( pog_u->cal_u.len_w == 3 )
+    pog_u->byc_u.entry_s = u3n_choice_axis(fol, pog_u->cal_u.sit_u);
   else if ( pog_u->cal_u.len_w == 5 ) pog_u->byc_u.entry_s = u3n_window_limit(fol);
 #endif
 #endif
@@ -2704,7 +2706,9 @@ _n_kick(u3_noun cor, u3j_site* sit_u, u3_cue_plan** plan)
 #ifndef VERBOSE_BYTECODE
     // Only try at entry. A guard miss interprets the entire loop.
     else if ( arm->byc_u.entry_s && sit_u != arm->cal_u.sit_u ) {
-      pro = (arm->byc_u.entry_s == 2) ? u3n_blocks_try(cor, arm) : u3n_window_try(cor, arm);
+      if ( arm->byc_u.entry_s == 2 ) pro = u3n_blocks_try(cor, arm);
+      else if ( arm->cal_u.len_w == 3 ) pro = u3n_choice_try(cor, arm);
+      else pro = u3n_window_try(cor, arm);
       if ( pro != u3_none ) {
         u3n_arm_effect();
         u3z(cor);
@@ -4201,6 +4205,17 @@ u3n_burn(u3p(u3n_prog) pog_p, u3_noun bus)
 {
   u3_noun pro;
   u3t_on(noc_o);
+#if defined(NOCK_FOLD) && !defined(VERBOSE_BYTECODE)
+  const u3n_prog* arm = u3to(u3n_prog, pog_p);
+  if ( arm->byc_u.entry_s >= 7 && arm->cal_u.len_w == 3 ) {
+    pro = u3n_choice_try(bus, arm);
+    if ( pro != u3_none ) {
+      u3z(bus);
+      u3t_off(noc_o);
+      return pro;
+    }
+  }
+#endif
   pro = _n_burn_out(bus, u3to(u3n_prog, pog_p), NULL);
   u3t_off(noc_o);
   return pro;

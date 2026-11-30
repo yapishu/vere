@@ -2113,6 +2113,15 @@ _cj_gate_parts(u3p(u3j_fink) ref, u3_noun battery, u3_weak parent, u3_noun conte
   return _cj_shared_ancestor(fin, i, context);
 }
 
+const u3j_harm*
+u3j_site_gate_driver(const u3j_site* site, u3_noun gate)
+{
+  if ( site->loc == u3_none || site->jet_o != c3y || !site->fin_p ||
+       !site->ham_u || site->ham_u->liv != c3y || site->ham_u->ice != c3y ||
+       !_cj_gate_parts(site->fin_p, u3h(gate), u3_none, u3t(u3t(gate))) ) return NULL;
+  return site->ham_u;
+}
+
 static c3_t
 _cj_prefix_fine(const u3j_prefix_call* call, u3_weak parent, u3_noun context)
 {
@@ -2315,6 +2324,34 @@ _cj_gate_matches(const _cj_gate* gate, u3_noun cor)
   return cor == gate->root;
 }
 
+static size_t
+_cj_gate_index(const _cj_gates* slots, u3_noun bat)
+{
+  return ((bat >> 3) ^ (bat >> 11)) % c3_array_len(slots->gate);
+}
+
+// Look up a kick before its sample is edited. An unregistered battery
+// accepts every sample. A native gate's first parent must be its context.
+const u3n_prog*
+u3j_gate_cached(u3_noun cor, const u3j_harm** driver)
+{
+  u3a_child_road* kid = (u3a_child_road*)u3R;
+  _cj_reg_check(kid);
+  *driver = NULL;
+  if ( !kid->gates_valid || !kid->gates_p ) return NULL;
+  const _cj_gates* slots = u3to(_cj_gates, kid->gates_p);
+  u3_noun bat = u3h(cor);
+  const _cj_gate* gate = &slots->gate[_cj_gate_index(slots, bat)];
+  if ( gate->bat != bat ) return NULL;
+  if ( gate->root == u3_none && gate->pog_p ) return u3to(u3n_prog, gate->pog_p);
+  if ( gate->core_l && gate->depth && gate->step[0].axe == 7 &&
+       _cj_gate_matches(gate, cor) ) {
+    const u3j_harm* arm = &u3D.ray_u[gate->core_l].arm_u[gate->arm_l];
+    if ( arm->liv == c3y && arm->ice == c3y ) *driver = arm;
+  }
+  return NULL;
+}
+
 static u3_weak
 _cj_gate_try(u3_noun cor)
 {
@@ -2325,7 +2362,7 @@ _cj_gate_try(u3_noun cor)
   c3_d gen = _cj_reg_check(kid);
   _cj_gates* slots = kid->gates_p ? u3to(_cj_gates, kid->gates_p) : NULL;
   u3_noun bat = u3h(cor);
-  size_t index = ((bat >> 3) ^ (bat >> 11)) % c3_array_len(slots->gate);
+  size_t index = _cj_gate_index(slots, bat);
   _cj_gate* gate = kid->gates_valid ? &slots->gate[index] : NULL;
   if ( !gate || gate->bat != bat || !_cj_gate_matches(gate, cor) ) {
     _cj_gate next = {.bat = bat};

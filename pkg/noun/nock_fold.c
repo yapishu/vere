@@ -40,6 +40,37 @@ _n_fold_call(u3_noun fol, u3_noun* axis, u3_noun* value, c3_w subject)
          c3y == u3r_p(patch, 6, value);
 }
 
+// Bind a constructor, call the left parser with this nail, and edit the
+// right parser with the same nail for the ordered-choice worker.
+c3_s
+u3n_choice_axis(u3_noun fol, const u3j_site* sites)
+{
+  u3_noun make, body, context, get, factory, lib, base, suffix;
+  if ( c3n == u3r_pq(fol, 8, &make, &body) ||
+       c3n == u3r_pq(make, 7, &context, &get) ||
+       c3n == u3r_pq(get, 9, &factory, &lib) || sites[2].axe != factory ||
+       c3n == u3r_p(context, 0, &base) || base < 7 || base > UINT16_MAX ||
+       c3n == u3r_p(lib, 0, &suffix) || !suffix || suffix > UINT16_MAX ) return 0;
+
+  u3_noun arm, args, left, right, pop, bind, pick, call, sample, patch, gate;
+  if ( sites[0].axe != 2 || sites[1].axe != 2 ||
+       !_n_fold_call(body, &arm, &args, 2) || arm != 2 ||
+       c3n == u3r_cell(args, &left, &right) ||
+       c3n == u3r_pq(left, 7, &pop, &bind) || !_n_fold_slot(pop, 3) ||
+       c3n == u3r_pq(bind, 8, &pick, &call) || !_n_fold_slot(pick, 14) ||
+       !_n_fold_call(call, &arm, &sample, 2) || arm != 2 || !_n_fold_slot(sample, 14) ||
+       c3n == u3r_pq(right, 7, &pop, &call) || !_n_fold_slot(pop, 3) ||
+       c3n == u3r_pq(call, 10, &patch, &gate) || !_n_fold_slot(gate, 30) ||
+       c3n == u3r_p(patch, 6, &sample) || !_n_fold_slot(sample, 6) ) return 0;
+
+  // Substituting a nail changes axis 6. The constructor must be under 7.
+  u3_noun root = base;
+  while ( root > 7 ) root >>= 1;
+  c3_w depth = u3x_dep(suffix);
+  if ( root != 7 || base > (UINT16_MAX >> depth) ) return 0;
+  return (base << depth) | (suffix ^ ((c3_w)1 << depth));
+}
+
 static c3_t
 _n_fold_recur(u3_noun kick, c3_w child)
 {

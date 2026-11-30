@@ -987,6 +987,66 @@
            (!set->masked || (set->bits[ch >> 6] & (UINT64_C(1) << (ch & 63))));
   }
 
+#if !defined(U3_CPU_DEBUG) && !defined(U3_MEMORY_DEBUG) && !defined(VERBOSE_BYTECODE)
+// Each rejected single-character alternative leaves the same position.
+// Walk the remaining choices on the original nail. The first unknown
+// parser gets that nail and can report a further position or an effect.
+// See ordered choice in https://www.inf.puc-rio.br/~roberto/docs/peg.pdf
+u3_weak
+u3n_choice_try(u3_noun cor, const u3n_prog* prog)
+{
+  if ( !u3R->par_p || (u3C.wag_h & (u3o_debug_cpu | u3o_debug_ram | u3o_trace | u3o_verbose)) ||
+       c3n == u3du(cor) || c3n == u3du(u3t(cor)) ) return u3_none;
+  u3_noun nail = u3h(u3t(cor)), hair, tape, line, col;
+  if ( c3n == u3r_cell(nail, &hair, &tape) || c3n == u3r_cell(hair, &line, &col) ||
+       c3n == u3a_is_cat(line) || c3n == u3a_is_cat(col) ) return u3_none;
+  u3_weak ch = c3y == u3du(tape) ? u3h(tape) : u3_none;
+  if ( ch != u3_none && (c3n == u3a_is_cat(ch) || (ch == 10 ? line : col) == u3a_direct_max) )
+    return u3_none;
+
+  u3_noun gate = cor;
+  for ( c3_w depth = 0; depth < 32; ++depth ) {
+    u3_noun left, right, tail;
+    if ( c3n == u3r_cell(u3t(u3t(gate)), &left, &tail) || c3n == u3du(tail) ) break;
+    right = u3h(tail);
+    // Both sample edits must be defined, including the deferred right call.
+    if ( c3n == u3du(left) || c3n == u3du(u3t(left)) ||
+         c3n == u3du(right) || c3n == u3du(u3t(right)) ) break;
+    const u3j_site* sites = prog->cal_u.sit_u;
+    _stir_chars set;
+    if ( !_stir_chars_init(&set, u3j_site_gate_driver(sites + 1, left), left) ) break;
+    u3_weak lib = u3r_at(prog->byc_u.entry_s, gate);
+    if ( lib == u3_none || c3n == u3du(lib) ||
+         u3n_literal_driver(lib, sites + 2, sites, u3we_pose) == u3_none ) break;
+
+    if ( gate == cor ) u3n_arm_effect();
+    if ( ch != u3_none && _stir_accept(&set, ch) ) return _next(nail);
+    gate = right;
+    const u3j_harm* leaf;
+    prog = u3j_gate_cached(gate, &leaf);
+    if ( !prog || prog->byc_u.entry_s < 7 || prog->cal_u.len_w != 3 ) {
+      if ( _stir_chars_init(&set, leaf, gate) )
+        return ch != u3_none && _stir_accept(&set, ch) ? _next(nail) : _fail(nail);
+      break;
+    }
+  }
+
+  if ( gate == cor ) return u3_none;
+  u3k(hair);
+  u3_noun edge = u3n_slam_on(u3k(gate), u3k(nail)), pos, unit;
+  u3x_cell(edge, &pos, &unit);
+  u3_noun far = _last(hair, pos);
+  u3z(hair);
+  if ( far == pos ) {
+    u3z(far);
+    return edge;
+  }
+  u3_noun result = u3nc(far, u3k(unit));
+  u3z(edge);
+  return result;
+}
+#endif
+
 /* Scan a run of single-character parsers before folding their results.
 ** The last successful position is also the furthest. The intervening
 ** edges and positions never escape the repetition. For specialization

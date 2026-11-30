@@ -345,6 +345,14 @@
         c3_d
         u3j_registry_generation(void);
 
+      /* Read a warm call with a complete [battery sample context] gate.
+       * The child-road cache only returns targets independent of its sample.
+       */
+        const u3j_harm*
+        u3j_site_gate_driver(const u3j_site* site, u3_noun gate);
+        const struct _u3n_prog*
+        u3j_gate_cached(u3_noun gate, const u3j_harm** driver);
+
       /* u3j_gate_prep(): prepare a locally cached gate to call repeatedly.
        */
         void
