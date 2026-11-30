@@ -415,7 +415,7 @@ static u3j_hood _135_pen_ho[] = {
  */
 static u3j_harm _135_qua_trip_a[] = {{".2", u3we_trip}, {}};
 
-static u3j_harm _135_qua_slaw_a[] = {{".2", u3we_slaw}, {}};
+static u3j_harm _135_qua_slaw_a[] = {{".2", u3we_slaw_135}, {}};
 static u3j_harm _135_qua_scot_a[] = {{".2", u3we_scot_135}, {}};
 static u3j_harm _135_qua_scow_a[] = {{".2", u3we_scow_135}, {}};
 

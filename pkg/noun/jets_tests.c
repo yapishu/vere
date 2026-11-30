@@ -71,7 +71,7 @@ _test_scot_p(void)
 }
 
 static c3_i
-_test_scot_da(void)
+_test_date(void)
 {
   const struct {
     c3_d sec_d, frac_d;
@@ -88,15 +88,40 @@ _test_scot_da(void)
   c3_i ret_i = 1;
   for ( c3_w i_w = 0; i_w < c3_array_len(cases); i_w++ ) {
     c3_d    dat_d[2] = {cases[i_w].frac_d, cases[i_w].sec_d};
-    u3_noun cor = u3nt(0, u3nc(c3__da, u3i_chubs(2, dat_d)), 0);
+    u3_atom wen = u3i_chubs(2, dat_d);
+    u3_noun cor = u3nt(0, u3nc(c3__da, wen), 0);
     u3_weak txt = u3we_scot_135(cor), tap = u3we_scow_135(cor);
     u3_noun exp = u3i_tape(cases[i_w].txt_c);
     ret_i &= (u3_none != txt && c3y == u3r_sing_c(cases[i_w].txt_c, txt));
     ret_i &= (u3_none != tap && c3y == u3r_sing(exp, tap));
+    u3_noun par = u3nt(0, u3nc(c3__da, u3i_string(cases[i_w].txt_c)), 0);
+    u3_weak dat = u3we_slaw_135(par);
+    ret_i &= (u3_none != dat && c3y == u3du(dat) && 0 == u3h(dat)
+              && c3y == u3r_sing(u3t(dat), wen));
+    if ( u3_none != dat ) u3z(dat);
+    u3z(par);
     if ( u3_none != txt ) u3z(txt);
     if ( u3_none != tap ) u3z(tap);
     u3z(exp); u3z(cor);
   }
+  // +year normalizes day and clock offsets, with either month spelling.
+  const c3_c* dates[] = {
+    "~2000.2.30", "~2000.02.29..24.00.00", "~2000.3.1..0.0.0..0000",
+  };
+  u3_noun march = u3nc(0, u3i_chubs(2, (c3_d[]){0, 0x8000000d075a6b00ULL}));
+  for ( c3_w i = 0; i < c3_array_len(dates); i++ ) {
+    u3_noun par = u3nt(0, u3nc(c3__da, u3i_string(dates[i])), 0);
+    u3_weak dat = u3we_slaw_135(par);
+    ret_i &= (u3_none != dat && c3y == u3r_sing(march, dat));
+    if ( u3_none != dat ) u3z(dat);
+    u3z(par);
+  }
+  u3z(march);
+  // Match the entire atom, including bytes after an interior zero.
+  const c3_y suffix[] = "~2000.02.29\0x";
+  u3_noun par = u3nt(0, u3nc(c3__da, u3i_bytes(sizeof(suffix) - 1, suffix)), 0);
+  ret_i &= (u3_none == u3we_slaw_135(par));
+  u3z(par);
   u3_noun cor = u3nt(0, u3nc(c3__da, u3qc_bex(128)), 0);
   ret_i &= (u3_none == u3we_scot_135(cor) && u3_none == u3we_scow_135(cor));
   u3z(cor);
@@ -3402,8 +3427,8 @@ _test_jets(void)
     ret_i = 0;
   }
 
-  if ( !_test_scot_da() ) {
-    fprintf(stderr, "test jets: scot da: failed\r\n");
+  if ( !_test_date() ) {
+    fprintf(stderr, "test jets: date: failed\r\n");
     ret_i = 0;
   }
 

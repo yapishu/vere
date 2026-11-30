@@ -671,8 +671,94 @@ _parse_tas(u3_noun txt) {
   return u3nc(0, u3k(txt));
 }
 
-u3_noun
-u3we_slaw(u3_noun cor)
+// Read a dot followed by one or two decimal digits.
+static c3_i
+_date_field(const c3_y** cur)
+{
+  const c3_y* p = *cur;
+  if ( '.' != *p++ || *p < '0' || *p > '9' ) return -1;
+  c3_i n = *p++ - '0';
+  if ( *p >= '0' && *p <= '9' ) n = 10 * n + *p++ - '0';
+  *cur = p;
+  return n;
+}
+
+/* _sift_date(): read common Kelvin 135 dates into a 64.64 timestamp.
+** +when permits either one or two month digits. +year adds day and clock
+** offsets to the first of the month, including offsets past month end.
+*/
+static u3_weak
+_sift_date(u3_atom txt)
+{
+  c3_y buf[64];
+  c3_w len = u3r_met(3, txt);
+  if ( len < 6 || len >= sizeof(buf) ) return u3_none;
+  u3r_bytes(0, len, buf, txt);
+  buf[len] = 0;
+
+  const c3_y* p = buf;
+  if ( '~' != *p++ || *p < '1' || *p > '9' ) return u3_none;
+  c3_d year = 0;
+  do {
+    if ( p - buf > 12 ) return u3_none;
+    year = year * 10 + *p++ - '0';
+  } while ( *p >= '0' && *p <= '9' );
+
+  const c3_d epoch = 292277024400ULL;
+  if ( '-' == *p ) {
+    if ( year > epoch + 1 ) return u3_none;
+    year = epoch + 1 - year;
+    p++;
+  }
+  else year += epoch;
+
+  c3_i month = _date_field(&p);
+  c3_i day = _date_field(&p);
+  if ( month < 1 || month > 12 || day < 1 ) return u3_none;
+
+  c3_h clock = 0;
+  c3_d frac = 0;
+  if ( '.' == *p ) {
+    p++;
+    c3_i hour = _date_field(&p);
+    c3_i min = _date_field(&p);
+    c3_i sec = _date_field(&p);
+    if ( hour < 0 || min < 0 || sec < 0 ) return u3_none;
+    clock = 3600 * hour + 60 * min + sec;
+    if ( '.' == *p ) {
+      p++;
+      c3_w shift = 64;
+      do {
+        if ( '.' != *p++ || !shift ) return u3_none;
+        c3_h group = 0;
+        for ( c3_w i = 0; i < 4; i++ ) {
+          c3_y c = *p++;
+          if      ( c >= '0' && c <= '9' ) c -= '0';
+          else if ( c >= 'a' && c <= 'f' ) c = c - 'a' + 10;
+          else return u3_none;
+          group = (group << 4) | c;
+        }
+        shift -= 16;
+        frac |= (c3_d)group << shift;
+      } while ( '.' == *p );
+    }
+  }
+  if ( p != buf + len ) return u3_none;
+
+  // March-based years put leap day last. The extra era covers January
+  // and February of year zero. https://doi.org/10.1002/spe.3172
+  year += 400 - (month <= 2);
+  c3_h y = year % 400;
+  c3_h m = month <= 2 ? month + 9 : month - 3;
+  c3_d days = 146097 * (year / 400) + 365 * y + y / 4 - y / 100
+            + (153 * m + 2) / 5 + day - 1 + 60 - 146097;
+  if ( days > (UINT64_MAX - clock) / 86400 ) return u3_none;
+  c3_d chubs[2] = { frac, days * 86400 + clock };
+  return u3nc(u3_nul, u3i_chubs(2, chubs));
+}
+
+static u3_noun
+_slaw(u3_noun cor, c3_t date)
 {
   u3_noun mod;
   u3_noun txt;
@@ -682,6 +768,10 @@ u3we_slaw(u3_noun cor)
 
   switch (mod) {
     case c3__da:
+      if ( date && c3y == u3ud(txt) ) {
+        u3_weak dat = _sift_date(txt);
+        if ( u3_none != dat ) return dat;
+      }
       return _parse_da(cor, txt);
 
     case 'p':
@@ -701,4 +791,16 @@ u3we_slaw(u3_noun cor)
     default:
       return u3_none;
   }
+}
+
+u3_noun
+u3we_slaw(u3_noun cor)
+{
+  return _slaw(cor, 0);
+}
+
+u3_noun
+u3we_slaw_135(u3_noun cor)
+{
+  return _slaw(cor, 1);
 }

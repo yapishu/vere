@@ -152,6 +152,7 @@
     u3_noun u3we_scot_135(u3_noun);
     u3_noun u3we_scow_135(u3_noun);
     u3_noun u3we_slaw(u3_noun);
+    u3_noun u3we_slaw_135(u3_noun);
 
     u3_noun u3we_pfix(u3_noun);
     u3_noun u3we_plug(u3_noun);
