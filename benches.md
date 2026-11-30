@@ -1,6 +1,8 @@
 # Vere runtime benchmarks by commit
 
-Review branch `review/noun-runtime` through [240617678a](https://github.com/yapishu/vere/commit/240617678a52f3a173560c947ac1581a2b8e2e90) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 29 November 2026 · [Commit index](#commit-index)
+Review branch `review/noun-runtime` through [2e8563c027](https://github.com/yapishu/vere/commit/2e8563c027af2b52f88ceaf112972d995a16c935) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 29 November 2026 · [Commit index](#commit-index)
+
+Encoding a fresh set of 512 planets as JSON text takes **96% less time** than on the preceding review on both loom widths. Including creation of the set from numeric ship IDs saves **90–91%**. [2e8563c027](https://github.com/yapishu/vere/commit/2e8563c027af2b52f88ceaf112972d995a16c935) · [Ship names in Groups JSON](#change-2e8563c027)
 
 Expanding captured tagged unions takes **29.7–55.6% less time** on the two loom widths than on the primitive-mold commit. The desk rebuild handles 17,482 union expansions in C and allocates **31,530,335 fewer cells**. [240617678a](https://github.com/yapishu/vere/commit/240617678a52f3a173560c947ac1581a2b8e2e90) · [Tagged unions and choice molds](#change-240617678a)
 
@@ -418,6 +420,7 @@ The index follows the review stack in first-parent order. Commits sharing a meas
 | [41c03924fa](https://github.com/yapishu/vere/commit/41c03924fa99c55fd49cda571b2b36290c152163) | build a mold sample and its normalizer in one traversal | [Mold samples and normalizers](#change-41c03924fa) |
 | [d45fbab1d5](https://github.com/yapishu/vere/commit/d45fbab1d5c28a99fa5ee639250d99ecbba42187) | share primitive mold samples with their normalizers | [Primitive mold samples](#change-d45fbab1d5) |
 | [240617678a](https://github.com/yapishu/vere/commit/240617678a52f3a173560c947ac1581a2b8e2e90) | build union guards and normalizers together | [Tagged unions and choice molds](#change-240617678a) |
+| [2e8563c027](https://github.com/yapishu/vere/commit/2e8563c027af2b52f88ceaf112972d995a16c935) | write ship names directly into a cord | [Ship names in Groups JSON](#change-2e8563c027) |
 
 ## Measurements by change
 
@@ -5794,3 +5797,26 @@ The two full-compiler series differ in the size and direction of the Hoon and Zu
 The two changes together save 35,761,092 cell allocations (2.57%) in the desk rebuild. Across the three review builds in order, median desk peak RSS is 348.08, 348.47, 347.92 MiB. After the source-inference and compilation workloads, combined king and worker PSS is 130.38, 129.43, 130.15 MiB on the 32-bit loom and 239.59, 239.43, 239.89 MiB on the 64-bit loom. After the captured expansion workloads, the corresponding PSS readings are 105.74, 104.37, 108.83 MiB and 146.21, 145.97, 152.66 MiB.
 
 **Validation.** In the desk and three compiler windows, all 387,884 complete expressions returned by the final mold jet agree with the interpreted arm. They include 18,536 union expansions, of which 17,482 occur during the desk rebuild. The three compiler windows give the same counts on both widths. Ten native suites pass on each width. A common corpus of 750 generated inputs, including nested unions, overlaps, decorations, deep axes and size limits, produces byte-identical complete Hoon products and identical native admission decisions on both widths (326 handled, 424 fallback). Live tests additionally compare public expansion across tuple and alternative limits, and exercise the generated gates with accepted and rejected values. The bootstrap core, 155 replay event products and six compiler records match develop across 34,718,861,096 canonical bytes per width. Develop resumes the final runtime’s checkpoint at event 241 and completes event 249.
+
+<a id="change-2e8563c027"></a>
+
+### Ship names in Groups JSON
+
+Vere applies the kernel’s ship-number permutation, looks up its three-letter syllables in the existing tables and writes them directly into the final cord. A galaxy fits in one noun word. Larger names use one output slab sized for the syllables and separators. The same loop handles values beyond the 128-bit comet range and also serves `+scow %p` through its existing cord-to-tape conversion. [2e8563c027](https://github.com/yapishu/vere/commit/2e8563c027af2b52f88ceaf112972d995a16c935) · [Kernel rendering rule](https://github.com/urbit/urbit/blob/5a187fededc4582a34fcd6055c67bb63e0917b94/pkg/arvo/sys/hoon.hoon#L5513-L5533)
+
+The Groups ship-list encoder walks a set and wraps each formatted name in a JSON string. The benchmark runs that gate body over generated sets inside Kelvin 135 fake ships. The JSON-text rows include `+en:json:html`. Each column is the median of 11 measured rounds after one warmup. Builds rotate order on a fixed core. The digest covers the entire result outside the timer. [Groups encoder](https://github.com/tloncorp/tlon-apps/blob/b40110971b0f80f867169de9e2fc4a338ff1aec3/desk/lib/groups-json.hoon#L560-L562)
+
+| Workload (ms) | Develop 32-bit | Preceding 32-bit | This change 32-bit | Preceding 64-bit | This change 64-bit |
+|---|---:|---:|---:|---:|---:|
+| 32 planets, JSON noun | 0.248 | 0.182 | 0.009 | 0.184 | 0.010 |
+| 4,096 planets, JSON noun | 28.217 | 19.977 | 0.587 | 19.509 | 0.564 |
+| 512 moons, JSON noun | 5.543 | 3.861 | 0.096 | 3.771 | 0.088 |
+| 512 comets, JSON text | 9.844 | 6.880 | 0.100 | 6.542 | 0.128 |
+| 512 fresh planets, JSON text | 3.537 | 2.496 | 0.103 | 2.434 | 0.095 |
+| Build the 512-planet set and emit JSON text | 3.928 | 2.644 | 0.262 | 2.553 | 0.227 |
+
+The preceding review is [f3f97fb029](https://github.com/yapishu/vere/commit/f3f97fb029f874f3db84373006f5d650f1aa0e0b). The fresh rows use 512 distinct IDs per round and produce a different digest in each round. Alternating the two paths within one ship confirms 512 renderer calls per timed fresh set. Across nine pairs the median worker CPU reduction is 96.0% for JSON text and 89.6% including set construction. For 4,096 planets, a separate allocation counter records 1,937,466 noun cells on the preceding path and 32,784 with direct rendering.
+
+Across the app measurements, median combined king and worker PSS is 128.75 → 127.03 MiB on the 32-bit loom and 163.95 → 160.27 MiB on the 64-bit loom. In a separate cold replay the profiler observes 389 `+scot %p` calls taking 2.2 ms across 62.1 seconds of event evaluation. Four uninstrumented cold replays per review revision exchange physical cores. Median wall time is 78.50 → 78.84 s and peak RSS is 815.75 → 815.64 MiB. Other qualification jobs run concurrently.
+
+Ten native suites pass on each loom width. Both widths and the emulated AArch64 runtime agree with `urbit-ob` 5.0.1 on 71,724 names, covering every galaxy and star, byte boundaries, and inputs up to 4,097 bits. An isolated big-endian build of the renderer agrees on the same corpus with both noun-word widths. Complete live products match develop for cords, tapes, JSON nouns and JSON text. The bootstrap core, 155 replay event products and six compiler records agree with develop across 34,718,861,096 canonical bytes per width. Develop resumes the candidate checkpoint at event 241 and completes event 249. [Independent name formatter](https://github.com/urbit/urbit-ob/blob/123ad9444711f5f5dd5da4df6b4b14de715c2231/src/internal/co.js#L423-L456)
