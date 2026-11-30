@@ -1301,9 +1301,14 @@ _sort_sample(u3_noun arg)
   u3_noun name = u3h(arg);
   u3_noun root = u3nc(_lit(83011), 0);
   u3_noun one = u3nc(_lit(83012), u3k(root));
-  u3_noun gate = u3nt(_lit(u3k(name)), 0, u3k(one));
   u3j_mine(u3nt(u3i_string("k135"), _lit(0), 0), root);
-  u3j_mine(u3nt(u3i_string("one"), _slot(3), 0), one);
+  u3j_mine(u3nt(u3i_string("one"), _slot(3), 0), u3k(one));
+  u3_noun parent = one;
+  if ( name == c3_s3('g','o','r') || name == c3_s3('m','o','r') ) {
+    parent = u3nc(_lit(83013), one);
+    u3j_mine(u3nt(u3i_string("two"), _slot(3), 0), u3k(parent));
+  }
+  u3_noun gate = u3nt(_lit(u3k(name)), 0, parent);
   u3j_mine(u3nt(u3k(name), _slot(7), 0), u3k(gate));
   u3_noun pro = u3qb_sort(u3t(arg), gate);
   u3z(gate);
@@ -1311,7 +1316,7 @@ _sort_sample(u3_noun arg)
 }
 
 static void
-_numeric_sort(void)
+_known_sort(void)
 {
   const char* names[] = {"lth", "lte", "gth", "gte"};
   c3_w flags = u3C.wag_h;
@@ -1337,6 +1342,24 @@ _numeric_sort(void)
     res = u3m_soft(0, _sort_sample, u3nc(name, u3nc(9, 7)));
     u3_assert(c3__exit == u3h(res));
     u3z(res);
+  }
+  // The first pair has the same mug. The second has the same +mor key
+  // but opposite orders by mug and by value.
+  for ( c3_w i = 0; i < 2; i++ ) {
+    u3_noun a = i ? 114115 : u3i_chub(UINT64_C(0xc001d00d0000b33f));
+    u3_noun b = i ? 136618 : u3i_chub(UINT64_C(0xc001d00d00012a3e));
+    c3_h am = u3r_mug(a), bm = u3r_mug(b);
+    u3_assert(i ? am > bm : am == bm);
+    u3_assert(u3r_mug_word(am) == u3r_mug_word(bm));
+    for ( c3_w j = 0; j < 2; j++ ) {
+      u3_noun list = u3nt(u3k(b), u3k(a), 0);
+      u3_noun want = (i && !j) ? u3k(list) : u3nt(u3k(a), u3k(b), 0);
+      u3_noun arg = u3nc(u3i_string(j ? "mor" : "gor"), list);
+      u3_noun res = u3m_soft(0, _sort_sample, arg);
+      u3_assert(0 == u3h(res) && c3y == u3r_sing(want, u3t(res)));
+      u3z(want); u3z(res);
+    }
+    u3z(a); u3z(b);
   }
   u3C.wag_h = flags;
 }
@@ -2474,7 +2497,7 @@ main(void)
   _prepared_cases();
   _constructor_cases();
   _prepared_native();
-  _numeric_sort();
+  _known_sort();
   _radix_check();
   _skim_prefix_check();
 #if defined(U3_CPU_DEBUG)

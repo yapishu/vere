@@ -54,11 +54,12 @@ typedef struct {
 } _sort_key;
 
 typedef enum {
-  _sort_custom, _sort_alpha, _sort_depth, _sort_asc, _sort_desc
+  _sort_custom, _sort_alpha, _sort_depth, _sort_asc, _sort_desc,
+  _sort_mug, _sort_priority
 } _sort_kind;
 
 /* Gate preparation resolves the actual jet and checks its parent axis.
-** Both noun orders are total. Distinct handles that tie denote equal
+** The recognized noun orders are total. Handles that tie denote equal
 ** nouns, so changing their order produces the same Nock list.
 */
 static _sort_kind
@@ -68,6 +69,8 @@ _sort_site(const u3j_site* sit_u)
   if ( !(u3C.wag_h & (u3o_trace | u3o_debug_cpu)) &&
        u3_none != sit_u->loc && c3y == sit_u->jet_o &&
        c3y == sit_u->ham_u->liv && c3y == sit_u->ham_u->ice ) {
+    if ( u3wc_gor == sit_u->ham_u->fun_f ) return _sort_mug;
+    if ( u3wc_mor == sit_u->ham_u->fun_f ) return _sort_priority;
     if ( u3wc_aor == sit_u->ham_u->fun_f ) return _sort_alpha;
     if ( u3wc_dor == sit_u->ham_u->fun_f ) return _sort_depth;
     if ( !(u3C.wag_h & u3o_debug_ram) ) {
@@ -88,6 +91,9 @@ _sort_site(const u3j_site* sit_u)
 static c3_w
 _sort_prefix(u3_noun a, _sort_kind kin_e)
 {
+  // +gor and +mor use +dor on a key collision, as does _sort_before.
+  if ( _sort_mug == kin_e ) return u3r_mug(a);
+  if ( _sort_priority == kin_e ) return u3r_mug_word(u3r_mug(a));
   c3_w dep_w = 0;
   while ( c3y == u3du(a) ) {
     if ( 255 == ++dep_w ) return dep_w << (u3a_word_bits - 8);
@@ -236,7 +242,7 @@ _sort(u3j_site* sit_u, u3_noun list)
     if ( u3_none != pro ) return pro;
     kin_e = _sort_custom;
   }
-  c3_t       ord_t = (_sort_custom != kin_e);
+  c3_t       ord_t = (_sort_alpha == kin_e || _sort_depth == kin_e);
   c3_w       len_w = 1;
 
   for ( u3_noun cur = list, nex = u3t(cur); u3_nul != nex;
