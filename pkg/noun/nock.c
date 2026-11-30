@@ -2606,6 +2606,7 @@ static struct {
   u3p(u3n_prog) program;
   u3_atom       axis;
   c3_h          flags;
+  c3_w          resume;  // offset following the last kick, or 0 for a product
 } _arm;
 
 // An address collision invalidates both sites conservatively.
@@ -2653,11 +2654,14 @@ u3n_arm_reset(void)
 // Inspect a callee before recording its result. Only straight-line noun
 // operations, ordinary kicks, and observed %fast sites qualify.
 static void
-_n_check_arm(const u3n_prog* prog)
+_n_check_arm(const u3n_prog* prog, c3_t prefix)
 {
   const c3_y* ops = prog->byc_u.ops_y;
   for ( c3_w i = 0; i < prog->byc_u.len_w; ) {
     c3_y op = ops[i++];
+    // Call sites are numbered backwards during assembly.
+    if ( prefix && ((op == KICB && !ops[i]) ||
+                    (op == KICS && !ops[i] && !ops[i + 1])) ) return;
     switch ( op ) {
       case SMPB: case SMPS:
       case BNDE: case EDPB: case EDPS: case CELL: case PREF: case HALT: case COPY: case SWAP: case TOSS:
@@ -2718,7 +2722,7 @@ _n_kick(u3_noun cor, u3j_site* sit_u, u3_cue_plan** plan)
   }
 #endif
   if ( _arm.state == _arm_recording ) {
-    if ( pro == u3_none ) _n_check_arm(u3to(u3n_prog, sit_u->pog_p));
+    if ( pro == u3_none ) _n_check_arm(u3to(u3n_prog, sit_u->pog_p), 0);
     else u3n_arm_effect();
   }
   u3t_on(noc_o);
@@ -2957,11 +2961,23 @@ _n_proj_small(c3_h axis, u3_noun noun)
   return _n_step(noun, axis & 1);
 }
 
-// A builder can bind an arm of its subject, then recover the subject from
-// the tail of that binding. Only the bound arm is observed in this case.
-// Every interpreted callee must pass _n_check_arm() before reuse.
-// https://www.cs.cmu.edu/~blelloch/papers/ABH03.pdf
+// The offset following [copy copy kick] identifies the bound call.
 static inline c3_t
+_n_binding_call(const u3n_prog* prog, c3_w next)
+{
+  const c3_y* ops = prog->byc_u.ops_y;
+  return (next == 4 || next == 5) && next + 1 < prog->byc_u.len_w &&
+         prog->cal_u.len_w >= 4 && ops[0] == COPY && ops[1] == COPY &&
+         ops[2] == (next == 4 ? KICB : KICS) &&
+         ops[next] == SNOL && ops[next + 1] == TAIL;
+}
+
+enum { _arm_skip, _arm_product, _arm_prefix };
+
+// Observe a builder up to its last ordinary call, or its first binding
+// while that last site is cold. Each interpreted callee must pass _n_check_arm().
+// https://www.cs.cmu.edu/~blelloch/papers/ABH03.pdf
+static inline c3_y
 _n_arm_candidate(const u3j_site* site, const u3n_prog* caller, c3_w next)
 {
 #if defined(U3_CPU_DEBUG) || defined(U3_MEMORY_DEBUG) || defined(VERBOSE_BYTECODE)
@@ -2971,34 +2987,71 @@ _n_arm_candidate(const u3j_site* site, const u3n_prog* caller, c3_w next)
   const u3n_prog* prog = u3to(u3n_prog, site->pog_p);
   const c3_y* ops = prog->byc_u.ops_y;
   c3_h len = prog->byc_u.len_w;
-  if ( prog->cal_u.len_w < 3 || prog->mem_u.len_w || !u3R->par_p ||
-       (u3C.wag_h & (u3o_debug_cpu | u3o_debug_ram | u3o_trace | u3o_verbose)) ) return 0;
+  if ( prog->cal_u.len_w < 3 || !u3R->par_p ||
+       (u3C.wag_h & (u3o_debug_cpu | u3o_debug_ram | u3o_trace | u3o_verbose)) ) return _arm_skip;
+  const u3j_site* last = prog->cal_u.sit_u;
+  if ( len >= 6 && ops[0] == COPY && (last->pog_p || last->loc != u3_none) &&
+       _n_binding_call(prog, ops[2] == KICS ? 5 : 4) ) return _arm_prefix;
+  if ( prog->mem_u.len_w ) return _arm_skip;
   if ( prog->cal_u.len_w >= 8 && len >= 5 && ops[0] == FABK &&
-       ops[2] == KICB && ops[len - 3] == TICB && !u3R->ski.gul ) return 1;
-  const c3_y* outer = caller->byc_u.ops_y;
-  return (next == 4 || next == 5) && next + 1 < caller->byc_u.len_w &&
-         caller->cal_u.len_w >= 4 && outer[0] == COPY && outer[1] == COPY &&
-         outer[2] == (next == 4 ? KICB : KICS) &&
-         outer[next] == SNOL && outer[next + 1] == TAIL;
+       ops[2] == KICB && ops[len - 3] == TICB && !u3R->ski.gul ) return _arm_product;
+  return _n_binding_call(caller, next) ? _arm_product : _arm_skip;
 #endif
 }
 
+typedef struct {
+  c3_d generation;
+  u3_noun subject;
+  c3_w next;
+} _n_resume;
+
 static u3_noun
 _n_burn(u3n_prog* prog, u3_noun subject, c3_ys mov, c3_ys off, c3_t in_arm,
-        u3_cue_plan** plan);
+        u3_cue_plan** plan, _n_resume* resume);
+
+// Ordinary memo keys are cells. A bare atom names this road's one slot.
+static const c3_m _arm_key = c3_s4('a','r','m','r');
+
+static void
+_n_arm_save(u3_noun subject, u3_noun value, c3_w next)
+{
+  u3_noun entry = u3nt(u3k(u3R->ski.gul), u3k(subject), u3k(value));
+  u3z_save(u3z_memo_toss, _arm_key, entry);
+  u3z(entry);
+  _arm.resume = next;
+  _arm.state = _arm_ready;
+}
+
+// Nested calls return before this point. The stack contains only nouns.
+static __attribute__((noinline)) void
+_n_record_stack(const _n_resume* resume, u3_post empty, c3_ys mov, c3_ys off, c3_w next)
+{
+  if ( _arm.state != _arm_recording || _arm.generation != resume->generation ) return;
+
+  u3_post cap = u3R->cap_p;
+  u3_post depth = mov < 0 ? empty - cap : cap - empty;
+  if ( depth > 8 ) {
+    u3n_arm_effect();
+    return;
+  }
+  u3_noun stack = u3_nul;
+  for ( ; cap != empty; cap -= mov ) {
+    stack = u3nc(u3k(*u3to(u3_noun, cap + off)), stack);
+  }
+  _n_arm_save(resume->subject, stack, next);
+  u3z(stack);
+}
 
 /* _n_arm_result(): reuse or evaluate this gate builder. TRANSFER cor.
 */
-static u3_noun
-_n_arm_result(u3_noun cor, u3j_site* sit_u, c3_ys mov, c3_ys off)
+static __attribute__((noinline)) u3_noun
+_n_arm_result(u3_noun cor, u3j_site* sit_u, c3_ys mov, c3_ys off, c3_y mode)
 {
-  // Ordinary memo keys are cells. A bare atom names this road's one slot.
-  const c3_m key = c3_s4('a','r','m','r');
   u3n_prog* prog = u3to(u3n_prog, sit_u->pog_p);
   if ( _arm.state == _arm_ready && _arm.road == u3R &&
        _arm.program == sit_u->pog_p && _arm.axis == sit_u->axe &&
-       _arm.flags == u3C.wag_h ) {
-    u3_weak old = u3z_find(u3z_memo_toss, key);
+       _arm.flags == u3C.wag_h && (_arm.resume != 0) == (mode == _arm_prefix) ) {
+    u3_weak old = u3z_find(u3z_memo_toss, _arm_key);
     if ( old != u3_none ) {
       u3_noun scope, subject, product;
       u3x_trel(old, &scope, &subject, &product);
@@ -3006,6 +3059,10 @@ _n_arm_result(u3_noun cor, u3j_site* sit_u, c3_ys mov, c3_ys off)
         u3_noun result = u3k(product);
         u3z(old);
         u3z(cor);
+        if ( mode == _arm_prefix ) {
+          _n_resume at = { .next = _arm.resume };
+          return _n_burn(prog, result, mov, off, 1, NULL, &at);
+        }
         return result;
       }
       u3z(old);
@@ -3020,13 +3077,13 @@ _n_arm_result(u3_noun cor, u3j_site* sit_u, c3_ys mov, c3_ys off)
   _arm.axis = sit_u->axe;
   _arm.state = _arm_recording;
   u3n_arm_watch(sit_u);
-  _n_check_arm(prog);
-  u3_noun result = _n_burn(prog, u3k(cor), mov, off, 1, NULL);
+  c3_t prefix = mode == _arm_prefix;
+  _n_check_arm(prog, prefix);
+  _n_resume at = { .generation = generation, .subject = cor };
+  u3_noun result = _n_burn(prog, u3k(cor), mov, off, 1, NULL, prefix ? &at : NULL);
   if ( _arm.state == _arm_recording && _arm.generation == generation ) {
-    u3_noun entry = u3nt(u3k(u3R->ski.gul), u3k(cor), u3k(result));
-    u3z_save(u3z_memo_toss, key, entry);
-    u3z(entry);
-    _arm.state = _arm_ready;
+    if ( prefix ) u3n_arm_effect();
+    else _n_arm_save(cor, result, 0);
   }
   u3z(cor);
   return result;
@@ -3055,7 +3112,7 @@ _n_memo_key(const u3n_memo* mem_u, u3_noun sub)
  */
 static u3_noun
 _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off, c3_t in_arm,
-        u3_cue_plan** plan)
+        u3_cue_plan** plan, _n_resume* resume)
 {
 
   // Opcode jump table. Define X to select the opcode computed goto from
@@ -3075,6 +3132,17 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off, c3_t in_arm,
   burnframe* fam;
 
   empty = u3R->cap_p;
+  if ( resume && resume->next ) {
+    // Restore the operands bottom first. The kick still dispatches normally.
+    for ( u3_noun list = bus; list; list = u3t(list) ) {
+      _n_push(mov, off, u3k(u3h(list)));
+    }
+    u3z(bus);
+    ip_w = resume->next;
+    resume = NULL;
+    x = 0;
+    goto kick_in;
+  }
   _n_push(mov, off, bus);
 
 #ifdef U3_CPU_DEBUG
@@ -3597,6 +3665,7 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off, c3_t in_arm,
       fam->pog_u = pog_u;
       _n_push(mov, off, x);
     nock_out:
+      resume = NULL;
       pog_u = _n_find(u3_nul, o);
       pog   = pog_u->byc_u.ops_y;
       ip_w  = 0;
@@ -3745,6 +3814,10 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off, c3_t in_arm,
     do_kicb:
       x = pog[ip_w++];
     kick_in:
+      if ( resume && !x ) {
+        _n_record_stack(resume, empty, mov, off, ip_w);
+        resume = NULL;
+      }
       sit_u = &(pog_u->cal_u.sit_u[x]);
       top   = _n_peek(off);
       o     = *top;
@@ -3772,8 +3845,18 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off, c3_t in_arm,
           BURN();
         }
 #endif
-        if ( !in_arm && _n_arm_candidate(sit_u, pog_u, ip_w) ) {
-          *top = _n_arm_result(o, sit_u, mov, off);
+        // A prefix records only this invocation's noun operands. Nested
+        // interpreted calls own their frames until they return here.
+        if ( resume ) {
+          if ( _arm.state == _arm_recording && _arm.generation == resume->generation ) {
+            *top = _n_burn(u3to(u3n_prog, sit_u->pog_p), o, mov, off, 1, NULL, NULL);
+            BURN();
+          }
+          resume = NULL;
+        }
+        c3_y mode;
+        if ( !in_arm && (mode = _n_arm_candidate(sit_u, pog_u, ip_w)) ) {
+          *top = _n_arm_result(o, sit_u, mov, off, mode);
           BURN();
         }
         _n_pop(mov);
@@ -3827,6 +3910,7 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off, c3_t in_arm,
       *top = _n_kick(o, sit_u, FINAL_KICK());
       if ( u3_none == *top ) {
       tick_resume:
+        resume = NULL;
         *top  = o;
         pog_u = u3to(u3n_prog, sit_u->pog_p);
         pog   = pog_u->byc_u.ops_y;
@@ -4217,7 +4301,7 @@ _n_burn_out(u3_noun bus, u3n_prog* pog_u, u3_cue_plan** plan)
     mov = 1;
     off = -1;
   }
-  return _n_burn(pog_u, bus, mov, off, 0, plan);
+  return _n_burn(pog_u, bus, mov, off, 0, plan, NULL);
 }
 
 /* u3n_burn(): execute u3n_prog with bus as subject.

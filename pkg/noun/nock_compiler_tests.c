@@ -1463,6 +1463,8 @@ _prepared_profile(void)
 {
   u3j_site site;
   u3j_gate_prep(&site, u3nt(_slot(6), 0, 37));
+  // Count gate construction with the interpreted program already resolved.
+  site.pog_p = u3n_find(0, u3h(site.bat));
   const c3_w flags[] = {0, u3o_trace, u3o_debug_cpu, 0};
   c3_w saved = u3C.wag_h;
   for ( unsigned i = 0; i < 4; ++i ) {
@@ -2883,13 +2885,13 @@ _arm_result_cases(void)
   u3z(u3m_love(0));
 }
 
-static c3_w _binding_scries;
+static c3_w _binding_logs;
 
 static void
 _binding_log(u3_noun message)
 {
   u3_assert(message == 88);
-  _binding_scries++;
+  _binding_logs++;
   u3z(message);
 }
 
@@ -2899,29 +2901,33 @@ static u3_noun
 _binding_repeat(u3_noun battery, u3_noun expected)
 {
   u3_assert(u3_nul != u3R->ski.gul);
-  u3_noun next = u3nt(9, 22, _slot(3));
-  u3_noun body = u3nc(u3k(next), u3nc(u3k(next), u3nc(next, _slot(2))));
+  u3_noun early = u3h(expected), late = u3t(expected);
+  u3_noun next = u3nt(9, 22, _slot(3)), last = u3nt(9, 47, _slot(3));
+  u3_noun body = u3nc(u3k(next), u3nc(next, u3nc(last, _slot(2))));
   u3_noun first = u3nt(8, u3nt(9, 10, _slot(1)), body);
   u3_noun outer = u3nc(u3nt(7, _slot(1), first), _lit(0));
   u3_noun tree = u3nc(outer, battery);
   u3_noun caller = u3nc(u3nt(9, 4, _slot(1)), _lit(0));
   u3p(u3n_prog) ref = u3n_find(0, caller);
   u3_weak previous = u3_none;
-  _binding_scries = 0;
+  _binding_logs = 0;
   for ( c3_w i = 0; i < 8; ++i ) {
     u3_noun sample = i < 4 ? 51 : 52;
     u3_noun product = u3n_burn(ref, u3nc(u3k(tree), sample));
     u3_noun arm = u3h(product), fields = u3h(arm), value = u3t(u3t(u3t(fields)));
-    u3_assert(u3t(product) == 0 && u3t(arm) == 0 && u3h(fields) == 42 &&
-              u3h(u3t(fields)) == 42 && u3h(u3t(u3t(fields))) == 42);
-    u3_noun want = expected ? expected : sample;
+    u3_noun mid = u3h(fields), other = u3h(u3t(fields));
+    u3_assert(u3t(product) == 0 && u3t(arm) == 0 &&
+              u3h(mid) == sample && u3t(mid) == sample && c3y == u3r_sing(mid, other));
+    u3_noun want = early ? early : sample;
     u3_assert(u3h(value) == want && u3h(u3t(value)) == want && u3t(u3t(value)) == want);
-    u3_assert(_binding_scries == (expected ? 3 * (i + 1) : 0));
+    u3_assert(u3h(u3t(u3t(fields))) == (late ? late : 42));
+    u3_assert(_binding_logs == (early ? 3 : 1) * (i + 1));
 #if !defined(U3_CPU_DEBUG) && !defined(U3_MEMORY_DEBUG) && !defined(VERBOSE_BYTECODE)
-    if ( !expected && (i == 3 || i == 7) ) u3_assert(value == previous);
+    // The middle call constructs this pair after the first binding.
+    if ( !early && !late && (i == 3 || i == 7) ) u3_assert(mid == previous);
 #endif
     if ( previous != u3_none ) u3z(previous);
-    previous = u3k(value);
+    previous = u3k(mid);
     u3z(product);
   }
   u3z(previous);
@@ -2933,15 +2939,19 @@ _binding_repeat(u3_noun battery, u3_noun expected)
 static void
 _binding_check(void)
 {
-  u3_noun kick = u3nt(9, 23, _slot(1));
+  u3_noun kick = u3nt(9, 46, _slot(1));
   u3_noun binding = u3nc(u3k(kick), u3nc(u3k(kick), kick));
   u3C.slog_f = _binding_log;
-  for ( c3_w i = 0; i < 3; ++i ) {
-    u3_noun val = i ? 70 + i : 0;
-    u3_noun leaf = i ? u3nt(12, _lit(4), _lit(5)) : _slot(3);
-    u3_noun arms = u3nt(u3k(binding), _lit(42), leaf);
-    u3_noun handler = u3nt(11, u3nc(c3__slog, _lit(88)), _lit(u3nt(0, 0, val)));
-    u3_noun result = u3m_soft_run(u3nt(handler, 0, 0), _binding_repeat, arms, val);
+  for ( c3_w i = 0; i < 5; ++i ) {
+    u3_noun early = (i == 1 || i == 2) ? 70 + i : 0;
+    u3_noun late = (i > 2) ? 70 + i : 0;
+    u3_noun leaf = early ? u3nt(12, _lit(4), _lit(5)) : _slot(3);
+    u3_noun last = late ? u3nt(12, _lit(4), _lit(5)) : _lit(42);
+    // The final hint must run even when the middle pair is reused.
+    if ( !early && !late ) last = u3nt(11, u3nc(c3__slog, _lit(88)), last);
+    u3_noun arms = u3nq(u3k(binding), u3nc(_slot(3), _slot(3)), leaf, last);
+    u3_noun handler = u3nt(11, u3nc(c3__slog, _lit(88)), _lit(u3nt(0, 0, early + late)));
+    u3_noun result = u3m_soft_run(u3nt(handler, 0, 0), _binding_repeat, arms, u3nc(early, late));
     u3_assert(c3y == u3du(result) && !u3h(result) && !u3t(result));
     u3z(result);
   }
