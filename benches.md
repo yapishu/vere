@@ -1,6 +1,8 @@
 # Vere runtime benchmarks by commit
 
-Review branch `review/noun-runtime` through [8a0e14cd39](https://github.com/yapishu/vere/commit/8a0e14cd39064a2ed73462580e6f4499ba16fbbf) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 29 November 2026 · [Commit index](#commit-index)
+Review branch `review/noun-runtime` through [b1e57a4e9f](https://github.com/yapishu/vere/commit/b1e57a4e9ff5840c7ab877d2757e53f7518d1700) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 30 November 2026 · [Commit index](#commit-index)
+
+Decoding 256 fresh Metagrab header lists takes **22.6–27.9% less time** than on the preceding review. A complete parse of one 8,192-digit base-32 atom takes **59.8–86.6% less time** across the two loom widths. [b1e57a4e9f](https://github.com/yapishu/vere/commit/b1e57a4e9ff5840c7ab877d2757e53f7518d1700) · [Packing power-of-two digit folds](#change-b1e57a4e9f)
 
 Reading the URL, headers and method from 256 fresh Metagrab reply wires takes **83.1–84.4% less time** than on the preceding review across the two loom widths. For 58 URLs taken from Tlon desk source, reading the same fields takes **63.5–66.2% less time**. [8a0e14cd39](https://github.com/yapishu/vere/commit/8a0e14cd39064a2ed73462580e6f4499ba16fbbf) · [Reading text from reply wires and search paths](#change-8a0e14cd39)
 
@@ -427,6 +429,7 @@ The index follows the review stack in first-parent order. Commits sharing a meas
 | [2e8563c027](https://github.com/yapishu/vere/commit/2e8563c027af2b52f88ceaf112972d995a16c935) | write ship names directly into a cord | [Ship names in Groups JSON](#change-2e8563c027) |
 | [20831563ab](https://github.com/yapishu/vere/commit/20831563ab699efa87961ac68555335895e5633f) | escape text atoms directly into path segments | [Text atoms in request paths](#change-20831563ab) |
 | [8a0e14cd39](https://github.com/yapishu/vere/commit/8a0e14cd39064a2ed73462580e6f4499ba16fbbf) | parse text path segments directly from the cord | [Reading text from reply wires and search paths](#change-8a0e14cd39) |
+| [b1e57a4e9f](https://github.com/yapishu/vere/commit/b1e57a4e9ff5840c7ab877d2757e53f7518d1700) | pack power-of-two digit folds into one atom | [Packing power-of-two digit folds](#change-b1e57a4e9f) |
 
 ## Measurements by change
 
@@ -5874,3 +5877,44 @@ Every fresh batch produces a distinct digest. Alternating native and Hoon parsin
 The cold replay and Dojo checkpoint log zero `+slaw %t` calls during the 155 recorded event evaluations. Across four uninstrumented cold replays through event 143 per revision, median wall time is 75.47 → 76.31 s and peak RSS is 815.69 → 815.70 MiB. Builds exchange cores each trial. Other qualification jobs run concurrently.
 
 Both loom widths match develop on all 65,536 input atoms up to two bytes and all 65,536 suffix atoms appended to the text prefix. An independent decoder agrees on every prefixed result and 313 additional inputs covering multiword hex escapes, numeric line continuations and invalid syntax. A separate 35-input comparison preserves all 26 empty units, five successful parses and four evaluation errors. The complete native parser agrees with a scalar model in 2,113,706 comparisons on both x86-64 loom widths and emulated AArch64. Isolated big-endian builds pass the same corpus on both noun-word widths. Ten native suites pass on each width. The bootstrap core, 155 replay event products and six compiler records match develop across 34,718,861,096 canonical bytes per width. Develop reopens the candidate checkpoint at event 241 and reaches event 249.
+
+<a id="change-b1e57a4e9f"></a>
+
+### Packing power-of-two digit folds
+
+A left fold of the form `digit + radix × accumulator` concatenates fixed-width bit fields when the radix is a power of two and every digit fits. Vere executes the first reduction normally. It checks the reducer’s Nock formula, the two gate constructors and their resolved, trusted add and multiply arms before it packs the remaining digits into one atom. A changed library, an effectful reducer or an oversized digit follows the usual gate path. The first accumulator may be nonzero. The result requires no cache. [b1e57a4e9f](https://github.com/yapishu/vere/commit/b1e57a4e9ff5840c7ab877d2757e53f7518d1700) · [Hoon’s `+bass` fold](https://github.com/urbit/urbit/blob/5a187fededc4582a34fcd6055c67bb63e0917b94/pkg/arvo/sys/hoon.hoon#L4839-L4846) · [Base-32 parser](https://github.com/urbit/urbit/blob/5a187fededc4582a34fcd6055c67bb63e0917b94/pkg/arvo/sys/hoon.hoon#L5429-L5433) · [GMP radix conversion](https://gmplib.org/manual/Radix-to-Binary)
+
+Metagrab reads a request’s serialized headers from its reply wire with `+rush` and `+nuck:so`. The fresh batch encodes 256 two-field header lists with a different request ID per wire and per trial. Encoding occurs before timing. Each batch produces a distinct digest across trials. The fixed batch uses an `accept` header. The timings cover path handling inside a Kelvin 135 fake ship. Five release builds take turns on the same core for one warmup and 11 measured rounds. The table gives median elapsed time in milliseconds. [Preceding review 9d387d4497](https://github.com/yapishu/vere/commit/9d387d4497059c531e3dea8c632202941bcea1bf) · [Metagrab reply handler](https://github.com/tloncorp/tlon-apps/blob/b40110971b0f80f867169de9e2fc4a338ff1aec3/desk/app/metagrab.hoon#L453-L461)
+
+| Workload (ms) | Develop 32-bit | Preceding 32-bit | This change 32-bit | Preceding 64-bit | This change 64-bit |
+|---|---:|---:|---:|---:|---:|
+| Decode 256 fresh two-field header lists | 41.770 | 17.204 | 12.397 | 16.080 | 12.439 |
+| Decode 256 fixed two-field header lists with distinct IDs | 37.569 | 15.751 | 11.341 | 14.629 | 11.580 |
+| Read URL, headers and method from 256 reply wires | 85.297 | 6.768 | 5.928 | 6.532 | 5.733 |
+| Decode 256 base-32 strings with varying digits | 9.394 | 3.277 | 2.520 | 3.199 | 2.450 |
+| Parse 128 × 24 base-32 digits | 5.832 | 1.919 | 1.384 | 1.776 | 1.329 |
+| Parse 48 × 128 base-32 digits | 10.779 | 3.586 | 2.208 | 3.338 | 2.195 |
+| Parse 12 × 512 base-32 digits | 11.343 | 4.348 | 2.098 | 3.365 | 2.090 |
+| Parse 3 × 2,048 base-32 digits | 13.162 | 6.583 | 2.158 | 4.012 | 2.065 |
+| Parse 1 × 8,192 base-32 digits | 28.525 | 20.738 | 2.781 | 7.084 | 2.850 |
+| Fold 8,192 previously decoded digits | 17.362 | 17.348 | 0.059 | 4.617 | 0.194 |
+| Parse 256 dotted decimal coins | 33.892 | 17.409 | 17.582 | 16.219 | 17.926 |
+| Parse the CSV library source | 8.917 | 5.331 | 5.581 | 5.605 | 6.308 |
+
+A second test alternates the two implementations inside one worker, with one warmup and 11 measured pairs. The 256 two-field headers enter the packing path exactly 256 times. The CSV source and decimal coin controls make zero successful packing calls. Median worker CPU and allocated noun cells are measured inside the timed expression.
+
+| Workload | 32-bit CPU, preceding → packed (ms) | 64-bit CPU, preceding → packed (ms) | 32-bit cells, preceding → packed |
+|---|---:|---:|---:|
+| 256 two-field header lists | 14.751 → 10.667 | 14.269 → 10.858 | 702,289 → 613,513 |
+| 256 complete reply wires | 6.144 → 5.355 | 6.159 → 5.464 | 244,255 → 220,959 |
+| 512 eight-digit base-32 strings | 2.924 → 2.546 | 3.064 → 2.728 | 176,716 → 160,844 |
+| 512 thirty-two-digit base-32 strings | 9.790 → 6.691 | 9.444 → 6.953 | 545,356 → 468,044 |
+| 256 dotted hexadecimal coins | 13.706 → 12.807 | 13.334 → 12.812 | 630,456 → 601,838 |
+| 256 dotted decimal coins | 15.949 → 16.416 | 15.387 → 15.761 | 727,520 → 727,520 |
+| Parse the CSV library source | 4.901 → 4.977 | 4.908 → 4.775 | 226,222 → 226,222 |
+
+Median combined king and worker PSS across the release series is 167.68 → 167.17 MiB on the 32-bit loom and 172.42 → 172.41 MiB on the 64-bit loom. A count of the 138 cold replay event evaluations finds 3,989 packed folds across six events, including 3,274 in the event-16 desk rebuild. The 17 checkpoint events and the six separate compiler records make zero successful calls.
+
+Four paired cold replays through event 143 after qualification take 65.00 → 64.75 s, with median peak RSS of 815.64 → 815.64 MiB. Builds exchange physical cores each round. Two other four-pair series under concurrent qualification workloads give 77.43 → 76.78 s and 86.67 → 96.98 s. Whole replay shows no consistent speedup.
+
+Both loom widths reproduce develop’s canonical products for the bootstrap core, 155 replay events and six compiler records, totaling 34,718,861,096 bytes per width. Develop resumes the candidate’s event-241 checkpoint through event 249. An independent Python integer fold and jam encoder agree with develop and both optimized widths on 3,864 results across 23 radices, 14 lengths, four initial accumulators and three digit distributions. These include zeros, oversized digits and word-boundary crossings. An effectful eight-element fold logs eight messages on all three builds, and a late bail and an early success preserve their respective products. Ten native suites pass per loom width. The Nock compiler suite, including a library substitution behind the same reducer battery, also passes under emulated AArch64 on both widths.
