@@ -1910,6 +1910,52 @@ _radix_check(void)
   u3C.wag_h = flags;
 }
 
+static void
+_skim_prefix_check(void)
+{
+  c3_w flags = u3C.wag_h;
+  u3C.wag_h |= u3o_hashless;
+  u3m_hate(0);
+  u3_noun root = u3nc(_lit(93732), 0);
+  u3j_mine(u3nt(u3i_string("k135"), _lit(0), 0), u3k(root));
+  u3_noun one = u3nc(_lit(93733), root);
+  u3j_mine(u3nt(u3i_string("one"), _slot(3), 0), u3k(one));
+  u3_noun key = u3nc(41, 0), long_key = u3nc(41, u3nc(42, 0));
+  u3_noun rows = u3nq(u3k(key), u3k(long_key), u3nc(99, 0), 0);
+  for ( c3_w pass = 0; pass < 4; ++pass ) {
+    c3_t changed = pass == 3;
+    u3_noun two = u3nc(_radix_maker(changed ? c3_s4('s','l','a','g') : c3_s4('s','c','a','g')), u3k(one));
+    u3j_mine(u3nt(u3i_string("two"), _slot(3), 0), u3k(two));
+    u3_noun args = u3nc(_slot(30), u3nt(7, _slot(3), _slot(6)));
+    u3_noun call = u3nt(8, u3nt(9, 2, _slot(31)), _fold_kick(2, args, 2));
+    u3_noun bat = (pass & 1) ? u3nt(5, call, _slot(30)) : u3nt(5, _slot(30), call);
+    u3_noun len = pass == 1 ? 2 : pass == 2 ? 0 : 1;
+    u3_noun gate = u3nt(bat, 0, u3nt(len, pass == 2 ? 0 : u3k(key), two));
+    u3_noun expected = changed ? 0 : pass == 2 ? u3k(rows) :
+                       pass == 1 ? u3nc(u3k(key), 0) : u3nt(u3k(key), u3k(long_key), 0);
+    u3_noun result = u3qb_skim(rows, gate);
+    u3_assert(c3y == u3r_sing(result, expected));
+    u3j_site site;
+    u3j_gate_prep(&site, u3k(gate));
+    u3_weak rest = u3n_skim_prefix(&site, rows);
+#if !defined(U3_MEMORY_DEBUG) && !defined(U3_CPU_DEBUG) && !defined(VERBOSE_BYTECODE)
+    u3_assert(changed ? rest == u3_none : rest != u3_none && c3y == u3r_sing(rest, expected));
+#endif
+    if ( rest != u3_none ) u3z(rest);
+    if ( pass == 1 ) {
+      // A differing head still has to visit a malformed tail inside the count.
+      u3_noun bad = u3nt(u3k(key), u3nc(99, 17), 0);
+      u3_assert(u3_none == u3n_skim_prefix(&site, bad));
+      u3z(bad);
+    }
+    u3j_gate_lose(&site);
+    u3z(gate); u3z(result); u3z(expected);
+  }
+  u3z(rows); u3z(long_key); u3z(key); u3z(one);
+  u3z(u3m_love(0));
+  u3C.wag_h = flags;
+}
+
 static u3_noun
 _fold_context(u3_noun merge)
 {
@@ -2369,6 +2415,7 @@ main(void)
   _prepared_native();
   _numeric_sort();
   _radix_check();
+  _skim_prefix_check();
 #if defined(U3_CPU_DEBUG)
   _prepared_profile();
 #endif

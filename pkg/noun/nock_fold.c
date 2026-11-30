@@ -447,7 +447,7 @@ _n_radix_call(u3_noun fol, u3_noun* context, u3_noun* arm, u3_noun* left, u3_nou
 }
 
 static c3_t
-_n_radix_driver(const u3j_site* make, u3_noun context, const u3j_site* call,
+_n_fold_driver(const u3j_site* make, u3_noun context, const u3j_site* call,
                 u3_noun (*fun)(u3_noun))
 {
   if ( call->axe != 2 || call->loc == u3_none || call->jet_o != c3y ||
@@ -458,6 +458,112 @@ _n_radix_driver(const u3j_site* make, u3_noun context, const u3j_site* call,
   c3_t ok = _n_fold_fine(call->fin_p, gate, 1);
   u3z(gate);
   return ok;
+}
+
+// Only literal source positions can be skipped. On a malformed row the
+// interpreter runs the predicate with its original trace.
+static u3_noun
+_n_scan_body(u3_noun fol)
+{
+  u3_noun hint, clue, body;
+  for ( c3_w i = 0; i < 8 && c3y == u3r_pq(fol, 11, &hint, &body) &&
+        c3y == u3r_p(hint, c3__spot, &clue) && c3y == u3r_p(clue, 1, NULL); ++i ) {
+    fol = body;
+  }
+  return fol;
+}
+
+static c3_t
+_n_scan_slot(u3_noun fol, u3_noun* axis)
+{
+  return c3y == u3r_p(_n_scan_body(fol), 0, axis) && c3y == u3a_is_cat(*axis) && *axis;
+}
+
+// Select from the predicate subject under the gate pushed by Nock 8.
+static c3_t
+_n_scan_arg(u3_noun fol, u3_noun* axis)
+{
+  u3_noun pop, body;
+  if ( c3y == u3r_pq(fol, 7, &pop, &body) && _n_fold_slot(pop, 3) ) return _n_scan_slot(body, axis);
+  if ( !_n_scan_slot(fol, axis) || *axis < 3 || u3qc_cap(*axis) != 3 ) return 0;
+  *axis = u3qc_mas(*axis);
+  return 1;
+}
+
+// The sample (6) and lexical context (7) are both two steps below the root.
+static u3_noun
+_n_scan_relative(u3_noun axis, c3_w parent)
+{
+  if ( axis < parent ) return 0;
+  c3_w depth = u3x_dep(axis) - 2;
+  u3_noun root = (u3_noun)1 << depth;
+  return (axis >> depth) == parent ? root | (axis & (root - 1)) : 0;
+}
+
+// Compare a fixed noun with (scag count field) without building prefixes.
+// The first ordinary slam resolves both the constructor and the native arm.
+u3_weak
+u3n_skim_prefix(const u3j_site* filter, u3_noun list)
+{
+  if ( filter->loc != u3_none || !filter->pog_p ||
+       (u3C.wag_h & (u3o_trace | u3o_debug_cpu | u3o_debug_ram | u3o_verbose)) ) return u3_none;
+  u3_noun gate = filter->bat, left, right, key, make, kick, arm, frag, lib;
+  u3_noun sample, axis, x, y, count, field;
+  if ( c3n == u3r_pq(_n_scan_body(u3h(gate)), 5, &left, &right) ) return u3_none;
+  if ( !_n_scan_slot(left, &key) ) {
+    if ( !_n_scan_slot(right, &key) ) return u3_none;
+    right = left;
+  }
+  if ( !_n_scan_relative(key, 7) || c3n == u3r_pq(_n_scan_body(right), 8, &make, &kick) ||
+       c3n == u3r_pq(_n_scan_body(make), 9, &arm, &frag) || !_n_scan_slot(frag, &lib) ||
+       !_n_scan_relative(lib, 7) || !_n_fold_call(kick, &axis, &sample, 2) || axis != 2 ||
+       c3n == u3r_cell(sample, &x, &y) || !_n_scan_arg(x, &count) || !_n_scan_relative(count, 7) ||
+       !_n_scan_arg(y, &field) || !(field = _n_scan_relative(field, 6)) ) return u3_none;
+  const u3n_prog* prog = u3to(u3n_prog, filter->pog_p);
+  const u3j_site* sites = prog->cal_u.sit_u;
+  u3_weak library = u3r_at(lib, gate);
+  if ( prog->cal_u.len_w != 2 || sites[1].axe != arm || library == u3_none ||
+       !_n_fold_driver(sites + 1, library, sites, u3wb_scag) ) return u3_none;
+  u3_weak needle = u3r_at(key, gate), len = u3r_at(count, gate);
+  if ( needle == u3_none || c3n == u3a_is_cat(len) ) return u3_none;
+
+  u3_noun pro, *end = &pro;
+  u3n_arm_effect();
+  while ( c3y == u3du(list) ) {
+    u3_noun row = u3h(list), pat = needle, path = u3r_at(field, row);
+    if ( path == u3_none ) goto fail;
+    c3_t match = 1;
+    // Even after a mismatch, scag must see a valid spine up to len.
+    for ( u3_noun i = 0; i < len && path; ++i ) {
+      if ( c3n == u3du(path) ) goto fail;
+      if ( match ) {
+        if ( c3n == u3du(pat) ) match = 0;
+        else {
+          u3_noun a = u3h(pat), b = u3h(path);
+          // Atom comparisons leave every borrowed list link intact.
+          if ( c3n == u3ud(a) || c3n == u3ud(b) ) goto fail;
+          match = c3y == u3r_sing(a, b);
+          pat = u3t(pat);
+        }
+      }
+      path = u3t(path);
+    }
+    if ( match && !pat ) {
+      u3_noun *head, *tail;
+      *end = u3i_defcons(&head, &tail);
+      *head = u3k(row);
+      end = tail;
+    }
+    list = u3t(list);
+  }
+  if ( !list ) {
+    *end = u3_nul;
+    return pro;
+  }
+fail:
+  *end = u3_nul;
+  u3z(pro);
+  return u3_none;
 }
 
 // Collect as many digits as fit in an unsigned long before growing the
@@ -537,8 +643,8 @@ u3n_fold_digits(const u3j_site* reducer, u3_noun prefix, u3_noun digits)
   u3_weak add = u3r_at(ac, gate), multiply = u3r_at(mc, gate);
   if ( add == u3_none || multiply == u3_none ) return u3_none;
   u3k(multiply);
-  c3_t ok = _n_radix_driver(sites + 3, add, sites, u3wa_add) &&
-            _n_radix_driver(sites + 2, multiply, sites + 1, u3wa_mul);
+  c3_t ok = _n_fold_driver(sites + 3, add, sites, u3wa_add) &&
+            _n_fold_driver(sites + 2, multiply, sites + 1, u3wa_mul);
   u3z(multiply);
   if ( !ok ) return u3_none;
 
@@ -575,6 +681,12 @@ u3n_fold_digits(const u3j_site* reducer, u3_noun prefix, u3_noun digits)
 }
 
 #else
+
+u3_weak
+u3n_skim_prefix(const u3j_site* filter, u3_noun list)
+{
+  return u3_none;
+}
 
 u3_weak
 u3n_fold_digits(const u3j_site* reducer, u3_noun prefix, u3_noun digits)

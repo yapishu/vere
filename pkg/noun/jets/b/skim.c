@@ -7,47 +7,42 @@
 
 #include "list_walk.h"
 
+static u3_noun*
+_skim_step(u3j_site* site, u3_noun* list, u3_noun* end)
+{
+  u3_noun cur = *list, item = u3k(u3h(cur));
+  if ( c3y == u3x_loob(u3j_gate_slam(site, u3k(item))) ) {
+    u3_noun *head, *tail;
+    *end = u3i_defcons(&head, &tail);
+    *head = item;
+    end = tail;
+  }
+  else u3z(item);
+  *list = u3k(u3t(cur));
+  u3z(cur);
+  return end;
+}
+
 u3_noun
 u3qb_skim(u3_noun a, u3_noun b)
 {
-  u3_noun  pro;
-  u3_noun* lit = &pro;
-
-  if ( u3_nul != a) {
-    u3_noun   i, t;
-    u3_noun*   hed;
-    u3_noun*   tel;
-    u3j_site sit_u;
-    u3j_gate_prep(&sit_u, u3k(b));
-    if ( c3y == u3j_gate_read_only(&sit_u) ) {
-      pro = _walk_list(a, &sit_u, _walk_skim);
-      u3j_gate_lose(&sit_u);
-      return pro;
-    }
+  if ( !a ) return u3_nul;
+  u3j_site site;
+  u3j_gate_prep(&site, u3k(b));
+  u3_noun pro;
+  if ( c3y == u3j_gate_read_only(&site) ) pro = _walk_list(a, &site, _walk_skim);
+  else {
     u3k(a);
-
-    do {
-      i = u3k(u3k(u3h(a)));
-
-      if ( c3y == u3x_loob(u3j_gate_slam(&sit_u, i)) ) {
-        *lit = u3i_defcons(&hed, &tel);
-        *hed = i;
-        lit  = tel;
-      }
-      else {
-        u3z(i);
-      }
-      
-      t = u3k(u3t(a));
-      u3z(a), a = t;
+    u3_noun* end = _skim_step(&site, &a, &pro);
+    u3_weak rest = (c3y == u3du(a) && c3y == u3du(u3t(a))) ? u3n_skim_prefix(&site, a) : u3_none;
+    if ( rest == u3_none ) {
+      while ( a ) end = _skim_step(&site, &a, end);
+      rest = u3_nul;
     }
-    while ( u3_nul != a );
-
-    u3j_gate_lose(&sit_u);
+    *end = rest;
+    u3z(a);
   }
-
-  *lit = u3_nul;
-
+  u3j_gate_lose(&site);
   return pro;
 }
 
