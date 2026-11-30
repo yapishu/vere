@@ -1,6 +1,8 @@
 # Vere runtime benchmarks by commit
 
-Review branch `review/noun-runtime` through [17e4938451](https://github.com/yapishu/vere/commit/17e49384514f9ab9d5e1e4bd027a598a61413563) · latest comparison [develop 8737fb2e2e](https://github.com/urbit/vere/commit/8737fb2e2e967f303659d10369a5b1554153ade8) · 30 November 2026 · [Commit index](#commit-index)
+Review branch `review/noun-runtime` through [2daa7b204a](https://github.com/yapishu/vere/commit/2daa7b204aeee4dc87690f7233737f57b260b1cd) · latest comparison [develop 8737fb2e2e](https://github.com/urbit/vere/commit/8737fb2e2e967f303659d10369a5b1554153ade8) · 30 November 2026 · [Commit index](#commit-index)
+
+Metagrab expands relative links across 57 base URLs in **18.5% / 19.4% less time** than the preceding review on the 32- and 64-bit looms. On the 32-bit loom the full review takes **59.8% less time than develop**. [2daa7b204a](https://github.com/yapishu/vere/commit/2daa7b204aeee4dc87690f7233737f57b260b1cd) · [Application timings and ship memory](#change-2daa7b204a)
 
 HTTP utilities parses 60 request targets in **13.1% / 16.2% less time** than the preceding review on the 32- and 64-bit looms. Metagrab expands an absolute link against 57 base URLs in **13.5% / 10.5% less time**. A single absolute link takes **7.3% / 4.1% less time**. [17e4938451](https://github.com/yapishu/vere/commit/17e49384514f9ab9d5e1e4bd027a598a61413563) · [Application timings, single requests and ship memory](#change-17e4938451)
 
@@ -505,6 +507,7 @@ The index follows the review stack in first-parent order. Each benchmark section
 | [a1a7de2b0c](https://github.com/yapishu/vere/commit/a1a7de2b0cb2d599a3dd375c99ee4b51add25e85) | share unchanged tape tails under verified byte guards | [Mapping byte ranges over noun lists and sharing the unchanged suffix](#change-a1a7de2b0c) |
 | [e375b392f2](https://github.com/yapishu/vere/commit/e375b392f2b60382a9e89575e43a51813bfd069d) | follow verified parser choices on the original input | [Following ordered character parsers on one input](#change-e375b392f2) |
 | [17e4938451](https://github.com/yapishu/vere/commit/17e49384514f9ab9d5e1e4bd027a598a61413563) | construct sampled gates through resolved interpreted arms | [Constructing sampled gates through interpreted arms](#change-17e4938451) |
+| [2daa7b204a](https://github.com/yapishu/vere/commit/2daa7b204aeee4dc87690f7233737f57b260b1cd) | reuse the interpreted first binding of a gate builder | [Reusing the first interpreted binding of a gate builder](#change-2daa7b204a) |
 
 ## Measurements by change
 
@@ -7017,3 +7020,30 @@ Two 32-bit series alternate the prior and review binaries over eight pairs for e
 Each timed product matches develop on both loom widths. In a live Clay test, the same compiled gate chooses a parser by scrying an explicitly supplied path. When the file is absent, added and removed, its results for the two input characters change from `[| &]` to `[& |]` and back on all three builds. An independent jam implementation checks the parser edges for all 256 byte values, empty input and newline. The fallback cases agree on error positions, hard failures and the number of log messages.
 
 All 25 native suite runs pass per loom width. The 64-bit allocator test uses Linux `MAP_NORESERVE` for its 1 TiB virtual mapping. The compiler suite also passes under AArch64 Linux emulation. Both loom widths reproduce develop’s 784 canonical Nock traces and the canonical jam lengths and SHA-256 hashes of the bootstrap core, 138 cold-replay products and 17 saved-pier products, totaling 33,279,069,693 bytes per width. Develop and the preceding review reopen a checkpoint written by the 32-bit implementation and reproduce all three stored application results.
+
+<a id="change-2daa7b204a"></a>
+
+### Reusing the first interpreted binding of a gate builder
+
+A Nock 8 binding can call an arm on the current subject before the caller builds the rest of a gate. Vere observes that first arm and its interpreted callees. A subsequent call can reuse the bound noun when the whole input core is equal, the virtual namespace is identical and the recorded dispatch and registration sites remain valid. A scry, native call, memo hint or changed registration during the observation disqualifies it. The caller continues from the binding and executes its later calls normally. The existing road memo holds one entry. [2daa7b204a](https://github.com/yapishu/vere/commit/2daa7b204aeee4dc87690f7233737f57b260b1cd) · [Acar, Blelloch and Harper on selective memoization](https://www.cs.cmu.edu/~blelloch/papers/ABH03.pdf)
+
+**Live fake ships.** The figures are median milliseconds on Kelvin 135. Each width runs on the same pinned core in a separate series. The Metagrab and HTTP utilities cases use 20 timed rounds and the desk, SVG, Clay and Lull cases use 12. Each series discards its warm-up round, alternates binary order and checks every complete product outside the timer. Positive percentages mean less time against the preceding review.
+
+| Workload | Develop 32 | Prior review 32 | Review 32 | Prior review 64 | Review 64 | Less time, 32 / 64 |
+|---|---:|---:|---:|---:|---:|---:|
+| Metagrab, relative link against 57 base URLs | 7.045 | 3.475 | 2.831 | 3.664 | 2.953 | +18.5% / +19.4% |
+| Metagrab, absolute link against 57 base URLs | 6.497 | 3.057 | 2.510 | 3.244 | 2.595 | +17.9% / +20.0% |
+| Parse 60 desk URLs | 6.567 | 2.958 | 2.390 | 3.156 | 2.362 | +19.2% / +25.2% |
+| Metagrab, one relative link | 0.263 | 0.194 | 0.200 | 0.229 | 0.246 | -3.1% / -7.4% |
+| Metagrab, one absolute link | 0.257 | 0.179 | 0.197 | 0.218 | 0.224 | -9.7% / -2.3% |
+| HTTP utilities, one request target | 0.198 | 0.130 | 0.132 | 0.138 | 0.145 | -1.5% / -5.1% |
+| HTTP utilities, 60 request targets | 4.130 | 1.768 | 1.785 | 1.897 | 2.012 | -1.0% / -6.1% |
+| Parse five SVG documents | 9.067 | 4.599 | 4.574 | 5.242 | 5.088 | +0.6% / +2.9% |
+| Parse the Clay source | 483.185 | 235.671 | 226.718 | 231.724 | 238.111 | +3.8% / -2.8% |
+| Parse the Lull source | 313.549 | 147.956 | 148.427 | 152.206 | 149.165 | -0.3% / +2.0% |
+
+Repeated construction within a batch accounts for the gain. In this series the single requests cost an additional 2–18 microseconds on the 32-bit loom and 5–17 microseconds on the 64-bit loom. Across the six Metagrab and HTTP cases, median combined king and worker PSS moves from 224.8 to 224.6 MiB on the 32-bit loom and measures 277.2 MiB on both 64-bit builds at this precision. Develop uses 290.2 MiB on the 32-bit loom. Across the four desk, SVG and source workloads, PSS moves from 237.2 to 236.9 MiB on the 32-bit loom and from 293.3 to 293.5 MiB on the 64-bit loom.
+
+**Compiler and replay controls.** Four alternating pairs put self-hosted Hoon at 2.827 s on the preceding review and 2.788 s on this change. Compiling Lull takes 1.668 and 1.599 s. Six checkpoint replay pairs through events 234–249 take 0.990 and 0.995 s wall time. Each binary rolls its own checkpoint before timing.
+
+**Correctness.** On each loom width, a focused test observes all 48 handler calls from a nested scry across two virtual namespaces. A pure binding returns the same cell on a repeat and the correct new value when its input changes. Both widths match develop’s 784 canonical Nock traces and the canonical jam lengths and SHA-256 of the bootstrap core, 138 cold-replay products and 17 checkpoint products (33,279,069,693 bytes per width). Develop and the preceding review reopen the candidate’s checkpoint, reproduce all six application results, and recover the stored 57-link list. An independent jam encoder agrees with the absolute-link batch. All 25 native suite runs pass on each width, with Linux `MAP_NORESERVE` for the 64-bit allocator test’s 1 TiB virtual reservation. The compiler suite also passes under AArch64 Linux emulation.
