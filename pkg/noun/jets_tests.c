@@ -71,6 +71,39 @@ _test_scot_p(void)
 }
 
 static c3_i
+_test_scot_da(void)
+{
+  const struct {
+    c3_d sec_d, frac_d;
+    const c3_c* txt_c;
+  } cases[] = {
+    { 0, 0, "~292277024401-.01.01" },
+    { 0, 1, "~292277024401-.01.01..00.00.00..0000.0000.0000.0001" },
+    { 0x7ffffffe570c167fULL, 0, "~1-.12.31..23.59.59" },
+    { 0x7ffffffe570c1680ULL, 0, "~1.01.01" },
+    { 0x8000000c4b41577fULL, 0, "~1900.02.28..23.59.59" },
+    { 0x8000000d07591980ULL, 0xbeef000000000000ULL, "~2000.02.29..00.00.00..beef" },
+    { UINT64_MAX, UINT64_MAX, "~292277024853.11.08..07.00.15..ffff.ffff.ffff.ffff" },
+  };
+  c3_i ret_i = 1;
+  for ( c3_w i_w = 0; i_w < c3_array_len(cases); i_w++ ) {
+    c3_d    dat_d[2] = {cases[i_w].frac_d, cases[i_w].sec_d};
+    u3_noun cor = u3nt(0, u3nc(c3__da, u3i_chubs(2, dat_d)), 0);
+    u3_weak txt = u3we_scot_135(cor), tap = u3we_scow_135(cor);
+    u3_noun exp = u3i_tape(cases[i_w].txt_c);
+    ret_i &= (u3_none != txt && c3y == u3r_sing_c(cases[i_w].txt_c, txt));
+    ret_i &= (u3_none != tap && c3y == u3r_sing(exp, tap));
+    if ( u3_none != txt ) u3z(txt);
+    if ( u3_none != tap ) u3z(tap);
+    u3z(exp); u3z(cor);
+  }
+  u3_noun cor = u3nt(0, u3nc(c3__da, u3qc_bex(128)), 0);
+  ret_i &= (u3_none == u3we_scot_135(cor) && u3_none == u3we_scow_135(cor));
+  u3z(cor);
+  return ret_i;
+}
+
+static c3_i
 _test_scot_t(void)
 {
   const struct {
@@ -3366,6 +3399,11 @@ _test_jets(void)
 
   if ( !_test_scot_p() ) {
     fprintf(stderr, "test jets: scot p: failed\r\n");
+    ret_i = 0;
+  }
+
+  if ( !_test_scot_da() ) {
+    fprintf(stderr, "test jets: scot da: failed\r\n");
     ret_i = 0;
   }
 

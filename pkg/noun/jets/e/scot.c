@@ -175,6 +175,70 @@ _scot_text(u3_atom txt)
   return pro;
 }
 
+// Month, day and clock fields have two decimal digits in Kelvin 135.
+static c3_y*
+_date_pair(c3_y* out, c3_h n)
+{
+  *out++ = '.';
+  *out++ = '0' + n / 10;
+  *out++ = '0' + n % 10;
+  return out;
+}
+
+/* _etch_date(): print a 64.64 timestamp as a cord or a tape.
+** A March-based era puts leap days at the end of the year.
+** https://doi.org/10.1002/spe.3172
+*/
+static u3_weak
+_etch_date(u3_atom dat, c3_t tape)
+{
+  if ( u3r_met(6, dat) > 2 ) return u3_none;
+  c3_d sec = u3r_chub(1, dat), frac = u3r_chub(0, dat);
+  // Shift January and February of year zero into the preceding March era.
+  c3_d days = sec / 86400 + 146097 - 60;
+  c3_h day = days % 146097;
+  c3_h year = (day - day / 1460 + day / 36524 - day / 146096) / 365;
+  day -= 365 * year + year / 4 - year / 100;
+  c3_h month = (5 * day + 2) / 153;
+  day -= (153 * month + 2) / 5;
+  c3_d absolute = 400 * (days / 146097) + year + (month >= 10) - 400;
+  month = month < 10 ? month + 3 : month - 9;
+
+  const c3_d epoch = 292277024400ULL;
+  c3_t before = absolute <= epoch;
+  c3_d label = before ? epoch - absolute + 1 : absolute - epoch;
+  // The year has at most 12 digits. Write it backwards and append the rest.
+  c3_y buf[64], *end = buf + 13, *start = end;
+  do {
+    *--start = '0' + label % 10;
+    label /= 10;
+  } while ( label );
+  *--start = '~';
+  if ( before ) *end++ = '-';
+  end = _date_pair(end, month);
+  end = _date_pair(end, day + 1);
+
+  c3_h tod = sec % 86400;
+  if ( tod || frac ) {
+    *end++ = '.';
+    end = _date_pair(end, tod / 3600);
+    end = _date_pair(end, tod / 60 % 60);
+    end = _date_pair(end, tod % 60);
+  }
+  if ( frac ) {
+    *end++ = '.';
+    do {
+      *end++ = '.';
+      for ( c3_w i = 0; i < 4; i++ ) {
+        *end++ = "0123456789abcdef"[frac >> 60];
+        frac <<= 4;
+      }
+    } while ( frac );
+  }
+  return tape ? u3i_byte_list(end - start, start, u3_nul)
+              : u3i_bytes(end - start, start);
+}
+
 u3_atom
 u3qe_scot(u3_atom a, u3_atom b)
 {
@@ -196,4 +260,27 @@ u3we_scot(u3_noun cor)
   u3_atom a, b;
   u3x_mean(cor, {u3x_sam_2, &a}, {u3x_sam_3, &b});
   return u3qe_scot(u3x_atom(a), u3x_atom(b));
+}
+
+static u3_weak
+_dime_135(u3_noun cor, c3_t tape)
+{
+  u3_noun a, b;
+  u3x_mean(cor, {u3x_sam_2, &a}, {u3x_sam_3, &b});
+  a = u3x_atom(a);
+  b = u3x_atom(b);
+  if ( a == c3__da ) return _etch_date(b, tape);
+  return tape ? u3qe_scow(a, b) : u3qe_scot(a, b);
+}
+
+u3_noun
+u3we_scot_135(u3_noun cor)
+{
+  return _dime_135(cor, 0);
+}
+
+u3_noun
+u3we_scow_135(u3_noun cor)
+{
+  return _dime_135(cor, 1);
 }
