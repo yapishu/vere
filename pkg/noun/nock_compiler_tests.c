@@ -1854,6 +1854,61 @@ _fold_maker(u3_noun bat, u3_noun sample)
 }
 
 static u3_noun
+_radix_maker(u3_noun name)
+{
+  u3_noun clue = u3nt(name, _slot(7), 0);
+  return u3nt(7, _fold_maker(_lit(name), _lit(u3nc(0, 0))),
+              u3nt(11, u3nc(c3__fast, _lit(clue)), _slot(1)));
+}
+
+static void
+_radix_check(void)
+{
+  c3_w flags = u3C.wag_h;
+  u3C.wag_h |= u3o_hashless;
+  u3m_hate(0);
+  u3_noun root = u3nc(_lit(93731), 0);
+  u3j_mine(u3nt(u3i_string("k135"), _lit(0), 0), u3k(root));
+  u3_noun mul = u3nt(8, u3nt(9, 5, _slot(15)),
+                      _fold_kick(2, u3nc(_slot(30), _slot(29)), 2));
+  u3_noun bat = u3nt(8, u3nt(9, 4, _slot(15)),
+                      _fold_kick(2, u3nc(_slot(28), u3nt(7, _slot(3), mul)), 2));
+  u3_noun digits = u3_nul;
+  for ( c3_w i = 0; i < 70; ++i ) digits = u3nc(i % 32, digits);
+  u3_noun prefix = u3qc_bex(71);
+  for ( c3_w pass = 0; pass < 2; ++pass ) {
+    // Change the library behind the same reducer battery.
+    u3_noun one = u3nc(u3nc(_radix_maker(c3__add),
+                            _radix_maker(pass ? c3__add : c3__mul)), u3k(root));
+    u3j_mine(u3nt(u3i_string("one"), _slot(3), 0), u3k(one));
+    u3_noun gate = u3nt(u3k(bat), u3nc(0, u3k(prefix)), u3nc(32, one));
+    u3_noun expected = u3k(prefix);
+    for ( u3_noun t = digits; t; t = u3t(t) ) {
+      expected = pass ? u3ka_add(expected, 32) : u3ka_mul(expected, 32);
+      expected = u3ka_add(expected, u3h(t));
+    }
+    u3_noun result = u3qb_roll(digits, gate);
+    u3_assert(c3y == u3r_sing(result, expected));
+    u3j_site site;
+    u3j_gate_prep(&site, u3k(gate));
+    u3_weak packed = u3n_fold_digits(&site, prefix, digits);
+#if !defined(U3_MEMORY_DEBUG) && !defined(U3_CPU_DEBUG) && !defined(VERBOSE_BYTECODE)
+    u3_assert(pass ? packed == u3_none : packed != u3_none && c3y == u3r_sing(packed, expected));
+#endif
+    if ( packed != u3_none ) u3z(packed);
+    u3_noun bad = u3nc(32, 0);
+    u3_assert(u3_none == u3n_fold_digits(&site, 0, bad));
+    u3z(bad);
+    u3_assert(u3_none == u3n_fold_digits(&site, 0, 17));
+    u3j_gate_lose(&site);
+    u3z(result); u3z(expected); u3z(gate);
+  }
+  u3z(prefix); u3z(digits); u3z(bat); u3z(root);
+  u3z(u3m_love(0));
+  u3C.wag_h = flags;
+}
+
+static u3_noun
 _fold_context(u3_noun merge)
 {
   u3_noun inner = _fold_maker(merge, _slot(6));
@@ -2311,6 +2366,7 @@ main(void)
   _constructor_cases();
   _prepared_native();
   _numeric_sort();
+  _radix_check();
 #if defined(U3_CPU_DEBUG)
   _prepared_profile();
 #endif

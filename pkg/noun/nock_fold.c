@@ -1,5 +1,5 @@
 /// @file
-/// Evaluate recognized two-state tree folds over shared nouns.
+/// Evaluate recognized folds over noun trees and lists.
 
 #include "nock.h"
 
@@ -424,6 +424,113 @@ u3n_fold_try(u3_noun core, const u3n_prog* arm)
   if ( choices & (1U << table) ) return witness;
   u3z(witness);
   return 0;
+}
+
+#endif
+
+#if !defined(U3_MEMORY_DEBUG) && !defined(U3_CPU_DEBUG) && !defined(VERBOSE_BYTECODE)
+
+// A Hoon gate call pushes its constructor, replaces the sample, then kicks
+// arm 2. The constructor must read its library from the gate's context.
+static c3_t
+_n_radix_call(u3_noun fol, u3_noun* context, u3_noun* arm, u3_noun* left, u3_noun* right)
+{
+  u3_noun get, call, frag, axis, sample;
+  if ( c3n == u3r_pq(fol, 8, &get, &call) ||
+       c3n == u3r_pq(get, 9, arm, &frag) || *arm < 2 || *arm > 65535 || u3qc_cap(*arm) != 2 ||
+       c3n == u3r_p(frag, 0, context) || c3n == u3a_is_cat(*context) ||
+       !_n_fold_call(call, &axis, &sample, 2) || axis != 2 ||
+       c3n == u3r_cell(sample, left, right) ) return 0;
+  u3_noun parent = *context;
+  while ( parent > 7 ) parent >>= 1;
+  return parent == 7;
+}
+
+static c3_t
+_n_radix_driver(const u3j_site* make, u3_noun context, const u3j_site* call,
+                u3_noun (*fun)(u3_noun))
+{
+  if ( call->axe != 2 || call->loc == u3_none || call->jet_o != c3y ||
+       !call->ham_u || call->ham_u->liv != c3y || call->ham_u->ice != c3y ||
+       call->ham_u->fun_f != fun ) return 0;
+  u3_weak gate = _n_fold_factory(make, context);
+  if ( gate == u3_none ) return 0;
+  c3_t ok = _n_fold_fine(call->fin_p, gate, 1);
+  u3z(gate);
+  return ok;
+}
+
+// Horner's rule in base 2^k concatenates k bits per digit. Check the
+// complete fold and both resolved arithmetic arms before packing the list.
+// https://gmplib.org/manual/Radix-to-Binary
+u3_weak
+u3n_fold_digits(const u3j_site* reducer, u3_noun prefix, u3_noun digits)
+{
+  if ( reducer->loc != u3_none || !reducer->pog_p || c3n == u3ud(prefix) ||
+       (u3C.wag_h & (u3o_trace | u3o_debug_cpu | u3o_debug_ram | u3o_verbose)) ) return u3_none;
+  const u3n_prog* prog = u3to(u3n_prog, reducer->pog_p);
+  if ( prog->cal_u.len_w != 4 ) return u3_none;
+  const u3j_site* sites = prog->cal_u.sit_u;
+  u3_noun gate = reducer->bat, ac, aa, mc, ma, left, right, pop, mul, value;
+  if ( !_n_radix_call(u3h(gate), &ac, &aa, &left, &right) || !_n_fold_slot(left, 28) ||
+       c3n == u3r_pq(right, 7, &pop, &mul) || !_n_fold_slot(pop, 3) ||
+       !_n_radix_call(mul, &mc, &ma, &value, &right) || !_n_fold_slot(right, 29) ||
+       sites[3].axe != aa || sites[2].axe != ma ) return u3_none;
+
+  u3_noun radix, axis;
+  if ( c3y == u3r_p(value, 0, &axis) && c3y == u3a_is_cat(axis) && axis >= 15 &&
+       (axis >> (u3x_dep(axis) - 3)) == 15 ) {
+    // Remove the leading tail step over the freshly pushed multiply gate.
+    radix = u3r_at(axis ^ ((c3_w)1 << u3x_dep(axis)), gate);
+  }
+  else if ( c3n == u3r_pq(value, 7, &pop, &value) || !_n_fold_slot(pop, 3) ||
+            c3n == u3r_p(value, 1, &radix) ) return u3_none;
+  if ( c3n == u3a_is_cat(radix) || radix < 2 || (radix & (radix - 1)) ) return u3_none;
+
+  u3_weak add = u3r_at(ac, gate), multiply = u3r_at(mc, gate);
+  if ( add == u3_none || multiply == u3_none ) return u3_none;
+  u3k(multiply);
+  c3_t ok = _n_radix_driver(sites + 3, add, sites, u3wa_add) &&
+            _n_radix_driver(sites + 2, multiply, sites + 1, u3wa_mul);
+  u3z(multiply);
+  if ( !ok ) return u3_none;
+
+  if ( !prefix ) {
+    while ( c3y == u3du(digits) && !u3h(digits) ) digits = u3t(digits);
+  }
+  c3_w width = u3x_dep(radix), bits = 0;
+  u3_noun cur = digits;
+  for ( ; c3y == u3du(cur); cur = u3t(cur) ) {
+    if ( u3h(cur) >= radix || bits > c3_w_max - width ) return u3_none;
+    bits += width;
+  }
+  if ( cur || u3r_met(3, prefix) > c3_w_max / 8 ) return u3_none;
+  c3_w high = u3r_met(0, prefix);
+  if ( bits > c3_w_max - high || bits + high > c3_w_max - u3a_word_bits ) return u3_none;
+  u3n_arm_effect();
+  if ( !bits ) return u3k(prefix);
+  u3i_slab slab;
+  u3i_slab_init(&slab, 0, bits + high);
+  if ( high ) u3r_chop(0, 0, high, bits, slab.buf_w, prefix);
+  for ( cur = digits; bits; cur = u3t(cur) ) {
+    c3_w digit = u3h(cur);
+    bits -= width;
+    c3_w shift = bits & (u3a_word_bits - 1);
+    c3_w word = bits >> u3a_word_bits_log;
+    slab.buf_w[word] |= digit << shift;
+    if ( shift + width > u3a_word_bits ) {
+      slab.buf_w[word + 1] |= digit >> (u3a_word_bits - shift);
+    }
+  }
+  return u3i_slab_mint(&slab);
+}
+
+#else
+
+u3_weak
+u3n_fold_digits(const u3j_site* reducer, u3_noun prefix, u3_noun digits)
+{
+  return u3_none;
 }
 
 #endif

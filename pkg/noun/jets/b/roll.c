@@ -5,31 +5,41 @@
 
 #include "noun.h"
 
+  static u3_noun
+  _roll_step(u3j_site* site, u3_noun* list, u3_noun acc)
+  {
+    u3_noun cur = *list;
+    acc = u3j_gate_pair(site, u3k(u3h(cur)), acc);
+    *list = u3k(u3t(cur));
+    u3z(cur);
+    return acc;
+  }
+
   u3_noun
-  u3qb_roll(u3_noun a,
-            u3_noun b)
+  u3qb_roll(u3_noun a, u3_noun b)
   {
     u3_noun pro = u3k(u3x_at(u3x_sam_3, b));
-
     if ( u3_nul != a ) {
-      u3j_site sit_u;
-      u3_noun  i, t;
-      u3j_gate_prep(&sit_u, u3k(b));
+      u3j_site site;
+      u3j_gate_prep(&site, u3k(b));
       u3k(a);
-
-      do {
-        i = u3h(a);
-
-        pro = u3j_gate_pair(&sit_u, u3k(i), pro);
-        
-        t = u3k(u3t(a));
-        u3z(a), a = t;
-      } while ( u3_nul != a );
-      u3j_gate_lose(&sit_u);
+      // The first call resolves the reducer's actual arithmetic gates.
+      pro = _roll_step(&site, &a, pro);
+      if ( u3_nul != a ) {
+        u3_weak packed = u3n_fold_digits(&site, pro, a);
+        if ( packed != u3_none ) {
+          u3z(pro); u3z(a);
+          pro = packed;
+        }
+        else {
+          while ( u3_nul != a ) pro = _roll_step(&site, &a, pro);
+        }
+      }
+      u3j_gate_lose(&site);
     }
-
     return pro;
   }
+
   u3_noun
   u3wb_roll(u3_noun cor)
   {

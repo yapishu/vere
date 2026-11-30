@@ -78,6 +78,9 @@
       c3_t u3n_is_fold(u3_noun fol);
       u3_weak u3n_fold_try(u3_noun cor, const u3n_prog* arm);
 
+    /* Pack a verified power-of-two digit fold after the first reduction. */
+      u3_weak u3n_fold_digits(const u3j_site* reducer, u3_noun prefix, u3_noun digits);
+
     /* u3n_burn(): execute u3n_prog with bus as subject.
      */
       u3_noun
