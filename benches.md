@@ -1,6 +1,8 @@
 # Vere runtime benchmarks by commit
 
-Review branch `review/noun-runtime` through [7e21a5a5e5](https://github.com/yapishu/vere/commit/7e21a5a5e5395f06f3191ffaa08c5f91ea362a43) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 30 November 2026 · [Commit index](#commit-index)
+Review branch `review/noun-runtime` through [9b88e70d5c](https://github.com/yapishu/vere/commit/9b88e70d5c5935c584aac55890e4f49460af4540) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 30 November 2026 · [Commit index](#commit-index)
+
+Parsing dates and grouped numbers reduces the time to decode 256 five-field Contacts records by **70.6–73.9%** against the preceding review across the two loom widths. Hooks decodes 256 January schedules in **83.5–85.0% less time**. [d909ec3395](https://github.com/yapishu/vere/commit/d909ec33952ba61fa92bdc7c88ed1f0d1d452c48) · [9b88e70d5c](https://github.com/yapishu/vere/commit/9b88e70d5c5935c584aac55890e4f49460af4540) · [Application timings and memory](#change-9b88e70d5c)
 
 Gora sorts and renders 256 ticket rows in **88.4–89.3% less time** than the preceding review across the two loom widths. Buckets encodes 512 request responses with varying expiry dates in **94.6–94.9% less time**. [7e21a5a5e5](https://github.com/yapishu/vere/commit/7e21a5a5e5395f06f3191ffaa08c5f91ea362a43) · [Date printing and allocation counts](#change-7e21a5a5e5)
 
@@ -472,6 +474,8 @@ The index follows the review stack in first-parent order. Each benchmark section
 | [f9c25132a9](https://github.com/yapishu/vere/commit/f9c25132a9bf92bea1bb25c9cd599e95a364233e) | recognize source-annotated numeric field comparisons | [Sorting through literal source positions](#change-f9c25132a9) |
 | [128bd38b0f](https://github.com/yapishu/vere/commit/128bd38b0f1ac430cbf873b9352a3f4e3617fc56) | verify deep library paths by their leading axis bits | [Verifying deep library paths](#change-128bd38b0f) |
 | [7e21a5a5e5](https://github.com/yapishu/vere/commit/7e21a5a5e5395f06f3191ffaa08c5f91ea362a43) | print absolute dates from Gregorian era coordinates | [Printing absolute dates from Gregorian eras](#change-7e21a5a5e5) |
+| [d909ec3395](https://github.com/yapishu/vere/commit/d909ec33952ba61fa92bdc7c88ed1f0d1d452c48) | read absolute dates in Gregorian era coordinates | [Reading dates as Gregorian day and clock offsets](#change-d909ec3395) |
+| [9b88e70d5c](https://github.com/yapishu/vere/commit/9b88e70d5c5935c584aac55890e4f49460af4540) | pack grouped hexadecimal and base-32 digits into noun words | [Packing grouped hexadecimal and base-32 literals](#change-9b88e70d5c) |
 
 ## Measurements by change
 
@@ -6564,3 +6568,90 @@ A separate instrumented replay counts 64 calls to the Kelvin 135 date printers i
 Both date representations match develop for all 146,097 days in one Gregorian cycle, 801 dates around the BC/AD transition, 4,096 pseudorandom 128-bit timestamps, and powers of two through bit 511. Additional cases pair 15 second counts with nine fractions and check both the current and embedded `h136` printers. The same Kelvin 135 ship prints `~2000.01.01` through its current printer and `~2000.1.1` through `h136`.
 
 Ten native suites pass on each loom width. The jet suite also passes under AArch64 emulation on both widths. The 784 nested Nock cases have byte-identical canonical jams. The bootstrap core, 155 replay products and four compiler records match upstream in length and SHA-256 across 34,238,910,561 bytes per width. Develop and the preceding review both reopen a candidate checkpoint at event 241 and complete event 249.
+
+<a id="change-d909ec3395"></a>
+
+### Reading dates as Gregorian day and clock offsets
+
+The Kelvin 135 `+slaw %da` jet reads a year, month, day, clock and up to four fractional groups into a 64.64 timestamp. A Gregorian era calculation gives the first day of the month. Adding the supplied day and clock offsets preserves the kernel’s normalization of dates such as `~2000.2.30` and clocks such as `24.00.00`. Both padded and unpadded fields take this path. Other spellings and wider timestamps use the normal date parser. [Implementation](https://github.com/yapishu/vere/commit/d909ec33952ba61fa92bdc7c88ed1f0d1d452c48) · [Kernel grammar](https://github.com/urbit/urbit/blob/192187b2975c6a06840c9630fae9394aac09a8e8/pkg/arvo/sys/hoon.hoon#L5870-L5889) · [Calendar arithmetic](https://doi.org/10.1002/spe.3172)
+
+The Hooks workload decodes 256 JSON schedule objects with distinct `next` times and a five-minute `repeat`. The duration-only control supplies the string form of the same repeat interval. Contacts decodes 256 generated records with five fields each through its complete public JSON decoder. Four fields hold a nickname, bio, color and avatar. The fifth holds a varying date, one repeated date, or ordinary text. Clay compiles the pinned application code on a resumed Kelvin 135 fake ship. Date strings and JSON inputs are prepared before timing. [Hooks schedule decoder](https://github.com/tloncorp/tlon-apps/blob/78e1505fa13cb7fe7b31fba45b6d7824f8687b67/desk/lib/hooks-json.hoon#L211-L222) · [Contacts value and contact decoders](https://github.com/tloncorp/tlon-apps/blob/78e1505fa13cb7fe7b31fba45b6d7824f8687b67/desk/lib/contacts/json-1.hoon#L118-L143)
+
+Median milliseconds exclude a warmup and the output hash. Hooks uses 18 measured rounds, Contacts 16. The prior binary is [30d2bc57da](https://github.com/yapishu/vere/commit/30d2bc57da3d052d62a70468508ec5ca8faab5ee).
+
+| Workload | Develop 32 | Prior 32 | Candidate 32 | Prior 64 | Candidate 64 |
+|---|---:|---:|---:|---:|---:|
+| Hooks, January timestamps | 13.477 | 6.684 | 1.004 | 6.301 | 1.042 |
+| Hooks, October timestamps | 5.320 | 3.531 | 1.046 | 3.014 | 1.055 |
+| Hooks, duration only | 0.905 | 0.606 | 0.592 | 0.696 | 0.651 |
+| Contacts, distinct dates | 24.771 | 13.117 | 7.263 | 12.457 | 6.916 |
+| Contacts, shared date | 20.563 | 11.852 | 7.059 | 10.802 | 7.189 |
+| Contacts, text control | 11.366 | 6.761 | 6.709 | 7.099 | 6.815 |
+
+An independent 16-round repeat cuts January schedule time by 81.9–84.3% and distinct-date contact time by 43.1–47.6% against the prior review across loom widths. In a separate 32-bit allocation count, January schedules use 35,694 noun cells versus 228,239 and distinct-date contacts use 316,933 versus 510,049. Both undated controls allocate exactly the same number of cells on each build.
+
+Median proportional memory (PSS) sums the king and its worker in MiB across the timed application rounds.
+
+| Application | Develop 32 | Prior 32 | Candidate 32 | Prior 64 | Candidate 64 |
+|---|---:|---:|---:|---:|
+| Hooks | 269.55 | 210.14 | 210.11 | 247.53 | 247.45 |
+| Contacts | 284.04 | 271.28 | 271.25 | 362.43 | 362.39 |
+
+Across the 138 recorded post-bootstrap events through 143, 66 of 66 date reads take the native path. The checkpoint replay and compiler recordings contain zero date reads. Each binary advances its own fixture before timing. Values are median user CPU seconds / peak RSS in MiB, over four paired desk replays and six compiler replays per build. Develop contributes one desk replay.
+
+| Recorded workload | Develop 32 | Prior 32 | Candidate 32 |
+|---|---:|---:|---:|
+| Desk event 16 | 350.35 / 350.2 | 55.47 / 357.8 | 55.66 / 357.7 |
+| Self-hosted Hoon | 14.11 / 216.8 | 3.56 / 217.8 | 3.51 / 217.8 |
+| Lull | 10.83 / 223.5 | 1.83 / 231.3 | 1.88 / 231.4 |
+
+A separate calendar oracle supplies expected date atoms for 5,680 hand-selected and generated spellings. It uses Python’s Gregorian calendar for the year within an era, including day and clock carries. Each live build compares both the jet and the Hoon grammar directly with those expectations. The full 400-year roundtrip, BC/AD transition, 4,096 random timestamps and wider atoms through bit 511 also agree with develop. A native C driver separately compares 211,635 date strings to their exact expected atoms on x86-64 and emulated AArch64, each with both loom widths.
+
+<a id="change-9b88e70d5c"></a>
+
+### Packing grouped hexadecimal and base-32 literals
+
+Kelvin 135 reads `@ux` and `@uv` literals by packing their digits straight into the result atom’s words. Four hexadecimal digits span 16 bits and five base-32 digits span 25. Scanning from the least significant group fixes each output position, including groups that cross a word boundary. The reader checks the prefix, alphabet and separator positions. The kernel handles other spellings, including hexadecimal forms with uppercase letters. [9b88e70d5c](https://github.com/yapishu/vere/commit/9b88e70d5c5935c584aac55890e4f49460af4540) · [Kernel radix grammars](https://github.com/urbit/urbit/blob/192187b2975c6a06840c9630fae9394aac09a8e8/pkg/arvo/sys/hoon.hoon#L5394-L5433)
+
+Steward’s public decoder reads 256 prompt responses with alternating updated and pending outcomes. Each includes either a small sequential request ID or a 128-bit request ID. The control calls the same response-body decoder directly. The Contacts workload also exercises hexadecimal conversion through the color field. Each median covers 16 measured rounds after warmup. Inputs are prepared before timing and every ordered product is checked against develop by canonical jam and SHA-256. The prior binary includes the date reader. [d909ec3395](https://github.com/yapishu/vere/commit/d909ec33952ba61fa92bdc7c88ed1f0d1d452c48) · [Steward response decoder](https://github.com/tloncorp/tlon-apps/blob/78e1505fa13cb7fe7b31fba45b6d7824f8687b67/desk/lib/steward/prompts-json.hoon#L10-L44) · [Contacts color decoder](https://github.com/tloncorp/tlon-apps/blob/78e1505fa13cb7fe7b31fba45b6d7824f8687b67/desk/lib/contacts/json-1.hoon#L125-L138)
+
+| Workload | Develop 32 | Prior 32 | Candidate 32 | Prior 64 | Candidate 64 |
+|---|---:|---:|---:|---:|---:|
+| Steward, sequential IDs | 7.644 | 4.208 | 1.215 | 4.047 | 1.147 |
+| Steward, 128-bit IDs | 28.744 | 12.530 | 1.173 | 11.627 | 1.183 |
+| Steward, bodies only | 1.224 | 0.757 | 0.782 | 0.724 | 0.729 |
+| Contacts, distinct dates and color | 26.058 | 6.965 | 3.429 | 6.883 | 3.571 |
+| Contacts, shared date and color | 21.491 | 7.226 | 3.687 | 7.189 | 3.757 |
+| Contacts, text and color | 13.066 | 6.956 | 3.724 | 6.925 | 3.490 |
+
+In the same run, the two readers together reduce distinct-date Contacts time by **70.6–73.9%** relative to [30d2bc57da](https://github.com/yapishu/vere/commit/30d2bc57da3d052d62a70468508ec5ca8faab5ee). In the independent 16-round repeat, the radix reader alone cuts time by 46.0–49.7% on those contacts and 90.0–90.6% on 128-bit Steward responses. On the 32-bit loom, distinct-date Contacts allocations fall from 316,933 to 125,541 cells and Steward responses from 587,944 to 44,813.
+
+The same 16 Contacts rounds give the cumulative comparison below. Values are milliseconds for 256 records containing a distinct date and a color.
+
+| Loom | Before both readers | With date reader | With both readers |
+|---|---:|---:|---:|
+| 32-bit | 13.143 | 6.965 | 3.429 |
+| 64-bit | 12.136 | 6.883 | 3.571 |
+
+A separate 16-round Hooks run on the 32-bit loom measures 13.261 ms for January schedules on develop, 6.085 ms before either change, and 1.008 ms with both. The duration-only control measures 0.926 ms, 0.573 ms, and 0.570 ms respectively.
+
+Median proportional memory (PSS) sums the king and its worker in MiB across the timed application rounds.
+
+| Application | Develop 32 | Prior 32 | Candidate 32 | Prior 64 | Candidate 64 |
+|---|---:|---:|---:|---:|
+| Steward | 274.92 | 222.20 | 221.89 | 267.89 | 267.88 |
+| Contacts | 283.16 | 271.31 | 271.22 | 365.75 | 365.69 |
+
+The 138-event cold replay contains three base-32 reads and zero hexadecimal reads after bootstrap. The desk and compiler controls use the same fixtures, roll exclusion and units as the date-reader measurements.
+
+| Recorded workload | Develop 32 | Prior 32 | Candidate 32 |
+|---|---:|---:|---:|
+| Desk event 16 | 350.35 / 350.2 | 57.00 / 357.7 | 57.21 / 357.7 |
+| Self-hosted Hoon | 12.69 / 216.8 | 3.10 / 217.8 | 3.08 / 217.8 |
+| Lull | 10.38 / 223.5 | 1.77 / 231.4 | 1.88 / 231.4 |
+
+Desk rebuild CPU rises by 0.2 seconds in each paired comparison. Lull takes about 2 seconds on all three review builds, with higher medians for each candidate in its own paired run. Neither compiler recording calls the new readers. The single develop desk timing is sensitive to host load and is shared by the two tables.
+
+Each architecture and loom-width combination independently matches all 14,362 generated literals, including values through 65,536 bits. A live kernel comparison also covers grouped and ungrouped spellings, uppercase cases, zero, incomplete groups, 4,096 random 256-bit values, powers of two and their predecessors.
+
+Both implementation commits pass ten native suites per loom width and the jet suite under AArch64 emulation at each width. The 784 nested Nock cases have byte-identical canonical jams. Each commit matches develop on the bootstrap core, 155 replay event products and four compiler records, covering 34,238,910,561 bytes per width. Develop and the preceding review each resume a candidate-written checkpoint at event 241 and complete event 249.
