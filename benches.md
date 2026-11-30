@@ -1,6 +1,8 @@
 # Vere runtime benchmarks by commit
 
-Review branch `review/noun-runtime` through [68730d6f00](https://github.com/yapishu/vere/commit/68730d6f00c6cac58d169c7ca81b841e811b1ff7) · latest comparison [develop 8737fb2e2e](https://github.com/urbit/vere/commit/8737fb2e2e967f303659d10369a5b1554153ade8) · 30 November 2026 · [Commit index](#commit-index)
+Review branch `review/noun-runtime` through [a1a7de2b0c](https://github.com/yapishu/vere/commit/a1a7de2b0cb2d599a3dd375c99ee4b51add25e85) · latest comparison [develop 8737fb2e2e](https://github.com/urbit/vere/commit/8737fb2e2e967f303659d10369a5b1554153ade8) · 30 November 2026 · [Commit index](#commit-index)
+
+Harness message-history search takes **75.3% / 73.6% less time** for an absent term on the 32- and 64-bit looms. A common term takes **56.0% / 54.1% less time** than the preceding review. [Implementation a1a7de2b0c](https://github.com/yapishu/vere/commit/a1a7de2b0cb2d599a3dd375c99ee4b51add25e85) · [History pages, HTTP and tape workloads](#change-a1a7de2b0c)
 
 On 128 lines, case-insensitive Channels search takes **26.9–38.8% less time** than the preceding review. The public DM matcher searches 128 formatted stories in **25.8–38.6% less time**. Both ranges cover hits, misses and the two loom widths. [Implementation 68730d6f00](https://github.com/yapishu/vere/commit/68730d6f00c6cac58d169c7ca81b841e811b1ff7) · [Byte ranges, search timings and memory](#change-68730d6f00)
 
@@ -496,6 +498,7 @@ The index follows the review stack in first-parent order. Each benchmark section
 | [e7146598bc](https://github.com/yapishu/vere/commit/e7146598bc8fb709d1f1489a282d6fe4ac58e2a4) | recognize bounded byte searches at program entry | [Searching consecutive byte windows in atoms](#change-e7146598bc) |
 | [3c9ac11b47](https://github.com/yapishu/vere/commit/3c9ac11b475616e05cb3f24b9a668d0a71be6e47) | stream atom blocks through verified split, map and pack calls | [Mapping fixed-width atom blocks without temporary lists](#change-3c9ac11b47) |
 | [68730d6f00](https://github.com/yapishu/vere/commit/68730d6f00c6cac58d169c7ca81b841e811b1ff7) | translate byte intervals through verified arithmetic gates | [Translating verified byte ranges in Nock callbacks](#change-68730d6f00) |
+| [a1a7de2b0c](https://github.com/yapishu/vere/commit/a1a7de2b0cb2d599a3dd375c99ee4b51add25e85) | share unchanged tape tails under verified byte guards | [Mapping byte ranges over noun lists and sharing the unchanged suffix](#change-a1a7de2b0c) |
 
 ## Measurements by change
 
@@ -6891,3 +6894,39 @@ The digit callback subtracts 48 from bytes in 48–57. The uppercase callback su
 On a 32-bit pier saved by the preceding review, the case-insensitive miss takes 34.199 → 20.765 ms and the hit takes 8.804 → 6.221 ms over 16 measured rounds. Develop and preceding review also reopen the candidate’s saved pier and reproduce all four query results. The 32-bit self-hosted Hoon and Lull captures take 2.441 → 2.458 s and 1.376 → 1.365 s inside the event across 12 alternating trials per build. Checkpoint replay of events 234–249 takes 0.380 → 0.380 s wall time over eight trials per build, with the initial binary roll outside timing.
 
 An independent Python implementation computes the expected output bytes, canonical jam and SHA-256 for ten workloads. All five binaries match, including reversed subtraction, a zero high byte, results wider than a byte, and callbacks that scry a present and an absent Clay path. Each binary also reproduces the same protected subtraction failure and emits all nine expected log messages across three invocations. The native tests check every byte for inclusive and exclusive intervals with addition and subtraction, disable each arithmetic driver in turn, and substitute a constructor that returns 177. All 25 native suite runs pass on each loom width. The 64-bit allocator test uses Linux `MAP_NORESERVE` for its 1 TiB virtual mapping. The focused Nock compiler suite also passes under AArch64 Linux emulation. Both loom widths match develop’s 784 canonical Nock traces and the jam lengths and SHA-256 hashes of the bootstrap core, 138 cold-replay products and 17 checkpoint products (33,279,069,693 bytes per width).
+
+<a id="change-a1a7de2b0c"></a>
+
+### Mapping byte ranges over noun lists and sharing the unchanged suffix
+
+The `+turn` jet recognizes a callback that checks a byte interval and returns its sample outside that interval. If every list element falls outside the bounds, the input list is the answer. When the callback applies a verified addition or subtraction inside the interval, Vere copies through the last changed element and shares the remaining tail. It checks the actual comparison and arithmetic drivers. If an element reaches an unverified branch, exceeds a byte or is a cell, Vere runs the ordinary gate loop from the beginning. An improper tail takes the same path. The check uses constant auxiliary space and stores no callback results. [Implementation a1a7de2b0c](https://github.com/yapishu/vere/commit/a1a7de2b0cb2d599a3dd375c99ee4b51add25e85) · [Atom-block implementation](#change-68730d6f00) · [Persistent linked structure, Driscoll et al.](https://www.cs.cmu.edu/~sleator/papers/making-data-structures-persistent.pdf)
+
+The Harness benchmark compiles the public `+scan` arm and its helpers on Kelvin 135 fake ships. Its 128 chronological rows use 128 distinct public text lines, with every eleventh row a tombstone. A search for `zqxj` exhausts the 64-row scan budget. The term `the` reaches the 20-hit limit after 35 rows. The empty query reads the 20 most recent rows and returns 18 messages. Each timing includes clipping, the JSON size check for matches and construction of the page, including its continuation cursor. The new build takes less time in all 80 paired searches with a nonempty query. [Harness history scan](https://github.com/tloncorp/tlon-apps/blob/aa8efb994fbf57c27fc2d20e39f6147159c05319/packages/harness/desk/lib/harness-tlon-history-page.hoon#L42-L93) · [Corpus selection](#change-3c9ac11b47)
+
+The Eyre benchmark runs the complete `+find-channel-mode` arm over 256 GET and PUT request-header lists with mixed-case, lowercase and missing format values. The parser cases run stock `+unpack-header:http` and `+de-purl:html`. The valid fields have two comma-separated key/value pairs. The rejection control supplies a slash in its first token. Median times are milliseconds over 20 measured rounds per build and loom width after warmup. Each series rotates the builds on one physical core. [Eyre format selection](https://github.com/urbit/urbit/blob/5a187fededc4582a34fcd6055c67bb63e0917b94/pkg/arvo/sys/vane/eyre.hoon#L196-L205) · [HTTP field parser](https://github.com/urbit/urbit/blob/5a187fededc4582a34fcd6055c67bb63e0917b94/pkg/arvo/sys/lull.hoon#L757-L794) · [Stock tape conversion](https://github.com/urbit/urbit/blob/5a187fededc4582a34fcd6055c67bb63e0917b94/pkg/arvo/sys/hoon.hoon#L4233-L4242)
+
+| Workload | Develop 32 | Prior 32 | Review 32 | Prior 64 | Review 64 | Less time vs. prior, 32 / 64 |
+|---|---:|---:|---:|---:|---:|---:|
+| Harness history page, absent term | 1.464 | 0.762 | 0.189 | 0.811 | 0.214 | +75.3% / +73.6% |
+| Harness history page, common term | 1.762 | 0.399 | 0.175 | 0.429 | 0.197 | +56.0% / +54.1% |
+| Harness history page, empty query | 1.071 | 0.096 | 0.097 | 0.111 | 0.110 | -0.5% / +1.4% |
+| Eyre channel format, 256 request headers | 0.701 | 0.530 | 0.423 | 0.578 | 0.456 | +20.2% / +21.0% |
+| HTTP token and parameter parsing, 256 valid fields | 19.290 | 10.431 | 10.056 | 10.842 | 10.383 | +3.6% / +4.2% |
+| Reject 256 fields outside the token grammar | 9.640 | 5.439 | 4.531 | 5.649 | 4.726 | +16.7% / +16.3% |
+| Parse 128 mixed-case HTTPS URLs | 15.430 | 8.581 | 8.505 | 8.800 | 8.718 | +0.9% / +0.9% |
+| Lowercase 128 text lines | 3.536 | 1.468 | 0.193 | 1.557 | 0.239 | +86.9% / +84.6% |
+| Uppercase 128 text lines | 4.641 | 1.857 | 0.214 | 2.002 | 0.284 | +88.5% / +85.8% |
+| Lowercase 256 already-lowercase tapes | 0.595 | 0.318 | 0.107 | 0.367 | 0.186 | +66.3% / +49.3% |
+| Convert 256 short cords to tapes | 0.015 | 0.011 | 0.010 | 0.019 | 0.019 | +9.1% / +0.0% |
+| Add 300 to every byte of 256 tapes | 0.487 | 0.237 | 0.241 | 0.277 | 0.280 | -1.5% / -1.1% |
+
+Median combined king and worker PSS is measured in MiB.
+
+| Workload | Develop 32 | Prior 32 | Review 32 | Prior 64 | Review 64 |
+|---|---:|---:|---:|---:|---:|
+| Harness history pages | 293.71 | 234.76 | 235.07 | 289.17 | 289.02 |
+| HTTP and tape workloads | 290.86 | 228.23 | 228.57 | 278.97 | 278.73 |
+
+The separate case-insensitive Channels atom-block controls use 12 measured rounds per build. A miss takes 19.901 → 20.175 / 20.546 → 20.547 ms on the 32- and 64-bit looms, respectively. A hit takes 5.776 → 5.878 / 6.085 → 6.098 ms. The 32-bit self-hosted Hoon and Lull compiles take 2.445 → 2.437 s and 1.400 → 1.364 s across 12 alternating trials each. Checkpoint replay through events 234–249 takes 0.375 → 0.375 s across eight trials per build with the binary roll outside timing.
+
+An independent implementation computes the canonical jam and SHA-256 of all nine HTTP and tape workloads and all three returned history pages, including the matched messages, scan count and continuation. Both loom widths match develop. A branch that scries a present or absent Clay path returns the corresponding value on every build. A logging branch emits all six expected messages across three rounds, and protected subtraction returns the same failure. Native tests check all 256 bytes, pointer sharing, a substituted constructor, inactive drivers, a cell element and an improper tail. All 25 native suite runs pass on each loom width. The 64-bit allocator test uses Linux `MAP_NORESERVE` for its 1 TiB virtual mapping. The Nock compiler suite also passes under AArch64 Linux emulation. Both loom widths reproduce develop’s 784 canonical Nock traces, the bootstrap core, 138 cold-replay products and 17 saved-pier products by jam length and SHA-256 (33,279,069,693 bytes per width). Develop and the preceding review reopen the 32-bit candidate checkpoint and reproduce all nine stored workloads.
