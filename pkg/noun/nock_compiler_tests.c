@@ -1989,6 +1989,24 @@ _sort_field_check(void)
 #endif
     u3z(result); u3z(gate);
   }
+  // A custom predicate logs its left argument. Both outcomes of the
+  // first call resume at the second comparison with the original pivot.
+  u3_noun hint = u3nc(c3__slog, _slot(12));
+  u3_noun cmp = u3nt(u3nt(11, hint, u3nt(5, _slot(12), _lit(7))), 0, 0);
+  u3C.slog_f = _log;
+  for ( c3_w i = 0; i < 2; i++ ) {
+    u3_noun a = i ? 7 : 5, b = i ? 5 : 7;
+    u3_noun list = u3nc(3, u3nq(a, b, 4, 0));
+    logs = 0;
+    u3_noun out = u3qb_sort(list, cmp);
+    u3_noun want = u3nc(7, u3nq(3, 5, 4, 0));
+    u3_assert(c3y == u3r_sing(out, want));
+    u3_assert(logs == 4 && logged[0] == a && logged[1] == b &&
+              logged[2] == 4 && logged[3] == 4);
+    u3z(list); u3z(out); u3z(want);
+  }
+  u3C.slog_f = 0;
+  u3z(cmp);
   u3z(rows); u3z(root); u3z(bat);
   u3z(u3m_love(0));
   u3C.wag_h = flags;

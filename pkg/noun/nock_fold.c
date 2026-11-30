@@ -501,7 +501,7 @@ _n_scan_relative(u3_noun axis, c3_w parent)
 }
 
 // A comparator reads the same field from each row and supplies those two
-// values to a numeric order. Its first partition resolves both call sites.
+// values to a numeric order. Its first comparison resolves both call sites.
 c3_w
 u3n_sort_field(const u3j_site* cmp, c3_t* descending, c3_t* inclusive)
 {
