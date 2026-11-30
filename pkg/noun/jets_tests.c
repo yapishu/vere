@@ -71,6 +71,51 @@ _test_scot_p(void)
 }
 
 static c3_i
+_test_scot_t(void)
+{
+  const struct {
+    c3_h        txt_h;
+    const c3_c* out_c;
+  } cases[] = {
+    { 0, "~~" },
+    { c3_s4('a',' ','~','.'), "~~a.~~~." },
+    { c3_s3('A','-',10), "~~~41.-~a." },
+    { 0xa9c3, "~~~e9." },
+    { 0x80a0ed, "~~~d800." },
+    { 0xbfbfbff7, "~~~1fffff." },
+    { 0x6100, 0 },
+    { 0x8080e0, 0 },
+    { 0x9ff0, 0 },
+    { 9, 0 },
+  };
+  c3_i ret_i = 1;
+  for ( c3_w i_w = 0; i_w < c3_array_len(cases); i_w++ ) {
+    u3_atom txt = u3i_half(cases[i_w].txt_h);
+    u3_weak pro = u3qe_scot('t', txt);
+    if ( u3_none == pro ) {
+      ret_i &= (0 == cases[i_w].out_c);
+    }
+    else {
+      ret_i &= (cases[i_w].out_c && c3y == u3r_sing_c(cases[i_w].out_c, pro));
+      u3z(pro);
+    }
+    u3z(txt);
+  }
+  u3m_hate(0);
+  const c3_c* paths[] = { "first path", "second.path", "first path" };
+  const c3_c* cords[] = { "~~first.path", "~~second~.path", "~~first.path" };
+  for ( c3_w i_w = 0; i_w < c3_array_len(paths); i_w++ ) {
+    u3_atom txt = u3i_string(paths[i_w]);
+    u3_weak pro = u3qe_scot('t', txt);
+    ret_i &= (u3_none != pro && c3y == u3r_sing_c(cords[i_w], pro));
+    if ( u3_none != pro ) u3z(pro);
+    u3z(txt);
+  }
+  u3z(u3m_love(0));
+  return ret_i;
+}
+
+static c3_i
 _test_etch_ud(void)
 {
   c3_i ret_i = 1;
@@ -3214,6 +3259,11 @@ _test_jets(void)
 
   if ( !_test_scot_p() ) {
     fprintf(stderr, "test jets: scot p: failed\r\n");
+    ret_i = 0;
+  }
+
+  if ( !_test_scot_t() ) {
+    fprintf(stderr, "test jets: scot t: failed\r\n");
     ret_i = 0;
   }
 
