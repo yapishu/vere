@@ -8,6 +8,7 @@
 #include "jets.h"
 #include "jets/k.h"
 #include "jets/q.h"
+#include "jets/w.h"
 #include "manage.h"
 #include "options.h"
 #include "retrieve.h"
@@ -780,6 +781,7 @@ _n_prog_new(c3_w byc_w, c3_w cal_w,
 
   u3n_prog* pog_u     = u3a_malloc(sizeof(u3n_prog) + dat_w);
   pog_u->byc_u.own_o = c3y;
+  pog_u->byc_u.entry_s = 0;
   pog_u->byc_u.len_w = byc_w;
   pog_u->byc_u.ops_y = (c3_y*) _n_prog_dat(pog_u);
 
@@ -815,6 +817,7 @@ _n_prog_old(u3n_prog* sep_u)
 
   u3n_prog* pog_u     = u3a_malloc(sizeof(u3n_prog) + dat_w);
   pog_u->byc_u.own_o = c3n;
+  pog_u->byc_u.entry_s = sep_u->byc_u.entry_s;
   pog_u->byc_u.len_w = sep_u->byc_u.len_w;
   pog_u->byc_u.ops_y = sep_u->byc_u.ops_y;
 
@@ -1050,6 +1053,21 @@ _n_prog_asm(_n_ops ops, u3n_prog* pog_u, const c3_w* end_w)
 #define NOCK_FOLD
 #endif
 
+// Derive the entry guard from the program after assembly or checkpoint restore.
+static void
+_n_prog_entry(u3n_prog* pog_u, u3_noun fol)
+{
+  STATIC_ASSERT(offsetof(u3n_prog, byc_u.len_w) == 4, "bytecode header layout");
+  pog_u->byc_u.entry_s = 0;
+#ifdef NOCK_FOLD
+  if ( pog_u->byc_u.len_w >= 2 && pog_u->byc_u.ops_y[0] == SBIP &&
+       pog_u->byc_u.ops_y[1] == 0 ) pog_u->byc_u.entry_s = 1;
+#ifndef VERBOSE_BYTECODE
+  else if ( pog_u->cal_u.len_w == 5 ) pog_u->byc_u.entry_s = u3n_window_limit(fol);
+#endif
+#endif
+}
+
 /* _n_prog_from_ops(): new program from _n_comp() product
  */
 static u3n_prog*
@@ -1078,6 +1096,7 @@ _n_prog_from_ops(_n_ops ops, u3_noun fol)
   end_w = _n_melt(ops, &byc_w, &cal_w, &reg_w, &lit_w, &mem_w, &tab_w);
   pog_u = _n_prog_new(byc_w, cal_w, reg_w, lit_w + tab_w, mem_w);
   _n_prog_asm(ops, pog_u, end_w);
+  _n_prog_entry(pog_u, fol);
   u3a_free(end_w);
   return pog_u;
 }
@@ -2671,11 +2690,21 @@ _n_kick(u3_noun cor, u3j_site* sit_u, u3_cue_plan** plan)
 #ifdef NOCK_FOLD
   if ( pro == u3_none && sit_u->axe == 2 ) {
     const u3n_prog* arm = u3to(u3n_prog, sit_u->pog_p);
-    if ( arm->byc_u.ops_y[0] == SBIP && arm->byc_u.ops_y[1] == 0 ) {
+    if ( arm->byc_u.entry_s == 1 ) {
       u3n_arm_effect();
       pro = u3n_fold_try(cor, arm);
       if ( pro != u3_none ) u3z(cor);
     }
+#ifndef VERBOSE_BYTECODE
+    // Only try at entry. A guard miss interprets the entire loop.
+    else if ( arm->byc_u.entry_s && sit_u != arm->cal_u.sit_u ) {
+      pro = u3n_window_try(cor, arm);
+      if ( pro != u3_none ) {
+        u3n_arm_effect();
+        u3z(cor);
+      }
+    }
+#endif
   }
 #endif
   if ( pro == u3_none && _arm.state == _arm_recording ) {
@@ -4233,6 +4262,7 @@ _cn_take_prog_cb(c3_w pog_w)
                         pog_u->reg_u.len_w,
                         pog_u->lit_u.len_w,
                         pog_u->mem_u.len_w);
+    gop_u->byc_u.entry_s = pog_u->byc_u.entry_s;
     memcpy(gop_u->byc_u.ops_y, pog_u->byc_u.ops_y, pog_u->byc_u.len_w + pad_w);
   }
   else {
@@ -4462,6 +4492,7 @@ _n_ream(u3_noun kev)
   for ( c3_w i_w = 0; i_w < pog_u->cal_u.len_w; ++i_w ) {
     u3j_site_ream(&(pog_u->cal_u.sit_u[i_w]));
   }
+  _n_prog_entry(pog_u, u3t(u3h(kev)));
 }
 
 /* u3n_ream(): refresh after restoring from checkpoint.

@@ -512,6 +512,8 @@ _n_scan_relative(u3_noun axis, c3_w parent)
   return (axis >> depth) == parent ? root | (axis & (root - 1)) : 0;
 }
 
+#include "nock_window.inc"
+
 // A comparator reads the same field from each row and supplies those two
 // values to a numeric order. Its first comparison resolves both call sites.
 c3_w

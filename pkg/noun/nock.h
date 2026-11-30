@@ -27,6 +27,7 @@
   typedef struct _u3n_prog {
     struct {
       c3_o      own_o;                // program owns ops_y?
+      c3_s      entry_s;              // ordinary (0), fold (1), or search limit axis
       c3_h      len_w;                // length of bytecode (bytes)
       c3_y*     ops_y;                // actual array of bytes
     } byc_u;                          // bytecode
@@ -77,6 +78,10 @@
     /* Two-state fold recognition and evaluation. Both borrow their inputs. */
       c3_t u3n_is_fold(u3_noun fol);
       u3_weak u3n_fold_try(u3_noun cor, const u3n_prog* arm);
+
+    /* Scan a resolved five-site byte window loop. Retains its core. */
+      c3_s u3n_window_limit(u3_noun fol);
+      u3_weak u3n_window_try(u3_noun cor, const u3n_prog* arm);
 
     /* Field axis of a resolved numeric comparison, or zero. */
       c3_w u3n_sort_field(const u3j_site* cmp, c3_t* descending, c3_t* inclusive);

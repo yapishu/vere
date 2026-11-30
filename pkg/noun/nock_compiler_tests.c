@@ -2028,6 +2028,83 @@ _literal_samples(void)
   u3C.wag_h = flags;
 }
 
+// The two library cores install genuine +gth and +cut at the synthetic
+// program's call sites. Replacing the latter changes the Nock result.
+static void
+_window_search(void)
+{
+  c3_w flags = u3C.wag_h;
+  u3C.wag_h |= u3o_hashless;
+  u3m_hate(0);
+  u3_noun root = u3nc(_lit(93971), 0);
+  u3_noun one = u3nc(_radix_maker(u3i_string("gth")), u3k(root));
+  u3_noun two = u3nc(_radix_maker(c3__cut), u3k(one));
+  u3_noun observed = u3nt(11, u3nc(c3__slog, _lit(57)), _lit(42));
+  u3_noun other = u3nc(_fold_maker(observed, _lit(0)), u3k(one));
+  u3j_mine(u3nt(u3i_string("k135"), _lit(0), 0), root);
+  u3j_mine(u3nt(u3i_string("one"), _slot(3), 0), one);
+  u3j_mine(u3nt(u3i_string("two"), _slot(3), 0), u3k(two));
+
+  u3_noun cmp = u3nt(8, u3nt(9, 2, _slot(15)),
+                      _fold_kick(2, u3nc(_slot(28), _slot(58)), 2));
+  u3_noun args = u3nt(_lit(3), u3nc(_slot(28), _slot(118)), _slot(239));
+  u3_noun cut = u3nt(8, u3nt(9, 2, _slot(7)), _fold_kick(2, args, 2));
+  u3_noun recur = u3nt(9, 2, u3nt(10, u3nc(12, u3nc(4, _slot(12))), _slot(1)));
+  u3_noun body = u3nq(6, cmp, _lit(81),
+                      u3nq(6, u3nt(5, _slot(110), cut), _lit(42), recur));
+  const c3_y text[] = "xxxxxxxxxxxxxxxxb\0c";
+  u3_atom hay = u3i_bytes(sizeof(text) - 1, text);
+  struct { c3_w start, end, width, needle, result; c3_t native; } rows[] = {
+    {0, 16, 3, 0x630062, 42, 1}, {0, 15, 3, 0x630062, 81, 1},
+    {1, 16, 3, 0x630062, 42, 1}, {0, 16, 3, 0x630061, 81, 1},
+    {0, 18, 2, 'c', 42, 0}, {0, 18, 0, 0, 42, 0},
+    {8, 7, 1, 'x', 81, 0}, {0, 16, 1, 42, 42, 0}
+  };
+  logs = 0;
+  u3C.slog_f = _log;
+  for ( size_t i = 0; i < c3_array_len(rows); ++i ) {
+    u3_noun sample = u3nq(rows[i].start, rows[i].end, rows[i].width,
+                          u3nc(rows[i].needle, u3k(hay)));
+    u3_noun lib = (i + 1 == c3_array_len(rows)) ? other : two;
+    u3_noun core = u3nt(u3k(body), sample, u3k(lib));
+    u3_assert(rows[i].result == u3n_kick_on(u3k(core)));
+#if !defined(U3_MEMORY_DEBUG) && !defined(U3_CPU_DEBUG) && !defined(VERBOSE_BYTECODE)
+    const u3n_prog* prog = u3to(u3n_prog, u3n_find(0, body));
+    u3_assert(prog->cal_u.len_w == 5);
+    u3_assert((rows[i].native ? rows[i].result : u3_none) == u3n_window_try(core, prog));
+    if ( !i ) {
+      u3j_harm* cut = prog->cal_u.sit_u[1].ham_u;
+      cut->liv = c3n;
+      u3_assert(u3_none == u3n_window_try(core, prog));
+      cut->liv = c3y;
+    }
+#endif
+    u3z(core);
+  }
+  u3_assert(logs == 1 && logged[0] == 57);
+
+  // The same resolved calls surround an effect on the recursive edge.
+  // Each search visits offsets zero and one before matching at two.
+  u3_noun trace = u3nt(11, u3nc(c3__slog, _lit(58)), u3k(u3r_at(127, body)));
+  u3_noun effect = u3i_edit(u3k(body), 127, trace);
+  u3_noun text2 = u3i_string("xxabcdefghijklmnop");
+  u3_noun row = u3nq(0, 15, 3, u3nc(c3_s3('a', 'b', 'c'), text2));
+  u3_noun core = u3nt(effect, row, u3k(two));
+  for ( c3_w pass = 0; pass < 2; ++pass ) {
+    u3_assert(42 == u3n_kick_on(u3k(core)));
+  }
+#if !defined(U3_MEMORY_DEBUG) && !defined(U3_CPU_DEBUG) && !defined(VERBOSE_BYTECODE)
+  const u3n_prog* prog = u3to(u3n_prog, u3n_find(0, u3h(core)));
+  u3_assert(prog->cal_u.len_w == 5 && u3n_window_try(core, prog) == u3_none);
+#endif
+  u3_assert(logs == 5 && logged[1] == 58 && logged[4] == 58);
+  u3C.slog_f = 0;
+  u3z(core);
+  u3z(hay); u3z(body); u3z(two); u3z(other);
+  u3z(u3m_love(0));
+  u3C.wag_h = flags;
+}
+
 static u3_noun
 _sort_rows(u3_noun arg)
 {
@@ -2722,6 +2799,7 @@ main(void)
   _known_sort();
   _radix_check();
   _literal_samples();
+  _window_search();
   _sort_field_check();
   _skim_prefix_check();
 #if defined(U3_CPU_DEBUG)
