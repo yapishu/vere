@@ -460,8 +460,55 @@ _n_radix_driver(const u3j_site* make, u3_noun context, const u3j_site* call,
   return ok;
 }
 
-// Horner's rule in base 2^k concatenates k bits per digit. Check the
-// complete fold and both resolved arithmetic arms before packing the list.
+// Collect as many digits as fit in an unsigned long before growing the
+// GMP accumulator. The ordinary short case stays in a single machine word.
+// https://gmplib.org/manual/Radix-to-Binary
+static u3_weak
+_n_radix_group(u3_atom radix, u3_atom prefix, u3_noun digits)
+{
+  // GMP's unsigned integer interface takes unsigned long.
+  if ( (unsigned long)radix != radix ) return u3_none;
+  unsigned long limit = ULONG_MAX / (unsigned long)radix;
+  unsigned long value = prefix;
+  c3_t wide = c3n == u3a_is_cat(prefix) || value != prefix;
+  mpz_t acc;
+  if ( wide ) {
+    if ( u3r_met(3, prefix) > (c3_w_max - u3a_word_bits) / 8 ) return u3_none;
+    u3r_mp(acc, prefix);
+  }
+  while ( c3y == u3du(digits) ) {
+    unsigned long scale = 1, chunk = 0;
+    do {
+      u3_noun digit = u3h(digits);
+      if ( digit >= radix ) goto fail;
+      chunk = chunk * radix + digit;
+      scale *= radix;
+      digits = u3t(digits);
+    } while ( scale <= limit && c3y == u3du(digits) );
+
+    if ( !wide ) {
+      if ( value <= (ULONG_MAX - chunk) / scale ) {
+        value = value * scale + chunk;
+        continue;
+      }
+      mpz_init_set_ui(acc, value);
+      wide = 1;
+    }
+    mpz_mul_ui(acc, acc, scale);
+    mpz_add_ui(acc, acc, chunk);
+    if ( mpz_sizeinbase(acc, 2) > c3_w_max - u3a_word_bits ) goto fail;
+  }
+  if ( !digits ) {
+    u3n_arm_effect();
+    return wide ? u3i_mp(acc) : u3i_chub(value);
+  }
+fail:
+  if ( wide ) mpz_clear(acc);
+  return u3_none;
+}
+
+// Check the complete Horner fold and both resolved arithmetic arms.
+// Power-of-two bases concatenate a fixed number of bits per digit.
 // https://gmplib.org/manual/Radix-to-Binary
 u3_weak
 u3n_fold_digits(const u3j_site* reducer, u3_noun prefix, u3_noun digits)
@@ -485,7 +532,7 @@ u3n_fold_digits(const u3j_site* reducer, u3_noun prefix, u3_noun digits)
   }
   else if ( c3n == u3r_pq(value, 7, &pop, &value) || !_n_fold_slot(pop, 3) ||
             c3n == u3r_p(value, 1, &radix) ) return u3_none;
-  if ( c3n == u3a_is_cat(radix) || radix < 2 || (radix & (radix - 1)) ) return u3_none;
+  if ( c3n == u3a_is_cat(radix) || radix < 2 ) return u3_none;
 
   u3_weak add = u3r_at(ac, gate), multiply = u3r_at(mc, gate);
   if ( add == u3_none || multiply == u3_none ) return u3_none;
@@ -494,6 +541,8 @@ u3n_fold_digits(const u3j_site* reducer, u3_noun prefix, u3_noun digits)
             _n_radix_driver(sites + 2, multiply, sites + 1, u3wa_mul);
   u3z(multiply);
   if ( !ok ) return u3_none;
+
+  if ( radix & (radix - 1) ) return _n_radix_group(radix, prefix, digits);
 
   if ( !prefix ) {
     while ( c3y == u3du(digits) && !u3h(digits) ) digits = u3t(digits);

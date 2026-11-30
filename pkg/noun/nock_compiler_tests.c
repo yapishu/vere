@@ -1876,15 +1876,17 @@ _radix_check(void)
   u3_noun digits = u3_nul;
   for ( c3_w i = 0; i < 70; ++i ) digits = u3nc(i % 32, digits);
   u3_noun prefix = u3qc_bex(71);
-  for ( c3_w pass = 0; pass < 2; ++pass ) {
-    // Change the library behind the same reducer battery.
+  for ( c3_w pass = 0; pass < 4; ++pass ) {
+    // Check both conversions against a substituted arithmetic library.
+    u3_noun radix = pass < 2 ? 32 : 1000;
+    c3_t changed = pass & 1;
     u3_noun one = u3nc(u3nc(_radix_maker(c3__add),
-                            _radix_maker(pass ? c3__add : c3__mul)), u3k(root));
+                            _radix_maker(changed ? c3__add : c3__mul)), u3k(root));
     u3j_mine(u3nt(u3i_string("one"), _slot(3), 0), u3k(one));
-    u3_noun gate = u3nt(u3k(bat), u3nc(0, u3k(prefix)), u3nc(32, one));
+    u3_noun gate = u3nt(u3k(bat), u3nc(0, u3k(prefix)), u3nc(radix, one));
     u3_noun expected = u3k(prefix);
     for ( u3_noun t = digits; t; t = u3t(t) ) {
-      expected = pass ? u3ka_add(expected, 32) : u3ka_mul(expected, 32);
+      expected = changed ? u3ka_add(expected, radix) : u3ka_mul(expected, radix);
       expected = u3ka_add(expected, u3h(t));
     }
     u3_noun result = u3qb_roll(digits, gate);
@@ -1893,10 +1895,10 @@ _radix_check(void)
     u3j_gate_prep(&site, u3k(gate));
     u3_weak packed = u3n_fold_digits(&site, prefix, digits);
 #if !defined(U3_MEMORY_DEBUG) && !defined(U3_CPU_DEBUG) && !defined(VERBOSE_BYTECODE)
-    u3_assert(pass ? packed == u3_none : packed != u3_none && c3y == u3r_sing(packed, expected));
+    u3_assert(changed ? packed == u3_none : packed != u3_none && c3y == u3r_sing(packed, expected));
 #endif
     if ( packed != u3_none ) u3z(packed);
-    u3_noun bad = u3nc(32, 0);
+    u3_noun bad = u3kb_weld(u3k(digits), u3nc(radix, 0));
     u3_assert(u3_none == u3n_fold_digits(&site, 0, bad));
     u3z(bad);
     u3_assert(u3_none == u3n_fold_digits(&site, 0, 17));
