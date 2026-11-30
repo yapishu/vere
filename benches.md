@@ -1,6 +1,8 @@
 # Vere runtime benchmarks by commit
 
-Review branch `review/noun-runtime` through [a0ce98b324](https://github.com/yapishu/vere/commit/a0ce98b324b75eff5bbd6be71b05ca4ed31fbc5f) · latest comparison [develop db1d49e2b5](https://github.com/urbit/vere/commit/db1d49e2b55d064ab324673c51bb69f22e85df24) · 30 November 2026 · [Commit index](#commit-index)
+Review branch `review/noun-runtime` through [58c0580af4](https://github.com/yapishu/vere/commit/58c0580af4bc0610dba28b56646941232b6a6379) · latest comparison [develop db1d49e2b5](https://github.com/urbit/vere/commit/db1d49e2b55d064ab324673c51bb69f22e85df24) · 30 November 2026 · [Commit index](#commit-index)
+
+On the merged develop allocator, the object reader takes 2.63 ms for 256 Contacts records versus 3.36 ms with the reader bypassed and 24.36 ms on develop. The matched reader adds 0.16 MiB of ship PSS on this 32-bit workload. [58c0580af4](https://github.com/yapishu/vere/commit/58c0580af4bc0610dba28b56646941232b6a6379) · [Merged timings and memory](#change-58c0580af4)
 
 Across the two loom widths, decoding 256 Contacts records takes **20.5–21.1% less time** than the preceding review. Tlon Presence decodes 256 three-field display objects in **36.5–52.3% less time**. [a0ce98b324](https://github.com/yapishu/vere/commit/a0ce98b324b75eff5bbd6be71b05ca4ed31fbc5f) · [Object decoder timings and allocations](#change-a0ce98b324)
 
@@ -479,6 +481,7 @@ The index follows the review stack in first-parent order. Each benchmark section
 | [d909ec3395](https://github.com/yapishu/vere/commit/d909ec33952ba61fa92bdc7c88ed1f0d1d452c48) | read absolute dates in Gregorian era coordinates | [Reading dates as Gregorian day and clock offsets](#change-d909ec3395) |
 | [9b88e70d5c](https://github.com/yapishu/vere/commit/9b88e70d5c5935c584aac55890e4f49460af4540) | pack grouped hexadecimal and base-32 digits into noun words | [Packing grouped hexadecimal and base-32 literals](#change-9b88e70d5c) |
 | [a0ce98b324](https://github.com/yapishu/vere/commit/a0ce98b324b75eff5bbd6be71b05ca4ed31fbc5f) | decode object tuples through verified map and field gates | [Reading object tuples through verified field gates](#change-a0ce98b324) |
+| [58c0580af4](https://github.com/yapishu/vere/commit/58c0580af4bc0610dba28b56646941232b6a6379) | keep borrowed lookups outside the current road and its sand | [Borrowing nouns across roads with sand allocation](#change-58c0580af4) |
 
 ## Measurements by change
 
@@ -6711,3 +6714,50 @@ The compiler controls replay the recorded self-hosted Hoon and Lull commands sta
 The two loom widths match the develop products on altered recursive helpers, map and unit helpers, field converters, missing keys, malformed maps, late jet registration, and schemas of 1 through 128 fields at selected sizes. An unchanged input with a converter that performs a scry yields `[0 [123 'second']]` and `[0 [456 'second']]` under two different handlers. The native regression also disables the map driver between calls and checks the value produced by its Nock formula.
 
 Ten native suites pass at each loom width, as does the jet suite under AArch64 emulation. Both signed-build loom widths and develop agree on the 784 nested Nock cases. Each width matches the recorded develop canonical lengths and SHA-256 hashes for the bootstrap core and 155 replay products, totaling 33,279,069,693 bytes.
+
+<a id="change-58c0580af4"></a>
+
+### Borrowing nouns across roads with sand allocation
+
+The first child road reserves a table for arm lookups in the page padding above its heap. The table starts just outside the sand zone, at the outer edge of the heap. A cache that borrows a noun for the lifetime of the road accepts a direct atom or a noun owned by a suspended ancestor. A tree in the current road’s sand can contain counted children, so copying a key from that tree into a list retains it. The native tests check the same sand cell from two roads, the count of a key copied out of a sand tree, and the placement of the arm table. [Ownership tests](https://github.com/yapishu/vere/commit/62e0f21112e75fb546c360a0d5e0fc54a241445b) · [Road ownership and arm table](https://github.com/yapishu/vere/commit/58c0580af4bc0610dba28b56646941232b6a6379) · [Upstream develop](https://github.com/urbit/vere/commit/db1d49e2b55d064ab324673c51bb69f22e85df24)
+
+The Kelvin 135 application cases each decode 256 generated records in a live fake ship. The control builds use the same merged sources and bypass the verified object reader at its call site. Values are median milliseconds over 16 rounds after warmup, rotating the five builds on one physical core per workload. [Object reader and workload definitions](#change-a0ce98b324)
+
+| Workload | Develop 32 | Control 32 | Review 32 | Control 64 | Review 64 |
+|---|---:|---:|---:|---:|---:|
+| Contacts, distinct dates and color | 24.355 | 3.361 | 2.632 | 3.901 | 3.088 |
+| Contacts, shared date and color | 20.651 | 3.467 | 2.792 | 4.122 | 3.376 |
+| Contacts, text and color | 11.242 | 3.397 | 2.615 | 3.955 | 3.004 |
+| Steward, 128-bit request IDs | 26.198 | 1.125 | 1.016 | 1.270 | 1.105 |
+| Steward, small request IDs | 6.834 | 1.097 | 1.067 | 1.204 | 1.107 |
+| Steward, response body alone | 1.050 | 0.749 | 0.778 | 0.789 | 0.818 |
+| Presence display | 0.551 | 0.431 | 0.191 | 0.488 | 0.316 |
+| Presence key | 5.561 | 3.105 | 2.873 | 3.263 | 3.249 |
+| Presence action | 7.227 | 4.340 | 3.969 | 4.645 | 4.502 |
+
+Across the two loom widths, Contacts with distinct dates and colors takes 20.8–21.7% less time with the reader. Presence display takes 35.2–55.7% less. Timing the Steward response-body control alone costs 3.5–3.9% more.
+
+Proportional memory (PSS) sums the king and worker in MiB. Each application runs alone on its own copy of each executable. Values are medians over five warm rounds. The pre-merge columns also measure the object reader against its preceding review.
+
+| Application | Develop 32 | Prior review 32 | Reader before merge 32 | Control 32 | Review 32 | Control 64 | Review 64 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Contacts | 308.01 | 272.25 | 272.47 | 290.75 | 290.91 | 402.35 | 402.85 |
+| Steward | 296.94 | 225.62 | 225.83 | 240.58 | 240.65 | 302.44 | 302.64 |
+| Presence | 291.91 | 215.87 | 216.07 | 229.18 | 229.36 | 279.72 | 279.98 |
+
+The reader adds 0.07–0.50 MiB PSS against its matched control across these applications and loom widths. For Contacts, the whole 32-bit merge uses 18.43 MiB more than the pre-merge reader and 17.10 MiB less than develop.
+
+Each binary prepares its own post-roll snapshot for the recorded compiler commands. Values are median user CPU seconds and peak RSS in MiB across six runs rotating three physical cores.
+
+| Workload | Develop CPU / RSS | Pre-merge review CPU / RSS | Merged review CPU / RSS |
+|---|---:|---:|---:|
+| Self-hosted Hoon | 13.09 / 224.3 | 3.19 / 218.2 | 3.25 / 224.3 |
+| Lull | 10.55 / 230.9 | 1.85 / 231.6 | 1.90 / 237.7 |
+
+Checkpoint replay measures process wall seconds and peak RSS in MiB from event 234 through 249. Each binary first replays event 233 and saves its own snapshot. The six measured runs rotate the three builds across cores.
+
+| Workload | Develop wall / RSS | Pre-merge review wall / RSS | Merged review wall / RSS |
+|---|---:|---:|---:|
+| Events 234–249 | 1.120 / 207.3 | 0.560 / 192.2 | 0.560 / 200.0 |
+
+Develop and both merged loom widths produce the same nine application products, all 51 callback and schema checks, and all 784 nested Nock products. They agree byte for byte on the canonical lengths and SHA-256 hashes of the bootstrap and 155 replay products (33,279,069,693 bytes hashed per build). The installed native suites pass on both loom widths. Both widths also pass the jet and ownership tests under AArch64 emulation. On the 64-bit host allocator test, Linux needs `MAP_NORESERVE` on the test’s 1 TiB virtual reservation under its current overcommit settings.
