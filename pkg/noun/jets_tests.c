@@ -1612,6 +1612,19 @@ _test_tree_tap(void)
   u3_assert(u3a_use(key) == 1);
   u3z(key);
 
+  // A sand cell can hold a counted key from the same road.
+  c3_w san_w = u3C.san_w;
+  u3C.san_w = 1;
+  u3m_hate(0);
+  key = u3qc_bex(u3a_sand_big * 64);
+  tree = u3nt(key, 0, 0);
+  u3_assert(u3a_in_sand(u3R, tree) && !u3a_in_sand(u3R, key));
+  list = u3qdi_tap(tree);
+  u3_assert(u3h(list) == key && !u3t(list) && u3a_use(key) == 2);
+  u3z(list); u3z(tree);
+  u3z(u3m_love(0));
+  u3C.san_w = san_w;
+
   // Reverse in-order includes every node of an uneven tree, without
   // requiring a native stack frame per level.
   tree = u3_nul;
@@ -1882,6 +1895,7 @@ _test_arm_axes(void)
   c3_w san_w = u3C.san_w;
   u3C.san_w = 1;
   u3m_hate(0);
+  u3a_child_road* outer = (u3a_child_road*)u3R;
   u3_noun local_root = u3nc(1, 2);
   u3_assert(u3a_in_sand(u3R, local_root));
   u3_assert(c3n == u3a_is_ancestor(u3R, local_root));
@@ -1894,6 +1908,12 @@ _test_arm_axes(void)
     u3m_hate(0);
     c3_t note_t = (i >> 1) & 1;
     u3_noun res = note_t ? u3qf_loot_136('x', dom) : u3qf_loot('x', dom);
+    if ( !i && outer->arm_slots_s > 1 ) {
+      u3a_arm_entry* tab = u3to(u3a_arm_entry, outer->road.bas_p);
+      c3_w j = 0;
+      while ( j < outer->arm_slots_s && tab[j].dom != dom ) ++j;
+      u3_assert(j < outer->arm_slots_s && tab[j].arm == gen);
+    }
     u3_assert(u3h(u3t(res)) == (note_t ? 1 : 2));
     u3_assert(c3y == u3r_sing(u3t(u3t(res)), note_t ? alt : gen));
     u3_assert(0 == u3qf_loot('x', empty));
