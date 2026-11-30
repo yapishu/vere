@@ -1,6 +1,8 @@
 # Vere runtime benchmarks by commit
 
-Review branch `review/noun-runtime` through [e375b392f2](https://github.com/yapishu/vere/commit/e375b392f2b60382a9e89575e43a51813bfd069d) · latest comparison [develop 8737fb2e2e](https://github.com/urbit/vere/commit/8737fb2e2e967f303659d10369a5b1554153ade8) · 30 November 2026 · [Commit index](#commit-index)
+Review branch `review/noun-runtime` through [17e4938451](https://github.com/yapishu/vere/commit/17e49384514f9ab9d5e1e4bd027a598a61413563) · latest comparison [develop 8737fb2e2e](https://github.com/urbit/vere/commit/8737fb2e2e967f303659d10369a5b1554153ade8) · 30 November 2026 · [Commit index](#commit-index)
+
+HTTP utilities parses 60 request targets in **13.1% / 16.2% less time** than the preceding review on the 32- and 64-bit looms. Metagrab expands an absolute link against 57 base URLs in **13.5% / 10.5% less time**. A single absolute link takes **7.3% / 4.1% less time**. [17e4938451](https://github.com/yapishu/vere/commit/17e49384514f9ab9d5e1e4bd027a598a61413563) · [Application timings, single requests and ship memory](#change-17e4938451)
 
 Parsing 128 mixed-case HTTPS URLs takes **14.9% / 14.9% less time** on the 32- and 64-bit looms than on the preceding review. Tlon’s Metagrab expands a relative link against 57 base URLs in **8.6% / 6.1% less time**. [Implementation e375b392f2](https://github.com/yapishu/vere/commit/e375b392f2b60382a9e89575e43a51813bfd069d) · [Measurements](#change-e375b392f2)
 
@@ -502,6 +504,7 @@ The index follows the review stack in first-parent order. Each benchmark section
 | [68730d6f00](https://github.com/yapishu/vere/commit/68730d6f00c6cac58d169c7ca81b841e811b1ff7) | translate byte intervals through verified arithmetic gates | [Translating verified byte ranges in Nock callbacks](#change-68730d6f00) |
 | [a1a7de2b0c](https://github.com/yapishu/vere/commit/a1a7de2b0cb2d599a3dd375c99ee4b51add25e85) | share unchanged tape tails under verified byte guards | [Mapping byte ranges over noun lists and sharing the unchanged suffix](#change-a1a7de2b0c) |
 | [e375b392f2](https://github.com/yapishu/vere/commit/e375b392f2b60382a9e89575e43a51813bfd069d) | follow verified parser choices on the original input | [Following ordered character parsers on one input](#change-e375b392f2) |
+| [17e4938451](https://github.com/yapishu/vere/commit/17e49384514f9ab9d5e1e4bd027a598a61413563) | construct sampled gates through resolved interpreted arms | [Constructing sampled gates through interpreted arms](#change-17e4938451) |
 
 ## Measurements by change
 
@@ -6965,3 +6968,52 @@ Median combined king and worker PSS is measured in MiB.
 The self-hosted Hoon compile takes 2.494 → 2.504 s and Lull takes 1.420 → 1.427 s across eight alternating pairs on the 32-bit loom. Checkpoint replay of events 234–249 takes 0.37 → 0.38 s wall time across six pairs, with the initial roll outside the interval.
 
 All ten timed products agree with develop on both loom widths. An independent implementation matches the complete Metagrab and request-target outputs, and the full parse edges for all 256 byte values. Fallback tests cover earlier, later, and tied error positions, logging, present and absent Clay paths, malformed positions, and overflowing position counters. The 784 canonical Nock traces and every audited jam length and SHA-256 match develop across the bootstrap core, 138 cold-replay products and 17 saved-pier products, totaling 33,279,069,693 bytes per width. All 25 native suite runs pass per width, with Linux `MAP_NORESERVE` for the 64-bit allocator test’s 1 TiB virtual mapping. The compiler tests also pass under AArch64 Linux emulation. Develop and the preceding review reopen the candidate’s 32-bit checkpoint and reproduce all three stored application workloads.
+
+<a id="change-17e4938451"></a>
+### Constructing sampled gates through interpreted arms
+
+Building the stock URL grammar for 60 inputs takes 40,260 interpreted arm calls. Many of these calls construct a gate, install its sample, and immediately call another arm that constructs a gate. When both compiled arms are literal constructors and Vere verifies that the outer registration depends only on the battery and enclosing core, it builds the outer gate directly with the caller's sample. The inner constructor receives that complete core and performs its own registration. Other interpreted calls also skip a redundant program lookup when the registered core matches the exact battery already bound at the call site. The optimization adds no table or retained nouns. [Implementation 17e4938451](https://github.com/yapishu/vere/commit/17e49384514f9ab9d5e1e4bd027a598a61413563) · [Jonnalagedda et al. on the cost of composing parsers](https://sstucki.github.io/pubs/2014/10/20/JonnalageddaCSRO14oopsla/)
+
+Kelvin 135 fake ships compile the public Metagrab and HTTP utilities libraries through Clay. Metagrab expands a link against 57 accepted base URLs from Tlon desk source. HTTP utilities parses the route and query of 60 request targets. The builds rotate on one physical core within each series. The tables give medians after one warmup, with the product hash outside the timed expression. Develop uses the 32-bit loom. The prior review includes the ordered-choice optimization. [Metagrab](https://github.com/tloncorp/tlon-apps/blob/b40110971b0f80f867169de9e2fc4a338ff1aec3/desk/lib/metagrab.hoon#L212-L269) · [HTTP utilities](https://github.com/tloncorp/tlon-apps/blob/b40110971b0f80f867169de9e2fc4a338ff1aec3/desk/lib/http-utils.hoon#L13-L16) · [Develop](https://github.com/urbit/vere/commit/8737fb2e2e967f303659d10369a5b1554153ade8) · [Prior implementation e375b392f2](https://github.com/yapishu/vere/commit/e375b392f2b60382a9e89575e43a51813bfd069d)
+
+| Batch workload (ms) | Rounds | Develop 32 | Prior 32 | Review 32 | Prior 64 | Review 64 | Less time vs. prior, 32 / 64 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Metagrab, expand a relative link for 57 base URLs | 18 | 7.006 | 3.857 | 3.401 | 3.890 | 3.532 | 11.8% / 9.2% |
+| Metagrab, expand an absolute link for 57 base URLs | 18 | 6.468 | 3.462 | 2.995 | 3.471 | 3.106 | 13.5% / 10.5% |
+| HTTP utilities, parse 60 request targets | 18 | 4.107 | 2.040 | 1.772 | 2.151 | 1.803 | 13.1% / 16.2% |
+| Parse 128 mixed-case HTTPS URLs | 14 | 15.676 | 7.391 | 6.466 | 7.684 | 6.748 | 12.5% / 12.2% |
+| Parse 256 valid HTTP fields | 14 | 19.607 | 9.779 | 8.774 | 10.025 | 9.268 | 10.3% / 7.5% |
+| Reject 256 malformed HTTP fields | 14 | 9.730 | 4.736 | 4.130 | 4.908 | 4.364 | 12.8% / 11.1% |
+| Parse 60 URL literals from Tlon desks | 12 | 6.654 | 3.333 | 2.900 | 3.553 | 3.208 | 13.0% / 9.7% |
+| Parse five SVG assets as XML | 12 | 9.014 | 4.768 | 4.494 | 5.146 | 5.080 | 5.8% / 1.3% |
+| Parse Clay source with `+ream` | 12 | 461.411 | 226.593 | 220.144 | 237.027 | 230.472 | 2.8% / 2.8% |
+| Parse Lull source with `+ream` | 12 | 298.212 | 148.749 | 143.663 | 156.335 | 157.047 | 3.4% / −0.5% |
+
+The single-call series rotates through the same URLs over 60 measured rounds. Each Dojo expression selects one input and makes one application call. Times are microseconds.
+
+| Single call (µs) | Develop 32 | Prior 32 | Review 32 | Prior 64 | Review 64 | Less time vs. prior, 32 / 64 |
+|---|---:|---:|---:|---:|---:|---:|
+| Metagrab, relative link | 278.5 | 208.5 | 207.5 | 237.5 | 232.5 | 0.5% / 2.1% |
+| Metagrab, absolute link | 257 | 193 | 179 | 220 | 211 | 7.3% / 4.1% |
+| HTTP utilities, request target | 187.5 | 131 | 118 | 146.5 | 144 | 9.9% / 1.7% |
+
+Median combined king and worker PSS is measured in MiB.
+
+| Workload | Develop 32 | Prior 32 | Review 32 | Prior 64 | Review 64 |
+|---|---:|---:|---:|---:|---:|
+| Metagrab and HTTP utilities, batches | 286.66 | 224.19 | 223.75 | 273.57 | 272.79 |
+| HTTP fields and mixed-case URLs | 287.12 | 223.52 | 223.37 | 273.55 | 272.88 |
+| Desk URLs, SVGs, Clay and Lull | 293.94 | 237.47 | 236.97 | 293.62 | 293.28 |
+| Metagrab and HTTP utilities, single calls | 290.28 | 229.39 | 228.66 | 278.86 | 278.05 |
+
+Two 32-bit series alternate the prior and review binaries over eight pairs for each compile and six pairs for checkpoint replay. The table gives median seconds. The replay covers events 234–249 with the initial binary roll outside the timed interval.
+
+| Workload | First series, prior → review | Repeat, prior → review |
+|---|---:|---:|
+| Self-hosted Hoon compile | 3.134 → 3.017 | 2.762 → 2.676 |
+| Lull compile | 1.691 → 1.550 | 1.513 → 1.452 |
+| Checkpoint replay, wall time | 0.505 → 0.465 | 0.410 → 0.400 |
+
+Each timed product matches develop on both loom widths. In a live Clay test, the same compiled gate chooses a parser by scrying an explicitly supplied path. When the file is absent, added and removed, its results for the two input characters change from `[| &]` to `[& |]` and back on all three builds. An independent jam implementation checks the parser edges for all 256 byte values, empty input and newline. The fallback cases agree on error positions, hard failures and the number of log messages.
+
+All 25 native suite runs pass per loom width. The 64-bit allocator test uses Linux `MAP_NORESERVE` for its 1 TiB virtual mapping. The compiler suite also passes under AArch64 Linux emulation. Both loom widths reproduce develop’s 784 canonical Nock traces and the canonical jam lengths and SHA-256 hashes of the bootstrap core, 138 cold-replay products and 17 saved-pier products, totaling 33,279,069,693 bytes per width. Develop and the preceding review reopen a checkpoint written by the 32-bit implementation and reproduce all three stored application results.
