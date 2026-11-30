@@ -1,6 +1,8 @@
 # Vere runtime benchmarks by commit
 
-Review branch `review/noun-runtime` through [128bd38b0f](https://github.com/yapishu/vere/commit/128bd38b0f1ac430cbf873b9352a3f4e3617fc56) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 30 November 2026 · [Commit index](#commit-index)
+Review branch `review/noun-runtime` through [7e21a5a5e5](https://github.com/yapishu/vere/commit/7e21a5a5e5395f06f3191ffaa08c5f91ea362a43) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 30 November 2026 · [Commit index](#commit-index)
+
+Gora sorts and renders 256 ticket rows in **88.4–89.3% less time** than the preceding review across the two loom widths. Buckets encodes 512 request responses with varying expiry dates in **94.6–94.9% less time**. [7e21a5a5e5](https://github.com/yapishu/vere/commit/7e21a5a5e5395f06f3191ffaa08c5f91ea362a43) · [Date printing and allocation counts](#change-7e21a5a5e5)
 
 On Clay-compiled application code, Steward’s original `on-peek` serves a 25-run page from 4,096 mixed records in **44.8–51.7% less time** than the preceding review across the two loom widths. Searching a 4,096-note notebook takes **85.3–86.8% less time**. [a4d67756b0](https://github.com/yapishu/vere/commit/a4d67756b001b962733c21eaca1cbc6219433548) · [f9c25132a9](https://github.com/yapishu/vere/commit/f9c25132a9bf92bea1bb25c9cd599e95a364233e) · [128bd38b0f](https://github.com/yapishu/vere/commit/128bd38b0f1ac430cbf873b9352a3f4e3617fc56) · [Application timings and allocations](#change-128bd38b0f)
 
@@ -469,6 +471,7 @@ The index follows the review stack in first-parent order. Each benchmark section
 | [a4d67756b0](https://github.com/yapishu/vere/commit/a4d67756b001b962733c21eaca1cbc6219433548) | reuse the cells of unshared diagnostic frames | [Reusing cells from popped trace frames](#change-a4d67756b0) |
 | [f9c25132a9](https://github.com/yapishu/vere/commit/f9c25132a9bf92bea1bb25c9cd599e95a364233e) | recognize source-annotated numeric field comparisons | [Sorting through literal source positions](#change-f9c25132a9) |
 | [128bd38b0f](https://github.com/yapishu/vere/commit/128bd38b0f1ac430cbf873b9352a3f4e3617fc56) | verify deep library paths by their leading axis bits | [Verifying deep library paths](#change-128bd38b0f) |
+| [7e21a5a5e5](https://github.com/yapishu/vere/commit/7e21a5a5e5395f06f3191ffaa08c5f91ea362a43) | print absolute dates from Gregorian era coordinates | [Printing absolute dates from Gregorian eras](#change-7e21a5a5e5) |
 
 ## Measurements by change
 
@@ -6510,3 +6513,54 @@ Each binary advances its own Kelvin 135 checkpoint before timing. The desk event
 The desk rebuild uses 9.3 MiB more peak RSS than the preceding review. Its median CPU time rises by 0.8%.
 
 Ten native suites pass on each loom width. The Nock compiler suite also passes under AArch64 emulation on both widths. All 784 nested trace cases return byte-identical canonical jams on develop, the previous review and both candidate loom widths. The bootstrap core, 155 replay event products and four compiler records match develop in length and SHA-256 across 34,238,910,561 bytes per width. Both develop and the previous review reopen a candidate checkpoint at event 241, discard its compiled bytecode and complete event 249.
+
+<a id="change-7e21a5a5e5"></a>
+
+### Printing absolute dates from Gregorian eras
+
+Kelvin 135 prints a 64.64 timestamp by locating its year, month and day within a 400-year Gregorian cycle. The cycle starts in March so leap day falls at the end of a year. The `%da` jets write the resulting date, time and fractional seconds directly into the requested cord or tape. Wider atoms take the kernel path. Each call works from its own input. [Implementation 7e21a5a5e5](https://github.com/yapishu/vere/commit/7e21a5a5e5395f06f3191ffaa08c5f91ea362a43) · [Kelvin 135 calendar](https://github.com/urbit/urbit/blob/192187b2975c6a06840c9630fae9394aac09a8e8/pkg/arvo/sys/hoon.hoon#L3177-L3261) · [Neri and Schneider, *Euclidean Affine Functions and Applications to Calendar Algorithms*](https://doi.org/10.1002/spe.3172)
+
+Gora orders the input by timestamp and renders an HTML row per ticket. Buckets runs its complete `+req-response:enjs` on 512 generated responses. The mixed input contains 128 grants, 128 uploads, 128 read tokens and 128 pending responses. The varied and shared-expiry cases differ only in the supplied timestamps. The undated control uses 512 pending responses. Clay compiles the application code. Each build checks the ordered output by canonical jam and SHA-256 outside the timed expression. [Gora comparator and renderer](https://github.com/dalten-collective/gora/blob/a1b32bddc1b6b3887a622acdb8971d526ff885e9/sail/app/gora/tiket.hoon#L221-L239) · [Buckets response encoder](https://github.com/tloncorp/tlon-apps/blob/78e1505fa13cb7fe7b31fba45b6d7824f8687b67/desk/lib/buckets/json.hoon#L110-L166)
+
+Times are median milliseconds over 14 measured rounds after warmup on resumed fake `~zod` ships. Develop uses its default 32-bit loom. Each review comparison uses the same loom width. [Preceding review](https://github.com/yapishu/vere/commit/2b86f6612fffd852284dbc268e874115ddffdae3) · [Upstream develop](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b)
+
+| Workload | Develop 32 | Review 32 | Date jet 32 | Review 64 | Date jet 64 |
+|---|---:|---:|---:|---:|---:|
+| Gora, sort and render 256 tickets | 14.220 | 7.587 | 0.810 | 6.885 | 0.801 |
+| Gora, 256 date tapes alone | 11.162 | 6.888 | 0.108 | 5.983 | 0.105 |
+| Buckets, varying expiry | 31.080 | 17.387 | 0.886 | 17.134 | 0.925 |
+| Buckets, shared expiry | 1.770 | 1.159 | 0.944 | 1.203 | 0.934 |
+| Buckets, pending only | 0.538 | 0.320 | 0.321 | 0.349 | 0.351 |
+
+An independent 12-round run reduces Gora rendering time by 88.1–89.4% and Buckets encoding time with varying expiry by 93.4–93.8% against review. The shared-expiry and pending controls have smaller, more variable differences. In a separate 30-round two-build comparison on the 64-bit loom, shared expiry takes 1.145 / 0.927 ms on review / candidate and pending responses take 0.347 / 0.358 ms. A four-build run under concurrent load reverses the 64-bit shared-expiry result, at 1.206 / 1.710 ms.
+
+A separate 32-bit build counts noun-cell allocations inside the same expressions.
+
+| Workload | Review cells | Date jet cells | Fewer cells |
+|---|---:|---:|---:|
+| Gora, sort and render | 254,742 | 45,348 | 209,394 |
+| Gora, date tapes | 214,278 | 5,392 | 208,886 |
+| Buckets, varying expiry | 461,318 | 36,918 | 424,400 |
+| Buckets, shared expiry | 40,850 | 36,918 | 3,932 |
+| Buckets, pending only | 16,416 | 16,416 | 0 |
+
+The following memory samples sum proportional set size for the running king and worker. Values are medians in MiB over the measured application rounds.
+
+| Application | Develop 32 | Review 32 | Date jet 32 | Review 64 | Date jet 64 |
+|---|---:|---:|---:|---:|---:|
+| Gora | 276.70 | 222.85 | 222.50 | 261.44 | 261.35 |
+| Buckets | 278.47 | 235.40 | 235.56 | 289.47 | 289.29 |
+
+Each 32-bit binary advances a separate copy of the same event stream through the preceding checkpoint before timing. Values are median user CPU seconds / peak RSS in MiB. The desk row uses four paired rounds and one develop run. Each compiler row uses six rounds per build.
+
+| Replay workload | Develop 32 | Review 32 | Date jet 32 |
+|---|---:|---:|---:|
+| Desk event 16 | 288.17 / 350.2 | 55.98 / 357.6 | 55.57 / 357.6 |
+| Self-hosted Hoon | 13.47 / 216.7 | 3.29 / 218.1 | 3.32 / 217.8 |
+| Lull | 10.68 / 223.5 | 1.89 / 231.5 | 1.87 / 231.3 |
+
+A separate instrumented replay counts 64 calls to the Kelvin 135 date printers in the 138 post-bootstrap events through 143, and 11 calls in events 233–249. The two recorded compiler workloads each call them 11 times.
+
+Both date representations match develop for all 146,097 days in one Gregorian cycle, 801 dates around the BC/AD transition, 4,096 pseudorandom 128-bit timestamps, and powers of two through bit 511. Additional cases pair 15 second counts with nine fractions and check both the current and embedded `h136` printers. The same Kelvin 135 ship prints `~2000.01.01` through its current printer and `~2000.1.1` through `h136`.
+
+Ten native suites pass on each loom width. The jet suite also passes under AArch64 emulation on both widths. The 784 nested Nock cases have byte-identical canonical jams. The bootstrap core, 155 replay products and four compiler records match upstream in length and SHA-256 across 34,238,910,561 bytes per width. Develop and the preceding review both reopen a candidate checkpoint at event 241 and complete event 249.
