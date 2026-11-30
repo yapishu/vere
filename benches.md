@@ -1,6 +1,10 @@
 # Vere runtime benchmarks by commit
 
-Review branch `review/noun-runtime` through [41c03924fa](https://github.com/yapishu/vere/commit/41c03924fa99c55fd49cda571b2b36290c152163) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 29 November 2026 · [Commit index](#commit-index)
+Review branch `review/noun-runtime` through [240617678a](https://github.com/yapishu/vere/commit/240617678a52f3a173560c947ac1581a2b8e2e90) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 29 November 2026 · [Commit index](#commit-index)
+
+Expanding captured tagged unions takes **29.7–55.6% less time** on the two loom widths than on the primitive-mold commit. The desk rebuild handles 17,482 union expansions in C and allocates **31,530,335 fewer cells**. [240617678a](https://github.com/yapishu/vere/commit/240617678a52f3a173560c947ac1581a2b8e2e90) · [Tagged unions and choice molds](#change-240617678a)
+
+Expanding primitive molds from the compiler capture takes **66.3–82.2% less time** than on the preceding review. The desk rebuild allocates 4,230,757 fewer cells. [d45fbab1d5](https://github.com/yapishu/vere/commit/d45fbab1d5c28a99fa5ee639250d99ecbba42187) · [Primitive mold samples](#change-d45fbab1d5)
 
 Inferring the types of 32 freshly named record molds takes **49.7–56.5% less time** on the two loom widths in a live Kelvin 135 Dojo. The desk rebuild uses the shared traversal 90,320 times and allocates **13,255,343 fewer cells** (0.94%). [41c03924fa](https://github.com/yapishu/vere/commit/41c03924fa99c55fd49cda571b2b36290c152163) · [Mold samples and normalizers](#change-41c03924fa)
 
@@ -412,6 +416,8 @@ The index follows the review stack in first-parent order. Commits sharing a meas
 | [0acd3925a0](https://github.com/yapishu/vere/commit/0acd3925a02f2f27d7e474878856a7cebcdbddab) | pass two sample fields directly to the registered jet | [Paired samples in Nock gate calls](#change-0acd3925a0) |
 | [83b775254a](https://github.com/yapishu/vere/commit/83b775254a3add02a660573b0c69b49745a0f861) | expand indirect molds in the Kelvin 135 open jet | [Indirect mold factories](#change-83b775254a) |
 | [41c03924fa](https://github.com/yapishu/vere/commit/41c03924fa99c55fd49cda571b2b36290c152163) | build a mold sample and its normalizer in one traversal | [Mold samples and normalizers](#change-41c03924fa) |
+| [d45fbab1d5](https://github.com/yapishu/vere/commit/d45fbab1d5c28a99fa5ee639250d99ecbba42187) | share primitive mold samples with their normalizers | [Primitive mold samples](#change-d45fbab1d5) |
+| [240617678a](https://github.com/yapishu/vere/commit/240617678a52f3a173560c947ac1581a2b8e2e90) | build union guards and normalizers together | [Tagged unions and choice molds](#change-240617678a) |
 
 ## Measurements by change
 
@@ -5714,3 +5720,77 @@ A prototype comparison isolates the benefit of sharing the walk. For 2,048 named
 Each binary prepares its checkpoint before timing. Desk times are whole-event wall times from four alternating pairs and one independent develop run. A separate two-pair desk series runs in ABBA order after the replay audits and compiler trials finish. Compiler times use the Dojo evaluation timer across six trials per build, with six more alternating pairs in the separate series. In the separate compiler series, the change in median time is under 2% for each of Hoon, Lull and Zuse. Allocation counts include bulk cell constructors. The desk allocation count is 1,406,833,096 → 1,393,577,753. Desk peak RSS is 348.26 → 348.17 MiB. Combined king and worker PSS after the captured-input run is 118.61 → 119.23 MiB on the 32-bit loom and 162.40 → 167.33 MiB on the 64-bit loom. At the end of the fresh-declaration run, summed PSS is 162.88 → 163.81 MiB and 249.77 → 249.50 MiB respectively. Baselines are upstream [baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) and preceding review [d11c1c4f96](https://github.com/yapishu/vere/commit/d11c1c4f9603311688d1e8dad1ad4644c0ef65af).
 
 **Correctness.** A separate build runs the Hoon arm alongside the jet for 98,848 newly handled calls and 236,892 previously handled references across the four workloads on the 32-bit loom. Every noun agrees. The three compiler windows on the 64-bit loom give the same call counts and products. On each width, a generated comparison checks 518 expanded products and the fallback at tuple lengths 65 and 96. A live Dojo also expands tuples of 30, 31, 32, 48, 63, 64, 65 and 96 fields through the public gate. The complete results match develop on both widths, including the two cases that return to Hoon. Ten native suites pass per width. The bootstrap core, 155 replay event products and six compiler records match develop by canonical length and SHA-256 across 34,718,861,096 bytes per width. Develop reopens the candidate’s checkpoint at event 241 and completes event 249.
+
+<a id="change-d45fbab1d5"></a>
+
+### Primitive mold samples
+
+Kelvin 135 uses `+basal` to construct a primitive mold’s sample and `+basic` to check a value at the input axis. The `+open:ap` jet emits the two expressions directly and shares the sample noun when the check needs it. This applies to atoms with any aura and to cell, flag, noun, null and void molds, including primitive fields of tuples. The `@da` sample is Hoon’s `~2000.1.1`. [Hoon source](https://github.com/urbit/urbit/blob/5a187feded/pkg/arvo/sys/hoon.hoon#L7915-L7953) · [d45fbab1d5](https://github.com/yapishu/vere/commit/d45fbab1d5c28a99fa5ee639250d99ecbba42187)
+
+| Workload (ms) | Develop 32-bit | Preceding 32-bit | This change 32-bit | Preceding 64-bit | This change 64-bit |
+|---|---:|---:|---:|---:|---:|
+| 1,024 primitive expansions | 1.799 | 1.118 | 0.199 | 1.158 | 0.390 |
+| 1,024 tuple expansions | 2.287 | 0.725 | 0.552 | 1.006 | 0.721 |
+| 2,048 mixed expansions | 3.331 | 1.046 | 1.190 | 1.280 | 1.201 |
+| Infer 32 fresh primitive records | 0.354 | 0.167 | 0.093 | 0.177 | 0.107 |
+| Compile 32 fresh primitive records | 10.419 | 3.306 | 2.918 | 3.027 | 2.890 |
+| Infer 32 fresh date molds | 0.278 | 0.121 | 0.076 | 0.125 | 0.091 |
+| Compile 32 fresh date molds | 5.507 | 1.632 | 1.494 | 1.627 | 1.587 |
+
+The preceding review is [823c702632](https://github.com/yapishu/vere/commit/823c702632984a82b8398b8dccbf1763bef12c06). The capture contains 145 primitive mold occurrences and 440 tuple occurrences from a desk rebuild and three compiler events. In a separate replay the jet constructs primitive expressions on 29,280 calls in desk event 16 and 4,328 calls in the compiler windows. All 369,348 complete expressions returned by this build’s mold jet agree with the interpreted Hoon arm. Ten native suites pass on each loom width. [Tagged unions and choice molds](#change-240617678a)
+
+<a id="change-240617678a"></a>
+
+### Tagged unions and choice molds
+
+For a `$%` arm, the compiler constructs a typed example, tests its head and emits an expression that normalizes a matching value. For `$?` it tests the whole example. Vere constructs the example and normalizer together, preserves arm order and takes the default sample from the last arm. Checking the field kinds before constructing guards bounds the work discarded when an arm needs Hoon. Traversal state belongs to the current call. [Kelvin 135 `+choice` and `+switch`](https://github.com/urbit/urbit/blob/5a187feded/pkg/arvo/sys/hoon.hoon#L7966-L8021) · [Sakka et al. on fusing tree traversals](https://engineering.purdue.edu/~milind/publications/pldi2019b/) · [240617678a](https://github.com/yapishu/vere/commit/240617678a52f3a173560c947ac1581a2b8e2e90)
+
+| Workload (ms) | Develop 32-bit | Preceding 32-bit | This change 32-bit | Preceding 64-bit | This change 64-bit |
+|---|---:|---:|---:|---:|---:|
+| 1,024 tagged-union expansions | 6.247 | 3.907 | 1.734 | 4.079 | 2.866 |
+| 1,024 choice expansions | 1.889 | 1.543 | 0.616 | 1.734 | 0.895 |
+| 1,024 tagged unions with supported arms | 6.240 | 3.529 | 1.938 | 4.030 | 2.970 |
+| 1,024 tagged unions that fall back | 2.465 | 1.547 | 1.587 | 1.530 | 1.634 |
+| 2,048 mixed expansions | 3.331 | 1.190 | 0.963 | 1.201 | 1.053 |
+| 2,048 mixed expansions to a fixed point | 5.475 | 1.853 | 1.773 | 2.043 | 1.982 |
+| Infer 32 fresh tagged-record unions | 0.459 | 0.247 | 0.110 | 0.235 | 0.140 |
+| Compile 32 fresh tagged-record unions | 19.975 | 5.231 | 5.198 | 5.126 | 4.991 |
+| Infer 32 fresh unions with primitive fields | 0.384 | 0.207 | 0.110 | 0.227 | 0.146 |
+| Compile 32 fresh unions with primitive fields | 13.198 | 4.095 | 3.962 | 4.176 | 3.834 |
+| Infer 32 fresh choices of literals | 0.325 | 0.145 | 0.091 | 0.176 | 0.100 |
+| Compile 32 fresh choices of literals | 4.461 | 1.863 | 1.838 | 1.959 | 1.845 |
+
+**Workloads.** The preceding implementation is [d45fbab1d5](https://github.com/yapishu/vere/commit/d45fbab1d5c28a99fa5ee639250d99ecbba42187). The mixed cohort draws 128 evenly spaced occurrences (82 distinct) from 3,844 captured `%ktcl` expressions. The other cohorts draw 64 occurrences from their own populations. Each command repeats its inputs 16 times. Of 129 captured tagged unions, 120 fit the worker’s grammar and budget, and 9 fall back. The choice cohort draws from 27 occurrences. Times are median milliseconds in live Dojo sessions over 15 rounds after one warmup. Each source command separately infers types with `+play` or produces Nock with `+mint` for 32 parsed declarations under a fresh subject. Names change on every trial and workload. The source medians use 13 rounds after one warmup. All builds return the same canonical jam digest for every command.
+
+Relative to the review before both changes, the mixed expansion workload takes 7.9–17.7% less time across the two loom widths. Inferring the 32 fresh tagged records takes 43.1–49.8% less time and compiling them to Nock takes 4.8–7.6% less. The cohort containing only unions that fall back takes 4.5–8.7% more time. [823c702632](https://github.com/yapishu/vere/commit/823c702632984a82b8398b8dccbf1763bef12c06)
+
+**Traversal controls.** On 1,024 captured eligible tagged unions in the first prototype, the preceding review takes 2.122 ms, two independent native passes take 0.851 ms and the paired native pass takes 0.862 ms. Most of the measured gain here comes from native expansion. With primitive fields enabled, checking the arm kinds before emission changes time for the fallback cohort from 1.892 to 1.437 ms. The eligible cohort takes 1.176 → 1.207 ms.
+
+**Whole workloads.** Desk entries are wall seconds for event 16. Compiler entries use the evaluation timer for the complete source file. Each binary prepares its own checkpoint before replay, and each trial copies that checkpoint. The first compiler series rotates four builds on one core for six trials. The first desk series rotates the three review builds on one core for three trials. Its develop observation runs independently on a different core. The separate desk series uses one core for all four builds, with one develop observation between two runs of each review build. The separate compiler series rotates the three review builds for five trials. The upstream source is [baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b).
+
+| Workload (s) | Develop | Preceding review | Primitive molds | Union molds |
+|---|---:|---:|---:|---:|
+| Desk rebuild | 441.150 | 62.480 | 59.400 | 60.800 |
+| Self-hosted Hoon | 13.072 | 2.967 | 3.096 | 3.316 |
+| Lull | 10.571 | 1.760 | 1.678 | 1.683 |
+| Zuse | 4.320 | 1.312 | 1.282 | 1.228 |
+
+| Separate series (s) | Develop | Preceding review | Primitive molds | Union molds |
+|---|---:|---:|---:|---:|
+| Desk rebuild | 261.390 | 51.275 | 51.845 | 50.115 |
+| Self-hosted Hoon | — | 2.559 | 2.594 | 2.554 |
+| Lull | — | 1.433 | 1.436 | 1.401 |
+| Zuse | — | 1.063 | 1.082 | 1.091 |
+
+The two full-compiler series differ in the size and direction of the Hoon and Zuse changes. Lull takes slightly less time in each. The two same-core desk trials for each review build span 50.66–51.89 / 50.08–53.61 / 48.38–51.85 seconds in preceding, primitive and union order.
+
+| Allocated noun cells | Preceding review | Primitive molds | Union molds | Primitive change | Union change |
+|---|---:|---:|---:|---:|---:|
+| Desk rebuild | 1,393,577,753 | 1,389,346,996 | 1,357,816,661 | -4,230,757 | -31,530,335 |
+| Self-hosted Hoon | 63,301,829 | 63,151,307 | 63,128,019 | -150,522 | -23,288 |
+| Lull | 37,824,279 | 37,584,661 | 37,181,815 | -239,618 | -402,846 |
+| Zuse | 28,396,585 | 28,405,112 | 28,379,233 | +8,527 | -25,879 |
+
+The two changes together save 35,761,092 cell allocations (2.57%) in the desk rebuild. Across the three review builds in order, median desk peak RSS is 348.08, 348.47, 347.92 MiB. After the source-inference and compilation workloads, combined king and worker PSS is 130.38, 129.43, 130.15 MiB on the 32-bit loom and 239.59, 239.43, 239.89 MiB on the 64-bit loom. After the captured expansion workloads, the corresponding PSS readings are 105.74, 104.37, 108.83 MiB and 146.21, 145.97, 152.66 MiB.
+
+**Validation.** In the desk and three compiler windows, all 387,884 complete expressions returned by the final mold jet agree with the interpreted arm. They include 18,536 union expansions, of which 17,482 occur during the desk rebuild. The three compiler windows give the same counts on both widths. Ten native suites pass on each width. A common corpus of 750 generated inputs, including nested unions, overlaps, decorations, deep axes and size limits, produces byte-identical complete Hoon products and identical native admission decisions on both widths (326 handled, 424 fallback). Live tests additionally compare public expansion across tuple and alternative limits, and exercise the generated gates with accepted and rejected values. The bootstrap core, 155 replay event products and six compiler records match develop across 34,718,861,096 canonical bytes per width. Develop resumes the final runtime’s checkpoint at event 241 and completes event 249.
