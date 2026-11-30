@@ -2037,6 +2037,90 @@ _block_call(c3_w axis, u3_noun a, u3_noun b)
 
 static u3j_harm* rep_driver;
 
+static u3_noun
+_byte_arm(c3_w step, c3_t reverse)
+{
+  u3_noun lo = _block_call(4, _slot(14), _lit(39));
+  u3_noun hi = _block_call(10, _slot(14), _lit(81));
+  u3_noun test = u3nq(6, lo, u3nq(6, hi, _lit(0), _lit(1)), _lit(1));
+  u3_noun op = reverse ? _block_call(11, _lit(step), _slot(14))
+                       : _block_call(11, _slot(14), _lit(step));
+  return u3nq(6, test, op, _slot(6));
+}
+
+static void
+_byte_range(void)
+{
+  c3_w flags = u3C.wag_h;
+  u3C.wag_h |= u3o_hashless;
+  u3m_hate(0);
+  u3_noun root = u3nc(_lit(93980), 0);
+  u3j_mine(u3nt(u3i_string("k135"), _lit(0), 0), u3k(root));
+  for ( c3_w i = 0; i < 4; i++ ) {
+    c3_t inclusive = i & 1, subtract = i >> 1;
+    u3_noun row = u3nt(_radix_maker(u3i_string(inclusive ? "gte" : "gth")),
+                       _radix_maker(u3i_string(inclusive ? "lte" : "lth")),
+                       _radix_maker(u3i_string(subtract ? "sub" : "add")));
+    u3_noun lib = u3nc(row, u3k(root));
+    u3j_mine(u3nt(u3i_string("one"), _slot(3), 0), u3k(lib));
+    u3_noun fol = _byte_arm(17, !subtract);
+    u3_noun gate = u3nt(fol, 53, lib);
+    u3_assert((subtract ? 36 : 70) == u3n_kick_on(u3k(gate)));
+    u3j_site site;
+    u3j_gate_prep(&site, u3k(gate));
+    u3n_byte_range range;
+    u3_assert(u3n_gate_range(&site, &range));
+    for ( c3_i byte = 0; byte < 256; ++byte ) {
+      c3_w want = range.first <= byte && byte < range.end ? byte + range.shift : byte;
+      u3_assert(want == u3j_gate_slam(&site, byte));
+    }
+    const u3n_prog* prog = u3to(u3n_prog, site.pog_p);
+    for ( c3_w j = 0; j < 6; j += 2 ) {
+      u3j_harm* driver = prog->cal_u.sit_u[j].ham_u;
+      driver->liv = c3n;
+      u3_assert(!u3n_gate_range(&site, &range));
+      driver->liv = c3y;
+    }
+    u3j_gate_lose(&site);
+
+    // An observable callback must execute even when it returns the same byte.
+    u3_noun logged = u3nt(11, u3nc(c3__slog, _lit(39)), u3k(fol));
+    u3j_gate_prep(&site, u3nt(logged, 0, u3k(lib)));
+    u3_assert(!u3n_gate_range(&site, &range));
+    logs = 0; u3C.slog_f = _log;
+    u3_assert(7 == u3j_gate_slam(&site, 7) && logs == 1);
+    u3C.slog_f = 0;
+    u3j_gate_lose(&site);
+
+    // The current byte is representable, but another byte in the same
+    // interval would overflow or underflow. Reversed subtraction also
+    // computes a different function of the sample.
+    u3_noun other = u3nt(_byte_arm(subtract ? 60 : 180, 0), 70, u3k(lib));
+    u3_assert((subtract ? 10 : 250) == u3n_kick_on(u3k(other)));
+    u3j_gate_prep(&site, other);
+    u3_assert(!u3n_gate_range(&site, &range));
+    u3j_gate_lose(&site);
+    if ( subtract ) {
+      other = u3nt(_byte_arm(90, 1), 70, u3k(lib));
+      u3_assert(20 == u3n_kick_on(u3k(other)));
+      u3j_gate_prep(&site, other);
+      u3_assert(!u3n_gate_range(&site, &range));
+      u3j_gate_lose(&site);
+    }
+    // The same formula in a different library can call a different gate.
+    u3_noun alt = u3i_edit(u3k(lib), 11, _fold_maker(_lit(177), _lit(0)));
+    u3j_mine(u3nt(u3i_string("one"), _slot(3), 0), u3k(alt));
+    u3j_gate_prep(&site, u3nt(u3k(fol), 53, alt));
+    u3_assert(!u3n_gate_range(&site, &range));
+    u3_assert(177 == u3j_gate_slam(&site, 53));
+    u3j_gate_lose(&site);
+    u3z(gate);
+  }
+  u3z(root);
+  u3z(u3m_love(0));
+  u3C.wag_h = flags;
+}
+
 static void
 _block_log(u3_noun value)
 {
@@ -2885,6 +2969,7 @@ main(void)
   _literal_samples();
 #if !defined(U3_MEMORY_DEBUG) && !defined(U3_CPU_DEBUG) && !defined(VERBOSE_BYTECODE)
   _block_map();
+  _byte_range();
 #endif
   _window_search();
   _sort_field_check();

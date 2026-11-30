@@ -83,6 +83,12 @@
       c3_t u3n_is_block_map(u3_noun fol, const u3j_site* sites);
       u3_weak u3n_blocks_try(u3_noun cor, const u3n_prog* prog);
 
+    /* A byte in [first, end) maps to itself plus shift. */
+      typedef struct { c3_i first, end, shift; } u3n_byte_range;
+      c3_t u3n_gate_range(const u3j_site* site, u3n_byte_range* range);
+      u3_weak u3n_literal_driver(u3_noun context, const u3j_site* make,
+                                 const u3j_site* call, u3_funk worker);
+
     /* Scan a resolved five-site byte window loop. Retains its core. */
       c3_s u3n_window_limit(u3_noun fol);
       u3_weak u3n_window_try(u3_noun cor, const u3n_prog* arm);

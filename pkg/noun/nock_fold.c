@@ -539,6 +539,61 @@ u3n_is_block_map(u3_noun fol, const u3j_site* sites)
 
 #include "nock_window.inc"
 
+// A range test compares the sample with a byte literal. Addition also
+// accepts the literal in the first argument.
+static u3_noun
+_n_byte_op(u3_noun fol, const u3j_site* sites, c3_i* value, c3_t* literal_first)
+{
+  u3_noun lib, arm, a, b, axis, lit;
+  if ( sites[0].axe != 2 || !_n_window_call(fol, &lib, &arm, &a, &b) ||
+       sites[1].axe != arm ) return 0;
+  if ( !_n_scan_arg(a, &axis) || axis != 6 ) {
+    if ( !literal_first || !_n_scan_arg(b, &axis) || axis != 6 ) return 0;
+    *literal_first = 1;
+    b = a;
+  }
+  if ( c3n == u3r_p(_n_scan_body(_n_window_pop(b)), 1, &lit) || lit > 255 ) return 0;
+  *value = (c3_i)lit;
+  return lib;
+}
+
+// Verify both tests and the translation before replacing any callback.
+// Only literal source positions may surround operations. Every arithmetic
+// result in the selected interval must be a byte, including at its ends.
+c3_t
+u3n_gate_range(const u3j_site* site, u3n_byte_range* range)
+{
+  if ( site->loc != u3_none || !site->pog_p ) return 0;
+  const u3n_prog* prog = u3to(u3n_prog, site->pog_p);
+  if ( prog->cal_u.len_w != 6 ) return 0;
+  u3_noun cond, map, same, above, rest, no, below, yes, no2;
+  if ( c3n == u3r_pqr(_n_scan_body(u3h(site->bat)), 6, &cond, &map, &same) ||
+       !_n_fold_slot(_n_scan_body(same), 6) ||
+       c3n == u3r_pqr(_n_scan_body(cond), 6, &above, &rest, &no) ||
+       c3n == u3r_p(no, 1, &no) || no != 1 ||
+       c3n == u3r_pqr(rest, 6, &below, &yes, &no2) ||
+       c3n == u3r_p(yes, 1, &yes) || yes != 0 ||
+       c3n == u3r_p(no2, 1, &no2) || no2 != 1 ) return 0;
+
+  const u3j_site* calls = prog->cal_u.sit_u;
+  c3_t reverse = 0;
+  u3_noun axis = _n_byte_op(above, calls + 4, &range->first, NULL);
+  if ( !axis || _n_byte_op(below, calls + 2, &range->end, NULL) != axis ||
+       _n_byte_op(map, calls, &range->shift, &reverse) != axis ) return 0;
+  u3_weak lib = u3r_at(axis, site->bat);
+  if ( lib == u3_none || c3n == u3du(lib) ) return 0;
+  if ( u3n_literal_driver(lib, calls + 5, calls + 4, u3wa_gth) != u3_none ) ++range->first;
+  else if ( u3n_literal_driver(lib, calls + 5, calls + 4, u3wa_gte) == u3_none ) return 0;
+  if ( u3n_literal_driver(lib, calls + 3, calls + 2, u3wa_lte) != u3_none ) ++range->end;
+  else if ( u3n_literal_driver(lib, calls + 3, calls + 2, u3wa_lth) == u3_none ) return 0;
+  if ( u3n_literal_driver(lib, calls + 1, calls, u3wa_add) == u3_none ) {
+    if ( reverse || u3n_literal_driver(lib, calls + 1, calls, u3wa_sub) == u3_none ) return 0;
+    range->shift = -range->shift;
+  }
+  return range->first < range->end && range->first + range->shift >= 0 &&
+         range->end - 1 + range->shift <= 255;
+}
+
 // A comparator reads the same field from each row and supplies those two
 // values to a numeric order. Its first comparison resolves both call sites.
 c3_w
