@@ -1,6 +1,8 @@
 # Vere runtime benchmarks by commit
 
-Review branch `review/noun-runtime` through [25f84fd0f1](https://github.com/yapishu/vere/commit/25f84fd0f1c44efd911f93ba1974cea913e37d3d) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 30 November 2026 · [Commit index](#commit-index)
+Review branch `review/noun-runtime` through [e5b8c42f9b](https://github.com/yapishu/vere/commit/e5b8c42f9b4e05c34567ddc260684afbf9889f8f) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 30 November 2026 · [Commit index](#commit-index)
+
+On 15 unions reconstructed from recorded compiler inputs, `+wrap:ut` takes **20.3–22.9% less time** and `+take:ut` takes **13.6–16.7% less time** than on the preceding review across the two loom widths. [e5b8c42f9b](https://github.com/yapishu/vere/commit/e5b8c42f9b4e05c34567ddc260684afbf9889f8f) · [Reusing edited cores in mapped gate calls](#change-e5b8c42f9b)
 
 Complete Clay directory and hash reads take **19.3–26.4% less time** than on the preceding review across the two loom widths. The captured filter itself takes **85.3–86.5% less time**. [25f84fd0f1](https://github.com/yapishu/vere/commit/25f84fd0f1c44efd911f93ba1974cea913e37d3d) · [Comparing path prefixes in Clay reads](#change-25f84fd0f1)
 
@@ -442,6 +444,7 @@ The index follows the review stack in first-parent order. Each benchmark section
 | [efe3344192](https://github.com/yapishu/vere/commit/efe3344192f155125b44ccac2beba9cb481f1a53) | scan mapped character runs in stir | [Scanning mapped character parsers](#change-efe3344192) |
 | [185b68afdf](https://github.com/yapishu/vere/commit/185b68afdf84064c15407afa8fc1472f4fca9826) | pack byte tapes in one traversal | [Packing byte tapes into atoms](#change-185b68afdf) |
 | [25f84fd0f1](https://github.com/yapishu/vere/commit/25f84fd0f1c44efd911f93ba1974cea913e37d3d) | fuse resolved prefix comparisons in list filters | [Comparing path prefixes in Clay reads](#change-25f84fd0f1) |
+| [e5b8c42f9b](https://github.com/yapishu/vere/commit/e5b8c42f9b4e05c34567ddc260684afbf9889f8f) | reuse edited cores across mapped gate calls | [Reusing edited cores in mapped gate calls](#change-e5b8c42f9b) |
 
 ## Measurements by change
 
@@ -6084,3 +6087,38 @@ The following Dojo expressions reproduce the three complete scry batches. The ti
 Across the timed batches, median combined king and worker PSS measures 131.37 → 132.32 MiB on the 32-bit loom and 166.64 → 166.43 MiB on the 64-bit loom. Two ordinary 32-bit filters outside the specialization measure 1.730 → 1.753 ms for 4,096 three-item lists and 3.823 → 3.885 ms for one 80,000-item list. Four alternating runs per build measure 3.35 → 3.10 s for the recorded self-hosted Hoon command, 1.95 → 1.81 s for the Lull command and 68.05 → 68.60 s for cold replay through event 143. Peak cold replay RSS measures 816.03 → 815.72 MiB.
 
 Both candidate loom widths match develop’s canonical lengths and SHA-256 for the bootstrap core, all 155 replay event products and four compiler records, totaling 34,238,910,561 bytes per width. Develop opens the candidate’s event-241 checkpoint and replays through event 249. Ten native suites pass on each loom width. The Nock compiler suite also passes on both loom widths on emulated AArch64. A substituted `+slag` jet, a malformed tail after a mismatching head, inputs shorter than the requested prefix, a zero count and both operand orders exercise the guarded path. A separate live check compares 128 count and query combinations over 256 rows with an ordinary `+murn` reference.
+
+<a id="change-e5b8c42f9b"></a>
+
+### Reusing edited cores in mapped gate calls
+
+The `%fork` cases in `+wrap:ut` and `+take:ut` map a compiler arm over the branches of a union. Each call changes one field in the same lexical core. Vere recognizes the corresponding Nock 9 and 10 in an interpreted `+turn` gate and keeps one owned reference to the edited core for the duration of the map. The arm executes on every row through the normal kick site. When a result retains the core or an edited subtree, the next edit copies the shared path. This uses the runtime’s existing path-copying edit. [Implementation e5b8c42f9b](https://github.com/yapishu/vere/commit/e5b8c42f9b4e05c34567ddc260684afbf9889f8f) · [Compiler arms](https://github.com/urbit/urbit/blob/35f70d7ec50479f311d372a2d48e9824d8a84c38/pkg/arvo/sys/hoon.hoon#L10870-L10946) · [Driscoll et al., Making Data Structures Persistent](https://www.cs.cmu.edu/~sleator/papers/making-data-structures-persistent.pdf)
+
+Five release binaries take turns on one physical core. Each cell gives median milliseconds across 15 measured rounds after one warmup in a Kelvin 135 fake ship. The compiler batch applies each arm to 15 unions 96 times, for 1,440 calls per batch. The inputs are reconstructed from lists of 8–37 types recorded during a desk rebuild and Lull compilation. The desk-path batch builds a union of singleton atom types from revision 1 of the base desk and applies the arm 48 times. All five builds agree on each product’s canonical jam digest. [Upstream develop](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · [Preceding review](https://github.com/yapishu/vere/commit/2dfe83ba2dbacd611924af432ae229c6fbbcf72e)
+
+| Workload (ms) | Develop 32-bit | Preceding 32-bit | This change 32-bit | Preceding 64-bit | This change 64-bit |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Compiler unions, `+wrap` with `%lead` | 8.874 | 5.175 | 3.991 | 5.062 | 4.034 |
+| Compiler unions, `+wrap` with `%zinc` | 8.826 | 5.246 | 3.977 | 5.123 | 4.046 |
+| Compiler unions, `+take` with an identity gate | 13.533 | 7.138 | 5.944 | 6.901 | 5.962 |
+| Desk-path union, `+wrap` with `%lead` | 8.752 | 3.103 | 2.259 | 3.171 | 2.348 |
+| Desk-path union, `+fuse` control | 0.359 | 0.095 | 0.087 | 0.127 | 0.132 |
+| 40,000 rows returning the whole edited core | 2.664 | 2.427 | 1.772 | 2.651 | 2.338 |
+| 40,000 rows returning an edited subtree | 2.841 | 2.681 | 1.783 | 2.704 | 1.873 |
+| 40,000 rows taking the remainder modulo seven | 3.899 | 1.878 | 1.878 | 2.097 | 1.861 |
+
+The desk-path `+wrap` batch runs in the Dojo with these expressions. The outer hash checks the product after timing.
+
+```hoon
+=wpaths .^((list path) %ct /~zod/base/1)
+=wk (turn wpaths |=(a=path ^-(type [%atom %t [~ (spat a)]])))
+=wunion (fork wk)
+=wrep (gulf 1 48)
+(shax (jam ~>(%bout (turn wrep |=(n=@ud (~(wrap ut wunion) %lead))))))
+```
+
+A separate 32-bit run compares the preceding review, direct arm dispatch with a fresh core on each row, and dispatch with core reuse. Median times are 10.176 → 8.536 → 7.412 ms for `+wrap` and 13.943 → 12.507 → 11.618 ms for `+take` over 11 measured rounds. A cell counter around `u3i_edit` measures 147,621,404 → 143,476,757 path-copy allocations for the complete desk event, 6,469,218 → 6,273,586 for the Hoon compiler command and 4,370,328 → 4,306,485 for Lull.
+
+Six alternating trials per build measure 3.30 → 3.27 s for the self-hosted Hoon compiler command and 1.94 → 1.93 s for Lull. Four paired replays of the complete desk event exchange physical cores between binaries and measure 52.27 → 51.70 s. Four paired cold replays through event 143 during qualification measure 80.64 → 80.55 s, with peak RSS of 815.97 → 816.09 MiB. Across the live batches, median combined king and worker PSS measures 153.62 → 152.99 MiB on the 32-bit loom and 199.62 → 199.63 MiB on the 64-bit loom.
+
+Both loom widths match develop’s canonical lengths and SHA-256 for the bootstrap core, all 155 replay event products and four compiler records, totaling 34,238,910,561 bytes per width. Develop opens the candidate’s event-241 checkpoint and replays through event 249. Ten native suites pass on each loom width. The Nock compiler suite also passes on both widths on emulated AArch64. Focused cases check retained results, the order of observable effects before an improper tail, and switching between a native and an interpreted arm in the same map.
