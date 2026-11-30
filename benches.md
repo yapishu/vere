@@ -1,6 +1,8 @@
 # Vere runtime benchmarks by commit
 
-Review branch `review/noun-runtime` through [0acd3925a0](https://github.com/yapishu/vere/commit/0acd3925a02f2f27d7e474878856a7cebcdbddab) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 29 November 2026 · [Commit index](#commit-index)
+Review branch `review/noun-runtime` through [83b775254a](https://github.com/yapishu/vere/commit/83b775254a3add02a660573b0c69b49745a0f861) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 29 November 2026 · [Commit index](#commit-index)
+
+Expanding mold references and builder applications takes **81.1% less time on the 32-bit loom and 79.2% less on the 64-bit loom** than on the preceding review. Among 2,048 expansions drawn from a full desk rebuild, including other mold forms, one pass takes **12.9% less time** and expansion to a fixed point takes **18.2% less time**. The complete desk event allocates 4,476,544 fewer cells. [83b775254a](https://github.com/yapishu/vere/commit/83b775254a3add02a660573b0c69b49745a0f861) · [Indirect mold factories](#change-83b775254a)
 
 Passing two sample fields straight to a registered jet takes **22.5–31.6% less time on the 32-bit loom and 18.6–32.5% less on the 64-bit loom** across seven live workloads of 65,536 records. A Kelvin 135 desk rebuild takes this path 7,489,011 times and allocates 21,917,410 fewer cells (1.53%). [Implementation 0acd3925a0](https://github.com/yapishu/vere/commit/0acd3925a02f2f27d7e474878856a7cebcdbddab) · [Paired samples in Nock gate calls](#change-0acd3925a0)
 
@@ -406,6 +408,7 @@ The index follows the review stack in first-parent order. Commits sharing a meas
 | [d396e4afac](https://github.com/yapishu/vere/commit/d396e4afacd5b0f196bcb15819e0467010b3365b) | check both wet conditional arms under an unchanged subject | [Conditionals in wet-gate type checking](#change-d396e4afac) |
 | [60e709ec40](https://github.com/yapishu/vere/commit/60e709ec40fc38450374293f7f9a9c37a9003cf5) | read wet-gate slot compositions directly from both types | [Numeric slot compositions in wet-gate checks](#change-60e709ec40) |
 | [0acd3925a0](https://github.com/yapishu/vere/commit/0acd3925a02f2f27d7e474878856a7cebcdbddab) | pass two sample fields directly to the registered jet | [Paired samples in Nock gate calls](#change-0acd3925a0) |
+| [83b775254a](https://github.com/yapishu/vere/commit/83b775254a3add02a660573b0c69b49745a0f861) | expand indirect molds in the Kelvin 135 open jet | [Indirect mold factories](#change-83b775254a) |
 
 ## Measurements by change
 
@@ -5591,3 +5594,71 @@ In separate 8,192-record runs the seven gate workloads take 14.6–27.5% less ti
 The complete desk and compiler timings show no consistent double-digit incremental gain. Median desk peak RSS in the four paired runs is 348.28 → 348.21 MiB. After the 65,536-record Dojo workloads, combined king and worker PSS is 142.34 → 144.97 MiB on the 32-bit loom and 198.34 → 199.96 MiB on the 64-bit loom.
 
 **Correctness.** Ten native suites pass on each loom width. The Nock compiler comparison covers 8,513 products and 9,302 expected exits, plus 131,070 short-axis products and 1,858 expected exits. The replay audit matches develop on the bootstrap core, all 155 cold and checkpoint event products and six compiler records, covering 34,718,861,096 canonical bytes per loom width by length and SHA-256. Develop opens the checkpoint this change writes at event 241 and completes event 249.
+
+<a id="change-83b775254a"></a>
+
+### Indirect mold factories
+
+In Kelvin 135, `+open:ap` calls `+factory:ax` to turn a `%ktcl` mold specification into a normalizing gate. With an empty default, a reference can expand directly to a wing, a limb, a builder call or the explicitly supplied Hoon expression. The registered jet performs these four operations, retaining source annotations in the order that `+decorate` supplies. Other mold forms use the Hoon implementation. The jet keeps no lookup table between calls. [Kelvin 135 factory](https://github.com/urbit/urbit/blob/5a187feded/pkg/arvo/sys/hoon.hoon#L7876-L7896) · [Wing and builder expansion](https://github.com/urbit/urbit/blob/5a187feded/pkg/arvo/sys/hoon.hoon#L7728-L7753) · [83b775254a](https://github.com/yapishu/vere/commit/83b775254a3add02a660573b0c69b49745a0f861)
+
+**Live compiler inputs.** The desk rebuild and three compiler workloads supply 3,844 sampled `%ktcl` expressions with jam sizes up to 1,940 bytes. For each row, 128 evenly spaced occurrences supply 2,048 expansions in a running fake ship. The desk-only and combined samples each include 82 distinct expressions. The median covers 15 timed rounds on a single CPU after one warmup. Each timed command checks the SHA-256 of the canonical jam of its complete output. Times are in milliseconds.
+
+| Sample | Preceding 32-bit | This change 32-bit | Less time |
+|---|---:|---:|---:|
+| All four events, one expansion | 1.807 | 1.441 | 20.3% |
+| All four events, to a fixed point | 2.725 | 2.378 | 12.7% |
+| Desk only, one expansion | 1.965 | 1.712 | 12.9% |
+| Desk only, to a fixed point | 3.292 | 2.692 | 18.2% |
+
+**Mold forms.** Each row uses 64 captured occurrences with jams up to 210 bytes, repeated 32 times. The mixed case samples by occurrence. The focused rows take distinct inputs up to 64 and cycle through them to fill the batch. Builder applications include 36 distinct expressions. The two loom widths use identical inputs and output digests. Each median covers 17 timed rounds in a live Dojo. Times are in milliseconds.
+
+| 2,048 expressions | Develop 32-bit | Preceding 32-bit | This change 32-bit | Preceding 64-bit | This change 64-bit |
+|---|---:|---:|---:|---:|---:|
+| All short forms | 2.585 | 1.673 | 1.382 | 3.183 | 2.537 |
+| Indirections | 1.779 | 1.095 | 0.207 | 2.084 | 0.434 |
+| Wing references | 1.788 | 1.091 | 0.212 | 2.032 | 0.433 |
+| Builder applications | 2.210 | 1.419 | 0.224 | 2.660 | 0.471 |
+| Other forms | 3.504 | 2.242 | 2.471 | 4.218 | 3.276 |
+| Indirections to a fixed point | 4.262 | 2.154 | 1.085 | 2.741 | 1.773 |
+| Identity traversal | 0.045 | 0.017 | 0.017 | 0.153 | 0.135 |
+
+**Desk calls.** Event 16 uses this path 217,255 times, including 196,505 wing references, 20,750 builder applications and 111,411 inputs with source annotations. In two desk replays in alternating build order on the same CPU, the median sampled TSC ticks per eligible `+open` call are 7,640 → 626 and 7,490 → 626 (preceding → this change, 1,751/1,659 and 1,751/1,659 observations). Timing starts before jet dispatch and ends when the result returns.
+
+A separate counter records every cell allocation, including cells constructed in bulk. Counts cover the complete desk event or the timed compiler event.
+
+| Event | Preceding cells | This change cells | Fewer cells |
+|---|---:|---:|---:|
+| Desk rebuild | 1,411,309,640 | 1,406,833,096 | 4,476,544 |
+| Self-hosted Hoon | 63,264,873 | 63,200,584 | 64,289 |
+| Lull | 39,122,399 | 38,883,528 | 238,871 |
+| Zuse | 28,415,375 | 28,385,865 | 29,510 |
+
+**Whole workloads.** Times are in seconds. Each executable prepares its own checkpoint before measurement. The desk row uses wall time for event 16 across four alternating pairs and one independent develop run. Compiler rows use the Dojo timer and six trials per build. The last columns show six additional alternating pairs after the three-build series. Baselines are upstream [baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) and preceding review [3eab3e29d6](https://github.com/yapishu/vere/commit/3eab3e29d6f41bec64785a72395b91132b7eaf19).
+
+| Workload | Develop | Preceding | This change | Separate preceding | Separate this change |
+|---|---:|---:|---:|---:|---:|
+| Desk rebuild | 351.530 | 63.900 | 61.515 | — | — |
+| Self-hosted Hoon | 12.678 | 2.861 | 3.112 | 2.648 | 2.582 |
+| Lull | 10.103 | 1.681 | 1.781 | 1.545 | 1.484 |
+| Zuse | 3.913 | 1.177 | 1.218 | 1.056 | 1.071 |
+
+In the three-build series, the self-hosted Hoon, Lull and Zuse events take 8.8%, 5.9% and 3.5% longer than the preceding review. The separate series tests the same events again on a single CPU. The desk result includes an initial 101.26 s preceding-review trial during concurrent release builds. The four paired trials show the spread.
+
+| Desk trial | Preceding wall seconds | This change wall seconds |
+|---|---:|---:|
+| 1 | 101.260 | 66.090 |
+| 2 | 62.690 | 60.110 |
+| 3 | 62.730 | 60.590 |
+| 4 | 65.070 | 62.440 |
+
+A separate experiment uses the same executable and checkpoint for eight alternating trials per compiler. Its instrumentation selects either the original Hoon arm or the jet when `+open` sees `%ktcl`. The release uses the jet by default. Times are in seconds.
+
+| Compiler | Hoon path | Jet path |
+|---|---:|---:|
+| Self-hosted Hoon | 2.864 | 3.096 |
+| Lull | 1.665 | 1.571 |
+| Zuse | 1.185 | 1.187 |
+
+Desk peak RSS is 348.21 → 348.16 MiB. Combined king and worker PSS after the focused live tests is 98.65 → 98.71 MiB on the 32-bit loom and 164.49 → 164.48 MiB on the 64-bit loom.
+
+**Correctness.** An instrumented binary also interprets the original `+open` body for all 236,892 handled calls in the four compiler workloads and checks noun equality. A separate comparison exercises 480 generated inputs across all four forms, including up to 128 wings or builder arguments and five nested source annotations. Ten native suites pass on each loom width. The replay audits agree with develop on the bootstrap core, 155 cold and checkpoint event products and six compiler records, totaling 34,718,861,096 canonical jam bytes per width. Develop reopens the candidate's event-241 checkpoint and completes event 249.
