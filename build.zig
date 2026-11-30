@@ -927,6 +927,9 @@ fn buildBinary(
             },
         };
 
+        // Build the test executables here so CI can run them on the target.
+        const test_bins = b.step("test-bins", "Build & install every test, without running any");
+
         for (programs) |prog| {
             if (prog.win and t.os.tag != .windows) continue;
             if (prog.nix and t.os.tag == .windows) continue;
@@ -985,6 +988,7 @@ fn buildBinary(
             });
             const exe_install = b.addInstallArtifact(exe, .{});
             step.dependOn(&exe_install.step);
+            test_bins.dependOn(&exe_install.step);
             if (prog.install_only != null) {
                 b.getInstallStep().dependOn(&exe_install.step);
                 continue;

@@ -15,6 +15,8 @@
 //
 c3_o
 u3r_cell(u3_noun a, u3_noun* b, u3_noun* c);
+c3_h
+u3r_mug(u3_noun veb);
 c3_o
 u3r_trel(u3_noun a, u3_noun* b, u3_noun* c, u3_noun* d);
 c3_o
@@ -2206,10 +2208,10 @@ _cr_mug_tree(u3_cell root, const u3a_cell* cel_u)
   return mug_h;
 }
 
-/* u3r_mug(): statefully mug a noun with 31-bit murmur3.
+/* u3r_mug_cold(): mug a noun, whatever its mug slot holds.
 */
 c3_h
-u3r_mug(u3_noun veb)
+u3r_mug_cold(u3_noun veb)
 {
   u3_assert(u3_none != veb);
   while ( c3n == u3a_is_cat(veb) ) {
