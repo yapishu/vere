@@ -17,14 +17,13 @@ static_assert(
   "allocation size overflow"
 );
 
-static void
-_quicksort(u3_noun* restrict arr_u,
+static c3_w
+_partition(u3_noun* restrict arr_u,
     c3_w len_w,
     u3_noun* restrict lef_u,
     u3_noun* restrict rit_u,
     u3j_site* sit_u)
 {
-  if ( len_w <= 1 ) return;
   u3_noun pivot = arr_u[0];
   c3_w lef_w = 0, rit_w = 0;
   for (c3_w i_w = 1; i_w < len_w; i_w++)
@@ -44,6 +43,16 @@ _quicksort(u3_noun* restrict arr_u,
   memcpy(arr_u,             lef_u, lef_w * sizeof(u3_noun));
   memcpy(arr_u + lef_w + 1, rit_u, rit_w * sizeof(u3_noun));
 
+  return lef_w;
+}
+
+static void
+_quicksort(u3_noun* arr_u, c3_w len_w, u3_noun* lef_u,
+           u3_noun* rit_u, u3j_site* sit_u)
+{
+  if ( len_w <= 1 ) return;
+  c3_w lef_w = _partition(arr_u, len_w, lef_u, rit_u, sit_u);
+  c3_w rit_w = len_w - lef_w - 1;
   _quicksort(arr_u,             lef_w, lef_u, rit_u, sit_u);
   _quicksort(arr_u + lef_w + 1, rit_w, lef_u, rit_u, sit_u);
 }
@@ -55,7 +64,8 @@ typedef struct {
 
 typedef enum {
   _sort_custom, _sort_alpha, _sort_depth, _sort_asc, _sort_desc,
-  _sort_mug, _sort_priority
+  _sort_mug, _sort_priority,
+  _sort_field_lth, _sort_field_lte, _sort_field_gth, _sort_field_gte
 } _sort_kind;
 
 /* Gate preparation resolves the actual jet and checks its parent axis.
@@ -125,6 +135,12 @@ _sort_prefix(u3_noun a, _sort_kind kin_e)
 static inline c3_t
 _sort_before(_sort_key a, _sort_key b, _sort_kind kin_e)
 {
+  if ( kin_e >= _sort_field_lth ) {
+    int cmp = u3r_comp(a.pre_w, b.pre_w);
+    // A first-pivot partition preserves strict ties and reverses inclusive ties.
+    if ( !cmp ) return kin_e == _sort_field_lth || kin_e == _sort_field_gth;
+    return kin_e < _sort_field_gth ? cmp < 0 : cmp > 0;
+  }
   if ( a.pre_w != b.pre_w ) return a.pre_w < b.pre_w;
   return c3y == _order_nouns(a.noun, b.noun, _sort_alpha == kin_e);
 }
@@ -162,6 +178,31 @@ _sort_range(_sort_key* arr_u, _sort_key* tmp_u, c3_w len_w, _sort_kind kin_e)
     else arr_u[pos_w++] = arr_u[rit_w++];
   }
   memcpy(arr_u + pos_w, tmp_u + lef_w, (mid_w - lef_w) * sizeof(*tmp_u));
+}
+
+// The partition leaves the two spare arrays available for [row key] pairs.
+// Once every key is valid, the input array supplies scratch for either merge.
+static c3_t
+_sort_fields(u3_noun* arr_u, c3_w len_w, c3_w pivot_w, const u3j_site* site)
+{
+  c3_t descending, inclusive;
+  c3_w axis = u3n_sort_field(site, &descending, &inclusive);
+  if ( !axis ) return 0;
+  static_assert(sizeof(_sort_key) == 2 * sizeof(u3_noun), "row scratch size");
+  _sort_key* rows = (_sort_key*)(arr_u + len_w);
+  for ( c3_w i = 0; i < len_w; i++ ) {
+    u3_weak key = u3r_at(axis, arr_u[i]);
+    if ( key == u3_none || c3n == u3ud(key) ) return 0;
+    rows[i] = (_sort_key){arr_u[i], key};
+  }
+
+  _sort_kind kind = descending ? (inclusive ? _sort_field_gte : _sort_field_gth)
+                               : (inclusive ? _sort_field_lte : _sort_field_lth);
+  u3n_arm_effect();
+  _sort_range(rows, (_sort_key*)arr_u, pivot_w, kind);
+  _sort_range(rows + pivot_w + 1, (_sort_key*)arr_u, len_w - pivot_w - 1, kind);
+  for ( c3_w i = 0; i < len_w; i++ ) arr_u[i] = rows[i].noun;
+  return 1;
 }
 
 static u3_noun
@@ -271,7 +312,11 @@ _sort(u3j_site* sit_u, u3_noun list)
     list = cel_u->tel;
   }
 
-  _quicksort(arr_u, len_w, lef_u, rit_u, sit_u);
+  c3_w pivot = _partition(arr_u, len_w, lef_u, rit_u, sit_u);
+  if ( len_w <= 3 || !_sort_fields(arr_u, len_w, pivot, sit_u) ) {
+    _quicksort(arr_u, pivot, lef_u, rit_u, sit_u);
+    _quicksort(arr_u + pivot + 1, len_w - pivot - 1, lef_u, rit_u, sit_u);
+  }
 
   u3_noun pro = u3_nul;
   for (c3_w i_w = len_w; i_w--;)

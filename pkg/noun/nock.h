@@ -78,6 +78,9 @@
       c3_t u3n_is_fold(u3_noun fol);
       u3_weak u3n_fold_try(u3_noun cor, const u3n_prog* arm);
 
+    /* Field axis of a resolved numeric comparison, or zero. */
+      c3_w u3n_sort_field(const u3j_site* cmp, c3_t* descending, c3_t* inclusive);
+
     /* Filter by a resolved prefix comparison. Both inputs are retained. */
       u3_weak u3n_skim_prefix(const u3j_site* filter, u3_noun list);
 

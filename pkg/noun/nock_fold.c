@@ -490,14 +490,42 @@ _n_scan_arg(u3_noun fol, u3_noun* axis)
   return 1;
 }
 
-// The sample (6) and lexical context (7) are both two steps below the root.
+// Strip the path to a known ancestor, keeping the field axis below it.
 static u3_noun
 _n_scan_relative(u3_noun axis, c3_w parent)
 {
   if ( axis < parent ) return 0;
-  c3_w depth = u3x_dep(axis) - 2;
+  c3_w depth = u3x_dep(axis) - u3x_dep(parent);
   u3_noun root = (u3_noun)1 << depth;
   return (axis >> depth) == parent ? root | (axis & (root - 1)) : 0;
+}
+
+// A comparator reads the same field from each row and supplies those two
+// values to a numeric order. Its first partition resolves both call sites.
+c3_w
+u3n_sort_field(const u3j_site* cmp, c3_t* descending, c3_t* inclusive)
+{
+  if ( cmp->loc != u3_none || !cmp->pog_p ||
+       (u3C.wag_h & (u3o_trace | u3o_debug_cpu | u3o_debug_ram | u3o_verbose)) ) return 0;
+
+  const u3n_prog* prog = u3to(u3n_prog, cmp->pog_p);
+  if ( prog->cal_u.len_w != 2 ) return 0;
+  const u3j_site* call = prog->cal_u.sit_u;
+  if ( call->loc == u3_none || call->jet_o != c3y || !call->ham_u ) return 0;
+  u3_funk fun = call->ham_u->fun_f;
+  if ( fun != u3wa_lth && fun != u3wa_lte && fun != u3wa_gth && fun != u3wa_gte ) return 0;
+
+  u3_noun lib, arm, left, right, x, y;
+  if ( !_n_radix_call(u3h(cmp->bat), &lib, &arm, &left, &right) ||
+       call[1].axe != arm || !_n_scan_arg(left, &x) || !_n_scan_arg(right, &y) ) return 0;
+  // The two rows are at axes 12 and 13 in the comparator gate.
+  c3_w field = _n_scan_relative(x, 12);
+  if ( !field || field != _n_scan_relative(y, 13) ) return 0;
+  u3_weak library = u3r_at(lib, cmp->bat);
+  if ( library == u3_none || !_n_fold_driver(call + 1, library, call, fun) ) return 0;
+  *descending = fun == u3wa_gth || fun == u3wa_gte;
+  *inclusive = fun == u3wa_lte || fun == u3wa_gte;
+  return field;
 }
 
 // Compare a fixed noun with (scag count field) without building prefixes.
@@ -681,6 +709,12 @@ u3n_fold_digits(const u3j_site* reducer, u3_noun prefix, u3_noun digits)
 }
 
 #else
+
+c3_w
+u3n_sort_field(const u3j_site* cmp, c3_t* descending, c3_t* inclusive)
+{
+  return 0;
+}
 
 u3_weak
 u3n_skim_prefix(const u3j_site* filter, u3_noun list)

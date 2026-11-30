@@ -1945,6 +1945,56 @@ _radix_maker(u3_noun name)
 }
 
 static void
+_sort_field_check(void)
+{
+  c3_w flags = u3C.wag_h;
+  u3C.wag_h |= u3o_hashless;
+  u3m_hate(0);
+  u3_noun root = u3nc(_lit(93429), 0);
+  u3j_mine(u3nt(u3i_string("k135"), _lit(0), 0), u3k(root));
+  u3_noun rows = 0;
+  for ( c3_w i = 40; i--; ) {
+    u3_noun key = i % 4 < 2 ? i % 4 : u3ka_add(u3qc_bex(70), i % 4);
+    rows = u3nc(u3nc(key, i), rows);
+  }
+  u3_noun bat = u3nt(8, u3nt(9, 2, _slot(7)),
+                      _fold_kick(2, u3nc(_slot(56), _slot(58)), 2));
+  const char* orders[] = {"lth", "lte", "gth", "gte"};
+  for ( c3_w k = 0; k <= c3_array_len(orders); k++ ) {
+    // Substituting a gate that always returns yes reverses the whole list.
+    c3_t constant = k == c3_array_len(orders);
+    u3_noun make = constant ? _fold_maker(_lit(c3y), _lit(0))
+                            : _radix_maker(u3i_string(orders[k]));
+    u3_noun lib = u3nc(make, u3k(root));
+    u3j_mine(u3nt(u3i_string("one"), _slot(3), 0), u3k(lib));
+    u3_noun gate = u3nt(u3k(bat), 0, lib);
+    u3_noun result = u3qb_sort(rows, gate), cur = result;
+    for ( c3_w group = 0; group < (constant ? 1 : 4); group++ ) {
+      for ( c3_w n = 0; n < 40; n++ ) {
+        c3_w id = (constant || (k & 1)) ? 39 - n : n;
+        if ( !constant && id % 4 != (k >= 2 ? 3 - group : group) ) continue;
+        u3_assert(u3t(u3h(cur)) == id);
+        cur = u3t(cur);
+      }
+    }
+    u3_assert(cur == 0);
+#if !defined(U3_MEMORY_DEBUG) && !defined(U3_CPU_DEBUG) && !defined(VERBOSE_BYTECODE)
+    u3j_site site;
+    c3_t descending, inclusive;
+    u3j_gate_prep(&site, u3k(gate));
+    c3_w axis = u3n_sort_field(&site, &descending, &inclusive);
+    u3_assert(constant ? axis == 0
+                       : axis == 2 && descending == (k >= 2) && inclusive == (k & 1));
+    u3j_gate_lose(&site);
+#endif
+    u3z(result); u3z(gate);
+  }
+  u3z(rows); u3z(root); u3z(bat);
+  u3z(u3m_love(0));
+  u3C.wag_h = flags;
+}
+
+static void
 _radix_check(void)
 {
   c3_w flags = u3C.wag_h;
@@ -2499,6 +2549,7 @@ main(void)
   _prepared_native();
   _known_sort();
   _radix_check();
+  _sort_field_check();
   _skim_prefix_check();
 #if defined(U3_CPU_DEBUG)
   _prepared_profile();
