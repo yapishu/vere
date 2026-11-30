@@ -1,6 +1,8 @@
 # Vere runtime benchmarks by commit
 
-Review branch `review/noun-runtime` through [6b616102b9](https://github.com/yapishu/vere/commit/6b616102b9971177e36c7f36e2242ba8716db145) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 30 November 2026 · [Commit index](#commit-index)
+Review branch `review/noun-runtime` through [128bd38b0f](https://github.com/yapishu/vere/commit/128bd38b0f1ac430cbf873b9352a3f4e3617fc56) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 30 November 2026 · [Commit index](#commit-index)
+
+On Clay-compiled application code, Steward’s original `on-peek` serves a 25-run page from 4,096 mixed records in **44.8–51.7% less time** than the preceding review across the two loom widths. Searching a 4,096-note notebook takes **85.3–86.8% less time**. [a4d67756b0](https://github.com/yapishu/vere/commit/a4d67756b001b962733c21eaca1cbc6219433548) · [f9c25132a9](https://github.com/yapishu/vere/commit/f9c25132a9bf92bea1bb25c9cd599e95a364233e) · [128bd38b0f](https://github.com/yapishu/vere/commit/128bd38b0f1ac430cbf873b9352a3f4e3617fc56) · [Application timings and allocations](#change-128bd38b0f)
 
 A complete Steward cron page over 4,096 mixed run records takes **18.9–24.1% less time** than the preceding review across the two loom widths. It allocates **35,460 fewer noun cells** on the 32-bit loom. [6b616102b9](https://github.com/yapishu/vere/commit/6b616102b9971177e36c7f36e2242ba8716db145) · [Passing literal samples directly to jet workers](#change-6b616102b9)
 
@@ -464,6 +466,9 @@ The index follows the review stack in first-parent order. Each benchmark section
 | [38c249ab67](https://github.com/yapishu/vere/commit/38c249ab675d164ef432944d222a9b88caed6d6a) | resolve a record sort from its first comparison | [Recognizing the field order after one comparison](#change-38c249ab67) |
 | [e6b5fb3f0c](https://github.com/yapishu/vere/commit/e6b5fb3f0cbbe4d5ef73c0eb8947ea8a21ae0a0d) | distribute record sorts by the digits of direct atom fields | [Sorting direct atom fields by digit](#change-e6b5fb3f0c) |
 | [6b616102b9](https://github.com/yapishu/vere/commit/6b616102b9971177e36c7f36e2242ba8716db145) | pass literal samples directly to verified jet workers | [Passing literal samples directly to jet workers](#change-6b616102b9) |
+| [a4d67756b0](https://github.com/yapishu/vere/commit/a4d67756b001b962733c21eaca1cbc6219433548) | reuse the cells of unshared diagnostic frames | [Reusing cells from popped trace frames](#change-a4d67756b0) |
+| [f9c25132a9](https://github.com/yapishu/vere/commit/f9c25132a9bf92bea1bb25c9cd599e95a364233e) | recognize source-annotated numeric field comparisons | [Sorting through literal source positions](#change-f9c25132a9) |
+| [128bd38b0f](https://github.com/yapishu/vere/commit/128bd38b0f1ac430cbf873b9352a3f4e3617fc56) | verify deep library paths by their leading axis bits | [Verifying deep library paths](#change-128bd38b0f) |
 
 ## Measurements by change
 
@@ -6430,3 +6435,78 @@ Gora ticket rendering takes about 7% longer in the first control series. A repea
 | Render 256 tickets, 15 measured rounds | 6.979 | 6.985 | 6.248 | 6.357 |
 
 Ten native suites pass at each loom width. The Nock compiler suite also passes on emulated AArch64 at both widths. The literal-call tests cover immediate atoms, indirect atoms, quoted cells, both stack forms and a changed parent that requires ordinary Nock evaluation. A separate 260-literal caller exercises wide literal-pool indices. On each loom width the canonical jam lengths and SHA-256 of the bootstrap core, 155 replay products and four compiler records match develop across 34,238,910,561 bytes. Develop reopens the new 32-bit checkpoint at event 241 and completes event 249.
+
+<a id="change-a4d67756b0"></a>
+
+### Reusing cells from popped trace frames
+
+Clay emits Nock 11 hints carrying a source position. The interpreter places the position on the trace stack while the body runs, so an error can report the source that caused it. For a quoted clue, the bytecode reads the clue directly from the original formula. Popping a frame releases the clue immediately. A child road can keep up to 16 empty pairs of cells for subsequent pushes when it owns both cells exclusively. A retained trace or a separately retained frame keeps its original contents. [a4d67756b0](https://github.com/yapishu/vere/commit/a4d67756b001b962733c21eaca1cbc6219433548) · [Perceus, reuse under unique ownership](https://doi.org/10.1145/3453483.3454032)
+
+A warmed 32-bit call to Steward’s original `on-peek` pushes 198,378 diagnostic frames and fills 198,363 from the reserve. The table isolates this change from the two sort changes. Each entry is the median of 15 rounds after one warmup on a live Kelvin 135 fake ship. The 32-bit and 64-bit series each rotate builds on one physical core. Verifier processes 4,096 generated statuses and Buckets reads 4,096 broker replies, including absent or malformed entries. [Verifier parser](https://github.com/tloncorp/tlon-apps/blob/78e1505fa13cb7fe7b31fba45b6d7824f8687b67/desk/app/verifier.hoon#L164-L174) · [Buckets header reader](https://github.com/tloncorp/tlon-apps/blob/78e1505fa13cb7fe7b31fba45b6d7824f8687b67/desk/lib/buckets-util.hoon#L157-L166)
+
+| Median time (ms) | Develop 32 | Review 32 | Frames 32 | Review 64 | Frames 64 |
+|---|---:|---:|---:|---:|---:|
+| Steward, latest page | 10.474 | 9.053 | 7.775 | 10.185 | 8.832 |
+| Steward, supplied cursor | 11.851 | 8.937 | 8.427 | 10.435 | 9.462 |
+| Verifier statuses | 8.058 | 5.943 | 5.245 | 6.221 | 5.374 |
+| Buckets headers | 3.241 | 2.661 | 2.127 | 3.123 | 2.541 |
+
+<a id="change-f9c25132a9"></a>
+
+### Sorting through literal source positions
+
+A desk-compiled comparator can put source positions around both the comparison and its gate lookup. After the first ordinary comparison, Vere looks through quoted `%spot` clues at these two positions. The numeric gate, its registration, the field path on each row and every sort key still have to match. A computed clue takes the ordinary Nock path. If a later row lacks the field, the original comparator runs and produces its trace. The compiler tests compare the full trace with ordinary evaluation. [f9c25132a9](https://github.com/yapishu/vere/commit/f9c25132a9bf92bea1bb25c9cd599e95a364233e)
+
+In 12 measured rounds after warmup, this change cuts the complete Notes search by **83.5–83.8%** beyond trace-frame reuse. Gora’s timestamp ordering improves by **90.3–91.6%**. The rendering row also performs date and HTML formatting. [Notes search and text matching](https://github.com/tloncorp/tlon-apps/blob/78e1505fa13cb7fe7b31fba45b6d7824f8687b67/desk/app/notes.hoon#L3128-L3190) · [Gora comparator and row renderer](https://github.com/dalten-collective/gora/blob/a1b32bddc1b6b3887a622acdb8971d526ff885e9/sail/app/gora/tiket.hoon#L221-L239)
+
+| Median time (ms) | Review 32 | Frames 32 | Annotated sorts 32 | Review 64 | Frames 64 | Annotated sorts 64 |
+|---|---:|---:|---:|---:|---:|---:|
+| Notes, search 4,096 entries | 9.355 | 7.662 | 1.238 | 9.437 | 7.888 | 1.299 |
+| Notes, search with cursor | 10.182 | 8.386 | 2.056 | 9.413 | 8.195 | 1.828 |
+| Gora, order 1,024 tickets | 1.554 | 1.258 | 0.106 | 1.540 | 1.300 | 0.127 |
+| Gora, order 1,024 tickets with 31 dates | 2.935 | 2.454 | 0.141 | 3.012 | 2.440 | 0.127 |
+| Gora, order and render 256 tickets | 8.359 | 7.579 | 7.689 | 7.721 | 6.961 | 6.881 |
+
+<a id="change-128bd38b0f"></a>
+
+### Verifying deep library paths
+
+The path to the numeric library is 41 bits long in Steward’s original agent and 43 bits long in the standalone page harness. Its first three bits identify axis 7, the gate context, so changing the sample cannot change the library. Vere checks those bits in the leading limbs of the atom even when the path exceeds the loom’s direct-atom width. It then follows the full path and checks the resolved registration. The intermediate sort commit recognizes Steward’s comparator on the 64-bit loom. Recognizing the same comparator on the 32-bit loom cuts the latest page from 8.555 to 5.225 ms in 15 measured rounds. [128bd38b0f](https://github.com/yapishu/vere/commit/128bd38b0f1ac430cbf873b9352a3f4e3617fc56)
+
+The complete agent source and its dependencies compile through Clay. The test loads 4,096 generated mixed runs into the agent’s saved state and calls the original `on-load` and `on-peek` arms. The timed call includes the public wrappers, path dispatch, JSON filtering, sorting, pagination and construction of the marked result. The dated cursor exercises the second path. The runner checks the full returned noun against develop by canonical jam and SHA-256. It also checks the page payload against the direct page arm. [Steward on-peek](https://github.com/tloncorp/tlon-apps/blob/78e1505fa13cb7fe7b31fba45b6d7824f8687b67/desk/app/steward.hoon#L153-L156) · [Cron path dispatch](https://github.com/tloncorp/tlon-apps/blob/78e1505fa13cb7fe7b31fba45b6d7824f8687b67/desk/app/steward.hoon#L1009-L1024) · [Page and JSON filter](https://github.com/tloncorp/tlon-apps/blob/78e1505fa13cb7fe7b31fba45b6d7824f8687b67/desk/app/steward.hoon#L1131-L1168)
+
+The two tables above isolate individual changes. The following comparison uses new ships, each resumed at the same checkpoint and prepared with its own binary. Each series rotates the five builds on one physical core for 14 measured rounds after warmup. Input construction and output hashing are outside the timed arms. The review control is [27e7d3ba80](https://github.com/yapishu/vere/commit/27e7d3ba808025be82e57a5ee1387f47ab66c635).
+
+| Median time (ms) | Develop 32 | Review 32 | All three 32 | Review 64 | All three 64 |
+|---|---:|---:|---:|---:|---:|
+| Steward, latest 25 of 4,096 runs | 10.311 | 8.713 | 4.208 | 9.421 | 5.202 |
+| Steward, 4,096 runs with cursor | 11.110 | 9.265 | 4.652 | 9.898 | 6.032 |
+| Verifier, 4,096 statuses | 7.635 | 5.667 | 4.812 | 6.188 | 5.063 |
+| Buckets, 4,096 replies | 3.092 | 2.645 | 2.157 | 2.855 | 2.341 |
+| Notes, search 128 entries | 1.695 | 1.402 | 1.091 | 1.315 | 1.036 |
+| Notes, search 1,024 entries | 3.430 | 2.829 | 1.130 | 2.700 | 1.106 |
+| Notes, search 4,096 entries | 11.544 | 9.501 | 1.251 | 8.660 | 1.270 |
+| Notes, search with cursor | 12.400 | 10.053 | 1.808 | 9.400 | 1.796 |
+| Gora, order 1,024 tickets | 1.976 | 1.544 | 0.105 | 1.528 | 0.117 |
+| Gora, order and render 256 tickets | 13.879 | 8.082 | 7.502 | 7.309 | 6.679 |
+
+On the Steward, Verifier and Buckets run, median combined king and worker PSS is 295.1 MiB on develop, 293.8 → 292.2 MiB on the 32-bit loom and 421.0 → 420.0 MiB on the 64-bit loom. On Notes and Gora it is 276.0 MiB on develop, 224.0 → 221.3 MiB on the 32-bit loom and 268.0 → 263.3 MiB on the 64-bit loom. Instrumented runs count ordinary and bulk noun-cell allocations inside each warmed command.
+
+| 32-bit workload | Review cells | Frames alone | All three | Fewer cells |
+|---|---:|---:|---:|---:|
+| Steward, latest page | 576,400 | 179,674 | 80,741 | 86.0% |
+| Steward, cursor | 597,140 | 187,998 | 89,065 | 85.1% |
+| Verifier statuses | 515,892 | 173,586 | 173,586 | 66.4% |
+| Buckets headers | 232,457 | 68,617 | 68,617 | 70.5% |
+
+Each binary advances its own Kelvin 135 checkpoint before timing. The desk event uses four paired replays for review and the candidate and one upstream replay. Each compiler command uses six replays per build. The entries give user CPU seconds and peak RSS in MiB.
+
+| Replay workload | Develop 32 | Review 32 | All three 32 |
+|---|---:|---:|---:|
+| Desk event 16 | 292.40 / 350.2 | 57.56 / 348.2 | 58.03 / 357.5 |
+| Self-hosted Hoon | 13.16 / 216.7 | 3.09 / 218.1 | 3.13 / 217.9 |
+| Lull | 10.23 / 223.5 | 1.80 / 231.7 | 1.82 / 231.4 |
+
+The desk rebuild uses 9.3 MiB more peak RSS than the preceding review. Its median CPU time rises by 0.8%.
+
+Ten native suites pass on each loom width. The Nock compiler suite also passes under AArch64 emulation on both widths. All 784 nested trace cases return byte-identical canonical jams on develop, the previous review and both candidate loom widths. The bootstrap core, 155 replay event products and four compiler records match develop in length and SHA-256 across 34,238,910,561 bytes per width. Both develop and the previous review reopen a candidate checkpoint at event 241, discard its compiled bytecode and complete event 249.
