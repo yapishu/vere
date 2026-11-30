@@ -2162,6 +2162,11 @@ u3j_site_sample(u3_noun context, const u3j_prefix_call* gate,
   return product;
 }
 
+#if !defined(U3_CPU_DEBUG) && !defined(U3_MEMORY_DEBUG) && !defined(VERBOSE_BYTECODE)
+#include "jets/d/tree_find.h"
+#include "jets_object.inc"
+#endif
+
 /* u3j_site_kick(): kick a core with a u3j_site cache.
  */
 u3_weak
@@ -2171,6 +2176,16 @@ u3j_site_kick(u3_noun cor, u3j_site* sit_u)
   u3t_on(glu_o);
   pro = _cj_site_kick(cor, sit_u);
   u3t_off(glu_o);
+#if !defined(U3_CPU_DEBUG) && !defined(U3_MEMORY_DEBUG) && !defined(VERBOSE_BYTECODE)
+  // The locked battery already carries its lookup mug. The reader verifies
+  // the entire battery and its lexical dependencies before executing it.
+  if ( pro == u3_none && sit_u->axe == 2 && sit_u->bat != u3_none &&
+       c3y == u3du(sit_u->bat) &&
+       ((u3a_noun*)u3a_to_ptr(sit_u->bat))->mug_w == _cj_object_mug ) {
+    pro = _cj_object_read(cor);
+    if ( pro != u3_none ) u3z(cor);
+  }
+#endif
   return pro;
 }
 

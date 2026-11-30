@@ -3205,6 +3205,125 @@ _register_core(const char* name, u3_noun axis, u3_noun core)
   return core;
 }
 
+// Build the sparse subject containing the constructor axes used by the decoder.
+static u3_noun
+_object_branch(u3_noun tree, c3_w axis, c3_w bit, u3_noun value)
+{
+  if ( !bit ) {
+    u3z(tree);
+    return value;
+  }
+  u3_noun head = 0, tail = 0;
+  if ( c3y == u3du(tree) ) {
+    head = u3k(u3h(tree));
+    tail = u3k(u3t(tree));
+  }
+  u3z(tree);
+  if ( axis & bit ) tail = _object_branch(tail, axis, bit >> 1, value);
+  else head = _object_branch(head, axis, bit >> 1, value);
+  return u3nc(head, tail);
+}
+
+static u3_noun
+_object_arm(u3_noun battery, u3_noun name)
+{
+  u3_noun form = u3nt(8, u3nc(1, 0), u3nc(u3nc(1, battery), u3nc(0, 1)));
+  if ( name ) {
+    u3_noun clue = u3nt(name, u3nc(0, 7), 0);
+    form = u3nt(7, form, u3nt(11, u3nc(c3__fast, u3nc(1, clue)), u3nc(0, 1)));
+  }
+  return form;
+}
+
+static void
+_test_object_read(void)
+{
+  // Canonical jams of the Kelvin 135 ot-raw inner gate and got:by inner gate.
+  static const c3_y object_bytes[] = {
+    0x61, 0xd7, 0x64, 0xa1, 0x13, 0xe6, 0x6b, 0xb2, 0xd0, 0x09, 0xe5, 0x6b,
+    0xb2, 0xd0, 0x09, 0xc7, 0x17, 0x73, 0xec, 0x10, 0x84, 0x43, 0x10, 0x16,
+    0x7e, 0x41, 0xb4, 0x60, 0x3e, 0x08, 0x36, 0x1a, 0x16, 0x04, 0x4b, 0xcc,
+    0x86, 0x99, 0x98, 0xb8, 0xc3, 0xd0, 0x4c, 0x0e, 0x82, 0x05, 0xd9, 0x02,
+    0x7e, 0x5b, 0x59, 0x98, 0xbb, 0x38, 0x08, 0x16, 0x24, 0x03, 0xed, 0x7f,
+    0x26, 0xd8, 0xff, 0x1f, 0x24, 0x43, 0x06, 0xd1, 0x9a, 0x0c, 0xbf, 0x44,
+    0x07, 0xc1, 0x82, 0x64, 0x20, 0x3c, 0x87, 0x11, 0x1f, 0x24, 0x43, 0x06,
+    0xd1, 0x9a, 0x0c, 0xbf, 0xa1, 0x6e, 0x2c, 0x0e, 0xf8, 0x63, 0x65, 0x6c,
+    0xec, 0x02, 0x7e, 0x18, 0xdd, 0x5b, 0x3b, 0xe0, 0xd1, 0x85, 0xcd, 0x13,
+    0x78, 0x6b, 0x65, 0xf9, 0x86, 0x5a, 0x38, 0x38, 0xdd, 0xf0, 0x1b, 0xea,
+    0xc6, 0xe2, 0xa1, 0xba, 0x1e, 0x87, 0x27, 0x72, 0x28, 0xf9, 0x87, 0x99,
+    0x1a, 0x04, 0x4b, 0x78, 0x3e, 0x48, 0x86, 0x0c, 0xa2, 0x35, 0x19, 0x7e,
+    0x43, 0xdd, 0x18, 0x04, 0x0b, 0x82, 0x05, 0xc9, 0xc0, 0x5e, 0xdf, 0x04,
+    0xff, 0xff, 0x0f, 0x92, 0x81, 0xea, 0x35, 0x88, 0xd6, 0x64, 0x42, 0x7c,
+    0x28, 0xf9, 0x83, 0x64, 0xc8, 0x20, 0x5a, 0x93, 0x09, 0x02, 0x7f, 0x28,
+    0xf9, 0x87, 0x92, 0xbf, 0xc9, 0xc2, 0x6d, 0x08, 0xc7, 0x84, 0xf7, 0x1b,
+    0x4a, 0xfe, 0x86, 0x92, 0x3f, 0x08, 0x16, 0x04, 0x0b, 0x92, 0x81, 0xf4,
+    0xdd, 0x84, 0xfe, 0x41, 0x32, 0x64, 0x10, 0xad, 0xc9, 0x04, 0xd1, 0x3f,
+    0x94, 0xfc, 0x41, 0x32, 0x64, 0x10, 0xad, 0xc9, 0xd1, 0x70, 0x28, 0xf9,
+    0x53,
+  };
+  static const c3_y got_bytes[] = {
+    0x41, 0xb0, 0x20, 0x19, 0x38, 0xef, 0x26, 0xec, 0x07, 0xc9, 0x90, 0x41,
+    0xb4, 0xb0, 0xc3, 0x2f, 0xd1, 0x4d, 0x16, 0x24, 0x03, 0xc5, 0x6f, 0xe2,
+    0x07, 0xc9, 0x90, 0x41, 0xb4, 0xb0, 0x13, 0xe2, 0x89, 0x1c, 0x06, 0x20,
+  };
+  u3_noun bat = u3s_cue_xeno(sizeof(object_bytes), object_bytes);
+  u3_noun got = u3s_cue_xeno(sizeof(got_bytes), got_bytes);
+  c3_h flags = u3C.wag_h;
+  u3C.wag_h |= u3o_hashless;
+  u3_noun root = _register_core("k135", 0, u3nc(u3nc(1, 9330), 0));
+  u3_noun one = _register_core("one", 3, u3nc(u3nc(1, 9331), root));
+  u3_noun get = u3nc(1, u3nc(0, 57)), need = u3nc(0, 13);
+  u3_noun by = _object_branch(0, 445, 128, _object_arm(got, 0));
+  by = _object_branch(by, 508, 128, _object_arm(u3k(get), c3__get));
+  u3_noun layer = _object_branch(u3nc(0, one), 6103, 2048, _object_arm(u3k(by), c3__by));
+  layer = _register_core("two", 3, _object_branch(layer, 1502, 512, _object_arm(u3k(need), c3__need)));
+  u3_noun door = _register_core("by", 7, u3nt(by, 0, u3k(layer)));
+  u3_noun getter = _register_core("get", 7, u3nt(get, 0, door));
+  u3z(_register_core("need", 7, u3nt(need, 0, u3k(layer))));
+
+  u3_noun factory = _object_arm(u3k(bat), 0);
+  u3_noun env = _object_branch(0, 2047, 512, layer);
+  env = _object_branch(env, 3006, 1024, _object_arm(u3k(factory), 0));
+  u3_noun id = u3nt(u3nc(0, 6), 0, 0);
+  u3_noun fields = u3nt(u3nc(1, u3k(id)), u3nc(2, id), 0);
+  u3_noun map = u3kdb_put(u3kdb_put(0, 1, 11), 2, 22);
+  u3_noun core = u3nq(bat, map, factory, u3nc(fields, env));
+
+  u3m_hate(0);
+  u3_noun kick = u3nt(9, 2, u3nc(0, 1));
+  u3_noun value = u3n_nock_on(u3k(core), u3k(kick));
+  u3_assert(value != u3_none && u3h(value) == 11 && u3t(value) == 22);
+  u3z(value);
+  u3_noun another = u3i_edit(u3k(core), 6, u3kdb_put(u3k(map), 2, 33));
+  value = u3n_nock_on(another, u3k(kick));
+  u3_assert(value != u3_none && u3h(value) == 11 && u3t(value) == 33);
+  u3z(value);
+
+  // A disabled native get runs its own formula and returns [~ 57].
+  u3j_site site;
+  u3j_gate_prep(&site, u3k(getter));
+  u3_assert(site.ham_u && site.ham_u->fun_f == u3wdb_get);
+  site.ham_u->liv = c3n;
+  value = u3n_nock_on(u3k(core), u3k(kick));
+  site.ham_u->liv = c3y;
+  u3_assert(u3h(value) == 57 && u3t(value) == 57);
+  u3z(value);
+  u3j_gate_lose(&site);
+
+  // The continuation is executable code in the context. It can return a
+  // different tail with an identical outer battery, map and field list.
+  u3_noun fixed = u3nt(u3nc(1, 99), 0, 0);
+  u3_noun replacement = u3nc(1, u3nt(u3nc(1, fixed), 0, 0));
+  u3_noun altered = u3i_edit(u3k(core), 64446, replacement);
+  value = u3n_nock_on(altered, kick);
+  u3_assert(u3h(value) == 11 && u3t(value) == 99);
+  u3z(value);
+  u3z(u3m_love(0));
+  u3z(core);
+  u3z(getter);
+  u3C.wag_h = flags;
+}
+
 // A registration at axis 6 can overlap a previously selected gate at axis 7.
 static void
 _test_worker_dispatch(void)
@@ -3361,6 +3480,7 @@ _test_jets(void)
   _test_byte_text();
   _test_byte_reverse();
   _test_stir();
+  _test_object_read();
   _test_worker_dispatch();
   _test_byte_list();
   _test_tree_union();

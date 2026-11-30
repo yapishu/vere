@@ -17,14 +17,19 @@ _find_mug(u3_noun key)
 // Return the borrowed item. Different mugs select a branch immediately.
 // Equal mugs still require noun equality and dor order, as in gor.
 static u3_weak
-_tree_find(u3_noun tree, u3_noun key, c3_t map_t)
+_tree_find_mode(u3_noun tree, u3_noun key, c3_t map_t, c3_t checked)
 {
   c3_h mug = 0;
   while ( u3_nul != tree ) {
     u3_noun item, branches;
+    if ( checked && c3n == u3du(tree) ) return u3_none;
     u3x_cell(tree, &item, &branches);
+    if ( checked && map_t && c3n == u3du(item) ) return u3_none;
     u3_noun pivot = map_t ? u3h(item) : item;
     if ( key == pivot ) return item;
+    if ( checked && c3n == u3du(branches) ) {
+      return c3y == u3r_sing(key, pivot) ? item : u3_none;
+    }
     if ( !mug ) {
       // A root match or identical branches need no search hash.
       if ( c3y == u3r_sing(key, pivot) ) return item;
@@ -45,4 +50,10 @@ _tree_find(u3_noun tree, u3_noun key, c3_t map_t)
     tree = (c3y == left_o) ? u3h(branches) : u3t(branches);
   }
   return u3_none;
+}
+
+static inline u3_weak
+_tree_find(u3_noun tree, u3_noun key, c3_t map_t)
+{
+  return _tree_find_mode(tree, key, map_t, 0);
 }

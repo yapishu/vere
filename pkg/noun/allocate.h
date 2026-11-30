@@ -380,6 +380,13 @@ STATIC_ASSERT( u3a_vits <= u3a_min_log,
         c3_t            gates_valid;
         c3_s            arm_slots_s;   // entries in the home stack's page padding
         u3p(void)       gates_p;   // native gate dispatch, local to this road
+        struct {
+          u3_noun battery, constructor, factory, caller, layer;  // borrowed senior nouns
+          const struct _u3j_harm *get, *need;
+          c3_d    generation;
+          c3_h    flags;
+          c3_t    running;
+        } object;
         u3a_list_index  lists[2];
         u3a_arm_entry   arms[32];
         u3a_equal_pair  pairs[8];
