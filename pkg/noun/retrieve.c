@@ -2146,7 +2146,7 @@ _cr_mug_next(u3a_pile* pil_u, u3_noun veb, c3_t* wide_t)
       //
       else if ( c3y == u3a_is_atom(veb) ) {
         u3a_atom* vat_u = (u3a_atom*)veb_u;
-        if ( pil_u->top_p != u3R->cap_p && _cr_mug_wide(vat_u) ) {
+        if ( _cr_mug_wide(vat_u) ) {
           // Only search ahead once this walk finds a second wide leaf.
           if ( *wide_t ) {
             _cr_mug_batch(pil_u, vat_u);
@@ -2174,55 +2174,57 @@ _cr_mug_next(u3a_pile* pil_u, u3_noun veb, c3_t* wide_t)
   }
 }
 
+/* Start the traversal at a cell whose header has no mug. Keep its pile
+** and pending wide-atom search off the path for atoms and cache hits.
+*/
+static __attribute__((noinline)) c3_h
+_cr_mug_tree(u3_cell root, const u3a_cell* cel_u)
+{
+  u3a_pile pil_u;
+  c3_t     wide_t = 0;
+  u3a_pile_prep(&pil_u, sizeof(_cr_mugf), __alignof__(_cr_mugf));
+
+  _cr_mugf* fam_u = u3a_push(&pil_u);
+  fam_u->cel = root;
+  fam_u->mug_h = 0;
+
+  c3_h mug_h = _cr_mug_next(&pil_u, cel_u->hed, &wide_t);
+  fam_u = u3a_peek(&pil_u);
+  do {
+    u3a_cell* cur_u = u3a_to_ptr(fam_u->cel);
+    if ( !fam_u->mug_h ) {
+      fam_u->mug_h = mug_h;
+      mug_h = _cr_mug_next(&pil_u, cur_u->tel, &wide_t);
+      fam_u = u3a_peek(&pil_u);
+    }
+    else {
+      cur_u->mug_w = mug_h = u3r_mug_both(fam_u->mug_h, mug_h);
+      fam_u = u3a_pop(&pil_u);
+    }
+  } while ( c3n == u3a_pile_done(&pil_u) );
+
+  return mug_h;
+}
+
 /* u3r_mug(): statefully mug a noun with 31-bit murmur3.
 */
 c3_h
 u3r_mug(u3_noun veb)
 {
-  u3a_pile  pil_u;
-  _cr_mugf* fam_u;
-  c3_h      mug_h;
-
-  //  sanity check
-  //
-  u3_assert( u3_none != veb );
-
-  u3a_pile_prep(&pil_u, sizeof(*fam_u), __alignof__(*fam_u));
-
-  //  commence mugging
-  //
-  c3_t wide_t = 0;
-  mug_h = _cr_mug_next(&pil_u, veb, &wide_t);
-
-  //  process cell results
-  //
-  if ( c3n == u3a_pile_done(&pil_u) ) {
-    fam_u = u3a_peek(&pil_u);
-
-    do {
-      //  head-frame: stash mug and continue into the tail
-      //
-      if ( !fam_u->mug_h ) {
-        u3a_cell* cel_u = u3a_to_ptr(fam_u->cel);
-
-        fam_u->mug_h = mug_h;
-        mug_h        = _cr_mug_next(&pil_u, cel_u->tel, &wide_t);
-        fam_u        = u3a_peek(&pil_u);
-      }
-      //  tail-frame: calculate/memoize cell mug and pop the stack
-      //
-      else {
-        u3a_cell* cel_u = u3a_to_ptr(fam_u->cel);
-
-        mug_h        = u3r_mug_both(fam_u->mug_h, mug_h);
-        cel_u->mug_w = mug_h;
-        fam_u        = u3a_pop(&pil_u);
-      }
+  u3_assert(u3_none != veb);
+  while ( c3n == u3a_is_cat(veb) ) {
+    u3a_noun* ptr_u = u3a_to_ptr(veb);
+    c3_w      mug_w = ptr_u->mug_w;
+    if ( !mug_w ) {
+      if ( c3y == u3du(veb) ) return _cr_mug_tree(veb, (u3a_cell*)ptr_u);
+      u3a_atom* vat_u = (u3a_atom*)ptr_u;
+      return vat_u->mug_w = u3r_mug_words(vat_u->buf_w, vat_u->len_w);
     }
-    while ( c3n == u3a_pile_done(&pil_u) );
+    if ( c3_likely(!(mug_w >> 31)) ) return (c3_h)mug_w;
+    // u3a_take leaves the copy's full noun handle in the source header.
+    veb = (u3_noun)mug_w;
   }
-
-  return mug_h;
+  return u3r_mug_word(veb);
 }
 
 /* u3r_skip():

@@ -511,6 +511,22 @@ _test_mug(void)
     u3_assert(expected == u3r_mug(list));
     u3z(list);
   }
+  // A forwarded root and a forwarded child both resolve to the copy.
+  {
+    u3_cell src = u3nc(41, 43);
+    u3_cell dst = u3nc(41, 43);
+    u3a_noun* ptr_u = u3a_to_ptr(src);
+    c3_h mug_h = u3r_mug_cell(41, 43);
+    ptr_u->mug_w = dst;
+    u3_assert(mug_h == u3r_mug(src));
+    u3_assert(mug_h == ((u3a_noun*)u3a_to_ptr(dst))->mug_w);
+    u3_cell pair = u3nc(src, 47);
+    u3_assert(u3r_mug_both(mug_h, u3r_mug_word(47)) == u3r_mug(pair));
+    u3_assert(dst == ptr_u->mug_w);
+    ptr_u->mug_w = 0;
+    u3z(pair);
+    u3z(dst);
+  }
   if __(fal_o)
     exit(1);
 }
