@@ -557,15 +557,18 @@ _n_byte_op(u3_noun fol, const u3j_site* sites, c3_i* value, c3_t* literal_first)
   return lib;
 }
 
-// Verify both tests and the translation before replacing any callback.
-// Only literal source positions may surround operations. Every arithmetic
-// result in the selected interval must be a byte, including at its ends.
-c3_t
+// Outside the two verified bounds the gate returns its sample. Inside,
+// translating a byte also needs the arithmetic driver and its full range.
+u3n_range_kind
 u3n_gate_range(const u3j_site* site, u3n_byte_range* range)
 {
-  if ( site->loc != u3_none || !site->pog_p ) return 0;
+  if ( site->loc != u3_none || !site->pog_p ) return u3n_range_none;
   const u3n_prog* prog = u3to(u3n_prog, site->pog_p);
-  if ( prog->cal_u.len_w != 6 ) return 0;
+  if ( prog->cal_u.len_w < 4 ) return u3n_range_none;
+  const u3j_site* calls = prog->cal_u.sit_u;
+  // Kick sites are numbered from the end of the program. The tests run
+  // before either branch, so their four sites are last in the table.
+  const u3j_site* tests = calls + (prog->cal_u.len_w - 4);
   u3_noun cond, map, same, above, rest, no, below, yes, no2;
   if ( c3n == u3r_pqr(_n_scan_body(u3h(site->bat)), 6, &cond, &map, &same) ||
        !_n_fold_slot(_n_scan_body(same), 6) ||
@@ -573,25 +576,26 @@ u3n_gate_range(const u3j_site* site, u3n_byte_range* range)
        c3n == u3r_p(no, 1, &no) || no != 1 ||
        c3n == u3r_pqr(rest, 6, &below, &yes, &no2) ||
        c3n == u3r_p(yes, 1, &yes) || yes != 0 ||
-       c3n == u3r_p(no2, 1, &no2) || no2 != 1 ) return 0;
+       c3n == u3r_p(no2, 1, &no2) || no2 != 1 ) return u3n_range_none;
 
-  const u3j_site* calls = prog->cal_u.sit_u;
-  c3_t reverse = 0;
-  u3_noun axis = _n_byte_op(above, calls + 4, &range->first, NULL);
-  if ( !axis || _n_byte_op(below, calls + 2, &range->end, NULL) != axis ||
-       _n_byte_op(map, calls, &range->shift, &reverse) != axis ) return 0;
+  u3_noun axis = _n_byte_op(above, tests + 2, &range->first, NULL);
+  if ( !axis || _n_byte_op(below, tests, &range->end, NULL) != axis ) return u3n_range_none;
   u3_weak lib = u3r_at(axis, site->bat);
-  if ( lib == u3_none || c3n == u3du(lib) ) return 0;
-  if ( u3n_literal_driver(lib, calls + 5, calls + 4, u3wa_gth) != u3_none ) ++range->first;
-  else if ( u3n_literal_driver(lib, calls + 5, calls + 4, u3wa_gte) == u3_none ) return 0;
-  if ( u3n_literal_driver(lib, calls + 3, calls + 2, u3wa_lte) != u3_none ) ++range->end;
-  else if ( u3n_literal_driver(lib, calls + 3, calls + 2, u3wa_lth) == u3_none ) return 0;
+  if ( lib == u3_none || c3n == u3du(lib) ) return u3n_range_none;
+  if ( u3n_literal_driver(lib, tests + 3, tests + 2, u3wa_gth) != u3_none ) ++range->first;
+  else if ( u3n_literal_driver(lib, tests + 3, tests + 2, u3wa_gte) == u3_none ) return u3n_range_none;
+  if ( u3n_literal_driver(lib, tests + 1, tests, u3wa_lte) != u3_none ) ++range->end;
+  else if ( u3n_literal_driver(lib, tests + 1, tests, u3wa_lth) == u3_none ) return u3n_range_none;
+  c3_t reverse = 0;
+  if ( prog->cal_u.len_w != 6 || _n_byte_op(map, calls, &range->shift, &reverse) != axis )
+    return u3n_range_outside;
   if ( u3n_literal_driver(lib, calls + 1, calls, u3wa_add) == u3_none ) {
-    if ( reverse || u3n_literal_driver(lib, calls + 1, calls, u3wa_sub) == u3_none ) return 0;
+    if ( reverse || u3n_literal_driver(lib, calls + 1, calls, u3wa_sub) == u3_none ) return u3n_range_outside;
     range->shift = -range->shift;
   }
-  return range->first < range->end && range->first + range->shift >= 0 &&
-         range->end - 1 + range->shift <= 255;
+  if ( range->first >= range->end || range->first + range->shift < 0 ||
+       range->end - 1 + range->shift > 255 ) return u3n_range_outside;
+  return u3n_range_shift;
 }
 
 // A comparator reads the same field from each row and supplies those two

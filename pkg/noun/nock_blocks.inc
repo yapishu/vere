@@ -44,7 +44,7 @@ u3n_blocks_try(u3_noun cor, const u3n_prog* prog)
   else u3j_gate_prep(&site, u3k(gate));
 
   u3n_byte_range range;
-  c3_t translate = bloq == 3 && u3n_gate_range(&site, &range);
+  c3_t translate = bloq == 3 && u3n_gate_range(&site, &range) == u3n_range_shift;
   u3i_slab slab = {0};
   c3_w packed = count;
   u3_noun suffix = u3_nul, *end = &suffix;
@@ -53,10 +53,7 @@ u3n_blocks_try(u3_noun cor, const u3n_prog* prog)
     c3_w shift = (i << bloq) & (u3a_word_bits - 1);
     c3_w block = (input[word] >> shift) & mask;
     u3_noun pro;
-    if ( translate ) {
-      c3_i byte = (c3_i)block;
-      pro = (range.first <= byte && byte < range.end) ? byte + range.shift : byte;
-    }
+    if ( translate ) pro = u3n_map_byte(range, (c3_i)block);
     else pro = u3j_gate_slam(&site, u3i_word(block));
     if ( packed == count && c3y == u3a_is_cat(pro) && pro <= mask ) {
       if ( pro != block ) {

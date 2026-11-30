@@ -2054,7 +2054,7 @@ _byte_range(void)
   c3_w flags = u3C.wag_h;
   u3C.wag_h |= u3o_hashless;
   u3m_hate(0);
-  u3_noun root = u3nc(_lit(93980), 0);
+  u3_noun root = u3nc(_lit(93980), 0), sample = 0;
   u3j_mine(u3nt(u3i_string("k135"), _lit(0), 0), u3k(root));
   for ( c3_w i = 0; i < 4; i++ ) {
     c3_t inclusive = i & 1, subtract = i >> 1;
@@ -2069,28 +2069,70 @@ _byte_range(void)
     u3j_site site;
     u3j_gate_prep(&site, u3k(gate));
     u3n_byte_range range;
-    u3_assert(u3n_gate_range(&site, &range));
-    for ( c3_i byte = 0; byte < 256; ++byte ) {
+    u3_assert(u3n_gate_range(&site, &range) == u3n_range_shift);
+    u3_noun list = 0, expected = 0;
+    for ( c3_i byte = 255; byte >= 0; --byte ) {
       c3_w want = range.first <= byte && byte < range.end ? byte + range.shift : byte;
       u3_assert(want == u3j_gate_slam(&site, byte));
+      list = u3nc(byte, list);
+      expected = u3nc(want, expected);
     }
+    u3_noun out = u3qb_turn(list, gate);
+    u3_noun tail = list, shared = out;
+    for ( c3_i j = 0; j < range.end; j++ ) {
+      tail = u3t(tail);
+      shared = u3t(shared);
+    }
+    u3_assert(tail == shared);
+    u3z(list);
+    u3_assert(c3y == u3r_sing(out, expected));
+    u3z(out); u3z(expected);
+
+    // A wider atom after a translated byte still sees the original gate.
+    list = u3nt(53, u3qc_bex(80), 0);
+    out = u3qb_turn(list, gate);
+    u3_assert(u3h(out) == (subtract ? 36 : 70) && u3h(u3t(out)) == u3h(u3t(list)));
+    u3z(out); u3z(list);
     const u3n_prog* prog = u3to(u3n_prog, site.pog_p);
     for ( c3_w j = 0; j < 6; j += 2 ) {
       u3j_harm* driver = prog->cal_u.sit_u[j].ham_u;
       driver->liv = c3n;
-      u3_assert(!u3n_gate_range(&site, &range));
+      u3_assert(u3n_gate_range(&site, &range) == (j ? u3n_range_none : u3n_range_outside));
       driver->liv = c3y;
     }
     u3j_gate_lose(&site);
 
     // An observable callback must execute even when it returns the same byte.
-    u3_noun logged = u3nt(11, u3nc(c3__slog, _lit(39)), u3k(fol));
-    u3j_gate_prep(&site, u3nt(logged, 0, u3k(lib)));
-    u3_assert(!u3n_gate_range(&site, &range));
+    u3_noun hint = u3nt(11, u3nc(c3__slog, _lit(39)), u3k(fol));
+    u3j_gate_prep(&site, u3nt(hint, 0, u3k(lib)));
+    u3_assert(u3n_gate_range(&site, &range) == u3n_range_none);
     logs = 0; u3C.slog_f = _log;
     u3_assert(7 == u3j_gate_slam(&site, 7) && logs == 1);
     u3C.slog_f = 0;
     u3j_gate_lose(&site);
+
+    // A gate with an observable true branch can share an entirely
+    // out-of-range list. Any match executes that branch in row order.
+    u3_noun test, same;
+    u3_assert(c3y == u3r_pqr(fol, 6, &test, NULL, &same));
+    u3_noun change = u3nt(11, u3nc(c3__slog, _slot(6)), _lit(177));
+    u3_noun guarded = u3nt(u3nq(6, u3k(test), change, u3k(same)), 120, u3k(lib));
+    u3_assert(120 == u3n_kick_on(u3k(guarded)));
+    u3j_gate_prep(&site, u3k(guarded));
+    u3_assert(u3n_gate_range(&site, &range) == u3n_range_outside);
+    u3j_gate_lose(&site);
+    list = u3nt(7, 120, 0);
+    logs = 0; u3C.slog_f = _log;
+    out = u3qb_turn(list, guarded);
+    u3_assert(out == list && !logs);
+    u3z(out); u3z(list);
+    list = u3nq(7, 42, 55, 0);
+    out = u3qb_turn(list, guarded);
+    u3_assert(logs == 2 && logged[0] == 42 && logged[1] == 55);
+    expected = u3nq(7, 177, 177, 0);
+    u3_assert(c3y == u3r_sing(out, expected));
+    u3C.slog_f = 0;
+    u3z(expected); u3z(out); u3z(list); u3z(guarded);
 
     // The current byte is representable, but another byte in the same
     // interval would overflow or underflow. Reversed subtraction also
@@ -2098,26 +2140,38 @@ _byte_range(void)
     u3_noun other = u3nt(_byte_arm(subtract ? 60 : 180, 0), 70, u3k(lib));
     u3_assert((subtract ? 10 : 250) == u3n_kick_on(u3k(other)));
     u3j_gate_prep(&site, other);
-    u3_assert(!u3n_gate_range(&site, &range));
+    u3_assert(u3n_gate_range(&site, &range) != u3n_range_shift);
     u3j_gate_lose(&site);
     if ( subtract ) {
       other = u3nt(_byte_arm(90, 1), 70, u3k(lib));
       u3_assert(20 == u3n_kick_on(u3k(other)));
       u3j_gate_prep(&site, other);
-      u3_assert(!u3n_gate_range(&site, &range));
+      u3_assert(u3n_gate_range(&site, &range) != u3n_range_shift);
       u3j_gate_lose(&site);
     }
     // The same formula in a different library can call a different gate.
     u3_noun alt = u3i_edit(u3k(lib), 11, _fold_maker(_lit(177), _lit(0)));
     u3j_mine(u3nt(u3i_string("one"), _slot(3), 0), u3k(alt));
     u3j_gate_prep(&site, u3nt(u3k(fol), 53, alt));
-    u3_assert(!u3n_gate_range(&site, &range));
+    u3_assert(u3n_gate_range(&site, &range) != u3n_range_shift);
     u3_assert(177 == u3j_gate_slam(&site, 53));
     u3j_gate_lose(&site);
+    if ( !i ) sample = u3k(gate);
     u3z(gate);
   }
   u3z(root);
-  u3z(u3m_love(0));
+  sample = u3m_love(sample);
+  for ( c3_w i = 0; i < 2; i++ ) {
+    u3_noun list = i ? u3nt(53, u3nc(1, 2), 0) : u3nt(53, 42, 7);
+    u3_noun arg = u3nt(0, list, u3k(sample));
+    u3_noun got = u3m_soft(0, _list_call, u3k(arg));
+    u3C.wag_h |= u3o_verbose;
+    u3_noun ref = u3m_soft(0, _list_call, arg);
+    u3C.wag_h = flags | u3o_hashless;
+    u3_assert(u3h(got) != 0 && c3y == u3r_sing(got, ref));
+    u3z(got); u3z(ref);
+  }
+  u3z(sample);
   u3C.wag_h = flags;
 }
 

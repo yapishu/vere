@@ -83,9 +83,18 @@
       c3_t u3n_is_block_map(u3_noun fol, const u3j_site* sites);
       u3_weak u3n_blocks_try(u3_noun cor, const u3n_prog* prog);
 
-    /* A byte in [first, end) maps to itself plus shift. */
+    /* Bytes outside [first, end) keep their value. A verified shift
+     * also gives the result inside the interval.
+     */
       typedef struct { c3_i first, end, shift; } u3n_byte_range;
-      c3_t u3n_gate_range(const u3j_site* site, u3n_byte_range* range);
+      typedef enum { u3n_range_none, u3n_range_outside, u3n_range_shift } u3n_range_kind;
+      u3n_range_kind u3n_gate_range(const u3j_site* site, u3n_byte_range* range);
+
+      static inline c3_i
+      u3n_map_byte(u3n_byte_range range, c3_i byte)
+      {
+        return range.first <= byte && byte < range.end ? byte + range.shift : byte;
+      }
       u3_weak u3n_literal_driver(u3_noun context, const u3j_site* make,
                                  const u3j_site* call, u3_funk worker);
 

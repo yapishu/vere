@@ -128,6 +128,38 @@ punt:
 #endif
 
 #if !defined(U3_CPU_DEBUG) && !defined(U3_MEMORY_DEBUG) && !defined(VERBOSE_BYTECODE)
+// Validate the whole tape before allocating. Only the prefix through the
+// last changed byte needs new cells. The rest belongs to both lists.
+static u3_weak
+_turn_bytes(const u3j_site* gate, u3_noun list)
+{
+  if ( u3C.wag_h & (u3o_trace | u3o_debug_cpu | u3o_debug_ram | u3o_verbose) ) return u3_none;
+  u3n_byte_range range;
+  u3n_range_kind kind = u3n_gate_range(gate, &range);
+  if ( kind == u3n_range_none ) return u3_none;
+
+  u3_noun suffix = list;
+  for ( u3_noun at = list; at; at = u3t(at) ) {
+    if ( c3n == u3du(at) || u3h(at) > 255 ) return u3_none;
+    c3_i byte = (c3_i)u3h(at);
+    if ( range.first <= byte && byte < range.end ) {
+      if ( kind == u3n_range_outside ) return u3_none;
+      if ( range.shift ) suffix = u3t(at);
+    }
+  }
+
+  u3_noun result, *end = &result;
+  while ( list != suffix ) {
+    u3_noun *head, *tail;
+    *end = u3i_defcons(&head, &tail);
+    *head = u3n_map_byte(range, (c3_i)u3h(list));
+    end = tail;
+    list = u3t(list);
+  }
+  *end = u3k(suffix);
+  return result;
+}
+
 // [9 arm 10 [axis 0 6] 0 context] calls the same core with one field
 // replaced by the current row. Keep one owned core across the calls.
 // u3i_edit copies any path still reachable from a previous result.
@@ -206,7 +238,8 @@ u3qb_turn(u3_noun a, u3_noun b)
 #endif
 #if !defined(U3_CPU_DEBUG) && !defined(U3_MEMORY_DEBUG) && !defined(VERBOSE_BYTECODE)
     if ( c3y == u3du(a) && c3y == u3du(u3t(a)) ) {
-      pro = _turn_edit(&sit_u, a);
+      pro = u3h(a) <= 255 ? _turn_bytes(&sit_u, a) : u3_none;
+      if ( pro == u3_none ) pro = _turn_edit(&sit_u, a);
       if ( pro != u3_none ) {
         u3j_gate_lose(&sit_u);
         return pro;
