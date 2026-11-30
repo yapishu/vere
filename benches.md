@@ -1,6 +1,8 @@
 # Vere runtime benchmarks by commit
 
-Review branch `review/noun-runtime` through [e5b8c42f9b](https://github.com/yapishu/vere/commit/e5b8c42f9b4e05c34567ddc260684afbf9889f8f) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 30 November 2026 · [Commit index](#commit-index)
+Review branch `review/noun-runtime` through [8fd3108da3](https://github.com/yapishu/vere/commit/8fd3108da319f03b79aff2f6eb6052ad3cffd053) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 30 November 2026 · [Commit index](#commit-index)
+
+A batch of 12,288 field lookups through previously expanded types takes **11.1–11.9% less time** than on the preceding review across the two loom widths. The recorded 32-bit desk rebuild allocates **6,593,118 fewer memo-key cells**. [8fd3108da3](https://github.com/yapishu/vere/commit/8fd3108da319f03b79aff2f6eb6052ad3cffd053) · [Matching type expansions through shared subtrees](#change-8fd3108da3)
 
 On 15 unions reconstructed from recorded compiler inputs, `+wrap:ut` takes **20.3–22.9% less time** and `+take:ut` takes **13.6–16.7% less time** than on the preceding review across the two loom widths. [e5b8c42f9b](https://github.com/yapishu/vere/commit/e5b8c42f9b4e05c34567ddc260684afbf9889f8f) · [Reusing edited cores in mapped gate calls](#change-e5b8c42f9b)
 
@@ -445,6 +447,7 @@ The index follows the review stack in first-parent order. Each benchmark section
 | [185b68afdf](https://github.com/yapishu/vere/commit/185b68afdf84064c15407afa8fc1472f4fca9826) | pack byte tapes in one traversal | [Packing byte tapes into atoms](#change-185b68afdf) |
 | [25f84fd0f1](https://github.com/yapishu/vere/commit/25f84fd0f1c44efd911f93ba1974cea913e37d3d) | fuse resolved prefix comparisons in list filters | [Comparing path prefixes in Clay reads](#change-25f84fd0f1) |
 | [e5b8c42f9b](https://github.com/yapishu/vere/commit/e5b8c42f9b4e05c34567ddc260684afbf9889f8f) | reuse edited cores across mapped gate calls | [Reusing edited cores in mapped gate calls](#change-e5b8c42f9b) |
+| [8fd3108da3](https://github.com/yapishu/vere/commit/8fd3108da319f03b79aff2f6eb6052ad3cffd053) | use shared subtrees to match type expansion keys | [Matching type expansions through shared subtrees](#change-8fd3108da3) |
 
 ## Measurements by change
 
@@ -6122,3 +6125,48 @@ A separate 32-bit run compares the preceding review, direct arm dispatch with a 
 Six alternating trials per build measure 3.30 → 3.27 s for the self-hosted Hoon compiler command and 1.94 → 1.93 s for Lull. Four paired replays of the complete desk event exchange physical cores between binaries and measure 52.27 → 51.70 s. Four paired cold replays through event 143 during qualification measure 80.64 → 80.55 s, with peak RSS of 815.97 → 816.09 MiB. Across the live batches, median combined king and worker PSS measures 153.62 → 152.99 MiB on the 32-bit loom and 199.62 → 199.63 MiB on the 64-bit loom.
 
 Both loom widths match develop’s canonical lengths and SHA-256 for the bootstrap core, all 155 replay event products and four compiler records, totaling 34,238,910,561 bytes per width. Develop opens the candidate’s event-241 checkpoint and replays through event 249. Ten native suites pass on each loom width. The Nock compiler suite also passes on both widths on emulated AArch64. Focused cases check retained results, the order of observable effects before an improper tail, and switching between a native and an interpreted arm in the same map.
+
+<a id="change-8fd3108da3"></a>
+
+### Matching type expansions through shared subtrees
+
+When `+repo:ut` opens a hold, the subject of the `+rest:ut` memo key already contains the type leg. Two such legs often share all but a short path through their cells. At each level, if one child is identical in both legs, only the opposite child needs checking. Reaching identical nouns within four edges proves equality without allocating an owning key. Branches with two distinct children, unequal leaves and longer paths continue through the existing unifying comparison. The memo table still checks the complete logical key, including the battery. Zhou and Have describe how shared subterms reduce the work of comparing tabled structures. [Implementation 8fd3108da3](https://github.com/yapishu/vere/commit/8fd3108da319f03b79aff2f6eb6052ad3cffd053) · [Earlier repeated-leg comparison](https://github.com/yapishu/vere/commit/23f8e099c2ce584c376c5648025683b6d46728ad) · [Efficient Tabling of Structured Data with Enhanced Hash-Consing](https://arxiv.org/abs/1210.1611)
+
+During a Kelvin 135 desk rebuild, the 32-bit runtime makes 4,658,381 expansion lookups. Beyond direct key hits, 1,530,521 successful lookups compare distinct hold subjects whose legs are identical or have two identical children. Another 721,174 successful lookups have just one distinct child. The following diagnostic assigns the preceding or new comparison at random per lookup and times about one call in 32. Each timing cell gives median trial means in timestamp-counter ticks, including hits, misses, hashing and handoff of the memo key. Individual measurements are capped at 10,000 ticks to limit scheduler interruptions. The desk has two assignment seeds per width and each compiler has four. Separate runs select one comparison throughout the event to count allocated keys. Each owning key allocates three cells.
+
+| Event | Keys, 32-bit | Keys, 64-bit | Ticks per lookup, 32-bit | Ticks per lookup, 64-bit |
+| --- | ---: | ---: | ---: | ---: |
+| Desk rebuild | 2,791,623 → 593,917 | 2,780,628 → 592,609 | 850 → 773 | 896 → 810 |
+| Self-hosted Hoon | 367,314 → 47,922 | 367,877 → 48,138 | 728 → 641 | 1,092 → 975 |
+| Lull | 118,294 → 23,167 | 118,039 → 23,021 | 866 → 755 | 1,524 → 1,393 |
+
+Five release binaries run the same Dojo expressions on one physical core. Each cell gives median milliseconds over 15 rounds after a warmup. The prepared batch first opens 2,048 held types, then searches six independently constructed lists of those types for a present or absent face. The combined row times both the initial opens and the six searches. Every build returns the same canonical jam digest for each workload. [Upstream develop](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · [Preceding review](https://github.com/yapishu/vere/commit/c531dcaf998c44d34beea53ae1c60b0fdf2e7442)
+
+| Workload (ms) | Develop 32-bit | Preceding 32-bit | This change 32-bit | Preceding 64-bit | This change 64-bit |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 12,288 prepared field lookups, present name | 21.598 | 3.688 | 3.279 | 4.784 | 4.213 |
+| 12,288 prepared field lookups, absent name | 20.629 | 3.356 | 3.063 | 4.575 | 4.124 |
+| 12,288 prepared type expansions | 4.861 | 2.918 | 2.884 | 4.245 | 3.962 |
+| 2,048 opens and 12,288 field lookups | 26.150 | 4.597 | 4.540 | 6.083 | 6.028 |
+| 2,048 field lookups from cold holds | 7.533 | 2.715 | 2.745 | 3.089 | 2.993 |
+| 2,048 field lookups on direct faces | 1.528 | 0.305 | 0.299 | 0.383 | 0.364 |
+
+A second comparison switches the lookup implementation before the timed expression in one 32-bit ship. Across 12 measured rounds, successful field searches take 3.725 → 3.250 ms and unsuccessful searches take 3.595 → 3.210 ms. The prepared field lookup runs in a Kelvin 135 fake ship with these Dojo expressions. The warmup inside `hrun` checks the number of opened types before timing.
+
+```hoon
+=wids (gulf 1 2.048)
+=wfield (ream '+2')
+=wtypes (turn wids |=(i=@ud ^-(type [%face %target [%atom %ud ~ i]])))
+=wread (turn wtypes |=(a=type ^-(type [%hold [%cell a %noun] wfield])))
+=wfind |=  xs=(list type)  (turn xs |=(a=type (~(fond ut a) %read [%target ~])))
+=hids (gulf 1 6)
+=hbuild |=  b=@ud  (turn wids |=(i=@ud ^-(type [%hold [%cell [%face %target [%atom %ud ~ (sub (add i b) b)]] %noun] wfield])))
+=hsets (turn hids hbuild)
+=hopen |=  xs=(list type)  (turn xs |=(a=type ~(repo ut a)))
+=hrun |=  sets=(list (list type))  ?>(=(2.048 (lent (hopen wread))) ~>(%bout (turn sets wfind)))
+(shax (jam (hrun hsets)))
+```
+
+Whole Hoon and Lull compiler commands measure 4.98 → 4.97 s and 2.90 → 2.91 s over six alternating trials per build on efficiency cores. Four desk rebuilds per build rotate across performance cores and measure 52.08 → 52.18 s. Four paired cold replays through event 143 measure 74.21 → 73.42 s, with peak RSS of 816.34 → 815.67 MiB. Median combined king and worker PSS over the live commands is 132.30 → 131.41 MiB on the 32-bit loom and 170.87 → 170.25 MiB on the 64-bit loom.
+
+Both loom widths match develop’s canonical lengths and SHA-256 hashes for the bootstrap core, all 155 replay products and four compiler records, totaling 34,238,910,561 bytes per width. Develop reopens the candidate’s event-241 checkpoint and replays through event 249. Ten native suites pass on each width, and the jets suite passes on both widths on emulated AArch64. Focused tests put distinct legs with the same full key mug on alternating left and right edges, including paths longer than four edges.
