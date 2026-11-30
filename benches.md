@@ -1,6 +1,8 @@
 # Vere runtime benchmarks by commit
 
-Review branch `review/noun-runtime` through [efe3344192](https://github.com/yapishu/vere/commit/efe3344192f155125b44ccac2beba9cb481f1a53) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 30 November 2026 · [Commit index](#commit-index)
+Review branch `review/noun-runtime` through [185b68afdf](https://github.com/yapishu/vere/commit/185b68afdf84064c15407afa8fc1472f4fca9826) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 30 November 2026 · [Commit index](#commit-index)
+
+Packing the 164,363-byte Lull source tape into an atom takes **49.2–51.3% less time** than on the preceding review across the two loom widths. [185b68afdf](https://github.com/yapishu/vere/commit/185b68afdf84064c15407afa8fc1472f4fca9826) · [Packing byte tapes into atoms](#change-185b68afdf)
 
 Resolving 99 channel citations from the public Tlon fixture takes **37.8–39.1% less time** than on the preceding review across the two loom widths. Scanning the mapped characters directly allocates **71,064 fewer noun cells**. [efe3344192](https://github.com/yapishu/vere/commit/efe3344192f155125b44ccac2beba9cb481f1a53) · [Scanning mapped character parsers](#change-efe3344192)
 
@@ -436,6 +438,7 @@ The index follows the review stack in first-parent order. Each benchmark section
 | [b1e57a4e9f](https://github.com/yapishu/vere/commit/b1e57a4e9ff5840c7ab877d2757e53f7518d1700) | pack power-of-two digit folds into one atom | [Packing power-of-two digit folds](#change-b1e57a4e9f) |
 | [1e1bdb5bed](https://github.com/yapishu/vere/commit/1e1bdb5bed95dd6188d10d2a207dc12f23721c4b) | group arithmetic digit folds into machine words | [Grouping digits in arithmetic folds](#change-1e1bdb5bed) |
 | [efe3344192](https://github.com/yapishu/vere/commit/efe3344192f155125b44ccac2beba9cb481f1a53) | scan mapped character runs in stir | [Scanning mapped character parsers](#change-efe3344192) |
+| [185b68afdf](https://github.com/yapishu/vere/commit/185b68afdf84064c15407afa8fc1472f4fca9826) | pack byte tapes in one traversal | [Packing byte tapes into atoms](#change-185b68afdf) |
 
 ## Measurements by change
 
@@ -6012,3 +6015,39 @@ A separate worker alternates the two implementations for each input. The table g
 Median combined king and worker PSS across the application commands is 166.89 → 166.91 MiB on the 32-bit loom and 170.48 → 170.50 MiB on the 64-bit loom. Four paired cold replays through event 143 take 65.10 → 65.12 s with peak RSS of 815.94 → 816.12 MiB. The builds exchange physical cores between trials. During qualification, a separate four-pair series takes 83.53 → 85.12 s. The cold replay uses the scan for 521 characters across 306 runs in eight events. The 17 checkpoint events and six compiler records use it zero times.
 
 Both loom widths match develop’s canonical lengths and SHA-256 for the bootstrap core, all 155 replay products and six compiler records, totaling 34,718,861,096 bytes per width. Develop reopens the candidate’s event-241 checkpoint and replays through event 249. A differential run covering 27,648 combinations matches develop byte for byte, including 21,798 products, 5,850 failures and 51,730 log messages in order. An independent Python parser and jam encoder also match all three builds on 1,152 complete parse results, including the furthest position and unconsumed input. A focused regression exercises a mapping gate that installs a competing jet after its first character. Ten native suites pass per loom width, and both widths pass the jets suite on emulated AArch64.
+
+<a id="change-185b68afdf"></a>
+
+### Packing byte tapes into atoms
+
+The byte form of `+rap` backs Hoon’s `+crip`. Vere reads byte-sized list heads into a 256-byte buffer while skipping zero atoms, which contribute zero bytes to `+rap`. For longer tapes it collects chunks on the road stack and copies them into one exactly sized atom. Temporary packing storage is bounded by 256 KiB and the free space on the road. If a wider item appears or the tape exceeds the bound, ordinary assembly uses the measured prefix length. [Implementation 185b68afdf](https://github.com/yapishu/vere/commit/185b68afdf84064c15407afa8fc1472f4fca9826)
+
+Five release configurations take turns on one physical core in a running Kelvin 135 fake ship. Each cell gives median milliseconds for 15 trials after one warmup. The ship reads its own Lull source. The first four workloads start from prepared tapes. The JSON workload calls `tape:enjs:format` on every line and checks all returned string nouns against the original line atoms. The extraction workload starts from the Tlon web and editor index pages, the Notes AsyncAPI page and the Notes share page. It makes fresh tapes and runs Metagrab’s head and title extraction. All five configurations return identical canonical jam digests on all six workloads. [Upstream develop](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · [Preceding review](https://github.com/yapishu/vere/commit/5bb86c17351305dfcacd450ae5111bf23a84cb17) · [Tlon’s extractor](https://github.com/tloncorp/tlon-apps/blob/b40110971b0f80f867169de9e2fc4a338ff1aec3/desk/lib/de-html.hoon#L202-L228)
+
+| Workload (ms) | Develop 32-bit | Preceding 32-bit | This change 32-bit | Preceding 64-bit | This change 64-bit |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Pack the 164,363-byte Lull source tape | 2.608 | 2.437 | 1.239 | 4.844 | 2.360 |
+| Pack 4,841 source lines individually | 2.728 | 2.050 | 1.841 | 3.479 | 3.231 |
+| Build 4,841 JSON string nouns from line tapes | 3.119 | 2.328 | 2.121 | 3.727 | 3.488 |
+| Pack the four HTML tapes | 0.057 | 0.053 | 0.040 | 0.162 | 0.139 |
+| Extract HTML heads and titles | 0.148 | 0.119 | 0.115 | 0.156 | 0.151 |
+| Join 4,841 source lines already stored as atoms | 0.155 | 0.092 | 0.091 | 0.119 | 0.117 |
+
+Packing the four document tapes takes 14.2–24.5% less time. In the complete head-and-title extraction, packing accounts for seven conversions and the gain is 3.2–3.4%.
+
+A separate worker runs each input through both implementations with the same heap, alternates which runs first, and verifies the two complete results. The table gives median thread CPU time across 23 pairs after one warmup pair. The last two columns count successful tape conversions inside each expression. The mixed-atom join takes the ordinary assembly path.
+
+| Workload | 32-bit worker CPU (ms) | 64-bit worker CPU (ms) | Tapes packed | Bytes packed |
+| --- | ---: | ---: | ---: | ---: |
+| Pack the 164,363-byte Lull source tape | 2.462 → 1.199 | 4.868 → 2.460 | 1 | 164,363 |
+| Pack 4,841 source lines individually | 1.992 → 1.792 | 3.461 → 3.267 | 4,841 | 159,522 |
+| Build 4,841 JSON string nouns from line tapes | 2.180 → 2.090 | 3.747 → 3.652 | 4,841 | 159,522 |
+| Pack the four HTML tapes | 0.050 → 0.038 | 0.162 → 0.136 | 4 | 6,745 |
+| Extract HTML heads and titles | 0.118 → 0.113 | 0.157 → 0.152 | 7 | 3,216 |
+| Join 4,841 source lines already stored as atoms | 0.094 → 0.095 | 0.123 → 0.124 | 0 | 0 |
+
+A native comparison alternates the two functions on the same lists. Packing 262,144 nonzero bytes takes 44.4–47.5% less time. At 262,145 bytes, general assembly takes 1.4–2.2% longer. At 524,288 bytes the cost is 0.5–3.5%. A wider final atom after 262,144 byte heads costs 1.6–2.4%. These figures are medians of 24 pairs on each loom width.
+
+Cold replay through event 143 packs 470,282 tapes totaling 2,435,886 bytes across 28 events. The 17 checkpoint events pack 370 tapes totaling 785 bytes. Four paired cold replays exchange physical cores between trials and take 64.91 → 65.00 s with peak RSS of 816.06 → 816.03 MiB. The overlapping qualification run measures 80.92 → 77.98 s. Combined king and worker PSS across the live workloads is 177.23 → 176.97 MiB on the 32-bit loom and 194.69 → 194.68 MiB on the 64-bit loom.
+
+Both loom widths match develop’s canonical lengths and SHA-256 for the bootstrap core, all 155 replay products and six compiler records, totaling 34,718,861,096 bytes per width. Develop reopens the candidate’s event-241 checkpoint and replays through event 249. A separate byte-assembly oracle checks 655 cases, including zero atoms, mixed widths, improper lists, chunk boundaries, constrained roads and inputs up to 300,000 items. It passes on develop and both candidate loom widths on x86-64, and on both candidate widths on emulated AArch64. Ten native suites pass per loom width. The jets suite also passes on emulated AArch64.
