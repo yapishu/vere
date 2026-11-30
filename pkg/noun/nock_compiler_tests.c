@@ -876,6 +876,66 @@ _test_list_weld(void)
 }
 
 static void
+_turn_edited_core(void)
+{
+  u3_noun wrapper = u3nt(9, 2, u3nt(10, u3nc(30, _slot(6)), _slot(7)));
+  u3_noun list = u3nq(1, 2, 3, u3nc(2, 0));
+  // An arm can return the edited field, retain a subtree, or retain the
+  // entire edited core. Check the earlier results after all the calls.
+  for ( c3_w read = 30; read; read >>= 1 ) {
+    u3_noun arm = u3nt(11, u3nc(c3__slog, _slot(30)), _slot(read));
+    u3_noun core = u3nq(arm, 11, 22, u3nc(33, 44));
+    u3_noun gate = u3nt(u3k(wrapper), 0, u3k(core));
+    logs = 0;
+    u3C.slog_f = _log;
+    u3_noun result = u3qb_turn(list, gate);
+    u3C.slog_f = 0;
+    u3_noun out = result;
+    unsigned i = 0;
+    for ( u3_noun at = list; at; at = u3t(at) ) {
+      u3_noun row = u3h(at);
+      u3_noun expected = u3nq(u3k(arm), 11, 22, u3nc(row, 44));
+      u3_assert(c3y == u3r_sing(u3h(out), u3x_at(read, expected)));
+      u3_assert(i < logs && logged[i++] == row);
+      u3z(expected);
+      out = u3t(out);
+    }
+    u3_assert(!out && i == logs && u3x_at(30, core) == 33);
+    u3z(result); u3z(gate); u3z(core);
+  }
+  // An improper tail fails after the two preceding effects.
+  u3_noun arm = u3nt(11, u3nc(c3__slog, _slot(30)), _slot(1));
+  u3_noun core = u3nq(arm, 11, 22, u3nc(33, 44));
+  logs = 0;
+  u3C.slog_f = _log;
+  u3_noun got = u3m_soft(0, _list_call, u3nt(0, u3nt(1, 2, 9), u3nt(wrapper, 0, core)));
+  u3C.slog_f = 0;
+  u3_assert(u3h(got) == c3__exit && logs == 2 && logged[0] == 1 && logged[1] == 2);
+  logs = 0;
+  u3z(got); u3z(list);
+
+  // Replacing the parent can change which jet implements the same battery.
+  c3_w flags = u3C.wag_h;
+  u3C.wag_h |= u3o_hashless;
+  u3m_hate(0);
+  u3_noun root = u3nc(_lit(93734), 0);
+  u3j_mine(u3nt(u3i_string("k135"), _lit(0), 0), u3k(root));
+  u3_noun one = u3nc(_lit(93735), root);
+  u3j_mine(u3nt(u3i_string("one"), _slot(3), 0), u3k(one));
+  core = u3nt(_lit(73), u3nc(20, 3), u3k(one));
+  u3j_mine(u3nt(c3__add, _slot(7), 0), u3k(core));
+  wrapper = u3nt(9, 2, u3nt(10, u3nc(7, _slot(6)), _slot(7)));
+  u3_noun gate = u3nt(wrapper, 0, core);
+  list = u3nq(u3k(one), u3nc(_lit(93736), 0), one, 0);
+  got = u3qb_turn(list, gate);
+  u3_noun expected = u3nq(23, 73, 23, 0);
+  u3_assert(c3y == u3r_sing(got, expected));
+  u3z(expected); u3z(got); u3z(list); u3z(gate);
+  u3z(u3m_love(0));
+  u3C.wag_h = flags;
+}
+
+static void
 _list_guards(void)
 {
   // A pair with a hint still runs the gate once per row, in order.
@@ -2403,6 +2463,7 @@ main(void)
   _test_list_weld();
   u3z(u3m_love(0));
   _list_guards();
+  _turn_edited_core();
   _list_expressions();
   _turn_layouts();
   _fold_check();

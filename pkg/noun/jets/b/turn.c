@@ -127,6 +127,54 @@ punt:
 }
 #endif
 
+#if !defined(U3_CPU_DEBUG) && !defined(U3_MEMORY_DEBUG) && !defined(VERBOSE_BYTECODE)
+// [9 arm 10 [axis 0 6] 0 context] calls the same core with one field
+// replaced by the current row. Keep one owned core across the calls.
+// u3i_edit copies any path still reachable from a previous result.
+// https://www.cs.cmu.edu/~sleator/papers/making-data-structures-persistent.pdf
+static u3_weak
+_turn_edit(const u3j_site* gate, u3_noun list)
+{
+  if ( gate->loc != u3_none || !gate->pog_p ||
+       (u3C.wag_h & (u3o_trace | u3o_debug_cpu | u3o_debug_ram | u3o_verbose)) ) return u3_none;
+  u3_noun arm, edit, patch, base, axis, read, sample, context;
+  if ( c3n == u3r_pq(u3h(gate->bat), 9, &arm, &edit) ||
+       c3n == u3r_pq(edit, 10, &patch, &base) || c3n == u3r_cell(patch, &axis, &read) ||
+       c3n == u3r_p(read, 0, &sample) || sample != 6 || c3n == u3r_p(base, 0, &context) ||
+       c3n == u3a_is_cat(context) || context < 7 || (context >> (u3x_dep(context) - 2)) != 7 ||
+       c3n == u3a_is_cat(axis) || axis < 3 || u3qc_cap(axis) != 3 ) return u3_none;
+
+  const u3n_prog* prog = u3to(u3n_prog, gate->pog_p);
+  u3j_site* call = prog->cal_u.sit_u;
+  if ( prog->cal_u.len_w != 1 || call->axe != arm ) return u3_none;
+  u3_weak core = u3r_at(context, gate->bat);
+  if ( core == u3_none || u3r_at(axis, core) == u3_none ) return u3_none;
+
+  u3k(core);
+  u3k(list);
+  u3_noun result, *end = &result;
+  while ( list ) {
+    core = u3i_edit(core, axis, u3k(u3h(list)));
+    u3_noun arg = u3k(core);
+    u3_weak value = u3j_site_kick(arg, call);
+    if ( value == u3_none ) {
+      u3n_arm_effect();
+      value = u3n_burn(call->pog_p, arg);
+    }
+    u3_noun *head, *tail;
+    *end = u3i_defcons(&head, &tail);
+    *head = value;
+    end = tail;
+    u3_noun next = u3k(u3t(list));
+    u3z(list);
+    list = next;
+  }
+  *end = u3_nul;
+  u3z(core);
+  return result;
+}
+#endif
+
 u3_noun
 u3qb_turn(u3_noun a, u3_noun b)
 {
@@ -150,6 +198,15 @@ u3qb_turn(u3_noun a, u3_noun b)
          c3y == u3du(u3h(b)) && c3y == u3du(u3h(u3h(b))) &&
          u3r_at(511, a) != u3_none ) {
       pro = _turn_layout_run(a, b);
+      if ( pro != u3_none ) {
+        u3j_gate_lose(&sit_u);
+        return pro;
+      }
+    }
+#endif
+#if !defined(U3_CPU_DEBUG) && !defined(U3_MEMORY_DEBUG) && !defined(VERBOSE_BYTECODE)
+    if ( c3y == u3du(a) && c3y == u3du(u3t(a)) ) {
+      pro = _turn_edit(&sit_u, a);
       if ( pro != u3_none ) {
         u3j_gate_lose(&sit_u);
         return pro;
