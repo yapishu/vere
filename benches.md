@@ -1,6 +1,8 @@
 # Vere runtime benchmarks by commit
 
-Review branch `review/noun-runtime` through [e7146598bc](https://github.com/yapishu/vere/commit/e7146598bc8fb709d1f1489a282d6fe4ac58e2a4) · latest comparison [develop 8737fb2e2e](https://github.com/urbit/vere/commit/8737fb2e2e967f303659d10369a5b1554153ade8) · 30 November 2026 · [Commit index](#commit-index)
+Review branch `review/noun-runtime` through [3c9ac11b47](https://github.com/yapishu/vere/commit/3c9ac11b475616e05cb3f24b9a668d0a71be6e47) · latest comparison [develop 8737fb2e2e](https://github.com/urbit/vere/commit/8737fb2e2e967f303659d10369a5b1554153ade8) · 30 November 2026 · [Commit index](#commit-index)
+
+Case-insensitive Channels search over 128 public text lines takes **11.1–14.1% less time** than the preceding review across hits, misses and the two loom widths. Searching 128 formatted direct-message stories takes **10.7–13.3% less time**. [Implementation 3c9ac11b47](https://github.com/yapishu/vere/commit/3c9ac11b475616e05cb3f24b9a668d0a71be6e47) · [Search timings and ship memory](#change-3c9ac11b47)
 
 On a Kelvin 135 checkpoint saved by the preceding review, searching 100 notes for an absent term takes **53.1% less time**. A term found in 85 notes takes **23.1% less time**. Both runs use the compiled search gate on the saved pier. [Implementation e7146598bc](https://github.com/yapishu/vere/commit/e7146598bc8fb709d1f1489a282d6fe4ac58e2a4) · [Note search timings and memory](#change-e7146598bc)
 
@@ -485,9 +487,12 @@ The index follows the review stack in first-parent order. Each benchmark section
 | [d909ec3395](https://github.com/yapishu/vere/commit/d909ec33952ba61fa92bdc7c88ed1f0d1d452c48) | read absolute dates in Gregorian era coordinates | [Reading dates as Gregorian day and clock offsets](#change-d909ec3395) |
 | [9b88e70d5c](https://github.com/yapishu/vere/commit/9b88e70d5c5935c584aac55890e4f49460af4540) | pack grouped hexadecimal and base-32 digits into noun words | [Packing grouped hexadecimal and base-32 literals](#change-9b88e70d5c) |
 | [a0ce98b324](https://github.com/yapishu/vere/commit/a0ce98b324b75eff5bbd6be71b05ca4ed31fbc5f) | decode object tuples through verified map and field gates | [Reading object tuples through verified field gates](#change-a0ce98b324) |
+| [52aa5f5ff7](https://github.com/yapishu/vere/commit/52aa5f5ff79f175eb9c7903550323779507ecc76) | merge the upstream sand allocator | [Merged allocator comparison](#change-58c0580af4) |
 | [58c0580af4](https://github.com/yapishu/vere/commit/58c0580af4bc0610dba28b56646941232b6a6379) | keep borrowed lookups outside the current road and its sand | [Borrowing nouns across roads with sand allocation](#change-58c0580af4) |
+| [62e0f21112](https://github.com/yapishu/vere/commit/62e0f21112e75fb546c360a0d5e0fc54a241445b) | check sand-backed tree keys and arm table placement | [Road ownership tests](#change-58c0580af4) |
 | [7d869d09ec](https://github.com/yapishu/vere/commit/7d869d09ecb94e97e54fae2b0c66fafaebf9db2a) | merge upstream sand accounting | [Presence decoding with upstream sand accounting](#change-7d869d09ec) |
 | [e7146598bc](https://github.com/yapishu/vere/commit/e7146598bc8fb709d1f1489a282d6fe4ac58e2a4) | recognize bounded byte searches at program entry | [Searching consecutive byte windows in atoms](#change-e7146598bc) |
+| [3c9ac11b47](https://github.com/yapishu/vere/commit/3c9ac11b475616e05cb3f24b9a668d0a71be6e47) | stream atom blocks through verified split, map and pack calls | [Mapping fixed-width atom blocks without temporary lists](#change-3c9ac11b47) |
 
 ## Measurements by change
 
@@ -6725,7 +6730,7 @@ Ten native suites pass at each loom width, as does the jet suite under AArch64 e
 
 ### Borrowing nouns across roads with sand allocation
 
-The first child road reserves a table for arm lookups in the page padding above its heap. The table starts just outside the sand zone, at the outer edge of the heap. A cache that borrows a noun for the lifetime of the road accepts a direct atom or a noun owned by a suspended ancestor. A tree in the current road’s sand can contain counted children, so copying a key from that tree into a list retains it. The native tests check the same sand cell from two roads, the count of a key copied out of a sand tree, and the placement of the arm table. [Ownership tests](https://github.com/yapishu/vere/commit/62e0f21112e75fb546c360a0d5e0fc54a241445b) · [Road ownership and arm table](https://github.com/yapishu/vere/commit/58c0580af4bc0610dba28b56646941232b6a6379) · [Upstream develop](https://github.com/urbit/vere/commit/db1d49e2b55d064ab324673c51bb69f22e85df24)
+The first child road reserves a table for arm lookups in the page padding above its heap. The table starts just outside the sand zone, at the outer edge of the heap. A cache that borrows a noun for the lifetime of the road accepts a direct atom or a noun owned by a suspended ancestor. A tree in the current road’s sand can contain counted children, so copying a key from that tree into a list retains it. The native tests check the same sand cell from two roads, the count of a key copied out of a sand tree, and the placement of the arm table. [Ownership tests](https://github.com/yapishu/vere/commit/62e0f21112e75fb546c360a0d5e0fc54a241445b) · [Allocator merge](https://github.com/yapishu/vere/commit/52aa5f5ff79f175eb9c7903550323779507ecc76) · [Road ownership and arm table](https://github.com/yapishu/vere/commit/58c0580af4bc0610dba28b56646941232b6a6379) · [Upstream develop](https://github.com/urbit/vere/commit/db1d49e2b55d064ab324673c51bb69f22e85df24)
 
 The Kelvin 135 application cases each decode 256 generated records in a live fake ship. The control builds use the same merged sources and bypass the verified object reader at its call site. Values are median milliseconds over 16 rounds after warmup, rotating the five builds on one physical core per workload. [Object reader and workload definitions](#change-a0ce98b324)
 
@@ -6817,3 +6822,35 @@ Median combined king and worker PSS in MiB is 298.07 / 298.07 on develop 32, 238
 Across twelve alternating single-core runs per 32-bit build, the self-hosted Hoon capture takes 2.480 → 2.506 s inside the event. The Lull capture takes 1.377 → 1.397 s. Checkpoint replay of events 234–249 takes 0.365 → 0.365 s wall time over six runs per build, with the initial binary roll outside timing.
 
 Develop and both candidate loom widths agree on the 784-case canonical Nock trace and the canonical jam lengths and SHA-256 hashes for the bootstrap core, 138 cold-replay products, and 17 checkpoint products (33,279,069,693 bytes per build). Focused tests exercise the last possible match, embedded zero bytes, partial and empty windows, substituted and disabled jets, and a recursive edge that logs on each step. All 25 native suite runs pass on the 32-bit loom. On the 64-bit loom the allocator test uses Linux `MAP_NORESERVE` for its 1 TiB virtual mapping, and the other 24 pass directly.
+
+<a id="change-3c9ac11b47"></a>
+
+### Mapping fixed-width atom blocks without temporary lists
+
+Hoon’s `+run` splits an atom into blocks, calls a gate on each block, then packs the results. Vere recognizes the Nock formula for this composition when compiling or restoring bytecode. It checks the literal constructors and live `+rip`, `+turn` and `+rep` drivers before reading the input directly. The callback executes once per block in low-to-high order. For direct atoms that fit in a block, Vere allocates an output slab only on the first changed value. If a result needs the ordinary packing rules or the callback changes the packer, the original packer receives all the callback products. [Implementation 3c9ac11b47](https://github.com/yapishu/vere/commit/3c9ac11b475616e05cb3f24b9a668d0a71be6e47) · [Stream fusion, Coutts, Leshchinskiy and Stewart](https://www.cs.tufts.edu/~nr/cs257/archive/duncan-coutts/stream-fusion.pdf)
+
+The public Channels `+find` lowercases each candidate slice for a case-insensitive search. On the absent term, the preceding review splits and repacks 20,906 atoms while testing 20,778 slices across 128 distinct lines from Tlon documentation. The case-sensitive query tests the same slices with zero splits and repacks. On a separate instrumented 32-bit run of the absent-term search, 20,905 calls stream 83,620 blocks through the callback. 1,729 calls allocate an output slab for changed bytes and 19,176 calls reuse the input atom. The ordinary split would construct one list cell per input block. [Channels search](https://github.com/tloncorp/tlon-apps/blob/78e1505fa13cb7fe7b31fba45b6d7824f8687b67/desk/app/channels.hoon#L3504-L3542)
+
+Clay compiles the public search arms on Kelvin 135 fake ships. Each DM story wraps one of the same lines in bold and inline code and includes a rule and a link. The absent term is `zqxj`. The term `the` matches 110 of the 128 lines case-insensitively. Values are median milliseconds after one warmup, with 24 measured Channels rounds and 20 DM rounds per build. The builds rotate on the same physical core. Each timing covers the complete list of search results. The last column gives the reduction against the preceding review at each loom width. [DM story matcher](https://github.com/tloncorp/tlon-apps/blob/78e1505fa13cb7fe7b31fba45b6d7824f8687b67/desk/lib/dm.hoon#L572-L627) · [Text selection](#change-e7146598bc)
+
+| Search | Develop 32 | Prior 32 | Review 32 | Prior 64 | Review 64 | Less time, 32 / 64 |
+|---|---:|---:|---:|---:|---:|---:|
+| Channels, case-insensitive miss | 53.748 | 36.943 | 32.827 | 37.614 | 32.301 | +11.1% / +14.1% |
+| Channels, case-insensitive hit | 13.088 | 9.306 | 8.263 | 9.622 | 8.320 | +11.2% / +13.5% |
+| DM story, miss | 59.700 | 41.340 | 36.909 | 42.379 | 37.208 | +10.7% / +12.2% |
+| DM story, hit | 14.079 | 10.128 | 9.019 | 10.452 | 9.062 | +10.9% / +13.3% |
+| Channels, case-sensitive miss | 10.467 | 7.418 | 7.476 | 7.587 | 7.538 | -0.8% / +0.6% |
+| Channels, case-sensitive hit | 3.035 | 2.325 | 2.402 | 2.543 | 2.482 | -3.3% / +2.4% |
+
+The king and worker have the following median combined PSS in MiB.
+
+| Search | Develop 32 | Prior 32 | Review 32 | Prior 64 | Review 64 |
+|---|---:|---:|---:|---:|---:|
+| Channels | 290.57 | 227.82 | 228.20 | 278.64 | 278.43 |
+| DM stories | 294.67 | 236.55 | 236.21 | 292.68 | 292.98 |
+
+On an existing 32-bit pier saved by the preceding review, 20 measured rounds take 41.565 → 36.791 ms for a case-insensitive miss and 10.844 → 9.445 ms for a hit. Develop and preceding review also open the candidate’s saved pier and reproduce all four Channels results. Develop recompiles the saved bytecode on reopen.
+
+A single bytewise identity map over the joined text takes 0.186 → 0.200 ms and 0.266 → 0.287 ms on the 32- and 64-bit looms, respectively. Mapping every byte to zero takes 0.229 → 0.256 ms and 0.364 → 0.353 ms. Lowercasing the input as 128 separate atoms takes 1.762 → 1.612 ms and 1.708 → 1.472 ms. Each of these comparisons uses 14 measured rounds per build. The 32-bit self-hosted Hoon and Lull captures take 2.444 → 2.442 s and 1.383 → 1.362 s inside the event over 12 alternating trials per build. Checkpoint replay through events 234–249 takes 0.370 → 0.385 s wall time over eight trials per build, with the binary roll outside timing.
+
+Both loom widths match develop’s 784 canonical nested Nock traces and the jam lengths and SHA-256 hashes of the bootstrap core, 138 cold-replay products and 17 checkpoint products (33,279,069,693 bytes per width). A custom gate named `run` returns its literal 42 on all builds. The native regression disables the packer during a callback and checks its full input, including leading zeroes and values wider than the block. A 32-bit run with a 512 MiB atom and substituted constructors returns 881 on develop, preceding review and review. All 25 native suite runs pass at 32 bits. At 64 bits, the allocator test uses Linux `MAP_NORESERVE` for its 1 TiB virtual mapping and the other 24 pass directly.
