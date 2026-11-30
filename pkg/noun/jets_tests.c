@@ -2989,6 +2989,23 @@ _test_byte_text(void)
   exp = u3i_bytes(sizeof(dat_y), dat_y);
   u3_assert(c3y == u3r_sing(txt, exp));
   u3z(lis); u3z(txt); u3z(exp);
+
+  // End a tape or switch to a wider atom on either side of a chunk boundary.
+  c3_y buf_y[515];
+  const c3_w lengths[] = {255, 256, 257, 511, 512, 513};
+  for ( c3_w i = 0; i < c3_array_len(lengths); i++ ) {
+    c3_w len_w = lengths[i];
+    for ( c3_w j = 0; j < len_w; j++ ) buf_y[j] = 1 + (j % 251);
+    buf_y[len_w] = 0;
+    buf_y[len_w + 1] = 'y';
+    for ( c3_w wide = 0; wide <= 1; wide++ ) {
+      lis = u3i_byte_list(len_w, buf_y, u3nt(0, wide ? 0x7900 : 0, 0));
+      txt = u3qc_rap(3, lis);
+      exp = u3i_bytes(len_w + 2 * wide, buf_y);
+      u3_assert(c3y == u3r_sing(txt, exp));
+      u3z(lis); u3z(txt); u3z(exp);
+    }
+  }
 }
 
 static void

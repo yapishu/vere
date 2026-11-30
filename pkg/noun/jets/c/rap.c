@@ -6,6 +6,73 @@
 #include "noun.h"
 
 
+  enum { _rap_chunk = 256 };
+
+  /* Pack byte heads up to the first wider item or the end of the buffer.
+  ** A zero atom occupies no blocks in +rap.
+  */
+  static c3_w
+  _rap_chunk_read(u3_noun* list, c3_y* bytes)
+  {
+    c3_w len_w = 0;
+    u3_noun cur = *list;
+    while ( len_w < _rap_chunk && c3y == u3du(cur) ) {
+      u3_noun byt = u3h(cur);
+      if ( byt > 255 ) break;
+      bytes[len_w] = byt;
+      len_w += (0 != byt);
+      cur = u3t(cur);
+    }
+    *list = cur;
+    return len_w;
+  }
+
+  /* Traverse a byte tape once, then copy packed chunks to an exact slab.
+  ** On a mixed or oversized list, the measured prefix counts toward the
+  ** general assembly and the road stack is immediately available again.
+  */
+  static u3_weak
+  _rap_tape(u3_noun* list, c3_w* len_w)
+  {
+    c3_y first[_rap_chunk];
+    *len_w = _rap_chunk_read(list, first);
+    if ( !*list ) return u3i_bytes(*len_w, first);
+    if ( *len_w < _rap_chunk ) return u3_none;
+
+    // Leave two loom pages free for the guard and allocator, then reserve
+    // at least two free words per byte collected for the stack and the result.
+    c3_w open_w = u3a_open(u3R);
+    c3_w room_w = 2ULL << u3a_page;
+    if ( open_w <= room_w ) return u3_none;
+    c3_w limit = c3_min(256 * 1024, (open_w - room_w) / 2);
+    u3a_pile pile;
+    u3a_pile_prep(&pile, _rap_chunk, _Alignof(c3_w));
+    c3_w last_w = 0;
+    while ( *len_w + _rap_chunk <= limit ) {
+      c3_y* bytes = u3a_push(&pile);
+      last_w = _rap_chunk_read(list, bytes);
+      *len_w += last_w;
+      if ( !*list || last_w < _rap_chunk ) break;
+    }
+    if ( *list ) {
+      u3R->cap_p = pile.beg_p;
+      return u3_none;
+    }
+
+    u3i_slab slab;
+    u3i_slab_bare(&slab, 3, *len_w);
+    slab.buf_w[slab.len_w - 1] = 0;
+    c3_w pos_w = *len_w;
+    while ( c3n == u3a_pile_done(&pile) ) {
+      pos_w -= last_w;
+      memcpy(slab.buf_y + pos_w, u3a_peek(&pile), last_w);
+      u3a_drop(&pile);
+      last_w = _rap_chunk;
+    }
+    memcpy(slab.buf_y, first, _rap_chunk);
+    return u3i_slab_moot_bytes(&slab);
+  }
+
   /* _rap_bytes(): concatenate the measured list directly into its atom.
   */
   static u3_atom
@@ -50,6 +117,10 @@
       */
       {
         u3_noun cab = b;
+        if ( 3 == a_g && c3y == u3du(cab) && u3h(cab) <= 255 ) {
+          u3_weak txt = _rap_tape(&cab, &tot_w);
+          if ( u3_none != txt ) return txt;
+        }
 
         while ( 1 ) {
           u3_noun h_cab;
