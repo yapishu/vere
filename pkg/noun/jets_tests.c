@@ -116,6 +116,40 @@ _test_scot_t(void)
 }
 
 static c3_i
+_test_slaw_t(void)
+{
+  const struct { const c3_c* path_c; const c3_c* text_c; } cases[] = {
+    { "~~", "" },
+    { "~~a_b-12.~~~.", "a_b-12 ~." },
+    { "~~~00.a~0.b", "ab" },
+    { "~~~0000e9.~D800.~1fffff.", "\xc3\xa9\xed\xa0\x80\xf7\xbf\xbf\xbf" },
+    { "~~~a.", "\n" },
+    { "~", 0 },
+    { "~~a~", 0 },
+    { "~~~f", 0 },
+    { "~~~200000.", 0 },
+    { "~~~4\\/1.", 0 },
+  };
+  for ( c3_w i_w = 0; i_w < c3_array_len(cases); i_w++ ) {
+    u3_noun cor = u3nt(0, u3nc('t', u3i_string(cases[i_w].path_c)), 0);
+    u3_weak pro = u3we_slaw(cor);
+    u3_weak exp = cases[i_w].text_c
+                ? u3nc(0, u3i_string(cases[i_w].text_c)) : u3_none;
+    c3_i ok_i = (pro == exp) || (u3_none != pro && u3_none != exp
+                              && c3y == u3r_sing(pro, exp));
+    if ( u3_none != exp ) u3z(exp);
+    if ( u3_none != pro ) u3z(pro);
+    u3z(cor);
+    if ( !ok_i ) return 0;
+  }
+  u3_noun cor = u3nt(0, u3nc('t', u3i_string("plain-text")), 0);
+  u3_weak pro = u3we_slaw(cor);
+  u3z(cor);
+  if ( u3_none != pro ) u3z(pro);
+  return u3_nul == pro;
+}
+
+static c3_i
 _test_etch_ud(void)
 {
   c3_i ret_i = 1;
@@ -3264,6 +3298,11 @@ _test_jets(void)
 
   if ( !_test_scot_t() ) {
     fprintf(stderr, "test jets: scot t: failed\r\n");
+    ret_i = 0;
+  }
+
+  if ( !_test_slaw_t() ) {
+    fprintf(stderr, "test jets: slaw t: failed\r\n");
     ret_i = 0;
   }
 

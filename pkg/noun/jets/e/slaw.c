@@ -563,6 +563,87 @@ _parse_da(u3_noun cor, u3_noun txt) {
 #undef PARSE_NONZERO_NUMBER
 #undef PARSE_HEX_DIGIT
 
+/* _text_point(): read one +urx:ab character. Leave wide hex atoms and
+** Hoon's numeric line continuations to the kernel parser.
+** https://github.com/urbit/urbit/blob/5a187feded/pkg/arvo/sys/hoon.hoon#L5377-L5388
+*/
+static c3_h
+_text_point(u3_atom txt, c3_w len_w, c3_w* pos_w)
+{
+  c3_y byt_y = u3r_byte((*pos_w)++, txt);
+  if ( ('a' <= byt_y && byt_y <= 'z') || ('0' <= byt_y && byt_y <= '9')
+       || '-' == byt_y || '_' == byt_y ) {
+    return byt_y;
+  }
+  if ( '.' == byt_y ) return ' ';
+  if ( '~' != byt_y || *pos_w == len_w ) return UINT32_MAX;
+
+  byt_y = u3r_byte((*pos_w)++, txt);
+  if ( '~' == byt_y || '.' == byt_y ) return byt_y;
+
+  c3_h val_h = 0;
+  while ( *pos_w < len_w ) {
+    c3_y dig_y;
+    if ( '0' <= byt_y && byt_y <= '9' )      dig_y = byt_y - '0';
+    else if ( 'a' <= byt_y && byt_y <= 'f' ) dig_y = byt_y - 'a' + 10;
+    else if ( 'A' <= byt_y && byt_y <= 'F' ) dig_y = byt_y - 'A' + 10;
+    else return UINT32_MAX;
+    if ( val_h > (0x1fffff >> 4) ) return UINT32_MAX;
+    val_h = (val_h << 4) | dig_y;
+    byt_y = u3r_byte((*pos_w)++, txt);
+    if ( '.' == byt_y ) return val_h;
+  }
+  return UINT32_MAX;
+}
+
+/* _text_bytes(): measure or write the concatenation of +tuft atoms.
+** A zero atom occupies zero bytes in +rap.
+*/
+static c3_w
+_text_bytes(u3_atom txt, c3_w len_w, c3_w* out_w)
+{
+  c3_w off_w = 0;
+  for ( c3_w i_w = 2; i_w < len_w; ) {
+    c3_h val_h = _text_point(txt, len_w, &i_w);
+    if ( UINT32_MAX == val_h ) return c3_w_max;
+    if ( 0 == val_h ) continue;
+    c3_w wid_w = val_h < 0x80 ? 1 : val_h < 0x800 ? 2 : val_h < 0x10000 ? 3 : 4;
+    if ( out_w ) {
+      static const c3_y lead_y[] = { 0, 0xc0, 0xe0, 0xf0 };
+      for ( c3_w j_w = wid_w; j_w > 0; j_w-- ) {
+        c3_y byt_y = (1 == j_w) ? lead_y[wid_w - 1] | val_h
+                                : 0x80 | (val_h & 0x3f);
+        c3_w at_w = off_w + (j_w - 1);
+        out_w[at_w / sizeof(c3_w)] |= (c3_w)byt_y << (8 * (at_w % sizeof(c3_w)));
+        val_h >>= 6;
+      }
+    }
+    off_w += wid_w;
+  }
+  return off_w;
+}
+
+static u3_weak
+_parse_t(u3_noun txt)
+{
+  if ( c3n == u3ud(txt) ) return u3_none;
+  c3_s pre_s = u3r_short(0, txt);
+  if ( c3_s2('~','~') != pre_s ) {
+    //  +nuck:so dispatches an initial lowercase letter only to +sym.
+    c3_y byt_y = pre_s & 0xff;
+    return ('a' <= byt_y && byt_y <= 'z') ? u3_nul : u3_none;
+  }
+  c3_w len_w = u3r_met(3, txt);
+  c3_w siz_w = _text_bytes(txt, len_w, 0);
+  if ( c3_w_max == siz_w ) return u3_none;
+  if ( 0 == siz_w ) return u3nc(0, 0);
+
+  u3i_slab sab_u;
+  u3i_slab_init(&sab_u, 3, siz_w);
+  _text_bytes(txt, len_w, sab_u.buf_w);
+  return u3nc(0, u3i_slab_moot(&sab_u));
+}
+
 u3_noun
 _parse_tas(u3_noun txt) {
   // For any symbol which matches, txt will return itself as a
@@ -605,6 +686,9 @@ u3we_slaw(u3_noun cor)
 
     case 'p':
       return _parse_p(cor, txt);
+
+    case 't':
+      return _parse_t(txt);
 
     case c3__ud:
       return _parse_ud(txt);
