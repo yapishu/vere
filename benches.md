@@ -1,6 +1,8 @@
 # Vere runtime benchmarks by commit
 
-Review branch `review/noun-runtime` through [185b68afdf](https://github.com/yapishu/vere/commit/185b68afdf84064c15407afa8fc1472f4fca9826) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 30 November 2026 · [Commit index](#commit-index)
+Review branch `review/noun-runtime` through [25f84fd0f1](https://github.com/yapishu/vere/commit/25f84fd0f1c44efd911f93ba1974cea913e37d3d) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 30 November 2026 · [Commit index](#commit-index)
+
+Complete Clay directory and hash reads take **19.3–26.4% less time** than on the preceding review across the two loom widths. The captured filter itself takes **85.3–86.5% less time**. [25f84fd0f1](https://github.com/yapishu/vere/commit/25f84fd0f1c44efd911f93ba1974cea913e37d3d) · [Comparing path prefixes in Clay reads](#change-25f84fd0f1)
 
 Packing the 164,363-byte Lull source tape into an atom takes **49.2–51.3% less time** than on the preceding review across the two loom widths. [185b68afdf](https://github.com/yapishu/vere/commit/185b68afdf84064c15407afa8fc1472f4fca9826) · [Packing byte tapes into atoms](#change-185b68afdf)
 
@@ -439,6 +441,7 @@ The index follows the review stack in first-parent order. Each benchmark section
 | [1e1bdb5bed](https://github.com/yapishu/vere/commit/1e1bdb5bed95dd6188d10d2a207dc12f23721c4b) | group arithmetic digit folds into machine words | [Grouping digits in arithmetic folds](#change-1e1bdb5bed) |
 | [efe3344192](https://github.com/yapishu/vere/commit/efe3344192f155125b44ccac2beba9cb481f1a53) | scan mapped character runs in stir | [Scanning mapped character parsers](#change-efe3344192) |
 | [185b68afdf](https://github.com/yapishu/vere/commit/185b68afdf84064c15407afa8fc1472f4fca9826) | pack byte tapes in one traversal | [Packing byte tapes into atoms](#change-185b68afdf) |
+| [25f84fd0f1](https://github.com/yapishu/vere/commit/25f84fd0f1c44efd911f93ba1974cea913e37d3d) | fuse resolved prefix comparisons in list filters | [Comparing path prefixes in Clay reads](#change-25f84fd0f1) |
 
 ## Measurements by change
 
@@ -6051,3 +6054,33 @@ A native comparison alternates the two functions on the same lists. Packing 262,
 Cold replay through event 143 packs 470,282 tapes totaling 2,435,886 bytes across 28 events. The 17 checkpoint events pack 370 tapes totaling 785 bytes. Four paired cold replays exchange physical cores between trials and take 64.91 → 65.00 s with peak RSS of 816.06 → 816.03 MiB. The overlapping qualification run measures 80.92 → 77.98 s. Combined king and worker PSS across the live workloads is 177.23 → 176.97 MiB on the 32-bit loom and 194.69 → 194.68 MiB on the 64-bit loom.
 
 Both loom widths match develop’s canonical lengths and SHA-256 for the bootstrap core, all 155 replay products and six compiler records, totaling 34,718,861,096 bytes per width. Develop reopens the candidate’s event-241 checkpoint and replays through event 249. A separate byte-assembly oracle checks 655 cases, including zero atoms, mixed widths, improper lists, chunk boundaries, constrained roads and inputs up to 300,000 items. It passes on develop and both candidate loom widths on x86-64, and on both candidate widths on emulated AArch64. Ten native suites pass per loom width. The jets suite also passes on emulated AArch64.
+
+<a id="change-25f84fd0f1"></a>
+
+### Comparing path prefixes in Clay reads
+
+Clay looks for paths under a directory by comparing a query with a prefix of each stored path. In `+skim`, Vere runs the first predicate normally. When the Nock formula compares a fixed noun with `(scag count field)` and the resolved constructor and jet confirm the native `+scag`, Vere compares each remaining row directly. It reads the full spine requested by `+scag` even after a mismatch and uses ordinary evaluation for malformed or unsupported inputs. The optimization holds no values between filters. The producer–consumer fusion draws on Gill, Launchbury and Peyton Jones. [Implementation 25f84fd0f1](https://github.com/yapishu/vere/commit/25f84fd0f1c44efd911f93ba1974cea913e37d3d) · [Clay directory listing](https://github.com/urbit/urbit/blob/e49726f2e324ad70c26f8cf36faa449012738183/pkg/arvo/sys/vane/clay.hoon#L4316-L4338) · [A short cut to deforestation](https://www.microsoft.com/en-us/research/publication/a-short-cut-to-deforestation/)
+
+A Kelvin 135 fake ship runs each batch 16 times. The five release binaries take turns on one physical core. Each cell gives the median milliseconds after one warmup. The captured batch uses the original 854 query paths in order and reconstructs the map from its 647 path and lobe pairs. The three scry batches use revision 1 of the base desk. Every build returns the same canonical jam digest for every workload. [Upstream develop](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · [Preceding review](https://github.com/yapishu/vere/commit/e8dc66729c6427dc7260be604265a671a8db4319)
+
+| Workload (ms) | Develop 32-bit | Preceding 32-bit | This change 32-bit | Preceding 64-bit | This change 64-bit |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 854 captured queries over 647 path and lobe pairs | 95.465 | 67.434 | 9.111 | 66.749 | 9.789 |
+| 12 directory listings, `%cy` | 12.986 | 5.922 | 4.540 | 5.852 | 4.706 |
+| 12 recursive path listings, `%ct` | 21.145 | 5.949 | 4.682 | 5.942 | 4.795 |
+| 64 recursive hashes, `%cz` | 67.360 | 29.274 | 21.551 | 28.561 | 22.429 |
+
+The following Dojo expressions reproduce the three complete scry batches. The timing covers the reads. The outer `shax` checks the product after timing.
+
+```hoon
+=swhere ^-  path  /~zod/base/1
+=sdirs ^-  (list path)  ~[/ /sys /sys/vane /lib /gen /app /mar /sur /lib/hood /lib/strandio /sys/zuse /no-directory]
+=sfiles (scag 64 .^((list path) %ct swhere))
+(shax (jam ~>(%bout (turn sdirs |=(a=path .^(* %cy (weld swhere a)))))))
+(shax (jam ~>(%bout (turn sdirs |=(a=path .^((list path) %ct (weld swhere a)))))))
+(shax (jam ~>(%bout (turn sfiles |=(a=path .^(@ %cz (weld swhere a)))))))
+```
+
+Across the timed batches, median combined king and worker PSS measures 131.37 → 132.32 MiB on the 32-bit loom and 166.64 → 166.43 MiB on the 64-bit loom. Two ordinary 32-bit filters outside the specialization measure 1.730 → 1.753 ms for 4,096 three-item lists and 3.823 → 3.885 ms for one 80,000-item list. Four alternating runs per build measure 3.35 → 3.10 s for the recorded self-hosted Hoon command, 1.95 → 1.81 s for the Lull command and 68.05 → 68.60 s for cold replay through event 143. Peak cold replay RSS measures 816.03 → 815.72 MiB.
+
+Both candidate loom widths match develop’s canonical lengths and SHA-256 for the bootstrap core, all 155 replay event products and four compiler records, totaling 34,238,910,561 bytes per width. Develop opens the candidate’s event-241 checkpoint and replays through event 249. Ten native suites pass on each loom width. The Nock compiler suite also passes on both loom widths on emulated AArch64. A substituted `+slag` jet, a malformed tail after a mismatching head, inputs shorter than the requested prefix, a zero count and both operand orders exercise the guarded path. A separate live check compares 128 count and query combinations over 256 rows with an ordinary `+murn` reference.
