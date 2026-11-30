@@ -1,6 +1,8 @@
 # Vere runtime benchmarks by commit
 
-Review branch `review/noun-runtime` through [2e8563c027](https://github.com/yapishu/vere/commit/2e8563c027af2b52f88ceaf112972d995a16c935) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 29 November 2026 · [Commit index](#commit-index)
+Review branch `review/noun-runtime` through [20831563ab](https://github.com/yapishu/vere/commit/20831563ab699efa87961ac68555335895e5633f) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 29 November 2026 · [Commit index](#commit-index)
+
+Building 256 Metagrab request cards for fresh URLs takes **99.1% less time** than on the preceding review on both loom widths. A recorded event that formats 72 text atoms takes **69% less worker CPU** across 12 paired replays. [20831563ab](https://github.com/yapishu/vere/commit/20831563ab699efa87961ac68555335895e5633f) · [Text atoms in request paths](#change-20831563ab)
 
 Encoding a fresh set of 512 planets as JSON text takes **96% less time** than on the preceding review on both loom widths. Including creation of the set from numeric ship IDs saves **90–91%**. [2e8563c027](https://github.com/yapishu/vere/commit/2e8563c027af2b52f88ceaf112972d995a16c935) · [Ship names in Groups JSON](#change-2e8563c027)
 
@@ -421,6 +423,7 @@ The index follows the review stack in first-parent order. Commits sharing a meas
 | [d45fbab1d5](https://github.com/yapishu/vere/commit/d45fbab1d5c28a99fa5ee639250d99ecbba42187) | share primitive mold samples with their normalizers | [Primitive mold samples](#change-d45fbab1d5) |
 | [240617678a](https://github.com/yapishu/vere/commit/240617678a52f3a173560c947ac1581a2b8e2e90) | build union guards and normalizers together | [Tagged unions and choice molds](#change-240617678a) |
 | [2e8563c027](https://github.com/yapishu/vere/commit/2e8563c027af2b52f88ceaf112972d995a16c935) | write ship names directly into a cord | [Ship names in Groups JSON](#change-2e8563c027) |
+| [20831563ab](https://github.com/yapishu/vere/commit/20831563ab699efa87961ac68555335895e5633f) | escape text atoms directly into path segments | [Text atoms in request paths](#change-20831563ab) |
 
 ## Measurements by change
 
@@ -5820,3 +5823,28 @@ The preceding review is [f3f97fb029](https://github.com/yapishu/vere/commit/f3f9
 Across the app measurements, median combined king and worker PSS is 128.75 → 127.03 MiB on the 32-bit loom and 163.95 → 160.27 MiB on the 64-bit loom. In a separate cold replay the profiler observes 389 `+scot %p` calls taking 2.2 ms across 62.1 seconds of event evaluation. Four uninstrumented cold replays per review revision exchange physical cores. Median wall time is 78.50 → 78.84 s and peak RSS is 815.75 → 815.64 MiB. Other qualification jobs run concurrently.
 
 Ten native suites pass on each loom width. Both widths and the emulated AArch64 runtime agree with `urbit-ob` 5.0.1 on 71,724 names, covering every galaxy and star, byte boundaries, and inputs up to 4,097 bits. An isolated big-endian build of the renderer agrees on the same corpus with both noun-word widths. Complete live products match develop for cords, tapes, JSON nouns and JSON text. The bootstrap core, 155 replay event products and six compiler records agree with develop across 34,718,861,096 canonical bytes per width. Develop resumes the candidate checkpoint at event 241 and completes event 249. [Independent name formatter](https://github.com/urbit/urbit-ob/blob/123ad9444711f5f5dd5da4df6b4b14de715c2231/src/internal/co.js#L423-L456)
+
+<a id="change-20831563ab"></a>
+
+### Text atoms in request paths
+
+`+scot %t` validates and measures the atom, then writes the escaped text directly into one cord. This fuses the character decoding and escaping steps that otherwise build intermediate nouns. The jet preserves Hoon’s shortest encodings through 21 bits, including surrogate values, and delegates unsupported input to the Hoon arm. Repeated heap atoms share their result through the current evaluation road’s temporary memo table. The key includes the entire input. [20831563ab](https://github.com/yapishu/vere/commit/20831563ab699efa87961ac68555335895e5633f) · [Kernel text escapes](https://github.com/urbit/urbit/blob/5a187fededc4582a34fcd6055c67bb63e0917b94/pkg/arvo/sys/hoon.hoon#L4465-L4495) · [Character decoding](https://github.com/urbit/urbit/blob/5a187fededc4582a34fcd6055c67bb63e0917b94/pkg/arvo/sys/hoon.hoon#L4334-L4367) · [Stream fusion](https://www.cs.tufts.edu/~nr/cs257/archive/duncan-coutts/stream-fusion.pdf)
+
+Metagrab encodes a URL into the wire on a GET request card. Steward puts a job ID and a ship name in its retry wire. The benchmark runs those constructions on generated inputs in Kelvin 135 fake ships. Each measurement ends when the complete noun is available, before any HTTP request. The entries are medians of 11 rounds after one warmup, with builds rotating order on a fixed core and complete products hashed outside the timer. [Preceding review ee66e6c61e](https://github.com/yapishu/vere/commit/ee66e6c61e3b470a007c6e2ab872794e1b6de185) · [Metagrab request cards](https://github.com/tloncorp/tlon-apps/blob/b40110971b0f80f867169de9e2fc4a338ff1aec3/desk/app/metagrab.hoon#L113-L120) · [Steward retry wire](https://github.com/tloncorp/tlon-apps/blob/b40110971b0f80f867169de9e2fc4a338ff1aec3/desk/app/steward.hoon#L978)
+
+| Workload (ms) | Develop 32-bit | Preceding 32-bit | This change 32-bit | Preceding 64-bit | This change 64-bit |
+|---|---:|---:|---:|---:|---:|
+| Build GET cards for 256 fresh URLs | 78.143 | 43.909 | 0.414 | 44.863 | 0.406 |
+| Construct the 256 URLs and their GET cards | 78.102 | 45.040 | 0.526 | 44.751 | 0.526 |
+| Build 256 retry wires | 16.225 | 9.380 | 0.107 | 10.360 | 0.114 |
+| Build 256 retry wires with multibyte IDs | 18.957 | 10.598 | 0.117 | 10.745 | 0.145 |
+| Render 256 URLs as Hoon tapes | 72.783 | 41.547 | 0.227 | 41.152 | 0.287 |
+| Format 256 unsigned decimal atoms | 0.054 | 0.038 | 0.036 | 0.037 | 0.038 |
+
+Each fresh batch produces a different digest. Alternating the Hoon and native paths within one worker confirms 256 text renders per batch. Median noun-cell allocations fall from 1,964,912 to 15,431 for the request cards. In a separate 32-bit ship, encoding and decoding the 256 URLs together takes 74.08 → 32.38 ms. Reading the URL back uses the existing `+slav %t` parser. [Metagrab response handling](https://github.com/tloncorp/tlon-apps/blob/b40110971b0f80f867169de9e2fc4a338ff1aec3/desk/app/metagrab.hoon#L453-L460)
+
+On the 32-bit loom, rendering the same previously formatted 1,344-byte URL 128 times takes 128 → 39 µs. Rendering 256 values in rotation from eight previously formatted strings takes 159 → 70 µs. Building 4,096 fresh request cards takes 730.0 → 6.2 ms. Median combined king and worker PSS across the large-batch series is 138.0 → 129.3 MiB. Across the 256-item measurements it is 122.8 → 122.7 MiB on the 32-bit loom and 160.0 → 159.8 MiB on the 64-bit loom.
+
+The fake ship’s recorded HTTP-server `%born` event (241) formats 72 text atoms totaling 2,713 bytes. Median worker CPU for the entire event is 8.60 → 2.69 ms in 12 paired checkpoint replays, using one instrumented binary on alternating cores. Running both paths successively on one core, reversing their order each round, gives 7.60 → 2.12 ms across 16 pairs. Events 242–249 make zero calls. In four separate uninstrumented cold replays through event 143 per revision, median wall time is 73.22 → 73.47 s and peak RSS is 815.79 → 815.63 MiB. Other qualification jobs run concurrently.
+
+Ten native suites pass on each loom width. Live results match develop and an independent model on all 65,536 atoms up to two bytes, including 54,109 rejected inputs. Both widths and an emulated AArch64 runtime pass 2,181,634 renderer cases spanning all 21-bit code points. Isolated big-endian renderers pass the same cases with both noun-word widths. Eighteen unequal pairs of text atoms with colliding mugs return distinct correct spellings on both looms. The bootstrap core, 155 replay event products and six compiler records match develop across 34,718,861,096 canonical bytes per width. Develop resumes the candidate checkpoint at event 241 and completes event 249.
