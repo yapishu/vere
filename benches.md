@@ -1,6 +1,8 @@
 # Vere runtime benchmarks by commit
 
-Review branch `review/noun-runtime` through [e6b5fb3f0c](https://github.com/yapishu/vere/commit/e6b5fb3f0cbbe4d5ef73c0eb8947ea8a21ae0a0d) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 30 November 2026 · [Commit index](#commit-index)
+Review branch `review/noun-runtime` through [6b616102b9](https://github.com/yapishu/vere/commit/6b616102b9971177e36c7f36e2242ba8716db145) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 30 November 2026 · [Commit index](#commit-index)
+
+A complete Steward cron page over 4,096 mixed run records takes **18.9–24.1% less time** than the preceding review across the two loom widths. It allocates **35,460 fewer noun cells** on the 32-bit loom. [6b616102b9](https://github.com/yapishu/vere/commit/6b616102b9971177e36c7f36e2242ba8716db145) · [Passing literal samples directly to jet workers](#change-6b616102b9)
 
 Two changes to record sorting cut the time to search a 4,096-note notebook in Tlon Notes by **38.8–42.3%** against the preceding review. Recognizing the order after one comparison saves **27.0–28.5%**. Sorting note IDs by digit saves another **16.2–19.3%**. [38c249ab67](https://github.com/yapishu/vere/commit/38c249ab675d164ef432944d222a9b88caed6d6a) · [e6b5fb3f0c](https://github.com/yapishu/vere/commit/e6b5fb3f0cbbe4d5ef73c0eb8947ea8a21ae0a0d) · [Search, ticket and pagination benchmarks](#change-38c249ab67)
 
@@ -461,6 +463,7 @@ The index follows the review stack in first-parent order. Each benchmark section
 | [bb0dcc3045](https://github.com/yapishu/vere/commit/bb0dcc3045006f1bd931ec90b90821f10c98381a) | sort records by a verified numeric field | [Sorting records by a verified numeric field](#change-bb0dcc3045) |
 | [38c249ab67](https://github.com/yapishu/vere/commit/38c249ab675d164ef432944d222a9b88caed6d6a) | resolve a record sort from its first comparison | [Recognizing the field order after one comparison](#change-38c249ab67) |
 | [e6b5fb3f0c](https://github.com/yapishu/vere/commit/e6b5fb3f0cbbe4d5ef73c0eb8947ea8a21ae0a0d) | distribute record sorts by the digits of direct atom fields | [Sorting direct atom fields by digit](#change-e6b5fb3f0c) |
+| [6b616102b9](https://github.com/yapishu/vere/commit/6b616102b9971177e36c7f36e2242ba8716db145) | pass literal samples directly to verified jet workers | [Passing literal samples directly to jet workers](#change-6b616102b9) |
 
 ## Measurements by change
 
@@ -6379,3 +6382,51 @@ Steward’s first fixture shares two JSON payloads between the runs. With a dist
 The desk times cover six complete replays per binary on two alternating physical cores. Compiler times cover the timed command across six alternating pairs per compiler on one core. Each binary opens its own checkpoint before timing.
 
 Ten native suites pass on each loom width. The Nock compiler suite also passes on emulated AArch64 at both widths. Tests cover the four comparison orders, equal field values, missing fields, maximum direct atoms, distinct rows with equal indirect keys, a substituted constructor, and the call order of a predicate that emits hints. A separate comparison with a reference sort checks 760 complete row permutations per word width under AddressSanitizer and UndefinedBehaviorSanitizer. For each implementation commit and each loom width, the bootstrap core, 155 replay products and four compiler records match develop’s canonical jam lengths and SHA-256 across 34,238,910,561 bytes. Develop reopens the final 32-bit checkpoint at event 241 and finishes event 249.
+
+<a id="change-6b616102b9"></a>
+
+### Passing literal samples directly to jet workers
+
+A lookup such as `(~(get by map) 'jobId')` passes a changing map and a constant key. Vere reads the key directly from the caller’s bytecode or literal pool. Once the constructor, parent and native worker pass the existing registration checks, the worker receives the key and the current map without building intermediate gate cores. A quoted cell remains a single sample. The same rule applies to other registered workers that accept this calling convention. Each call computes its own product. [6b616102b9](https://github.com/yapishu/vere/commit/6b616102b9971177e36c7f36e2242ba8716db145) · [Nested gate constructors](https://github.com/yapishu/vere/commit/0bb2d1f40cc982a098b46ee28ba7ebe873ef67d6) · [Baker-Finch, Glynn and Peyton Jones on constructed product results](https://www.microsoft.com/en-us/research/wp-content/uploads/2016/07/cpr.pdf)
+
+The timing covers the complete public Hoon arms on generated records in live Kelvin 135 fake ships. Steward filters by owner and job, sorts matching runs, applies the cursor and returns the count and a 25-run page. The mixed fixture varies the JSON at each level, including missing fields, unexpected types and the legacy job representation. Verifier decodes three status fields. Buckets returns the valid headers from broker replies with present, absent and malformed entries. Each ship builds its inputs before timing and hashes the result afterwards. [Steward page and job filter](https://github.com/tloncorp/tlon-apps/blob/78e1505fa13cb7fe7b31fba45b6d7824f8687b67/desk/app/steward.hoon#L1131-L1168) · [Verifier status parser](https://github.com/tloncorp/tlon-apps/blob/78e1505fa13cb7fe7b31fba45b6d7824f8687b67/desk/app/verifier.hoon#L164-L174) · [Buckets header reader](https://github.com/tloncorp/tlon-apps/blob/78e1505fa13cb7fe7b31fba45b6d7824f8687b67/desk/lib/buckets-util.hoon#L157-L166)
+
+| Workload (ms) | Develop 32 | Previous 32 | New 32 | Previous 64 | New 64 |
+|---|---:|---:|---:|---:|---:|
+| Steward, latest 25 of 256 runs | 0.308 | 0.220 | 0.164 | 0.251 | 0.234 |
+| Steward, latest 25 of 1,024 runs | 1.341 | 0.699 | 0.582 | 0.976 | 0.793 |
+| Steward, latest 25 of 4,096 runs | 6.691 | 3.405 | 2.586 | 3.741 | 3.033 |
+| Steward, 4,096 runs with a cursor | 7.224 | 3.601 | 2.711 | 3.888 | 3.273 |
+| Verifier, parse 4,096 statuses | 5.612 | 4.291 | 3.053 | 4.220 | 3.547 |
+| Buckets, read headers from 4,096 broker replies | 2.362 | 2.296 | 2.051 | 2.075 | 1.764 |
+| Steward, 4,096 distinct records with shared inner JSON | 8.943 | 3.116 | 2.489 | 3.355 | 2.696 |
+
+Each column gives the median of 15 measured rounds after warmup. The five builds rotate on the same physical core within each series. Develop uses its default 32-bit loom. All builds return identical result hashes on every command.
+
+A separate run on freshly resumed ships measures 14 rounds after warmup with both loom widths. The mixed page takes **17.7–18.6% less time** than the previous review, Verifier takes **17.4–17.5% less**, and Buckets takes **11.7–14.8% less**. The latest page for the shared-inner fixture uses **19.8–20.0% less time** in this repeat. Across two other independent 32-bit runs of that fixture, the median reduction ranges from 6.9% to 20.1%.
+
+**Allocations.** A separate pair of 32-bit ships counts every noun cell allocated inside each timed operation. All the listed map lookups reach the native worker on both builds. The new build passes the key directly on every one. Median combined king and worker PSS across the mixed workloads is 135.0 → 134.4 MiB at 32 bits and 175.8 → 175.6 MiB at 64 bits.
+
+| Complete operation | Map lookups | Previous cells | New cells | Fewer cells |
+|---|---:|---:|---:|---:|
+| Steward, latest 25 of 4,096 runs | 8,868 | 79,787 | 44,327 | 44.4% |
+| Steward, 4,096 runs with a cursor | 8,868 | 83,578 | 48,118 | 42.4% |
+| Verifier, parse 4,096 statuses | 10,752 | 173,594 | 130,592 | 24.8% |
+| Buckets, read headers from 4,096 broker replies | 4,096 | 119,817 | 103,435 | 13.7% |
+
+**Compiler and application controls.** Six runs per binary give the medians below. Each binary opens its own checkpoint before timing. The desk measurement covers complete event replay. The Hoon and Lull times cover the compiler command. In the desk rebuild, the change passes 2,187 additional literal calls directly to their workers out of 751,024 map reads. The Hoon compile sees 22 such calls and Lull sees 65.
+
+| Complete 32-bit workload | Develop (s) | Previous review (s) | New (s) | Peak RSS, previous / new (MiB) |
+|---|---:|---:|---:|---:|
+| Desk rebuild, event 16 | — | 57.38 | 57.44 | 348.2 / 348.0 |
+| Self-hosted Hoon | 12.62 | 2.92 | 2.91 | 218.1 / 217.8 |
+| Lull compile | 9.75 | 1.43 | 1.44 | 231.6 / 231.5 |
+
+Gora ticket rendering takes about 7% longer in the first control series. A repeat on separately resumed ships measures a 0.1% increase on the 32-bit loom and a 1.7% increase on the 64-bit loom.
+
+| Workload (ms) | Previous 32 | New 32 | Previous 64 | New 64 |
+|---|---:|---:|---:|---:|
+| Render 256 tickets, 11 measured rounds | 7.904 | 8.483 | 6.453 | 6.939 |
+| Render 256 tickets, 15 measured rounds | 6.979 | 6.985 | 6.248 | 6.357 |
+
+Ten native suites pass at each loom width. The Nock compiler suite also passes on emulated AArch64 at both widths. The literal-call tests cover immediate atoms, indirect atoms, quoted cells, both stack forms and a changed parent that requires ordinary Nock evaluation. A separate 260-literal caller exercises wide literal-pool indices. On each loom width the canonical jam lengths and SHA-256 of the bootstrap core, 155 replay products and four compiler records match develop across 34,238,910,561 bytes. Develop reopens the new 32-bit checkpoint at event 241 and completes event 249.
