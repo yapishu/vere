@@ -27,7 +27,7 @@
   typedef struct _u3n_prog {
     struct {
       c3_o      own_o;                // program owns ops_y?
-      c3_s      entry_s;              // ordinary (0), fold (1), or search limit axis
+      c3_s      entry_s;              // ordinary (0), fold (1), block map (2), or search limit axis
       c3_h      len_w;                // length of bytecode (bytes)
       c3_y*     ops_y;                // actual array of bytes
     } byc_u;                          // bytecode
@@ -78,6 +78,10 @@
     /* Two-state fold recognition and evaluation. Both borrow their inputs. */
       c3_t u3n_is_fold(u3_noun fol);
       u3_weak u3n_fold_try(u3_noun cor, const u3n_prog* arm);
+
+    /* Recognize a block map and try its program on the corresponding core. */
+      c3_t u3n_is_block_map(u3_noun fol, const u3j_site* sites);
+      u3_weak u3n_blocks_try(u3_noun cor, const u3n_prog* prog);
 
     /* Scan a resolved five-site byte window loop. Retains its core. */
       c3_s u3n_window_limit(u3_noun fol);

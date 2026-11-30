@@ -2084,6 +2084,18 @@ u3j_site_args(u3j_site* site, u3_noun gate, u3_noun a, u3_weak b)
   return result;
 }
 
+static c3_t
+_cj_shared_ancestor(const u3j_fink* fin, c3_w i, u3_noun context)
+{
+  for ( ; i < fin->len_w; ++i ) {
+    const u3j_fist* step = &fin->fis_u[i];
+    if ( c3n == u3du(context) || step->bat != u3h(context) ) return 0;
+    context = u3r_at(step->pax, context);
+    if ( context == u3_none ) return 0;
+  }
+  return context == fin->sat;
+}
+
 // Match [battery sample context] before it has any cells. A parent at
 // axis 7 makes the sample irrelevant to this registration. Only identical
 // batteries and a shared static ancestor qualify.
@@ -2098,13 +2110,7 @@ _cj_gate_parts(u3p(u3j_fink) ref, u3_noun battery, u3_weak parent, u3_noun conte
       return 0;
     ++i;
   }
-  for ( ; i < fin->len_w; ++i ) {
-    const u3j_fist* step = &fin->fis_u[i];
-    if ( c3n == u3du(context) || step->bat != u3h(context) ) return 0;
-    context = u3r_at(step->pax, context);
-    if ( context == u3_none ) return 0;
-  }
-  return context == fin->sat;
+  return _cj_shared_ancestor(fin, i, context);
 }
 
 static c3_t
@@ -2118,6 +2124,20 @@ _cj_prefix_fine(const u3j_prefix_call* call, u3_weak parent, u3_noun context)
       return 0;
   }
   return _cj_gate_parts(call->site->fin_p, heads[1], parent, context);
+}
+
+/* Verify a literal constructor and its active, sample-independent driver. */
+u3_weak
+u3j_site_driver(u3_noun context, const u3j_site* make, const u3n_prog* pre,
+                const u3j_site* call, u3_funk worker)
+{
+  if ( make->loc == u3_none || make->jet_o != c3n || make->bat != u3h(context) ||
+       !make->fin_p || call->loc == u3_none || call->jet_o != c3y || !call->fin_p ||
+       !call->ham_u || call->ham_u->liv != c3y || call->ham_u->ice != c3y ||
+       call->ham_u->fun_f != worker || (pre->reg_u.len_w && !pre->reg_u.rit_u->fin_p) ||
+       !_cj_shared_ancestor(u3to(u3j_fink, make->fin_p), 0, context) ) return u3_none;
+  u3j_prefix_call gate = { .prefix = pre, .site = call };
+  return _cj_prefix_fine(&gate, u3_none, context) ? pre->lit_u.non[1] : u3_none;
 }
 
 u3_weak

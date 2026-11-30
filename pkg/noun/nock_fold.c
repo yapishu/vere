@@ -512,6 +512,31 @@ _n_scan_relative(u3_noun axis, c3_w parent)
   return (axis >> depth) == parent ? root | (axis & (root - 1)) : 0;
 }
 
+// In (f a (g (h a b) c)), each constructor reads the same library.
+// The pushed gate shifts the caller's sample axes to 28, 58 and 59.
+static c3_t
+_n_blocks_call(u3_noun fol, const u3j_site* make, u3_noun* left, u3_noun* right)
+{
+  u3_noun get, kick, arm, ctx, axis, args;
+  return c3y == u3r_pq(fol, 8, &get, &kick) && c3y == u3r_pq(get, 9, &arm, &ctx) &&
+         c3y == u3a_is_cat(arm) && arm >= 2 && u3qc_cap(arm) == 2 && arm == make->axe &&
+         _n_fold_slot(ctx, 7) && _n_fold_call(kick, &axis, &args, 2) && axis == 2 &&
+         c3y == u3r_cell(args, left, right);
+}
+
+c3_t
+u3n_is_block_map(u3_noun fol, const u3j_site* sites)
+{
+  u3_noun bite, map, unpack, gate, pop, atom;
+  return sites[0].axe == 2 && sites[1].axe == 2 && sites[2].axe == 2 &&
+         _n_blocks_call(fol, sites + 5, &bite, &map) && _n_fold_slot(bite, 28) &&
+         c3y == u3r_pq(map, 7, &pop, &map) && _n_fold_slot(pop, 3) &&
+         _n_blocks_call(map, sites + 4, &unpack, &gate) && _n_fold_slot(gate, 59) &&
+         c3y == u3r_pq(unpack, 7, &pop, &unpack) && _n_fold_slot(pop, 3) &&
+         _n_blocks_call(unpack, sites + 3, &bite, &atom) &&
+         _n_fold_slot(bite, 28) && _n_fold_slot(atom, 58);
+}
+
 #include "nock_window.inc"
 
 // A comparator reads the same field from each row and supplies those two

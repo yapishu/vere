@@ -1063,6 +1063,8 @@ _n_prog_entry(u3n_prog* pog_u, u3_noun fol)
   if ( pog_u->byc_u.len_w >= 2 && pog_u->byc_u.ops_y[0] == SBIP &&
        pog_u->byc_u.ops_y[1] == 0 ) pog_u->byc_u.entry_s = 1;
 #ifndef VERBOSE_BYTECODE
+  else if ( pog_u->cal_u.len_w == 6 && u3n_is_block_map(fol, pog_u->cal_u.sit_u) )
+    pog_u->byc_u.entry_s = 2;
   else if ( pog_u->cal_u.len_w == 5 ) pog_u->byc_u.entry_s = u3n_window_limit(fol);
 #endif
 #endif
@@ -2678,6 +2680,10 @@ _n_check_arm(const u3n_prog* prog)
   }
 }
 
+#if defined(NOCK_FOLD) && !defined(VERBOSE_BYTECODE)
+#include "nock_blocks.inc"
+#endif
+
 /* _n_kick(): stop tracing noc and kick a u3j_site.
  */
 static u3_weak
@@ -2698,7 +2704,7 @@ _n_kick(u3_noun cor, u3j_site* sit_u, u3_cue_plan** plan)
 #ifndef VERBOSE_BYTECODE
     // Only try at entry. A guard miss interprets the entire loop.
     else if ( arm->byc_u.entry_s && sit_u != arm->cal_u.sit_u ) {
-      pro = u3n_window_try(cor, arm);
+      pro = (arm->byc_u.entry_s == 2) ? u3n_blocks_try(cor, arm) : u3n_window_try(cor, arm);
       if ( pro != u3_none ) {
         u3n_arm_effect();
         u3z(cor);

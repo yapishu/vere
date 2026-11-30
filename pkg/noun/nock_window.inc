@@ -68,7 +68,7 @@ c3_s
 u3n_window_limit(u3_noun fol)
 {
   _n_window w;
-  return _n_window_read(fol, &w) && w.limit > 1 && w.limit <= UINT16_MAX ? w.limit : 0;
+  return _n_window_read(fol, &w) && w.limit > 2 && w.limit <= UINT16_MAX ? w.limit : 0;
 }
 
 // Fine checks may unify equal subtrees. Look up each library separately

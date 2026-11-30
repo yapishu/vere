@@ -325,6 +325,11 @@
         u3j_site_sample(u3_noun context, const u3j_prefix_call* gate,
                         const u3j_prefix_call* door, u3_weak tail);
 
+      /* Battery of a gate built by a verified constructor, or u3_none. */
+        u3_weak
+        u3j_site_driver(u3_noun context, const u3j_site* make, const struct _u3n_prog* prefix,
+                        const u3j_site* call, u3_funk worker);
+
       /* u3j_site_kick(): kick a core with a u3j_site cache.
        */
         u3_weak

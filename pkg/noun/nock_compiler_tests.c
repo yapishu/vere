@@ -2028,6 +2028,90 @@ _literal_samples(void)
   u3C.wag_h = flags;
 }
 
+#if !defined(U3_MEMORY_DEBUG) && !defined(U3_CPU_DEBUG) && !defined(VERBOSE_BYTECODE)
+static u3_noun
+_block_call(c3_w axis, u3_noun a, u3_noun b)
+{
+  return u3nt(8, u3nt(9, axis, _slot(7)), _fold_kick(2, u3nc(a, b), 2));
+}
+
+static u3j_harm* rep_driver;
+
+static void
+_block_log(u3_noun value)
+{
+  if ( rep_driver ) rep_driver->liv = c3n;
+  _log(value);
+}
+
+static void
+_block_map(void)
+{
+  c3_w flags = u3C.wag_h;
+  u3C.wag_h |= u3o_hashless;
+  u3m_hate(0);
+  u3_noun clue = u3nt(u3i_string("rep"), _slot(7), 0);
+  // The interpreted packer returns its full input list when the jet is disabled.
+  u3_noun pack = u3nt(7, _fold_maker(_slot(13), _lit(0)),
+                       u3nt(11, u3nc(c3__fast, _lit(clue)), _slot(1)));
+  u3_noun row = u3nt(pack, _radix_maker(u3i_string("turn")), _radix_maker(u3i_string("rip")));
+  u3_noun root = u3nc(_lit(93973), 0), one = u3nc(_lit(93974), u3k(root));
+  u3_noun lib = u3nc(row, u3k(one));
+  u3j_mine(u3nt(u3i_string("k135"), _lit(0), 0), root);
+  u3j_mine(u3nt(u3i_string("one"), _slot(3), 0), one);
+  u3j_mine(u3nt(u3i_string("two"), _slot(3), 0), u3k(lib));
+
+  u3_noun rip = _block_call(11, _slot(28), _slot(58));
+  u3_noun map = _block_call(10, u3nt(7, _slot(3), rip), _slot(59));
+  u3_noun fol = _block_call(4, _slot(28), u3nt(7, _slot(3), map));
+  const u3n_prog* prog = u3to(u3n_prog, u3n_find(0, fol));
+  u3_noun gate = u3nt(_slot(6), 0, 0);
+  u3_noun atom = u3i_string("an atom spanning several words");
+  for ( c3_w b = 0; b <= u3a_word_bits_log; ++b ) {
+    u3_noun core = u3nt(u3k(fol), u3nt(b, u3k(atom), u3k(gate)), u3k(lib));
+    u3_noun out = u3n_kick_on(u3k(core));
+    u3_assert(c3y == u3r_sing(atom, out)); u3z(out);
+    out = u3n_blocks_try(core, prog);
+    u3_assert(c3y == u3r_sing(atom, out)); u3z(out);
+    u3z(core);
+  }
+  u3z(atom); u3z(gate);
+
+  // Change the packer's driver during the callback. Every call occurs
+  // exactly once and the packer receives the original, untruncated values.
+  u3C.slog_f = _block_log;
+  for ( c3_w i = 0; i < 2; ++i ) {
+    u3_noun value = i ? u3nq(6, u3nt(5, _slot(6), _lit('a')), _lit(0), _lit(257)) : _lit(7);
+    u3_noun log = u3nt(11, u3nc(c3__slog, _slot(6)), value);
+    u3_noun core = u3nt(u3k(fol), u3nt(3, 0x626261, u3nt(log, 0, 0)), u3k(lib));
+    logs = 0;
+    u3_assert((i ? 0x010100 : 0x070707) == u3n_blocks_try(core, prog) && logs == 3);
+    rep_driver = prog->cal_u.sit_u[0].ham_u;
+    logs = 0;
+    u3_noun result = u3n_blocks_try(core, prog);
+    u3_noun want = i ? u3nq(0, 257, 257, 0) : u3nq(7, 7, 7, 0);
+    u3_assert(logs == 3 && logged[0] == 'a' && logged[1] == 'b' && logged[2] == 'b');
+    u3_assert(c3y == u3r_sing(result, want));
+    rep_driver->liv = c3y;
+    rep_driver = 0;
+    u3z(result); u3z(want); u3z(core);
+  }
+  u3C.slog_f = 0;
+
+  u3_noun alternate = u3i_edit(u3k(lib), 4, _fold_maker(_lit(881), _lit(0)));
+  u3_noun core = u3nt(u3k(fol), u3nt(3, 42, u3nt(_slot(6), 0, 0)), alternate);
+  u3_assert(u3_none == u3n_blocks_try(core, prog));
+  u3_assert(881 == u3n_kick_on(core));
+  // The name alone cannot select this optimization.
+  core = u3nt(_lit(42), u3nt(3, 0, 0), lib);
+  u3j_mine(u3nt(u3i_string("run"), _slot(7), 0), u3k(core));
+  u3_assert(42 == u3n_kick_on(core));
+  u3z(fol);
+  u3z(u3m_love(0));
+  u3C.wag_h = flags;
+}
+#endif
+
 // The two library cores install genuine +gth and +cut at the synthetic
 // program's call sites. Replacing the latter changes the Nock result.
 static void
@@ -2799,6 +2883,9 @@ main(void)
   _known_sort();
   _radix_check();
   _literal_samples();
+#if !defined(U3_MEMORY_DEBUG) && !defined(U3_CPU_DEBUG) && !defined(VERBOSE_BYTECODE)
+  _block_map();
+#endif
   _window_search();
   _sort_field_check();
   _skim_prefix_check();
