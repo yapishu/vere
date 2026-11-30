@@ -1,6 +1,8 @@
 # Vere runtime benchmarks by commit
 
-Review branch `review/noun-runtime` through [9b88e70d5c](https://github.com/yapishu/vere/commit/9b88e70d5c5935c584aac55890e4f49460af4540) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 30 November 2026 · [Commit index](#commit-index)
+Review branch `review/noun-runtime` through [a0ce98b324](https://github.com/yapishu/vere/commit/a0ce98b324b75eff5bbd6be71b05ca4ed31fbc5f) · latest comparison [develop db1d49e2b5](https://github.com/urbit/vere/commit/db1d49e2b55d064ab324673c51bb69f22e85df24) · 30 November 2026 · [Commit index](#commit-index)
+
+Across the two loom widths, decoding 256 Contacts records takes **20.5–21.1% less time** than the preceding review. Tlon Presence decodes 256 three-field display objects in **36.5–52.3% less time**. [a0ce98b324](https://github.com/yapishu/vere/commit/a0ce98b324b75eff5bbd6be71b05ca4ed31fbc5f) · [Object decoder timings and allocations](#change-a0ce98b324)
 
 Parsing dates and grouped numbers reduces the time to decode 256 five-field Contacts records by **70.6–73.9%** against the preceding review across the two loom widths. Hooks decodes 256 January schedules in **83.5–85.0% less time**. [d909ec3395](https://github.com/yapishu/vere/commit/d909ec33952ba61fa92bdc7c88ed1f0d1d452c48) · [9b88e70d5c](https://github.com/yapishu/vere/commit/9b88e70d5c5935c584aac55890e4f49460af4540) · [Application timings and memory](#change-9b88e70d5c)
 
@@ -476,6 +478,7 @@ The index follows the review stack in first-parent order. Each benchmark section
 | [7e21a5a5e5](https://github.com/yapishu/vere/commit/7e21a5a5e5395f06f3191ffaa08c5f91ea362a43) | print absolute dates from Gregorian era coordinates | [Printing absolute dates from Gregorian eras](#change-7e21a5a5e5) |
 | [d909ec3395](https://github.com/yapishu/vere/commit/d909ec33952ba61fa92bdc7c88ed1f0d1d452c48) | read absolute dates in Gregorian era coordinates | [Reading dates as Gregorian day and clock offsets](#change-d909ec3395) |
 | [9b88e70d5c](https://github.com/yapishu/vere/commit/9b88e70d5c5935c584aac55890e4f49460af4540) | pack grouped hexadecimal and base-32 digits into noun words | [Packing grouped hexadecimal and base-32 literals](#change-9b88e70d5c) |
+| [a0ce98b324](https://github.com/yapishu/vere/commit/a0ce98b324b75eff5bbd6be71b05ca4ed31fbc5f) | decode object tuples through verified map and field gates | [Reading object tuples through verified field gates](#change-a0ce98b324) |
 
 ## Measurements by change
 
@@ -6655,3 +6658,56 @@ Desk rebuild CPU rises by 0.2 seconds in each paired comparison. Lull takes abou
 Each architecture and loom-width combination independently matches all 14,362 generated literals, including values through 65,536 bits. A live kernel comparison also covers grouped and ungrouped spellings, uppercase cases, zero, incomplete groups, 4,096 random 256-bit values, powers of two and their predecessors.
 
 Both implementation commits pass ten native suites per loom width and the jet suite under AArch64 emulation at each width. The 784 nested Nock cases have byte-identical canonical jams. Each commit matches develop on the bootstrap core, 155 replay event products and four compiler records, covering 34,238,910,561 bytes per width. Develop and the preceding review each resume a candidate-written checkpoint at event 241 and complete event 249.
+
+<a id="change-a0ce98b324"></a>
+
+### Reading object tuples through verified field gates
+
+Kelvin 135’s `++ot-raw:dejs:format` looks up each requested key, runs its converter, and recurses on the remaining fields. Vere verifies the battery, the recursive constructor and the live map lookup and unit drivers. It then reads the map and runs each supplied converter through ordinary Nock, in order. An unavailable key or a changed registration resumes the original formula after the last completed converter. The road remembers verified code references and driver identities. To resume a partial tuple, the reader reconstructs the subject from the last converted value and its schema suffix, an instance of state reconstruction in dynamic deoptimization. [Runtime commit](https://github.com/yapishu/vere/commit/a0ce98b324b75eff5bbd6be71b05ca4ed31fbc5f) · [Kernel object decoder](https://github.com/urbit/urbit/blob/192187b2975c6a06840c9630fae9394aac09a8e8/pkg/arvo/sys/zuse.hoon#L4044-L4053) · [Flückiger et al. on reconstructing program state](https://arxiv.org/abs/1711.03050)
+
+Clay compiles the public application code on resumed Kelvin 135 fake ships. Each timed call processes 256 generated JSON nouns prepared in advance. Contacts reads five fields per record. Steward decodes alternating updated and pending responses. Presence exercises a display with three optional strings, a key, and the complete action decoder that composes both. The table gives median milliseconds across 16 measured rounds after warmup. Builds rotate order on the same physical core within each workload. Each ship hashes the complete ordered product outside the timed expression. [Develop db1d49e2b5](https://github.com/urbit/vere/commit/db1d49e2b55d064ab324673c51bb69f22e85df24) · [Preceding review 8a11f8551a](https://github.com/yapishu/vere/commit/8a11f8551a215f79e67ba21e85f100220a625862) · [Contacts decoder](https://github.com/tloncorp/tlon-apps/blob/78e1505fa13cb7fe7b31fba45b6d7824f8687b67/desk/lib/contacts/json-1.hoon) · [Steward response decoder](https://github.com/tloncorp/tlon-apps/blob/78e1505fa13cb7fe7b31fba45b6d7824f8687b67/desk/lib/steward/prompts-json.hoon#L10-L44) · [Presence decoders](https://github.com/tloncorp/tlon-apps/blob/78e1505fa13cb7fe7b31fba45b6d7824f8687b67/desk/lib/presence-json.hoon#L5-L26)
+
+| Workload | Develop 32 | Prior 32 | Candidate 32 | Prior 64 | Candidate 64 |
+|---|---:|---:|---:|---:|---:|
+| Contacts, distinct dates and color | 24.299 | 3.209 | 2.552 | 3.633 | 2.868 |
+| Contacts, shared date and color | 20.221 | 3.356 | 2.654 | 3.959 | 3.156 |
+| Contacts, text and color | 11.058 | 3.179 | 2.507 | 3.676 | 2.893 |
+| Steward, small request IDs | 7.059 | 1.100 | 0.937 | 1.183 | 1.016 |
+| Steward, 128-bit request IDs | 26.904 | 1.135 | 0.972 | 1.183 | 1.036 |
+| Steward, response body alone | 1.030 | 0.725 | 0.749 | 0.740 | 0.779 |
+| Presence display | 0.568 | 0.419 | 0.200 | 0.461 | 0.292 |
+| Presence key | 5.683 | 3.503 | 3.102 | 3.347 | 3.202 |
+| Presence action | 7.470 | 4.753 | 4.171 | 4.655 | 4.528 |
+
+Median proportional memory (PSS) sums the king and worker in MiB during the same runs. Concurrent ships can share executable pages, so the measured differences include the effect of page sharing.
+
+| Application | Develop 32 | Prior 32 | Candidate 32 | Prior 64 | Candidate 64 |
+|---|---:|---:|---:|---:|---:|
+| Contacts | 308.02 | 269.26 | 272.90 | 362.68 | 366.31 |
+| Steward | 292.23 | 220.56 | 221.19 | 267.53 | 268.09 |
+| Presence | 287.26 | 210.88 | 211.45 | 247.74 | 248.34 |
+
+Separate 32-bit runs count noun cells allocated during the same calls, including cells taken from the pool in bulk. Each entry is the median of two measured rounds after warmup.
+
+| Workload | Prior cells | Candidate cells |
+|---|---:|---:|
+| Contacts, distinct dates and color | 125,541 | 97,381 |
+| Contacts, shared date and color | 125,541 | 97,381 |
+| Contacts, text and color | 122,981 | 94,821 |
+| Steward, small request IDs | 44,813 | 39,187 |
+| Steward, 128-bit request IDs | 44,813 | 39,187 |
+| Steward, response body alone | 33,239 | 33,239 |
+| Presence display | 17,126 | 8,678 |
+| Presence key | 159,739 | 151,291 |
+| Presence action | 199,263 | 188,005 |
+
+The compiler controls replay the recorded self-hosted Hoon and Lull commands starting from snapshots prepared by their own binary. Values are median user CPU seconds and peak RSS in MiB across six runs rotating cores.
+
+| Recorded workload | Prior CPU / RSS | Candidate CPU / RSS |
+|---|---:|---:|
+| Self-hosted Hoon | 3.58 / 218.1 | 3.62 / 218.2 |
+| Lull | 2.08 / 231.5 | 2.08 / 231.6 |
+
+The two loom widths match the develop products on altered recursive helpers, map and unit helpers, field converters, missing keys, malformed maps, late jet registration, and schemas of 1 through 128 fields at selected sizes. An unchanged input with a converter that performs a scry yields `[0 [123 'second']]` and `[0 [456 'second']]` under two different handlers. The native regression also disables the map driver between calls and checks the value produced by its Nock formula.
+
+Ten native suites pass at each loom width, as does the jet suite under AArch64 emulation. Both signed-build loom widths and develop agree on the 784 nested Nock cases. Each width matches the recorded develop canonical lengths and SHA-256 hashes for the bootstrap core and 155 replay products, totaling 33,279,069,693 bytes.
