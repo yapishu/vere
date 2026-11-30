@@ -1,6 +1,8 @@
 # Vere runtime benchmarks by commit
 
-Review branch `review/noun-runtime` through [58c0580af4](https://github.com/yapishu/vere/commit/58c0580af4bc0610dba28b56646941232b6a6379) · latest comparison [develop db1d49e2b5](https://github.com/urbit/vere/commit/db1d49e2b55d064ab324673c51bb69f22e85df24) · 30 November 2026 · [Commit index](#commit-index)
+Review branch `review/noun-runtime` through [7d869d09ec](https://github.com/yapishu/vere/commit/7d869d09ecb94e97e54fae2b0c66fafaebf9db2a) · latest comparison [develop 8737fb2e2e](https://github.com/urbit/vere/commit/8737fb2e2e967f303659d10369a5b1554153ade8) · 30 November 2026 · [Commit index](#commit-index)
+
+On two Kelvin 135 fake ship boots, decoding 256 complete Tlon Presence actions takes **44.8–45.0% less time** on the 32-bit review stack than on develop. King and worker together use **61.8–62.2 MiB less PSS**. The preceding review takes within 1.3% of the merged review time on this workload. [Merge](https://github.com/yapishu/vere/commit/7d869d09ecb94e97e54fae2b0c66fafaebf9db2a) · [Presence timings and memory](#change-7d869d09ec)
 
 On the merged develop allocator, the object reader takes 2.63 ms for 256 Contacts records versus 3.36 ms with the reader bypassed and 24.36 ms on develop. The matched reader adds 0.16 MiB of ship PSS on this 32-bit workload. [58c0580af4](https://github.com/yapishu/vere/commit/58c0580af4bc0610dba28b56646941232b6a6379) · [Merged timings and memory](#change-58c0580af4)
 
@@ -482,6 +484,7 @@ The index follows the review stack in first-parent order. Each benchmark section
 | [9b88e70d5c](https://github.com/yapishu/vere/commit/9b88e70d5c5935c584aac55890e4f49460af4540) | pack grouped hexadecimal and base-32 digits into noun words | [Packing grouped hexadecimal and base-32 literals](#change-9b88e70d5c) |
 | [a0ce98b324](https://github.com/yapishu/vere/commit/a0ce98b324b75eff5bbd6be71b05ca4ed31fbc5f) | decode object tuples through verified map and field gates | [Reading object tuples through verified field gates](#change-a0ce98b324) |
 | [58c0580af4](https://github.com/yapishu/vere/commit/58c0580af4bc0610dba28b56646941232b6a6379) | keep borrowed lookups outside the current road and its sand | [Borrowing nouns across roads with sand allocation](#change-58c0580af4) |
+| [7d869d09ec](https://github.com/yapishu/vere/commit/7d869d09ecb94e97e54fae2b0c66fafaebf9db2a) | merge upstream sand accounting | [Presence decoding with upstream sand accounting](#change-7d869d09ec) |
 
 ## Measurements by change
 
@@ -6761,3 +6764,23 @@ Checkpoint replay measures process wall seconds and peak RSS in MiB from event 2
 | Events 234–249 | 1.120 / 207.3 | 0.560 / 192.2 | 0.560 / 200.0 |
 
 Develop and both merged loom widths produce the same nine application products, all 51 callback and schema checks, and all 784 nested Nock products. They agree byte for byte on the canonical lengths and SHA-256 hashes of the bootstrap and 155 replay products (33,279,069,693 bytes hashed per build). The installed native suites pass on both loom widths. Both widths also pass the jet and ownership tests under AArch64 emulation. On the 64-bit host allocator test, Linux needs `MAP_NORESERVE` on the test’s 1 TiB virtual reservation under its current overcommit settings.
+
+<a id="change-7d869d09ec"></a>
+
+### Presence decoding with upstream sand accounting
+
+The merge brings in develop’s ownership test for nouns in a road’s sand. The timing comparison uses four builds and two independent Kelvin 135 fake ship boots per build. Each ship compiles the public Presence decoder through Clay. The table gives median milliseconds in boot 1 / boot 2 over 16 measured rounds per boot after warmup. The builds rotate on one physical core. Each row checks the complete jammed product across all four builds. [Presence decoder](https://github.com/tloncorp/tlon-apps/blob/78e1505fa13cb7fe7b31fba45b6d7824f8687b67/desk/lib/presence-json.hoon) · [Upstream change](https://github.com/urbit/vere/commit/8737fb2e2e967f303659d10369a5b1554153ade8) · [Preceding review](https://github.com/yapishu/vere/commit/2cdb998d80b1a97232d330c6ad5854d75b72001c) · [Merged review](https://github.com/yapishu/vere/commit/7d869d09ecb94e97e54fae2b0c66fafaebf9db2a)
+
+| Workload, 256 inputs | Develop 32 | Preceding review 32 | Merged review 32 | Merged review 64 |
+|---|---:|---:|---:|---:|
+| Complete Presence action | 7.409 / 7.051 | 4.143 / 3.865 | 4.090 / 3.881 | 4.605 / 4.016 |
+| Presence key | 5.776 / 5.380 | 2.939 / 2.814 | 2.944 / 2.790 | 3.383 / 2.847 |
+| Presence display | 0.544 / 0.522 | 0.191 / 0.172 | 0.198 / 0.171 | 0.266 / 0.220 |
+| Distinct context paths, parser alone | 4.406 / 4.395 | 2.059 / 1.955 | 2.230 / 1.960 | 2.319 / 2.000 |
+| Topic, parser alone | 1.329 / 1.323 | 0.907 / 0.860 | 0.890 / 0.853 | 0.910 / 0.810 |
+
+The generated actions and keys vary the ship and topic and share the context path `/chat/room`. The separate path case parses 256 distinct cords. It takes 8.3% longer than preceding review in boot 1 and 0.3% longer in boot 2.
+
+Median combined king and worker PSS in MiB is 291.84 / 291.86 on develop, 230.01 / 229.62 on preceding review, 229.62 / 230.03 on merged review at 32 bits, and 280.79 / 280.79 at 64 bits. The action timing and memory differences against develop measure the full review stack.
+
+Develop and both merged loom widths produce identical byte streams on 784 nested Nock cases. All three agree on the canonical jam lengths and SHA-256 digests of the bootstrap core, 138 cold-replay products, and 17 checkpoint products, totaling 33,279,069,693 bytes per build. All 25 native suite runs pass on the 32-bit loom. On the 64-bit loom, 24 pass directly and the allocator test passes when its 1 TiB virtual reservation uses Linux `MAP_NORESERVE`.
