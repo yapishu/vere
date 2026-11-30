@@ -2054,7 +2054,15 @@ _sort_field_check(void)
                             : _radix_maker(u3i_string(orders[k]));
     u3_noun lib = u3nc(make, u3k(root));
     u3j_mine(u3nt(u3i_string("one"), _slot(3), 0), u3k(lib));
-    u3_noun gate = u3nt(u3k(bat), 0, lib);
+    // Clay puts a literal source position around the comparison and the
+    // lookup of its numeric gate.
+    u3_noun body = u3k(bat);
+    if ( !(k & 1) ) {
+      u3z(body);
+      u3_noun get = u3nt(11, u3nc(c3__spot, _lit(32)), u3k(u3h(u3t(bat))));
+      body = u3nt(11, u3nc(c3__spot, _lit(31)), u3nt(8, get, u3k(u3t(u3t(bat)))));
+    }
+    u3_noun gate = u3nt(body, 0, lib);
     if ( k == 0 ) sample = u3k(gate);
     for ( c3_w shape = 0; shape < 4; shape++ ) {
       const c3_w sparse[4] = {3, 259, 263, u3a_direct_max};
@@ -2091,6 +2099,15 @@ _sort_field_check(void)
 #endif
     u3z(gate);
   }
+#if !defined(U3_MEMORY_DEBUG) && !defined(U3_CPU_DEBUG) && !defined(VERBOSE_BYTECODE)
+  u3_noun dynamic = u3nt(11, u3nc(c3__spot, _slot(6)), u3k(u3h(sample)));
+  u3j_site site;
+  c3_t descending, inclusive;
+  u3j_gate_prep(&site, u3nc(dynamic, u3k(u3t(sample))));
+  u3_assert(c3y == u3j_gate_slam(&site, u3nc(u3nc(1, 0), u3nc(2, 0))));
+  u3_assert(!u3n_sort_field(&site, &descending, &inclusive));
+  u3j_gate_lose(&site);
+#endif
   // A custom predicate logs its left argument. Both outcomes of the
   // first call resume at the second comparison with the original pivot.
   u3_noun hint = u3nc(c3__slog, _slot(12));
@@ -2115,6 +2132,15 @@ _sort_field_check(void)
   for ( c3_w i = 0; i < 2; i++ ) {
     u3_noun bad = i ? u3nc(u3nc(1, 2), 3) : 4;
     u3_noun rows = u3nc(u3nc(1, 0), u3nq(u3nc(2, 0), bad, u3nc(3, 0), 0));
+    if ( !i ) {
+      u3_noun got = u3m_soft_run(0, u3qb_sort, u3k(rows), u3k(sample));
+      u3C.wag_h |= u3o_verbose;
+      u3_noun ref = u3m_soft_run(0, u3qb_sort, u3k(rows), u3k(sample));
+      u3C.wag_h = flags | u3o_hashless;
+      u3_assert(u3h(got) == 2 && u3h(u3h(u3t(got))) == c3__spot);
+      u3_assert(c3y == u3r_sing(got, ref));
+      u3z(got); u3z(ref);
+    }
     u3_noun arg = u3nc(u3k(sample), rows);
     u3_noun got = u3m_soft(0, _sort_rows, u3k(arg));
     u3C.wag_h |= u3o_verbose;

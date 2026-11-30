@@ -433,17 +433,25 @@ u3n_fold_try(u3_noun core, const u3n_prog* arm)
 // A Hoon gate call pushes its constructor, replaces the sample, then kicks
 // arm 2. The constructor must read its library from the gate's context.
 static c3_t
-_n_radix_call(u3_noun fol, u3_noun* context, u3_noun* arm, u3_noun* left, u3_noun* right)
+_n_gate_operands(u3_noun get, u3_noun call, u3_noun* context, u3_noun* arm,
+                 u3_noun* left, u3_noun* right)
 {
-  u3_noun get, call, frag, axis, sample;
-  if ( c3n == u3r_pq(fol, 8, &get, &call) ||
-       c3n == u3r_pq(get, 9, arm, &frag) || *arm < 2 || *arm > 65535 || u3qc_cap(*arm) != 2 ||
+  u3_noun frag, axis, sample;
+  if ( c3n == u3r_pq(get, 9, arm, &frag) || *arm < 2 || *arm > 65535 || u3qc_cap(*arm) != 2 ||
        c3n == u3r_p(frag, 0, context) || c3n == u3a_is_cat(*context) ||
        !_n_fold_call(call, &axis, &sample, 2) || axis != 2 ||
        c3n == u3r_cell(sample, left, right) ) return 0;
   u3_noun parent = *context;
   while ( parent > 7 ) parent >>= 1;
   return parent == 7;
+}
+
+static c3_t
+_n_radix_call(u3_noun fol, u3_noun* context, u3_noun* arm, u3_noun* left, u3_noun* right)
+{
+  u3_noun get, call;
+  return c3y == u3r_pq(fol, 8, &get, &call) &&
+         _n_gate_operands(get, call, context, arm, left, right);
 }
 
 static c3_t
@@ -515,8 +523,9 @@ u3n_sort_field(const u3j_site* cmp, c3_t* descending, c3_t* inclusive)
   u3_funk fun = call->ham_u->fun_f;
   if ( fun != u3wa_lth && fun != u3wa_lte && fun != u3wa_gth && fun != u3wa_gte ) return 0;
 
-  u3_noun lib, arm, left, right, x, y;
-  if ( !_n_radix_call(u3h(cmp->bat), &lib, &arm, &left, &right) ||
+  u3_noun get, kick, lib, arm, left, right, x, y;
+  if ( c3n == u3r_pq(_n_scan_body(u3h(cmp->bat)), 8, &get, &kick) ||
+       !_n_gate_operands(_n_scan_body(get), kick, &lib, &arm, &left, &right) ||
        call[1].axe != arm || !_n_scan_arg(left, &x) || !_n_scan_arg(right, &y) ) return 0;
   // The two rows are at axes 12 and 13 in the comparator gate.
   c3_w field = _n_scan_relative(x, 12);
