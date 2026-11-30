@@ -1911,6 +1911,33 @@ _factory_cases(void)
     u3_assert(prog->reg_u.len_w == 1 && prog->reg_u.rit_u[0].clu != u3_none);
     u3z(got); u3z(want);
   }
+  // The second literal arm closes over the first gate's supplied sample.
+  u3_noun inner = u3nc(_lit(41), u3nc(_lit(99), _slot(1)));
+  u3_noun lib = u3nt(u3nc(_lit(u3k(inner)), u3nc(_lit(0), _slot(1))), 37, 0);
+  for ( c3_w pair = 0; pair < 2; ++pair ) {
+    u3_noun sam = pair ? u3nc(_slot(6), _lit(43)) : _lit(63);
+    u3_noun edit = u3nt(10, u3nc(6, u3nt(7, _slot(3), sam)), _slot(2));
+    u3_noun fol = u3nt(8, u3nt(9, 2, _slot(1)), u3nt(9, 2, edit));
+    u3p(u3n_prog) ref = u3n_find(0, fol);
+    u3_noun want = _eval(lib, fol);
+    u3z(u3n_burn(ref, u3k(lib)));
+    u3j_site* site = u3to(u3n_prog, ref)->cal_u.sit_u;
+    u3_assert(c3y == u3r_sing(site->bat, inner));
+    u3j_site saved = *site;
+    u3j_fink* fine = u3a_malloc(sizeof(*fine) + sizeof(u3j_fist));
+    fine->len_w = 1;
+    fine->sat = lib;
+    fine->fis_u[0] = (u3j_fist){site->bat, 7};
+    site->loc = 0;
+    site->jet_o = c3n;
+    site->fin_p = u3of(u3j_fink, fine);
+    u3_noun got = u3n_burn(ref, u3k(lib));
+    u3_assert(c3y == u3r_sing(got, want));
+    *site = saved;
+    u3a_free(fine);
+    u3z(got); u3z(want); u3z(fol);
+  }
+  u3z(lib); u3z(inner);
   u3_noun formula = _factory_formula(260, u3k(clue));
   for ( c3_w i = 260; i-- > 0; ) {
     formula = u3nc(_factory_formula(i, u3nc(i, 0)), formula);
@@ -2938,7 +2965,16 @@ _call_args(void)
   prefix.reg_u.len_w = 1;
   prefix.lit_u.len_w = 3;
   u3_assert(mug == u3j_site_sample(context, &call, NULL, u3_none));
+  // The same registration permits a literal interpreted arm to return a gate.
+  u3_assert(!u3j_site_soft_prefix(context, &call));
+  site.jet_o = c3n;
+  u3_assert(u3j_site_soft_prefix(context, &call));
+  registration->fis_u[0].pax = 6;
+  u3_assert(!u3j_site_soft_prefix(context, &call));
+  registration->fis_u[0].pax = 7;
   heads[2] = 43;
+  u3_assert(!u3j_site_soft_prefix(context, &call));
+  site.jet_o = c3y;
   u3_assert(u3_none == u3j_site_sample(context, &call, NULL, u3_none));
   heads[2] = 42;
   registration->fis_u[1].pax = 2;

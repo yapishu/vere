@@ -845,6 +845,17 @@ _cj_bat_sing(u3_noun* bat, u3_noun cor)
          : u3r_sing(*bat, u3h(cor));
 }
 
+// Axis 7 selects the enclosing core of a gate.
+static inline u3_weak
+_cj_step(u3_noun axis, u3_noun core)
+{
+  if ( axis == 7 ) {
+    u3_noun pay = u3t(core);
+    return c3y == u3du(pay) ? u3t(pay) : u3_none;
+  }
+  return u3r_at(axis, core);
+}
+
 /* _cj_fine(): check that a core matches a u3j_fink. RETAIN.
  */
 static c3_o
@@ -858,7 +869,7 @@ _cj_fine(u3_noun cor, u3p(u3j_fink) fin_p)
       return c3n;
     }
     else {
-      cor = u3r_at(fis_u->pax, cor);
+      cor = _cj_step(fis_u->pax, cor);
     }
   }
   return u3r_sing(fin_u->sat, cor);
@@ -1926,12 +1937,15 @@ _cj_site_kick(u3_noun cor, u3j_site* sit_u)
 
   if ( u3_none != sit_u->loc ) {
     if ( c3y == _cj_fine(cor, sit_u->fin_p) ) {
-      loc = sit_u->loc;
-      pro = _cj_site_kick_hot(loc, cor, sit_u, c3y);
+      // The interpreter can enter the locked program on this battery.
+      if ( c3n == sit_u->jet_o && c3y == u3du(cor) && sit_u->bat == u3h(cor) &&
+           !(u3C.wag_h & (u3o_trace | u3o_debug_cpu)) ) return u3_none;
+      return _cj_site_kick_hot(sit_u->loc, cor, sit_u, c3y);
     }
   }
 
-  if ( u3_none == loc ) {
+  // Resolve the location and bind the site on a miss.
+  {
     if ( u3_none == sit_u->bas ) {
       u3n_arm_change(sit_u);
     }
@@ -2090,7 +2104,7 @@ _cj_shared_ancestor(const u3j_fink* fin, c3_w i, u3_noun context)
   for ( ; i < fin->len_w; ++i ) {
     const u3j_fist* step = &fin->fis_u[i];
     if ( c3n == u3du(context) || step->bat != u3h(context) ) return 0;
-    context = u3r_at(step->pax, context);
+    context = _cj_step(step->pax, context);
     if ( context == u3_none ) return 0;
   }
   return context == fin->sat;
@@ -2133,6 +2147,20 @@ _cj_prefix_fine(const u3j_prefix_call* call, u3_weak parent, u3_noun context)
       return 0;
   }
   return _cj_gate_parts(call->site->fin_p, heads[1], parent, context);
+}
+
+// An axis-7 registration accepts the same gate after replacing its sample.
+c3_t
+u3j_site_soft_prefix(u3_noun context, const u3j_prefix_call* gate)
+{
+  const u3j_site* site = gate->site;
+  const u3n_prog* pre = gate->prefix;
+  if ( site->jet_o != c3n || site->loc == u3_none || !site->fin_p ||
+       (pre->reg_u.len_w && !pre->reg_u.rit_u->fin_p) ||
+       !_cj_prefix_fine(gate, u3_none, context) ) return 0;
+  if ( pre->reg_u.len_w ) u3n_arm_watch(pre->reg_u.rit_u);
+  u3n_arm_watch(site);
+  return 1;
 }
 
 /* Verify a literal constructor and its active, sample-independent driver. */

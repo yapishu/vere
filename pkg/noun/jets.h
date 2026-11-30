@@ -318,6 +318,10 @@
         u3_weak
         u3j_site_args(u3j_site* site, u3_noun gate, u3_noun a, u3_weak b);
 
+      /* Check the registration and interpreted kick of a literal gate. RETAIN. */
+        c3_t
+        u3j_site_soft_prefix(u3_noun context, const u3j_prefix_call* gate);
+
       /* Call a worker with one or two unboxed literal gates. When tail is
       ** present, gate->sample and tail are the two sample fields. RETAIN.
       */

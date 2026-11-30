@@ -2907,15 +2907,27 @@ _n_prefix_sample(const u3n_prog* prefix, u3n_prog* caller, c3_w* ip,
   u3j_prefix_call door;
   const u3j_prefix_call* parent = NULL;
   if ( gate.site->jet_o == c3n ) {
-    // This kick keeps the caller's subject for the next slot. An arm in
-    // the battery depends only on the battery that locked its program.
-    if ( !arg.keep || (arg.kick != KICB && arg.kick != KICS) ||
-         !gate.site->pog_p ||
+    // An arm in the battery depends only on the battery that locked its program.
+    if ( !gate.site->pog_p ||
          gate.site->bat != prefix->lit_u.non[1] || gate.site->axe < 2 ||
          c3n == u3a_is_cat(gate.site->axe) || u3x_cap(gate.site->axe) != 2 ) return u3_none;
     const u3n_prog* inner = u3to(u3n_prog, gate.site->pog_p);
     if ( inner->byc_u.ops_y[0] != PREF || inner->lit_u.len_w != 2 + inner->reg_u.len_w )
       return u3_none;
+    if ( !arg.keep || (arg.kick != KICB && arg.kick != KICS) ) {
+      u3_noun sample;
+      u3_weak tail = u3_none;
+      // Both arms construct literal gates. Install the sample directly and run
+      // the inner registration on its complete core.
+      if ( (u3C.wag_h & (u3o_debug_cpu | u3o_debug_ram | u3o_trace | u3o_verbose)) ||
+           !_n_sample_read(&arg, *_n_peet(mov, off), &sample, &tail) ||
+           !u3j_site_soft_prefix(context, &gate) ) return u3_none;
+      sample = tail == u3_none ? u3k(sample) : u3nc(u3k(sample), u3k(tail));
+      u3_noun outer = u3nt(u3k(prefix->lit_u.non[1]), sample, u3k(context));
+      *ip = pos;
+      *keep = arg.keep;
+      return _n_prefix(inner, outer);
+    }
     door = gate;
     if ( !_n_sample_read(&arg, *_n_peet(mov, off), &door.sample, NULL) ) return u3_none;
     parent = &door;
