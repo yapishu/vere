@@ -122,7 +122,7 @@ _open_reference(u3_noun tag, u3_noun arg)
 ** https://ics-archive.science.uu.nl/research/techreps/repo/CS-2014/2014-013.pdf
 */
 typedef struct {
-  u3_noun spore, relative;
+  u3_noun sample, relative;
 } _open_mold;
 
 /* +factory consumes leading source annotations before entering +spore. */
@@ -162,34 +162,108 @@ _open_prefix(u3_noun* slot, u3_noun tag, u3_noun field)
 }
 
 static c3_o _open_pair(u3_noun src, u3_noun start, u3_atom axe,
-                       c3_w* left, _open_mold* out);
+                       c3_w* left, c3_o typed, _open_mold* out);
 
 static c3_o
 _open_tuple(u3_noun src, u3_noun end, u3_noun list, u3_atom axe,
-            c3_w* left, _open_mold* out)
+            c3_w* left, c3_o typed, _open_mold* out)
 {
   u3_noun item, more;
   if ( !*left || c3n == u3r_cell(list, &item, &more) ) return c3n;
   --*left;
   u3_atom slot = more ? u3qc_peg(axe, 2) : u3k(axe);
-  c3_o ok = _open_pair(item, item, slot, left, out);
+  c3_o ok = _open_pair(item, item, slot, left, typed, out);
   u3z(slot);
   if ( c3n == ok ) return c3n;
   if ( more ) {
     _open_mold tail;
     slot = u3qc_peg(axe, 3);
-    ok = _open_tuple(src, end, more, slot, left, &tail);
+    ok = _open_tuple(src, end, more, slot, left, typed, &tail);
     u3z(slot);
     if ( c3n == ok ) {
-      u3z(out->spore); u3z(out->relative);
+      u3z(out->sample); u3z(out->relative);
       return c3n;
     }
-    out->spore = u3nc(out->spore, tail.spore);
+    out->sample = u3nc(out->sample, tail.sample);
     out->relative = u3nc(out->relative, tail.relative);
   }
   /* +relative decorates each remaining tuple, including the last field. */
   out->relative = _open_decorate(src, end, out->relative);
   return c3y;
+}
+
+/* Falling back after the last arm would discard all earlier guards. Check
+** the field kinds and size first. The constructors validate their payloads.
+*/
+static c3_o
+_open_arm_kinds(u3_noun list, c3_w* left)
+{
+  do {
+    u3_noun arm, tag, arg;
+    if ( !*left || c3n == u3r_cell(list, &arm, &list) ) return c3n;
+    --*left;
+    for (;;) {
+      if ( c3n == u3r_cell(arm, &tag, &arg) ) return c3n;
+      if ( tag != c3__name && tag != c3__dbug && tag != c3__bcts ) break;
+      if ( c3n == u3r_cell(arg, 0, &arm) ) return c3n;
+    }
+    switch ( tag ) {
+      case c3__bccl:
+      case c3__bcwt:
+      case c3__bccn:
+        if ( c3n == _open_arm_kinds(arg, left) ) return c3n;
+        break;
+      case c3__base:
+      case c3__leaf:
+      case c3__bccb:
+      case c3__bcmc:
+      case c3__make:
+      case c3__like: break;
+      default: return c3n;
+    }
+  } while ( list );
+  return c3y;
+}
+
+/* +switch checks the head of the typed example, while +choice checks
+** the whole example. The last alternative supplies the default sample.
+** https://engineering.purdue.edu/~milind/publications/pldi2019b/
+** https://github.com/urbit/urbit/blob/5a187feded/pkg/arvo/sys/hoon.hoon#L7966-L8021
+*/
+static c3_o
+_open_alternatives(u3_noun tag, u3_noun list, u3_atom axe, c3_w* left,
+                   _open_mold* out)
+{
+  c3_w budget = *left;
+  if ( c3n == _open_arm_kinds(list, &budget) ) return c3n;
+  u3_noun body, *end = &body;
+  u3_atom slot = (tag == c3__bccn) ? u3qc_peg(axe, 2) : u3k(axe);
+  u3_noun wing = u3nc(u3nc(c3y, slot), 0);
+  u3_noun arm, rest;
+  while ( *left && c3y == u3r_cell(list, &arm, &rest) ) {
+    --*left;
+    _open_mold alt;
+    /* +switch and +choice inspect a typed example for each guard. */
+    if ( c3n == _open_pair(arm, arm, axe, left, rest ? c3y : c3n, &alt) ) break;
+    if ( !rest ) {
+      *end = alt.relative;
+      out->relative = body;
+      out->sample = alt.sample;
+      u3z(wing);
+      return c3y;
+    }
+    u3_noun test = alt.sample;
+    if ( tag == c3__bccn ) test = u3nt(c3__tsgl, u3nc(0, 2), test);
+    u3_noun cond = u3nt(c3__fits, test, u3k(wing));
+    u3_noun *yes, *no;
+    *end = u3nt(c3__wtcl, cond, u3i_defcons(&yes, &no));
+    *yes = alt.relative;
+    end = no;
+    list = rest;
+  }
+  *end = u3_nul;
+  u3z(body); u3z(wing);
+  return c3n;
 }
 
 static u3_noun
@@ -211,7 +285,7 @@ _open_noun_sample(void)
 ** https://github.com/urbit/urbit/blob/5a187feded/pkg/arvo/sys/hoon.hoon#L7915-L7953
 */
 static c3_o
-_open_base(u3_noun bas, u3_atom axe, _open_mold* out)
+_open_base(u3_noun bas, u3_atom axe, c3_o typed, _open_mold* out)
 {
   u3_noun sam, rel, aura;
   if ( c3y == u3r_p(bas, c3__atom, &aura) ) {
@@ -257,18 +331,18 @@ _open_base(u3_noun bas, u3_atom axe, _open_mold* out)
       rel = u3nt(c3__wtgr, u3nt(c3__dtts, u3nc(c3__bust, c3__noun), u3nc(0, u3k(axe))), u3k(sam));
       break;
     case c3__void:
-      sam = u3nt(c3__rock, 'n', 0);
       rel = u3nc(c3__zpzp, 0);
+      sam = (c3y == typed) ? u3k(rel) : u3nt(c3__rock, 'n', 0);
       break;
     default: return c3n;
   }
-  out->spore = sam;
+  out->sample = sam;
   out->relative = rel;
   return c3y;
 }
 
 static c3_o
-_open_pair(u3_noun src, u3_noun start, u3_atom axe, c3_w* left, _open_mold* out)
+_open_pair(u3_noun src, u3_noun start, u3_atom axe, c3_w* left, c3_o typed, _open_mold* out)
 {
   u3_noun at = start, tag, arg, q;
   for (;;) {
@@ -283,41 +357,54 @@ _open_pair(u3_noun src, u3_noun start, u3_atom axe, c3_w* left, _open_mold* out)
     case c3__make: {
       u3_weak gen = _open_reference(tag, arg);
       if ( gen == u3_none ) return c3n;
-      out->spore = u3nt(c3__tsgl, u3nc(0, 6), u3k(gen));
+      out->sample = (c3y == typed)
+        ? _open_home(u3nt(c3__tsgl, u3nc(c3__limb, 0), u3k(gen)))
+        : u3nt(c3__tsgl, u3nc(0, 6), u3k(gen));
       out->relative = u3nq(c3__cncl, _open_home(gen), u3nc(0, u3k(axe)), 0);
     } break;
     case c3__bccb:
-      out->spore = u3nt(c3__rock, 'n', 0);
       out->relative = _open_home(u3k(arg));
+      out->sample = (c3y == typed) ? u3k(out->relative) : u3nt(c3__rock, 'n', 0);
       break;
     case c3__leaf:
       if ( c3n == u3r_cell(arg, 0, &q) ) return c3n;
-      out->spore = u3nc(c3__rock, u3k(arg));
+      out->sample = u3nc(c3__rock, u3k(arg));
       out->relative = u3nt(c3__wtgr,
         u3nt(c3__dtts, u3nc(0, u3k(axe)), u3nt(c3__rock, 0, u3k(q))),
-        u3k(out->spore));
+        u3k(out->sample));
       break;
     case c3__base:
-      if ( c3n == _open_base(arg, axe, out) ) return c3n;
+      if ( c3n == _open_base(arg, axe, typed, out) ) return c3n;
+      break;
+    case c3__bccn:
+    case c3__bcwt:
+      if ( c3y == typed || c3n == _open_alternatives(tag, arg, axe, left, out) ) return c3n;
       break;
     case c3__bccl:
-      if ( c3n == _open_tuple(src, at, arg, axe, left, out) ) return c3n;
+      if ( c3n == _open_tuple(src, at, arg, axe, left, typed, out) ) return c3n;
       break;
     default: return c3n;
   }
   if ( tag != c3__bccl ) out->relative = _open_decorate(src, at, out->relative);
 
-  u3_noun spore, relative, *s = &spore, *r = &relative;
+  u3_noun sample, relative, *s = &sample, *r = &relative;
+  u3_noun group = src;
   for ( u3_noun n = start; n != at; n = u3t(u3t(n)) ) {
     u3_noun field = u3h(u3t(n));
-    if ( u3h(n) == c3__dbug ) s = _open_prefix(s, c3__dbug, field);
+    if ( c3n == typed && u3h(n) == c3__dbug ) s = _open_prefix(s, c3__dbug, field);
     if ( u3h(n) == c3__bcts ) {
-      s = _open_prefix(s, c3__ktts, field);
+      u3_noun *next = _open_prefix(s, c3__ktts, field);
+      if ( c3y == typed ) {
+        *s = _open_decorate(group, n, *s);
+        group = u3t(u3t(n));
+      }
+      s = next;
       r = _open_prefix(r, c3__ktts, field);
     }
   }
-  *s = out->spore; *r = out->relative;
-  out->spore = _open_spots(src, start, spore);
+  *s = (c3y == typed) ? _open_decorate(group, at, out->sample) : out->sample;
+  *r = out->relative;
+  out->sample = _open_spots(src, start, sample);
   out->relative = relative;
   return c3y;
 }
@@ -325,11 +412,11 @@ _open_pair(u3_noun src, u3_noun start, u3_atom axe, c3_w* left, _open_mold* out)
 static u3_weak
 _open_gate(u3_noun src, u3_noun start)
 {
-  /* Bound the C stack and speculative work on partially supported tuples. */
+  /* Bound traversal of tuple fields and union alternatives. */
   c3_w left = 64;
   _open_mold mold;
-  if ( c3n == _open_pair(src, start, 6, &left, &mold) ) return u3_none;
-  u3_noun sample = u3nt(c3__ktls, u3nc(c3__bust, c3__noun), mold.spore);
+  if ( c3n == _open_pair(src, start, 6, &left, c3n, &mold) ) return u3_none;
+  u3_noun sample = u3nt(c3__ktls, u3nc(c3__bust, c3__noun), mold.sample);
   u3_noun equal = u3nt(c3__dtts, u3nc(0, 14), u3nc(0, 2));
   return u3nt(c3__brcl, u3nc(c3__ktsg, sample),
               u3nt(c3__tsls, mold.relative, u3nt(c3__tsls, equal, u3nc(0, 6))));
@@ -351,6 +438,8 @@ _open_factory(u3_noun spec)
     case c3__bcts:
     case c3__bccl:
     case c3__bccb:
+    case c3__bccn:
+    case c3__bcwt:
     case c3__base:
     case c3__leaf: return _open_gate(spec, at);
     default: {

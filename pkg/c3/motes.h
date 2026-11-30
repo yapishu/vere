@@ -69,6 +69,7 @@
 #   define c3__bcsg   c3_s4('b','c','s','g')
 #   define c3__bctr   c3_s4('b','c','t','r')
 #   define c3__bcts   c3_s4('b','c','t','s')
+#   define c3__bcwt   c3_s4('b','c','w','t')
 #   define c3__bczp   c3_s4('b','c','z','p')
 #   define c3__bead   c3_s4('b','e','a','d')
 #   define c3__beam   c3_s4('b','e','a','m')

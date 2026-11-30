@@ -1913,6 +1913,27 @@ _test_base_molds(void)
 }
 
 static void
+_test_union_molds(void)
+{
+  u3_noun last = u3nc(c3__bccb, 'z');
+  u3_noun samples = u3nt(u3nt(c3__leaf, c3__ud, 9), u3k(last), 0);
+  u3_noun home = u3nc(c3__wing, u3nc(u3nc(c3y, 7), 0));
+  u3_noun rock = u3nt(c3__rock, c3__ud, 9);
+  u3_noun arm = u3nt(c3__wtgr, u3nt(c3__dtts, u3nc(0, 6), u3nt(c3__rock, 0, 9)), u3k(rock));
+  for ( c3_w i = 0; i < 2; i++ ) {
+    u3_noun tag = i ? c3__bcwt : c3__bccn;
+    u3_noun exam = i ? u3k(rock) : u3nt(c3__tsgl, u3nc(0, 2), u3k(rock));
+    u3_noun test = u3nt(c3__fits, exam, u3nc(u3nc(c3y, i ? 6 : 12), 0));
+    u3_noun body = u3nq(c3__wtcl, test, u3k(arm), u3nt(c3__tsgr, u3k(home), 'z'));
+    _check_mold(u3nc(tag, u3k(samples)), u3nt(c3__rock, 'n', 0), body);
+    _check_factory(u3nc(tag, 0), u3_none);
+    _check_factory(u3nc(tag, u3nc(u3k(last), 42)), u3_none);
+    _check_factory(u3nc(tag, u3nt(u3k(last), u3nc(c3__loop, 'x'), 0)), u3_none);
+  }
+  u3z(arm); u3z(rock); u3z(home); u3z(samples); u3z(last);
+}
+
+static void
 _test_open_factory(void)
 {
   u3_noun wing = u3nc('a', 0), name = u3nc(c3__wing, u3k(wing));
@@ -3060,6 +3081,7 @@ _test_jets(void)
   _test_open_factory();
   _test_structured_mold();
   _test_base_molds();
+  _test_union_molds();
   _test_play();
   _test_toss();
   _test_toss_fork();
