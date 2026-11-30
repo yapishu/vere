@@ -2595,8 +2595,8 @@ _n_hint_hind(u3_noun tok, u3_noun pro)
   u3z(tok);
 }
 
-// The road memo owns one [core product] pair. Only the interpreter owns
-// the conditions under which that pair can be reused.
+// The road memo owns one [namespace core product] entry. The interpreter
+// watches the dispatch and registration sites needed to reuse it.
 enum { _arm_empty, _arm_recording, _arm_ready };
 static struct {
   c3_y          state;
@@ -2717,8 +2717,9 @@ _n_kick(u3_noun cor, u3j_site* sit_u, u3_cue_plan** plan)
 #endif
   }
 #endif
-  if ( pro == u3_none && _arm.state == _arm_recording ) {
-    _n_check_arm(u3to(u3n_prog, sit_u->pog_p));
+  if ( _arm.state == _arm_recording ) {
+    if ( pro == u3_none ) _n_check_arm(u3to(u3n_prog, sit_u->pog_p));
+    else u3n_arm_effect();
   }
   u3t_on(noc_o);
   return pro;
@@ -2956,10 +2957,12 @@ _n_proj_small(c3_h axis, u3_noun noun)
   return _n_step(noun, axis & 1);
 }
 
-// Select substantial gate builders by their first non-tail kick and final
-// tail kick. Every callee must also pass _n_check_arm() before reuse.
+// A builder can bind an arm of its subject, then recover the subject from
+// the tail of that binding. Only the bound arm is observed in this case.
+// Every interpreted callee must pass _n_check_arm() before reuse.
+// https://www.cs.cmu.edu/~blelloch/papers/ABH03.pdf
 static inline c3_t
-_n_arm_candidate(const u3j_site* site)
+_n_arm_candidate(const u3j_site* site, const u3n_prog* caller, c3_w next)
 {
 #if defined(U3_CPU_DEBUG) || defined(U3_MEMORY_DEBUG) || defined(VERBOSE_BYTECODE)
   return 0;
@@ -2968,10 +2971,15 @@ _n_arm_candidate(const u3j_site* site)
   const u3n_prog* prog = u3to(u3n_prog, site->pog_p);
   const c3_y* ops = prog->byc_u.ops_y;
   c3_h len = prog->byc_u.len_w;
-  return prog->cal_u.len_w >= 8 && !prog->mem_u.len_w && len >= 5 &&
-         ops[0] == FABK && ops[2] == KICB && ops[len - 3] == TICB &&
-         u3R->par_p && !u3R->ski.gul &&
-         !(u3C.wag_h & (u3o_debug_cpu | u3o_debug_ram | u3o_trace | u3o_verbose));
+  if ( prog->cal_u.len_w < 3 || prog->mem_u.len_w || !u3R->par_p ||
+       (u3C.wag_h & (u3o_debug_cpu | u3o_debug_ram | u3o_trace | u3o_verbose)) ) return 0;
+  if ( prog->cal_u.len_w >= 8 && len >= 5 && ops[0] == FABK &&
+       ops[2] == KICB && ops[len - 3] == TICB && !u3R->ski.gul ) return 1;
+  const c3_y* outer = caller->byc_u.ops_y;
+  return (next == 4 || next == 5) && next + 1 < caller->byc_u.len_w &&
+         caller->cal_u.len_w >= 4 && outer[0] == COPY && outer[1] == COPY &&
+         outer[2] == (next == 4 ? KICB : KICS) &&
+         outer[next] == SNOL && outer[next + 1] == TAIL;
 #endif
 }
 
@@ -2992,8 +3000,10 @@ _n_arm_result(u3_noun cor, u3j_site* sit_u, c3_ys mov, c3_ys off)
        _arm.flags == u3C.wag_h ) {
     u3_weak old = u3z_find(u3z_memo_toss, key);
     if ( old != u3_none ) {
-      if ( c3y == u3r_sing(u3h(old), cor) ) {
-        u3_noun result = u3k(u3t(old));
+      u3_noun scope, subject, product;
+      u3x_trel(old, &scope, &subject, &product);
+      if ( scope == u3R->ski.gul && c3y == u3r_sing(subject, cor) ) {
+        u3_noun result = u3k(product);
         u3z(old);
         u3z(cor);
         return result;
@@ -3013,9 +3023,9 @@ _n_arm_result(u3_noun cor, u3j_site* sit_u, c3_ys mov, c3_ys off)
   _n_check_arm(prog);
   u3_noun result = _n_burn(prog, u3k(cor), mov, off, 1, NULL);
   if ( _arm.state == _arm_recording && _arm.generation == generation ) {
-    u3_noun pair = u3nc(u3k(cor), u3k(result));
-    u3z_save(u3z_memo_toss, key, pair);
-    u3z(pair);
+    u3_noun entry = u3nt(u3k(u3R->ski.gul), u3k(cor), u3k(result));
+    u3z_save(u3z_memo_toss, key, entry);
+    u3z(entry);
     _arm.state = _arm_ready;
   }
   u3z(cor);
@@ -3762,7 +3772,7 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off, c3_t in_arm,
           BURN();
         }
 #endif
-        if ( !in_arm && _n_arm_candidate(sit_u) ) {
+        if ( !in_arm && _n_arm_candidate(sit_u, pog_u, ip_w) ) {
           *top = _n_arm_result(o, sit_u, mov, off);
           BURN();
         }

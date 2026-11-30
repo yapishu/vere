@@ -2883,6 +2883,72 @@ _arm_result_cases(void)
   u3z(u3m_love(0));
 }
 
+static c3_w _binding_scries;
+
+static void
+_binding_log(u3_noun message)
+{
+  u3_assert(message == 88);
+  _binding_scries++;
+  u3z(message);
+}
+
+// The first binding calls a leaf three times. Later calls use the original
+// core and the caller returns the bound value as its last field.
+static u3_noun
+_binding_repeat(u3_noun battery, u3_noun expected)
+{
+  u3_assert(u3_nul != u3R->ski.gul);
+  u3_noun next = u3nt(9, 22, _slot(3));
+  u3_noun body = u3nc(u3k(next), u3nc(u3k(next), u3nc(next, _slot(2))));
+  u3_noun first = u3nt(8, u3nt(9, 10, _slot(1)), body);
+  u3_noun outer = u3nc(u3nt(7, _slot(1), first), _lit(0));
+  u3_noun tree = u3nc(outer, battery);
+  u3_noun caller = u3nc(u3nt(9, 4, _slot(1)), _lit(0));
+  u3p(u3n_prog) ref = u3n_find(0, caller);
+  u3_weak previous = u3_none;
+  _binding_scries = 0;
+  for ( c3_w i = 0; i < 8; ++i ) {
+    u3_noun sample = i < 4 ? 51 : 52;
+    u3_noun product = u3n_burn(ref, u3nc(u3k(tree), sample));
+    u3_noun arm = u3h(product), fields = u3h(arm), value = u3t(u3t(u3t(fields)));
+    u3_assert(u3t(product) == 0 && u3t(arm) == 0 && u3h(fields) == 42 &&
+              u3h(u3t(fields)) == 42 && u3h(u3t(u3t(fields))) == 42);
+    u3_noun want = expected ? expected : sample;
+    u3_assert(u3h(value) == want && u3h(u3t(value)) == want && u3t(u3t(value)) == want);
+    u3_assert(_binding_scries == (expected ? 3 * (i + 1) : 0));
+#if !defined(U3_CPU_DEBUG) && !defined(U3_MEMORY_DEBUG) && !defined(VERBOSE_BYTECODE)
+    if ( !expected && (i == 3 || i == 7) ) u3_assert(value == previous);
+#endif
+    if ( previous != u3_none ) u3z(previous);
+    previous = u3k(value);
+    u3z(product);
+  }
+  u3z(previous);
+  u3z(caller);
+  u3z(tree);
+  return 0;
+}
+
+static void
+_binding_check(void)
+{
+  u3_noun kick = u3nt(9, 23, _slot(1));
+  u3_noun binding = u3nc(u3k(kick), u3nc(u3k(kick), kick));
+  u3C.slog_f = _binding_log;
+  for ( c3_w i = 0; i < 3; ++i ) {
+    u3_noun val = i ? 70 + i : 0;
+    u3_noun leaf = i ? u3nt(12, _lit(4), _lit(5)) : _slot(3);
+    u3_noun arms = u3nt(u3k(binding), _lit(42), leaf);
+    u3_noun handler = u3nt(11, u3nc(c3__slog, _lit(88)), _lit(u3nt(0, 0, val)));
+    u3_noun result = u3m_soft_run(u3nt(handler, 0, 0), _binding_repeat, arms, val);
+    u3_assert(c3y == u3du(result) && !u3h(result) && !u3t(result));
+    u3z(result);
+  }
+  u3C.slog_f = 0;
+  u3z(binding);
+}
+
 static u3_noun
 _sample_mug(u3_noun sample, u3_noun unused)
 {
@@ -3061,6 +3127,7 @@ main(void)
   _parent_registration();
   _late_registration();
   _arm_result_cases();
+  _binding_check();
   _list_masks();
   _test_list_weld();
   u3m_hate(0);
