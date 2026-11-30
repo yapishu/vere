@@ -198,6 +198,75 @@ _open_home(u3_noun expr)
   return u3nt(c3__tsgr, u3nc(c3__wing, u3nc(u3nc(c3y, 7), 0)), expr);
 }
 
+static u3_noun
+_open_noun_sample(void)
+{
+  u3_noun nil = u3nt(c3__rock, 0, 0);
+  u3_noun gen = u3nq(c3__dttr, u3k(nil), u3k(nil), u3nt(c3__rock, 0, 1));
+  return u3nt(c3__ktls, gen, nil);
+}
+
+/* +basal constructs the example. +basic checks the value at the input axis.
+** https://github.com/urbit/urbit/blob/5a187feded/pkg/arvo/sys/hoon.hoon#L7695-L7719
+** https://github.com/urbit/urbit/blob/5a187feded/pkg/arvo/sys/hoon.hoon#L7915-L7953
+*/
+static c3_o
+_open_base(u3_noun bas, u3_atom axe, _open_mold* out)
+{
+  u3_noun sam, rel, aura;
+  if ( c3y == u3r_p(bas, c3__atom, &aura) ) {
+    if ( c3n == u3ud(aura) ) return c3n;
+    u3_atom atom = 0;
+    if ( aura == c3__da ) {
+      /* +basal uses ~2000.1.1 as the date sample. */
+      c3_d date[2] = {0, u3m_time_sec_in(946684800)};
+      atom = u3i_chubs(2, date);
+    }
+    sam = u3nt(c3__sand, u3k(aura), atom);
+    u3_noun wing = u3nc(u3nc(c3y, u3k(axe)), 0);
+    u3_noun fetch = u3nc(0, u3k(axe));
+    u3_noun path = u3nc(u3nc(u3nt(c3n, 0, u3nc(0, c3__ruth)), 0), 0);
+    u3_noun check = u3nq(c3__wtpt, wing, u3k(fetch), u3nc(c3__zpzp, 0));
+    u3_noun call = u3nq(c3__cnls, u3nc(c3__limb, c3__ruth),
+                        u3nt(c3__sand, c3__ta, u3k(aura)), fetch);
+    rel = u3nt(c3__ktls, u3k(sam), u3nq(c3__zppt, path, check, call));
+  }
+  else switch ( bas ) {
+    case c3__noun:
+      sam = _open_noun_sample();
+      rel = u3nc(0, u3k(axe));
+      break;
+    case c3__cell: {
+      u3_noun noun = _open_noun_sample();
+      sam = u3nc(u3k(noun), noun);
+      u3_noun wing = u3nc(u3nc(c3y, u3k(axe)), 0);
+      u3_noun head = u3nc(c3__wing, u3nc(u3nc(c3y, 2), u3k(wing)));
+      u3_noun tail = u3nc(c3__wing, u3nc(u3nc(c3y, 3), wing));
+      rel = u3nt(c3__ktls, u3k(sam), u3nc(head, tail));
+    } break;
+    case c3__flag: {
+      u3_noun nil = u3nt(c3__rock, 0, 0), fetch = u3nc(0, u3k(axe));
+      sam = u3nt(c3__ktls, u3nt(c3__dtts, u3k(nil), u3k(nil)), u3k(nil));
+      u3_noun yes = u3nt(c3__dtts, nil, u3k(fetch));
+      u3_noun no = u3nt(c3__dtts, u3nt(c3__rock, 0, 1), fetch);
+      rel = u3nq(c3__wtcl, yes, u3nt(c3__rock, 'f', 0),
+                 u3nt(c3__wtgr, no, u3nt(c3__rock, 'f', 1)));
+    } break;
+    case c3__null:
+      sam = u3nt(c3__rock, 'n', 0);
+      rel = u3nt(c3__wtgr, u3nt(c3__dtts, u3nc(c3__bust, c3__noun), u3nc(0, u3k(axe))), u3k(sam));
+      break;
+    case c3__void:
+      sam = u3nt(c3__rock, 'n', 0);
+      rel = u3nc(c3__zpzp, 0);
+      break;
+    default: return c3n;
+  }
+  out->spore = sam;
+  out->relative = rel;
+  return c3y;
+}
+
 static c3_o
 _open_pair(u3_noun src, u3_noun start, u3_atom axe, c3_w* left, _open_mold* out)
 {
@@ -227,6 +296,9 @@ _open_pair(u3_noun src, u3_noun start, u3_atom axe, c3_w* left, _open_mold* out)
       out->relative = u3nt(c3__wtgr,
         u3nt(c3__dtts, u3nc(0, u3k(axe)), u3nt(c3__rock, 0, u3k(q))),
         u3k(out->spore));
+      break;
+    case c3__base:
+      if ( c3n == _open_base(arg, axe, out) ) return c3n;
       break;
     case c3__bccl:
       if ( c3n == _open_tuple(src, at, arg, axe, left, out) ) return c3n;
@@ -279,6 +351,7 @@ _open_factory(u3_noun spec)
     case c3__bcts:
     case c3__bccl:
     case c3__bccb:
+    case c3__base:
     case c3__leaf: return _open_gate(spec, at);
     default: {
       u3_weak pro = _open_reference(tag, arg);

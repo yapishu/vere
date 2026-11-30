@@ -1902,6 +1902,17 @@ _test_structured_mold(void)
 }
 
 static void
+_test_base_molds(void)
+{
+  u3_noun nil = u3nt(c3__rock, 'n', 0);
+  u3_noun check = u3nt(c3__dtts, u3nc(c3__bust, c3__noun), u3nc(0, 6));
+  _check_mold(u3nc(c3__base, c3__null), u3k(nil), u3nt(c3__wtgr, check, u3k(nil)));
+  _check_mold(u3nc(c3__base, c3__void), nil, u3nc(c3__zpzp, 0));
+  _check_factory(u3nc(c3__base, 'x'), u3_none);
+  _check_factory(u3nt(c3__base, c3__atom, u3nc(0, 0)), u3_none);
+}
+
+static void
 _test_open_factory(void)
 {
   u3_noun wing = u3nc('a', 0), name = u3nc(c3__wing, u3k(wing));
@@ -3048,6 +3059,7 @@ _test_jets(void)
   _test_open_calls();
   _test_open_factory();
   _test_structured_mold();
+  _test_base_molds();
   _test_play();
   _test_toss();
   _test_toss_fork();
