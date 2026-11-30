@@ -2669,6 +2669,23 @@ _test_rest(void)
   u3z(u3z_save(u3z_memo_toss, u3qfu_rest_key(van, ha, u3t(hb)), 43));
   u3_assert(41 == u3qfu_rest_find(van, copy, 135));
   u3_assert(42 == u3qfu_rest_find(van, hb, 135));
+
+  // Independently wrap the same and colliding leaves on alternating sides.
+  // Deeper legs exercise the handoff to unifying equality.
+  u3_noun x = u3k(u3t(ha)), y = u3k(u3t(copy)), z = u3k(u3t(hb));
+  for ( c3_w i = 0; i < 6; ++i ) {
+    x = (i & 1) ? u3nc(i, x) : u3nc(x, i);
+    y = (i & 1) ? u3nc(i, y) : u3nc(y, i);
+    z = (i & 1) ? u3nc(i, z) : u3nc(z, i);
+    u3_noun src = u3nc(c3__hold, u3k(x));
+    u3_noun yes = u3nc(c3__hold, u3k(y));
+    u3_noun no  = u3nc(c3__hold, u3k(z));
+    u3z(u3z_save(u3z_memo_toss, u3qfu_rest_key(van, src, x), 50 + i));
+    u3_assert(50 + i == u3qfu_rest_find(van, yes, 135));
+    u3_assert(u3_none == u3qfu_rest_find(van, no, 135));
+    u3z(src); u3z(yes); u3z(no);
+  }
+  u3z(x); u3z(y); u3z(z);
   u3z(ha); u3z(hb); u3z(copy);
 
   // An active leg reaches the cycle arm on a cache miss.

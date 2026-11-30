@@ -40,6 +40,21 @@ _rest_key(_rest_query* q)
   return q->key;
 }
 
+// Shared siblings leave one edge to compare. A short leg can prove its
+// own equality before the probe needs to allocate and pin an owning key.
+static c3_t
+_rest_shared(u3_noun a, u3_noun b)
+{
+  for ( c3_w i = 0; a != b && i < 4; ++i ) {
+    u3_noun ah, at, bh, bt;
+    if ( c3n == u3r_cell(a, &ah, &at) || c3n == u3r_cell(b, &bh, &bt) ) return 0;
+    if ( ah == bh ) { a = at; b = bt; }
+    else if ( at == bt ) { a = ah; b = bh; }
+    else return 0;
+  }
+  return a == b;
+}
+
 static c3_o
 _rest_match(u3_noun stored, void* ptr_v)
 {
@@ -54,6 +69,7 @@ _rest_match(u3_noun stored, void* ptr_v)
     // before equality can unify descendants.
     if ( c3y == u3du(q->sut) && c3y == u3du(sut) &&
          u3h(q->sut) == u3h(sut) && u3t(q->sut) == q->leg && u3t(sut) == leg ) {
+      if ( _rest_shared(q->leg, leg) ) return c3y;
       _rest_key(q);
       return u3r_sing(q->leg, leg);
     }
