@@ -1,6 +1,8 @@
 # Vere runtime benchmarks by commit
 
-Review branch `review/noun-runtime` through [1e1bdb5bed](https://github.com/yapishu/vere/commit/1e1bdb5bed95dd6188d10d2a207dc12f23721c4b) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 30 November 2026 · [Commit index](#commit-index)
+Review branch `review/noun-runtime` through [efe3344192](https://github.com/yapishu/vere/commit/efe3344192f155125b44ccac2beba9cb481f1a53) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 30 November 2026 · [Commit index](#commit-index)
+
+Resolving 99 channel citations from the public Tlon fixture takes **37.8–39.1% less time** than on the preceding review across the two loom widths. Scanning the mapped characters directly allocates **71,064 fewer noun cells**. [efe3344192](https://github.com/yapishu/vere/commit/efe3344192f155125b44ccac2beba9cb481f1a53) · [Scanning mapped character parsers](#change-efe3344192)
 
 Resolving channel citations for 10 posts and 89 replies from the public Tlon fixture takes **41.3–45.0% less time** than on the preceding review across the two loom widths. The conversion allocates **34,968 fewer noun cells** across the 99 citations. [1e1bdb5bed](https://github.com/yapishu/vere/commit/1e1bdb5bed95dd6188d10d2a207dc12f23721c4b) · [Grouping digits in arithmetic folds](#change-1e1bdb5bed)
 
@@ -261,7 +263,7 @@ A saved comparison of the same moon pier pins review at [783265084f](https://git
 
 ## Commit index
 
-The index follows the review stack in first-parent order. Commits sharing a measurement link to the same entry.
+The index follows the review stack in first-parent order. Each benchmark section links back to the commits it measures. Changes measured together share a section.
 
 | Commit | Change | Measurement |
 |---|---|---|
@@ -433,6 +435,7 @@ The index follows the review stack in first-parent order. Commits sharing a meas
 | [8a0e14cd39](https://github.com/yapishu/vere/commit/8a0e14cd39064a2ed73462580e6f4499ba16fbbf) | parse text path segments directly from the cord | [Reading text from reply wires and search paths](#change-8a0e14cd39) |
 | [b1e57a4e9f](https://github.com/yapishu/vere/commit/b1e57a4e9ff5840c7ab877d2757e53f7518d1700) | pack power-of-two digit folds into one atom | [Packing power-of-two digit folds](#change-b1e57a4e9f) |
 | [1e1bdb5bed](https://github.com/yapishu/vere/commit/1e1bdb5bed95dd6188d10d2a207dc12f23721c4b) | group arithmetic digit folds into machine words | [Grouping digits in arithmetic folds](#change-1e1bdb5bed) |
+| [efe3344192](https://github.com/yapishu/vere/commit/efe3344192f155125b44ccac2beba9cb481f1a53) | scan mapped character runs in stir | [Scanning mapped character parsers](#change-efe3344192) |
 
 ## Measurements by change
 
@@ -5967,3 +5970,45 @@ Median combined king and worker PSS across the application commands is 166.95 �
 Four paired cold replays through event 143 after qualification take 65.10 → 65.02 s, with peak RSS of 816.05 → 815.96 MiB. The builds exchange physical cores between trials. A separate four-pair series during qualification takes 75.38 → 76.21 s. An instrumented cold replay counts 2,420 grouped folds in 11 events, including 1,627 in event 11 and 769 in event 16. Of those folds, 2,413 have at most three digits left after the ordinary first reduction. The 17 checkpoint events use the new conversion six times.
 
 Both loom widths match develop’s bootstrap core, all 155 replay event products and six compiler records by canonical jam length and SHA-256, totaling 34,718,861,096 bytes per width. Develop reopens the candidate’s event-241 checkpoint and replays through event 249. An independent Python integer fold and jam encoder match develop and both loom widths on 21,560 results across 35 radices, 22 lengths, seven starting accumulators and four digit distributions. Coverage includes maximal digits, late oversized digits and 32- and 64-bit promotion boundaries. A reducer that emits a message on every call emits exactly eight messages on all three builds, with matching products for the late bail and early success cases. Ten native suites pass per loom width. Both widths also pass the 17,815-case Nock compiler suite on emulated AArch64. The Windows x86-64 builds of the same suite pass under Wine on both widths, exercising 32-bit unsigned long arithmetic. An additional 1,008 Windows fold cases on each width check promotion and fallback on either side of the unsigned-long limit against ordinary multiplication and addition.
+
+<a id="change-efe3344192"></a>
+
+### Scanning mapped character parsers
+
+When `+stir` repeats `+cook` over a literal character (`+just`), range (`+shim`) or byte set (`+mask`), Vere can scan the accepted prefix directly. It calls the mapping gate once per character in input order and invokes the reducer in reverse order. Only the last line and column of the prefix need a noun. The ordinary parser resumes at the first unconsumed character, including when a mapping gate changes jet registration. The inner driver must be trusted and its selection independent of the character sample. This applies the parser-fusion idea from *flap* to existing Nock gates. [Implementation efe3344192](https://github.com/yapishu/vere/commit/efe3344192f155125b44ccac2beba9cb481f1a53) · [Yallop, Xie and Krishnaswami, *flap*](https://arxiv.org/abs/2304.05276)
+
+The citation workload resolves 10 posts and 89 replies through the body of Tlon’s channel citation reader. Their paths contain 188 occurrences of 39-digit IDs. The expected 99 pointers are constructed independently from the public fixture and matched by canonical jam digest. The Notes and HTTP tests prepare 256 fresh inputs per trial. The long Notes IDs are generated 37-digit values. Five release configurations take turns on one physical core in a running Kelvin 135 fake ship. The table gives median elapsed milliseconds after one warmup, over 15 citation trials, 11 application trials and nine decimal-parser trials. [Upstream develop](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · [Preceding review](https://github.com/yapishu/vere/commit/84f5b383a4529b3daa6648c5b95a099933e99188) · [Channel citation reader](https://github.com/tloncorp/tlon-apps/blob/b40110971b0f80f867169de9e2fc4a338ff1aec3/desk/lib/channel-utils.hoon#L1280-L1294) · [Channel fixture](https://github.com/tloncorp/tlon-apps/blob/b40110971b0f80f867169de9e2fc4a338ff1aec3/packages/api/src/__tests__/fixtures/channelPosts.json)
+
+| Workload (ms) | Develop 32-bit | Preceding 32-bit | This change 32-bit | Preceding 64-bit | This change 64-bit |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Resolve 99 channel citations | 7.314 | 1.484 | 0.904 | 1.517 | 0.944 |
+| Read 256 HTTP content lengths | 2.271 | 0.929 | 0.851 | 0.966 | 0.889 |
+| Read 256 short Notes IDs | 2.156 | 0.826 | 0.755 | 0.858 | 0.792 |
+| Read 256 long Notes IDs | 9.623 | 1.962 | 1.223 | 2.015 | 1.263 |
+| Read 256 dotted Notes IDs | 1.287 | 0.618 | 0.654 | 0.654 | 0.688 |
+| Parse 256 dotted decimals through the grammar | 33.005 | 14.890 | 14.603 | 14.481 | 14.739 |
+| Parse the CSV library source | 7.863 | 4.579 | 4.470 | 4.759 | 4.752 |
+| Parse 128 × 24 decimal digits | 3.132 | 0.699 | 0.461 | 0.714 | 0.477 |
+| Parse 48 × 128 decimal digits | 5.782 | 0.939 | 0.440 | 0.943 | 0.449 |
+| Parse one 8,192-digit decimal | 19.023 | 1.156 | 0.503 | 1.200 | 0.533 |
+| Collect 8,192 decoded digits | 5.081 | 1.028 | 0.382 | 1.035 | 0.421 |
+| Collect 8,192 unmapped characters | 0.622 | 0.032 | 0.033 | 0.106 | 0.112 |
+| Fold 8,192 decoded digits | 12.028 | 0.086 | 0.085 | 0.133 | 0.130 |
+
+A separate worker alternates the two implementations for each input. The table gives median thread CPU time, successful mapped runs and noun cells allocated in the timed expression. Scanning removes 71,064 of the 122,795 cells for the citation batch (57.9%). Dotted Notes IDs take the desk’s `+slaw` path. That batch records zero mapped runs and takes 5.2–5.8% longer on the two release builds. The CSV source parse also records zero mapped runs.
+
+| Workload | 32-bit worker CPU (ms) | 64-bit worker CPU (ms) | Matched runs | 32-bit cells |
+| --- | ---: | ---: | ---: | ---: |
+| Resolve 99 channel citations | 2.513 → 1.614 | 2.795 → 1.858 | 188 | 122,795 → 51,731 |
+| Read 256 HTTP content lengths | 1.735 → 1.606 | 1.859 → 1.755 | 256 | 59,467 → 48,648 |
+| Read 256 short Notes IDs | 1.443 → 1.354 | 1.573 → 1.491 | 256 | 48,447 → 37,626 |
+| Read 256 long Notes IDs | 3.355 → 2.282 | 3.656 → 2.397 | 256 | 161,606 → 69,961 |
+| Read 256 dotted Notes IDs | 1.141 → 1.231 | 1.249 → 1.314 | 0 | 43,847 → 43,850 |
+| Parse 256 dotted decimals through the grammar | 24.669 → 25.018 | 25.194 → 25.099 | 0 | 734,337 → 734,336 |
+| Parse the CSV library source | 8.071 → 8.103 | 8.667 → 8.640 | 0 | 226,218 → 226,218 |
+| Parse one 8,192-digit decimal | 2.145 → 1.005 | 2.180 → 1.043 | 1 | 106,655 → 24,747 |
+| Collect 8,192 decoded digits | 1.844 → 0.803 | 1.829 → 0.819 | 1 | 106,554 → 24,646 |
+
+Median combined king and worker PSS across the application commands is 166.89 → 166.91 MiB on the 32-bit loom and 170.48 → 170.50 MiB on the 64-bit loom. Four paired cold replays through event 143 take 65.10 → 65.12 s with peak RSS of 815.94 → 816.12 MiB. The builds exchange physical cores between trials. During qualification, a separate four-pair series takes 83.53 → 85.12 s. The cold replay uses the scan for 521 characters across 306 runs in eight events. The 17 checkpoint events and six compiler records use it zero times.
+
+Both loom widths match develop’s canonical lengths and SHA-256 for the bootstrap core, all 155 replay products and six compiler records, totaling 34,718,861,096 bytes per width. Develop reopens the candidate’s event-241 checkpoint and replays through event 249. A differential run covering 27,648 combinations matches develop byte for byte, including 21,798 products, 5,850 failures and 51,730 log messages in order. An independent Python parser and jam encoder also match all three builds on 1,152 complete parse results, including the furthest position and unconsumed input. A focused regression exercises a mapping gate that installs a competing jet after its first character. Ten native suites pass per loom width, and both widths pass the jets suite on emulated AArch64.
