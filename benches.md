@@ -1,6 +1,8 @@
 # Vere runtime benchmarks by commit
 
-Review branch `review/noun-runtime` through [b1e57a4e9f](https://github.com/yapishu/vere/commit/b1e57a4e9ff5840c7ab877d2757e53f7518d1700) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 30 November 2026 · [Commit index](#commit-index)
+Review branch `review/noun-runtime` through [1e1bdb5bed](https://github.com/yapishu/vere/commit/1e1bdb5bed95dd6188d10d2a207dc12f23721c4b) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 30 November 2026 · [Commit index](#commit-index)
+
+Resolving channel citations for 10 posts and 89 replies from the public Tlon fixture takes **41.3–45.0% less time** than on the preceding review across the two loom widths. The conversion allocates **34,968 fewer noun cells** across the 99 citations. [1e1bdb5bed](https://github.com/yapishu/vere/commit/1e1bdb5bed95dd6188d10d2a207dc12f23721c4b) · [Grouping digits in arithmetic folds](#change-1e1bdb5bed)
 
 Decoding 256 fresh Metagrab header lists takes **22.6–27.9% less time** than on the preceding review. A complete parse of one 8,192-digit base-32 atom takes **59.8–86.6% less time** across the two loom widths. [b1e57a4e9f](https://github.com/yapishu/vere/commit/b1e57a4e9ff5840c7ab877d2757e53f7518d1700) · [Packing power-of-two digit folds](#change-b1e57a4e9f)
 
@@ -430,6 +432,7 @@ The index follows the review stack in first-parent order. Commits sharing a meas
 | [20831563ab](https://github.com/yapishu/vere/commit/20831563ab699efa87961ac68555335895e5633f) | escape text atoms directly into path segments | [Text atoms in request paths](#change-20831563ab) |
 | [8a0e14cd39](https://github.com/yapishu/vere/commit/8a0e14cd39064a2ed73462580e6f4499ba16fbbf) | parse text path segments directly from the cord | [Reading text from reply wires and search paths](#change-8a0e14cd39) |
 | [b1e57a4e9f](https://github.com/yapishu/vere/commit/b1e57a4e9ff5840c7ab877d2757e53f7518d1700) | pack power-of-two digit folds into one atom | [Packing power-of-two digit folds](#change-b1e57a4e9f) |
+| [1e1bdb5bed](https://github.com/yapishu/vere/commit/1e1bdb5bed95dd6188d10d2a207dc12f23721c4b) | group arithmetic digit folds into machine words | [Grouping digits in arithmetic folds](#change-1e1bdb5bed) |
 
 ## Measurements by change
 
@@ -5918,3 +5921,49 @@ Median combined king and worker PSS across the release series is 167.68 → 167.
 Four paired cold replays through event 143 after qualification take 65.00 → 64.75 s, with median peak RSS of 815.64 → 815.64 MiB. Builds exchange physical cores each round. Two other four-pair series under concurrent qualification workloads give 77.43 → 76.78 s and 86.67 → 96.98 s. Whole replay shows no consistent speedup.
 
 Both loom widths reproduce develop’s canonical products for the bootstrap core, 155 replay events and six compiler records, totaling 34,718,861,096 bytes per width. Develop resumes the candidate’s event-241 checkpoint through event 249. An independent Python integer fold and jam encoder agree with develop and both optimized widths on 3,864 results across 23 radices, 14 lengths, four initial accumulators and three digit distributions. These include zeros, oversized digits and word-boundary crossings. An effectful eight-element fold logs eight messages on all three builds, and a late bail and an early success preserve their respective products. Ten native suites pass per loom width. The Nock compiler suite, including a library substitution behind the same reducer battery, also passes under emulated AArch64 on both widths.
+
+<a id="change-1e1bdb5bed"></a>
+
+### Grouping digits in arithmetic folds
+
+For a reducer that computes `digit + radix × accumulator`, Vere can combine several digits in a machine word. The exact formula and the two trusted arithmetic arms are checked at the call site. In a non-power-of-two radix, a group with value `v` and length `k` updates the accumulator once as `acc × radix^k + v`. Short results fit in an unsigned long. Larger results use an in-place GMP accumulator. Repeated single-word multiplication still takes quadratic work in the number of digits for a growing non-power-of-two result. Oversized digits and improper lists return to ordinary evaluation. [Implementation 1e1bdb5bed](https://github.com/yapishu/vere/commit/1e1bdb5bed95dd6188d10d2a207dc12f23721c4b) · [GMP radix conversion](https://gmplib.org/manual/Radix-to-Binary)
+
+The channel test builds a citation for each of the 10 posts and 89 replies in Tlon’s channel-post fixture. It runs the tag and path checks and parses each post ID and optional reply ID from the `where` path using the body of `+ref-to-pointer`. All 188 ID occurrences have 39 decimal digits. A separate Python reader constructs the expected 99 pointers from the fixture and checks the SHA-256 of their canonical jam against every build. [Channel fixture](https://github.com/tloncorp/tlon-apps/blob/b40110971b0f80f867169de9e2fc4a338ff1aec3/packages/api/src/__tests__/fixtures/channelPosts.json) · [Channel citation reader](https://github.com/tloncorp/tlon-apps/blob/b40110971b0f80f867169de9e2fc4a338ff1aec3/desk/lib/channel-utils.hoon#L1280-L1294)
+
+The Notes and Metagrab workloads use the handler expressions from those desks in a Kelvin 135 fake ship. Each trial builds 256 fresh three-field Notes query lists or two-field HTTP header lists before timing, changing the IDs or sizes every round. Short values range from four to six digits. The 37-digit Notes case measures scale with generated values. Notes assigns sequential IDs. The dotted Notes inputs exercise its `+slaw` fallback. Timings cover the Nock expressions within a running ship. [Notes query reader](https://github.com/tloncorp/tlon-apps/blob/b40110971b0f80f867169de9e2fc4a338ff1aec3/desk/app/notes.hoon#L515-L540) · [Notes ID assignment](https://github.com/tloncorp/tlon-apps/blob/b40110971b0f80f867169de9e2fc4a338ff1aec3/desk/app/notes.hoon#L1834-L1838) · [Metagrab content length](https://github.com/tloncorp/tlon-apps/blob/b40110971b0f80f867169de9e2fc4a338ff1aec3/desk/app/metagrab.hoon#L160-L166)
+
+Five release configurations take turns on the same physical core. The table gives median elapsed milliseconds after one warmup, with 15 measured rounds for the channel fixture, 11 for the application inputs and nine for the decimal length series. [Preceding review](https://github.com/yapishu/vere/commit/e5273f1def03d8f5e88665b10e2554201cfcfcce) · [Upstream develop](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b)
+
+| Workload (ms) | Develop 32-bit | Preceding 32-bit | This change 32-bit | Preceding 64-bit | This change 64-bit |
+|---|---:|---:|---:|---:|---:|
+| Resolve 99 channel citations | 7.335 | 2.678 | 1.473 | 2.576 | 1.511 |
+| Look up and parse 256 HTTP content lengths | 2.261 | 1.017 | 0.934 | 1.062 | 0.973 |
+| Read 256 short Notes query IDs | 2.154 | 0.909 | 0.820 | 0.954 | 0.873 |
+| Read 256 long Notes query IDs | 9.561 | 3.510 | 1.961 | 3.331 | 2.056 |
+| Read 256 dotted Notes query IDs | 1.291 | 0.620 | 0.618 | 0.645 | 0.654 |
+| Parse 256 dotted decimals through the Hoon grammar | 32.772 | 15.395 | 14.608 | 15.296 | 14.555 |
+| Parse the CSV library source | 7.819 | 4.402 | 4.409 | 4.731 | 4.703 |
+| Parse 128 × 24 decimal digits | 3.125 | 1.139 | 0.693 | 1.068 | 0.715 |
+| Parse 48 × 128 decimal digits | 5.843 | 2.102 | 0.935 | 1.999 | 0.943 |
+| Parse 12 × 512 decimal digits | 6.136 | 2.490 | 0.859 | 2.120 | 0.860 |
+| Parse 3 × 2,048 decimal digits | 7.461 | 3.885 | 0.843 | 2.407 | 0.857 |
+| Parse one 8,192-digit decimal | 17.186 | 12.171 | 1.173 | 4.488 | 1.182 |
+| Fold 8,192 already decoded decimal digits | 11.871 | 11.135 | 0.086 | 3.376 | 0.140 |
+
+In a second experiment the same worker alternates the two implementations. The rows give median thread CPU time, successful grouped folds and allocated noun cells. The instrumentation records both implementations around the same timed expression.
+
+| Workload | 32-bit CPU, preceding → grouped (ms) | 64-bit CPU, preceding → grouped (ms) | Grouped folds | 32-bit cells, preceding → grouped |
+|---|---:|---:|---:|---:|
+| 99 channel citations | 2.855 → 1.523 | 2.688 → 1.591 | 188 | 157,763 → 122,795 |
+| 256 HTTP content lengths | 1.917 → 1.726 | 1.919 → 1.771 | 256 | 64,108 → 59,466 |
+| 256 short Notes query IDs | 1.681 → 1.523 | 1.694 → 1.540 | 256 | 53,088 → 48,444 |
+| 256 long Notes query IDs | 6.140 → 3.451 | 5.990 → 3.542 | 256 | 206,662 → 161,609 |
+| 256 dotted Notes query IDs | 1.151 → 1.156 | 1.204 → 1.194 | 0 | 43,847 → 43,850 |
+| 256 dotted decimals | 27.473 → 25.633 | 25.487 → 24.523 | 3,328 | 767,105 → 734,336 |
+| CSV library source | 8.430 → 8.270 | 8.364 → 8.285 | 4 | 226,222 → 226,218 |
+
+Median combined king and worker PSS across the application commands is 166.95 → 167.26 MiB on the 32-bit loom and 170.49 → 170.50 MiB on the 64-bit loom.
+
+Four paired cold replays through event 143 after qualification take 65.10 → 65.02 s, with peak RSS of 816.05 → 815.96 MiB. The builds exchange physical cores between trials. A separate four-pair series during qualification takes 75.38 → 76.21 s. An instrumented cold replay counts 2,420 grouped folds in 11 events, including 1,627 in event 11 and 769 in event 16. Of those folds, 2,413 have at most three digits left after the ordinary first reduction. The 17 checkpoint events use the new conversion six times.
+
+Both loom widths match develop’s bootstrap core, all 155 replay event products and six compiler records by canonical jam length and SHA-256, totaling 34,718,861,096 bytes per width. Develop reopens the candidate’s event-241 checkpoint and replays through event 249. An independent Python integer fold and jam encoder match develop and both loom widths on 21,560 results across 35 radices, 22 lengths, seven starting accumulators and four digit distributions. Coverage includes maximal digits, late oversized digits and 32- and 64-bit promotion boundaries. A reducer that emits a message on every call emits exactly eight messages on all three builds, with matching products for the late bail and early success cases. Ten native suites pass per loom width. Both widths also pass the 17,815-case Nock compiler suite on emulated AArch64. The Windows x86-64 builds of the same suite pass under Wine on both widths, exercising 32-bit unsigned long arithmetic. An additional 1,008 Windows fold cases on each width check promotion and fallback on either side of the unsigned-long limit against ordinary multiplication and addition.
