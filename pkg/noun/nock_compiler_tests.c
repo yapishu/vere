@@ -2042,8 +2042,7 @@ _sort_field_check(void)
   u3m_hate(0);
   u3_noun root = u3nc(_lit(93429), 0);
   u3j_mine(u3nt(u3i_string("k135"), _lit(0), 0), u3k(root));
-  u3_noun bat = u3nt(8, u3nt(9, 2, _slot(7)),
-                      _fold_kick(2, u3nc(_slot(56), _slot(58)), 2));
+  u3_noun kick = _fold_kick(2, u3nc(_slot(56), _slot(58)), 2);
   const char* orders[] = {"lth", "lte", "gth", "gte"};
   u3_noun sample = 0;
   const c3_w length = 137;
@@ -2056,12 +2055,13 @@ _sort_field_check(void)
     u3j_mine(u3nt(u3i_string("one"), _slot(3), 0), u3k(lib));
     // Clay puts a literal source position around the comparison and the
     // lookup of its numeric gate.
-    u3_noun body = u3k(bat);
-    if ( !(k & 1) ) {
-      u3z(body);
-      u3_noun get = u3nt(11, u3nc(c3__spot, _lit(32)), u3k(u3h(u3t(bat))));
-      body = u3nt(11, u3nc(c3__spot, _lit(31)), u3nt(8, get, u3k(u3t(u3t(bat)))));
-    }
+    const c3_w depth[] = {40, 62, 63, 0, 0};
+    u3_noun path = u3ka_dec(u3qc_bex(3 + depth[k]));
+    u3_noun get = u3nt(9, 2, _slot(path));
+    for ( c3_w i = 0; i < depth[k]; i++ ) lib = u3nc(0, lib);
+    if ( !(k & 1) ) get = u3nt(11, u3nc(c3__spot, _lit(32)), get);
+    u3_noun body = u3nt(8, get, u3k(kick));
+    if ( !(k & 1) ) body = u3nt(11, u3nc(c3__spot, _lit(31)), body);
     u3_noun gate = u3nt(body, 0, lib);
     if ( k == 0 ) sample = u3k(gate);
     for ( c3_w shape = 0; shape < 4; shape++ ) {
@@ -2107,6 +2107,18 @@ _sort_field_check(void)
   u3_assert(c3y == u3j_gate_slam(&site, u3nc(u3nc(1, 0), u3nc(2, 0))));
   u3_assert(!u3n_sort_field(&site, &descending, &inclusive));
   u3j_gate_lose(&site);
+
+  // The same library under the left row can change at the next comparison.
+  u3_noun lib = u3t(u3t(sample));
+  for ( c3_w i = 0; i < 40; i++ ) lib = u3t(lib);
+  u3_noun nested = u3k(lib);
+  for ( c3_w i = 0; i < 64; i++ ) nested = u3nc(0, nested);
+  u3_noun path = u3ka_dec(u3ka_mul(26, u3qc_bex(64)));
+  u3_noun cmp_bat = u3nt(8, u3nt(9, 2, _slot(path)), u3k(kick));
+  u3j_gate_prep(&site, u3nt(cmp_bat, 0, 0));
+  u3_assert(c3y == u3j_gate_slam(&site, u3nc(u3nc(1, nested), u3nc(2, 0))));
+  u3_assert(!u3n_sort_field(&site, &descending, &inclusive));
+  u3j_gate_lose(&site);
 #endif
   // A custom predicate logs its left argument. Both outcomes of the
   // first call resume at the second comparison with the original pivot.
@@ -2126,7 +2138,7 @@ _sort_field_check(void)
   }
   u3C.slog_f = 0;
   u3z(cmp);
-  u3z(root); u3z(bat);
+  u3z(root); u3z(kick);
   sample = u3m_love(sample);
   // A valid first pair is followed by a missing field or a cell key.
   for ( c3_w i = 0; i < 2; i++ ) {

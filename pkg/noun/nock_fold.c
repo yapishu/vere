@@ -438,12 +438,15 @@ _n_gate_operands(u3_noun get, u3_noun call, u3_noun* context, u3_noun* arm,
 {
   u3_noun frag, axis, sample;
   if ( c3n == u3r_pq(get, 9, arm, &frag) || *arm < 2 || *arm > 65535 || u3qc_cap(*arm) != 2 ||
-       c3n == u3r_p(frag, 0, context) || c3n == u3a_is_cat(*context) ||
+       c3n == u3r_p(frag, 0, context) || c3n == u3ud(*context) || !*context ||
        !_n_fold_call(call, &axis, &sample, 2) || axis != 2 ||
        c3n == u3r_cell(sample, left, right) ) return 0;
-  u3_noun parent = *context;
-  while ( parent > 7 ) parent >>= 1;
-  return parent == 7;
+  // A library path starts with 111 (axis 7). Its two direction bits can
+  // straddle a limb boundary, regardless of the length of the path.
+  c3_w len = u3r_met(5, *context);
+  c3_d top = u3r_half(len - 1, *context);
+  if ( len > 1 ) top = (top << 32) | u3r_half(len - 2, *context);
+  return top >= 7 && (top >> (c3_bits_chub(top) - 3)) == 7;
 }
 
 static c3_t
