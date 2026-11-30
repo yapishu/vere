@@ -1,6 +1,8 @@
 # Vere runtime benchmarks by commit
 
-Review branch `review/noun-runtime` through [20831563ab](https://github.com/yapishu/vere/commit/20831563ab699efa87961ac68555335895e5633f) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 29 November 2026 · [Commit index](#commit-index)
+Review branch `review/noun-runtime` through [8a0e14cd39](https://github.com/yapishu/vere/commit/8a0e14cd39064a2ed73462580e6f4499ba16fbbf) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 29 November 2026 · [Commit index](#commit-index)
+
+Reading the URL, headers and method from 256 fresh Metagrab reply wires takes **83.1–84.4% less time** than on the preceding review across the two loom widths. For 58 URLs taken from Tlon desk source, reading the same fields takes **63.5–66.2% less time**. [8a0e14cd39](https://github.com/yapishu/vere/commit/8a0e14cd39064a2ed73462580e6f4499ba16fbbf) · [Reading text from reply wires and search paths](#change-8a0e14cd39)
 
 Building 256 Metagrab request cards for fresh URLs takes **99.1% less time** than on the preceding review on both loom widths. A recorded event that formats 72 text atoms takes **69% less worker CPU** across 12 paired replays. [20831563ab](https://github.com/yapishu/vere/commit/20831563ab699efa87961ac68555335895e5633f) · [Text atoms in request paths](#change-20831563ab)
 
@@ -424,6 +426,7 @@ The index follows the review stack in first-parent order. Commits sharing a meas
 | [240617678a](https://github.com/yapishu/vere/commit/240617678a52f3a173560c947ac1581a2b8e2e90) | build union guards and normalizers together | [Tagged unions and choice molds](#change-240617678a) |
 | [2e8563c027](https://github.com/yapishu/vere/commit/2e8563c027af2b52f88ceaf112972d995a16c935) | write ship names directly into a cord | [Ship names in Groups JSON](#change-2e8563c027) |
 | [20831563ab](https://github.com/yapishu/vere/commit/20831563ab699efa87961ac68555335895e5633f) | escape text atoms directly into path segments | [Text atoms in request paths](#change-20831563ab) |
+| [8a0e14cd39](https://github.com/yapishu/vere/commit/8a0e14cd39064a2ed73462580e6f4499ba16fbbf) | parse text path segments directly from the cord | [Reading text from reply wires and search paths](#change-8a0e14cd39) |
 
 ## Measurements by change
 
@@ -5848,3 +5851,26 @@ On the 32-bit loom, rendering the same previously formatted 1,344-byte URL 128 t
 The fake ship’s recorded HTTP-server `%born` event (241) formats 72 text atoms totaling 2,713 bytes. Median worker CPU for the entire event is 8.60 → 2.69 ms in 12 paired checkpoint replays, using one instrumented binary on alternating cores. Running both paths successively on one core, reversing their order each round, gives 7.60 → 2.12 ms across 16 pairs. Events 242–249 make zero calls. In four separate uninstrumented cold replays through event 143 per revision, median wall time is 73.22 → 73.47 s and peak RSS is 815.79 → 815.63 MiB. Other qualification jobs run concurrently.
 
 Ten native suites pass on each loom width. Live results match develop and an independent model on all 65,536 atoms up to two bytes, including 54,109 rejected inputs. Both widths and an emulated AArch64 runtime pass 2,181,634 renderer cases spanning all 21-bit code points. Isolated big-endian renderers pass the same cases with both noun-word widths. Eighteen unequal pairs of text atoms with colliding mugs return distinct correct spellings on both looms. The bootstrap core, 155 replay event products and six compiler records match develop across 34,718,861,096 canonical bytes per width. Develop resumes the candidate checkpoint at event 241 and completes event 249.
+
+<a id="change-8a0e14cd39"></a>
+
+### Reading text from reply wires and search paths
+
+`+slaw %t` recognizes the two-tilde prefix, measures the decoded text and writes one exactly sized atom. It accepts Hoon’s literal characters, escaped punctuation and hex values through 21 bits, including uppercase hex and leading zeros. Wider hex atoms and numeric line continuations go through the kernel parser. A lowercase initial selects Hoon’s symbol grammar and can immediately produce an empty unit for a text query. The parser keeps the ordinary evaluation path for other coin grammars, whose semantic actions can bail. The result depends only on the input and requires no memo table. [8a0e14cd39](https://github.com/yapishu/vere/commit/8a0e14cd39064a2ed73462580e6f4499ba16fbbf) · [Text grammar](https://github.com/urbit/urbit/blob/5a187fededc4582a34fcd6055c67bb63e0917b94/pkg/arvo/sys/hoon.hoon#L5377-L5388) · [Coin dispatch](https://github.com/urbit/urbit/blob/5a187fededc4582a34fcd6055c67bb63e0917b94/pkg/arvo/sys/hoon.hoon#L5767-L5777) · [Related work on specializing parser combinators](https://mpickering.github.io/papers/parsley-icfp.pdf)
+
+The reply benchmark evaluates Metagrab’s URL and header decoding expressions and extracts the method from each wire. The search benchmark evaluates the Channels expression that accepts either escaped text or a raw search term. The timed work is path handling inside a Kelvin 135 fake ship. Product digests cover every returned field. Each column uses one warmup followed by 11 measured rounds on a fixed core, rotating build order. The source-URL row uses nine measured rounds and 58 distinct HTTP(S) URL literals from Hoon files in the Tlon desks, spanning 23 hosts. [Preceding review 25feb6cb09](https://github.com/yapishu/vere/commit/25feb6cb09d8a875730e09701c44eece23425c60) · [Metagrab reply handler](https://github.com/tloncorp/tlon-apps/blob/b40110971b0f80f867169de9e2fc4a338ff1aec3/desk/app/metagrab.hoon#L453-L461) · [Channels search](https://github.com/tloncorp/tlon-apps/blob/b40110971b0f80f867169de9e2fc4a338ff1aec3/desk/app/channels.hoon#L2873-L2890) · [Tlon desk source](https://github.com/tloncorp/tlon-apps/tree/b40110971b0f80f867169de9e2fc4a338ff1aec3/desk)
+
+| Workload (ms) | Develop 32-bit | Preceding 32-bit | This change 32-bit | Preceding 64-bit | This change 64-bit |
+|---|---:|---:|---:|---:|---:|
+| Read reply fields for 256 fresh URLs | 94.377 | 42.818 | 6.692 | 39.803 | 6.720 |
+| Construct 256 URLs and wires, then read reply fields | 179.324 | 40.318 | 7.319 | 43.094 | 7.773 |
+| Read reply fields for the 58 source URLs | 11.869 | 5.783 | 2.111 | 5.433 | 1.835 |
+| Encode and decode 256 URLs | 150.450 | 34.522 | 0.377 | 34.653 | 0.404 |
+| Normalize 256 escaped and 256 raw search terms | 37.771 | 18.489 | 0.133 | 18.830 | 0.159 |
+| Decode headers alone for 256 wires | 13.497 | 6.198 | 6.548 | 6.550 | 6.733 |
+
+Every fresh batch produces a distinct digest. Alternating native and Hoon parsing inside one worker measures the same 256 text parses per batch. Median cell allocations for the URL, headers and method fall from 1,759,035 to 244,252. Header decoding alone makes zero text-parser calls and allocates 241,691 cells on both paths. Median combined king and worker PSS across the 256-item application series is 127.2 → 124.4 MiB on the 32-bit loom and 163.0 → 157.2 MiB on the 64-bit loom.
+
+The cold replay and Dojo checkpoint log zero `+slaw %t` calls during the 155 recorded event evaluations. Across four uninstrumented cold replays through event 143 per revision, median wall time is 75.47 → 76.31 s and peak RSS is 815.69 → 815.70 MiB. Builds exchange cores each trial. Other qualification jobs run concurrently.
+
+Both loom widths match develop on all 65,536 input atoms up to two bytes and all 65,536 suffix atoms appended to the text prefix. An independent decoder agrees on every prefixed result and 313 additional inputs covering multiword hex escapes, numeric line continuations and invalid syntax. A separate 35-input comparison preserves all 26 empty units, five successful parses and four evaluation errors. The complete native parser agrees with a scalar model in 2,113,706 comparisons on both x86-64 loom widths and emulated AArch64. Isolated big-endian builds pass the same corpus on both noun-word widths. Ten native suites pass on each width. The bootstrap core, 155 replay event products and six compiler records match develop across 34,718,861,096 canonical bytes per width. Develop reopens the candidate checkpoint at event 241 and reaches event 249.
