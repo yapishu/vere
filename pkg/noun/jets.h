@@ -334,6 +334,12 @@
         c3_o
         u3j_gate_is(u3_noun cor, u3_noun (*fun_f)(u3_noun));
 
+      /* Native driver independent of the sample in this registry generation. */
+        const u3j_harm*
+        u3j_gate_fixed_driver(u3_noun gate);
+        c3_d
+        u3j_registry_generation(void);
+
       /* u3j_gate_prep(): prepare a locally cached gate to call repeatedly.
        */
         void

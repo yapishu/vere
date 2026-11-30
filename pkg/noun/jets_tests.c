@@ -3118,6 +3118,37 @@ _test_worker_dispatch(void)
   u3C.wag_h = flags;
 }
 
+static u3_noun
+_mapped_rule(u3_noun parent, u3_noun map, u3_noun rule)
+{
+  u3_noun cook = _register_core("cook", 7, u3nt(u3nc(1, 9130), u3nc(map, rule), u3k(parent)));
+  return _register_core("fun", 7, u3nt(u3nc(1, 9131), 0, cook));
+}
+
+static void
+_test_stir_registration(u3_noun parent)
+{
+  u3_noun outer = _register_core("shim", 7, u3nt(u3nc(1, 9140), u3nc(65, 65), u3k(parent)));
+  // The ordinary formula fails at its input position when no jet applies.
+  u3_noun bat = u3nc(u3nc(0, 12), u3nc(1, 0));
+  u3_noun rule = _register_core("fun", 7, u3nt(u3k(bat), 0, outer));
+  const u3j_harm* arm = u3j_gate_fixed_driver(rule);
+  u3_assert(arm && arm->fun_f == u3we_shim_fun);
+  u3_noun next = _register_core("mapped-sample", 0, u3nc(u3nc(4, 2), u3nc(65, 0)));
+  // The first map registers a competing parent at axis 6. The second
+  // character now selects the ordinary formula through its sample.
+  u3_noun alias = u3nt(bat, u3k(next), 0);
+  u3_noun clue = u3nt(u3i_string("other"), u3nc(0, 6), 0);
+  u3_noun mine = u3nt(11, u3nc(c3__fast, u3nc(1, clue)), u3nc(1, alias));
+  u3_noun map = u3nt(u3nt(7, mine, u3nc(1, 88)), 0, 0);
+  u3_noun args = u3nt(0, u3nt(u3nc(0, 6), 0, 0), _mapped_rule(parent, map, rule));
+  u3_noun tub = u3nc(u3nc(4, 1), u3nc(65, u3k(u3t(next))));
+  u3_noun out = u3m_soft(0, u3we_stir_fun, u3nt(0, tub, u3nt(0, args, 0)));
+  u3_noun want = u3nq(u3k(u3h(next)), 0, u3nc(88, 0), next);
+  u3_assert(u3h(out) == 0 && c3y == u3r_sing(u3t(out), want));
+  u3z(want); u3z(out);
+}
+
 static void
 _test_stir(void)
 {
@@ -3131,10 +3162,16 @@ _test_stir(void)
   const char* names[] = {"just", "shim", "mask"};
   u3_noun (*drivers[])(u3_noun) = {u3we_just_fun, u3we_shim_fun, u3we_mask_fun};
   u3_noun specs[] = {10, u3nc(0, 255), u3nl(0, 10, 63, 64, 127, 128, 255)};
-  for ( c3_w i = 0; i < c3_array_len(names); ++i ) {
-    u3_noun outer = _register_core(names[i], 7, u3nt(u3nc(1, 9110 + i), specs[i], u3k(parent)));
+  for ( c3_w n = 0; n < 2 * c3_array_len(names); ++n ) {
+    c3_w i = n % c3_array_len(names);
+    c3_t mapped = n >= c3_array_len(names);
+    u3_noun outer = _register_core(names[i], 7, u3nt(u3nc(1, 9110 + i), u3k(specs[i]), u3k(parent)));
     u3_noun rule = _register_core("fun", 7, u3nt(u3nc(1, 9120 + i), 0, outer));
     u3_assert(c3y == u3j_gate_is(rule, drivers[i]));
+    if ( mapped ) {
+      u3_noun map = u3nt(u3nc(u3nc(0, 6), u3nc(1, 0)), 0, 0);
+      rule = _mapped_rule(parent, map, rule);
+    }
     u3_noun tapes[] = {
       0, u3nc(10, 37), u3nl(10, 10, 63, 64, 127, 128, 255, 256),
       u3nl(10, 10, 0), u3nl(10, u3nc(5, 6)), u3nl(0)
@@ -3150,7 +3187,7 @@ _test_stir(void)
         u3_noun nail = u3nc(u3nc(3, k == 5 ? u3a_direct_max : 7), u3k(tapes[k]));
         u3_noun cor = u3nt(0, nail, u3nt(0, args, 0));
         u3_noun fast = u3m_soft(0, u3we_stir_fun, u3k(cor));
-        if ( i != 0 && k == 3 && (j == 0 || j == 3) ) {
+        if ( !mapped && i != 0 && k == 3 && (j == 0 || j == 3) ) {
           u3_noun edge = u3t(fast);
           u3_assert(u3h(fast) == 0 && u3h(u3h(edge)) == 5 && u3t(u3h(edge)) == 2);
           u3_assert(c3y == u3r_sing(tapes[k], u3x_at(14, edge)));
@@ -3167,6 +3204,8 @@ _test_stir(void)
     }
     u3z(rule);
   }
+  for ( c3_w i = 0; i < c3_array_len(specs); ++i ) u3z(specs[i]);
+  _test_stir_registration(parent);
   u3z(parent);
   u3C.wag_h = flags;
 }

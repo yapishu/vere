@@ -586,6 +586,12 @@ static u3_weak _cj_spot(u3_noun cor, u3_weak* bas);
 // The profiler can run Nock on the home road while a child is suspended.
 static _Atomic c3_d _cj_registry_d;
 
+c3_d
+u3j_registry_generation(void)
+{
+  return atomic_load_explicit(&_cj_registry_d, memory_order_relaxed);
+}
+
 /* _cj_reg_change(): invalidate observations of the jet registry.
 */
 static void
@@ -907,6 +913,34 @@ u3j_gate_is(u3_noun cor, u3_noun (*fun_f)(u3_noun))
   c3_o jet = _cj_nail(loc, 2, &lab, &core, &arm);
   u3z(lab); u3z(loc);
   return __(jet == c3y && arm->liv == c3y && arm->fun_f == fun_f);
+}
+
+// A single context-relative parent and no static payload entries select
+// the same native arm for every sample, until the registry changes.
+const u3j_harm*
+u3j_gate_fixed_driver(u3_noun gate)
+{
+  if ( c3n == u3du(gate) ) return NULL;
+  u3_weak bar = _cj_find_cold(u3h(gate));
+  if ( bar == u3_none ) return NULL;
+  u3_noun reg = u3t(bar), paths = u3t(reg);
+  const u3j_harm* driver = NULL;
+  if ( !u3h(reg) && c3y == u3du(paths) && !u3t(paths) ) {
+    u3_noun axis = u3h(u3h(paths));
+    if ( c3y == u3a_is_cat(axis) && axis >= 7 && (axis >> (u3x_dep(axis) - 2)) == 7 ) {
+      u3_weak loc = _cj_reg_find(reg, gate);
+      if ( loc != u3_none ) {
+        u3_noun lab;
+        u3j_core* core;
+        u3j_harm* arm;
+        if ( c3y == _cj_nail(loc, 2, &lab, &core, &arm) &&
+             arm->liv == c3y && arm->ice == c3y ) driver = arm;
+        u3z(lab); u3z(loc);
+      }
+    }
+  }
+  u3z(bar);
+  return driver;
 }
 
 /* _cj_hot_mean(): in parent, declare a core.  RETAINS.

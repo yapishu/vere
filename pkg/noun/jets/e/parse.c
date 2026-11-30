@@ -951,6 +951,42 @@
     u3_noun res;  //  parse-result, puq_vex
   } _stir_pair;
 
+  typedef struct {
+    u3_noun lo, hi;
+    c3_t masked;
+    c3_d bits[4];
+  } _stir_chars;
+
+  static c3_t
+  _stir_chars_init(_stir_chars* set, const u3j_harm* arm, u3_noun gate)
+  {
+    if ( !arm || (arm->fun_f != u3we_just_fun && arm->fun_f != u3we_shim_fun &&
+                  arm->fun_f != u3we_mask_fun) ) return 0;
+    u3_weak spec = u3r_at(u3x_con_sam, gate);
+    if ( spec == u3_none ) return 0;
+    set->masked = arm->fun_f == u3we_mask_fun;
+    if ( set->masked ) {
+      set->lo = 0; set->hi = 255;
+      memset(set->bits, 0, sizeof(set->bits));
+      for ( c3_w i = 0; c3y == u3du(spec); ++i, spec = u3t(spec) ) {
+        u3_noun ch = u3h(spec);
+        if ( i == 256 || ch > 255 ) return 0;
+        set->bits[ch >> 6] |= UINT64_C(1) << (ch & 63);
+      }
+      return 1;
+    }
+    if ( arm->fun_f == u3we_just_fun ) set->lo = set->hi = spec;
+    else if ( c3n == u3r_cell(spec, &set->lo, &set->hi) ) return 0;
+    return c3y == u3a_is_cat(set->lo) && c3y == u3a_is_cat(set->hi);
+  }
+
+  static c3_t
+  _stir_accept(const _stir_chars* set, u3_noun ch)
+  {
+    return ch >= set->lo && ch <= set->hi &&
+           (!set->masked || (set->bits[ch >> 6] & (UINT64_C(1) << (ch & 63))));
+  }
+
 /* Scan a run of single-character parsers before folding their results.
 ** The last successful position is also the furthest. The intervening
 ** edges and positions never escape the repetition. For specialization
@@ -959,42 +995,18 @@
   static u3_weak
   _stir_run(const u3j_site* site, u3_noun tub, u3_noun rud, u3_noun raq)
   {
-    const u3j_harm* arm = u3j_gate_driver(site);
-    if ( !arm ) return u3_none;
-    u3_noun (*parse)(u3_noun) = arm->fun_f;
-    if ( parse != u3we_just_fun && parse != u3we_shim_fun &&
-         parse != u3we_mask_fun ) return u3_none;
-    u3_weak spec = u3r_at(u3x_con_sam, site->bat);
-    u3_noun lo, hi, hair, tape, line, col;
-    c3_d mask[4] = {0};
-    if ( spec == u3_none || c3n == u3r_cell(tub, &hair, &tape) ||
-         c3n == u3r_cell(hair, &line, &col) ||
+    _stir_chars set;
+    u3_noun hair, tape, line, col;
+    if ( !_stir_chars_init(&set, u3j_gate_driver(site), site->bat) ||
+         c3n == u3r_cell(tub, &hair, &tape) || c3n == u3r_cell(hair, &line, &col) ||
          c3n == u3a_is_cat(line) || c3n == u3a_is_cat(col) ) return u3_none;
-    if ( c3n == u3du(tape) ) return u3nq(u3k(hair), 0, u3k(rud), u3k(tub));
-    if ( parse == u3we_just_fun ) {
-      lo = hi = spec;
-      if ( c3n == u3a_is_cat(lo) ) return u3_none;
-    }
-    else if ( parse == u3we_shim_fun ) {
-      if ( c3n == u3r_cell(spec, &lo, &hi) ||
-           c3n == u3a_is_cat(lo) || c3n == u3a_is_cat(hi) ) return u3_none;
-    }
-    else {
-      lo = 0; hi = 255;
-      for ( c3_w i = 0; c3y == u3du(spec); ++i, spec = u3t(spec) ) {
-        u3_noun ch = u3h(spec);
-        if ( i == 256 || ch > 255 ) return u3_none;
-        mask[ch >> 6] |= UINT64_C(1) << (ch & 63);
-      }
-    }
 
     size_t count = 0;
     u3_noun rest = tape;
     while ( c3y == u3du(rest) ) {
       u3_noun ch = u3h(rest);
       if ( c3n == u3a_is_cat(ch) ) return u3_none;
-      if ( ch < lo || ch > hi ||
-           (parse == u3we_mask_fun && !(mask[ch >> 6] & (UINT64_C(1) << (ch & 63))))) break;
+      if ( !_stir_accept(&set, ch) ) break;
       if ( 10 == ch ) { ++line; col = 1; } else ++col;
       if ( c3n == u3a_is_cat(line) || c3n == u3a_is_cat(col) ) return u3_none;
       ++count;
@@ -1047,6 +1059,55 @@
     return u3nq(u3k(hair), 0, result, u3nc(hair, rest));
   }
 
+/* Consume the prefix accepted by a mapped character parser. The mapping
+** gate runs in input order. Only the last hair in this prefix contributes
+** to the furthest position. Leave the next parse to the ordinary loop.
+** https://arxiv.org/abs/2304.05276
+*/
+  static void
+  _stir_mapped(const u3j_site* site, u3_noun* input, u3a_pile* pile)
+  {
+    const u3j_harm* arm = u3j_gate_driver(site);
+    if ( !arm || arm->fun_f != u3we_cook_fun ) return;
+    u3_noun map, inner, hair, tape, line, col;
+    u3_weak pair = u3r_at(u3x_con_sam, site->bat);
+    if ( pair == u3_none || c3n == u3r_cell(pair, &map, &inner) ||
+         c3n == u3r_cell(*input, &hair, &tape) || c3n == u3r_cell(hair, &line, &col) ||
+         c3n == u3a_is_cat(line) || c3n == u3a_is_cat(col) || c3n == u3du(tape) ) return;
+
+    u3k(inner); u3k(map); u3k(tape);
+    c3_d generation = u3j_registry_generation();
+    _stir_chars set;
+    if ( _stir_chars_init(&set, u3j_gate_fixed_driver(inner), inner) ) {
+      _stir_pair* last = NULL;
+      while ( c3y == u3du(tape) && generation == u3j_registry_generation() ) {
+        u3_noun ch = u3h(tape);
+        if ( !_stir_accept(&set, ch) ) break;
+        if ( 10 == ch ) {
+          if ( line == u3a_direct_max ) break;
+          ++line; col = 1;
+        }
+        else {
+          if ( col == u3a_direct_max ) break;
+          ++col;
+        }
+        // The mapper can unify list links or register another parser.
+        u3_noun next = u3k(u3t(tape));
+        u3_noun value = u3n_slam_on(u3k(map), ch);
+        last = u3a_push(pile);
+        last->har = u3_none;
+        last->res = value;
+        u3z(tape); tape = next;
+      }
+      if ( last ) {
+        hair = u3nc(line, col);
+        last->har = u3k(hair);
+        u3z(*input); *input = u3nc(hair, u3k(tape));
+      }
+    }
+    u3z(tape); u3z(map); u3z(inner);
+  }
+
 /* stir
 */
   static u3_noun
@@ -1077,10 +1138,10 @@
         return run;
       }
 
+      u3k(tub);
+      _stir_mapped(&fel_u, &tub, &pil_u);
       vex = u3j_gate_slam(&fel_u, u3k(tub));
       u3x_cell(vex, &p_vex, &q_vex);
-
-      u3k(tub);
 
       while ( u3_nul != q_vex ) {
         u3x_trel(q_vex, 0, &puq_vex, &quq_vex);
@@ -1112,8 +1173,9 @@
       u3j_gate_prep(&raq_u, u3k(raq));
       c3_t pair = u3j_gate_returns_pair(&raq_u);
 
+      par_u = u3a_peek(&pil_u);
       while ( c3n == u3a_pile_done(&pil_u) ) {
-        p_wag   = _last_k(par_u->har, p_wag);
+        if ( par_u->har != u3_none ) p_wag = _last_k(par_u->har, p_wag);
         puq_wag = u3nc(par_u->res, puq_wag);
         if ( !pair ) puq_wag = u3j_gate_slam(&raq_u, puq_wag);
         par_u   = u3a_pop(&pil_u);
