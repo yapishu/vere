@@ -2789,38 +2789,61 @@ _n_sample_fields(u3_noun plan, u3_noun subject, u3_noun* a, u3_noun* b)
 }
 
 #if !defined(U3_CPU_DEBUG) && !defined(U3_MEMORY_DEBUG) && !defined(VERBOSE_BYTECODE)
-// Read the caller's sample, edit of axis 6 and kick as one operation.
+// Read the operand, edit of axis 6 and kick as one operation.
+typedef struct {
+  u3_noun value;
+  c3_t keep, cell, quote;
+  c3_y kick;
+} _n_sample_arg;
+
 static inline const u3j_site*
-_n_sample_kick(u3n_prog* caller, c3_w* ip, u3_noun* input, c3_t* keep,
-               c3_y* kick, c3_t* cell)
+_n_sample_kick(u3n_prog* caller, c3_w* ip, _n_sample_arg* arg)
 {
   c3_y* ops = caller->byc_u.ops_y;
   c3_w pos = *ip;
   if ( ops[pos++] != SWAP ) return NULL;
   c3_y field = ops[pos++];
+  arg->quote = (field >= LIT0 && field <= LISL);
   switch ( field ) {
-    case FABK: case FABL: *input = ops[pos++]; break;
-    case FASK: case FASL: *input = _n_resh(ops, &pos); break;
-    case SMPB: *input = caller->lit_u.non[ops[pos++]]; break;
-    case SMPS: *input = caller->lit_u.non[_n_resh(ops, &pos)]; break;
+    case LIT0: case LIL0: arg->value = 0; break;
+    case LIT1: case LIL1: arg->value = 1; break;
+    case LITB: case LILB:
+    case FABK: case FABL: arg->value = ops[pos++]; break;
+    case LITS: case LILS:
+    case FASK: case FASL: arg->value = _n_resh(ops, &pos); break;
+    case LIBK: case LIBL: case SMPB: arg->value = caller->lit_u.non[ops[pos++]]; break;
+    case LISK: case LISL: case SMPS: arg->value = caller->lit_u.non[_n_resh(ops, &pos)]; break;
     default: return NULL;
   }
-  *keep = (field == SMPB || field == SMPS) ? !!(u3h(*input) & _n_edit_keep)
-                                          : (field == FABK || field == FASK);
-  // Reconstructing a pair from its sibling slots checks their common parent.
-  *cell = ops[pos] == CELL;
-  if ( *cell ) pos++;
+  if ( field == SMPB || field == SMPS ) arg->keep = !!(u3h(arg->value) & _n_edit_keep);
+  else if ( arg->quote ) arg->keep = field <= LISK;
+  else arg->keep = (field == FABK || field == FASK);
+  // Reconstructing sibling slots requires the common parent to be a cell.
+  arg->cell = ops[pos] == CELL;
+  if ( arg->cell ) pos++;
   c3_y edit = ops[pos++];
-  if ( edit != (*keep ? KUSM : MUSM) && edit != (*keep ? AKSM : ASAM) ) return NULL;
+  if ( edit != (arg->keep ? KUSM : MUSM) && edit != (arg->keep ? AKSM : ASAM) ) return NULL;
   c3_w index;
-  *kick = ops[pos++];
-  switch ( *kick ) {
+  arg->kick = ops[pos++];
+  switch ( arg->kick ) {
     case KICB: case TICB: index = ops[pos++]; break;
     case KICS: case TICS: index = _n_resh(ops, &pos); break;
     default: return NULL;
   }
   *ip = pos;
   return &caller->cal_u.sit_u[index];
+}
+
+// A quoted cell is a single sample. Only a compiled field-pair operand
+// supplies two separate arguments to the worker.
+static inline c3_t
+_n_sample_read(const _n_sample_arg* arg, u3_noun subject, u3_noun* sample, u3_weak* tail)
+{
+  if ( !arg->quote && c3y == u3du(arg->value) ) {
+    return tail && _n_sample_fields(arg->value, subject, sample, tail);
+  }
+  *sample = arg->quote ? arg->value : u3r_at(arg->value, subject);
+  return *sample != u3_none && (!arg->cell || c3y == u3du(*sample));
 }
 
 // A literal gate can return another literal gate. If both kicks select
@@ -2832,11 +2855,9 @@ _n_prefix_sample(const u3n_prog* prefix, u3n_prog* caller, c3_w* ip,
 {
   if ( prefix->lit_u.len_w != 2 + prefix->reg_u.len_w ) return u3_none;
   c3_w pos = *ip;
-  u3_noun input;
-  c3_y kick;
-  c3_t cell;
+  _n_sample_arg arg;
   u3j_prefix_call gate = { .prefix = prefix };
-  gate.site = _n_sample_kick(caller, &pos, &input, keep, &kick, &cell);
+  gate.site = _n_sample_kick(caller, &pos, &arg);
   if ( !gate.site || gate.site->loc == u3_none ) return u3_none;
 
   u3j_prefix_call door;
@@ -2844,7 +2865,7 @@ _n_prefix_sample(const u3n_prog* prefix, u3n_prog* caller, c3_w* ip,
   if ( gate.site->jet_o == c3n ) {
     // This kick keeps the caller's subject for the next slot. An arm in
     // the battery depends only on the battery that locked its program.
-    if ( c3y == u3du(input) || !*keep || (kick != KICB && kick != KICS) ||
+    if ( !arg.keep || (arg.kick != KICB && arg.kick != KICS) ||
          !gate.site->pog_p ||
          gate.site->bat != prefix->lit_u.non[1] || gate.site->axe < 2 ||
          c3n == u3a_is_cat(gate.site->axe) || u3x_cap(gate.site->axe) != 2 ) return u3_none;
@@ -2852,25 +2873,21 @@ _n_prefix_sample(const u3n_prog* prefix, u3n_prog* caller, c3_w* ip,
     if ( inner->byc_u.ops_y[0] != PREF || inner->lit_u.len_w != 2 + inner->reg_u.len_w )
       return u3_none;
     door = gate;
-    door.sample = u3r_at(input, *_n_peet(mov, off));
-    if ( door.sample == u3_none || (cell && c3n == u3du(door.sample)) ) return u3_none;
+    if ( !_n_sample_read(&arg, *_n_peet(mov, off), &door.sample, NULL) ) return u3_none;
     parent = &door;
     gate.prefix = inner;
-    gate.site = _n_sample_kick(caller, &pos, &input, keep, &kick, &cell);
+    gate.site = _n_sample_kick(caller, &pos, &arg);
     if ( !gate.site || gate.site->loc == u3_none ) return u3_none;
   }
   if ( gate.site->jet_o != c3y || !gate.site->ham_u->worker ) return u3_none;
   u3_noun subject = *_n_peet(mov, off);
   u3_weak tail = u3_none;
-  if ( c3y == u3du(input) ) {
-    if ( !_n_sample_fields(input, subject, &gate.sample, &tail) ) return u3_none;
-  }
-  else {
-    gate.sample = u3r_at(input, subject);
-    if ( gate.sample == u3_none || (cell && c3n == u3du(gate.sample)) ) return u3_none;
-  }
+  if ( !_n_sample_read(&arg, subject, &gate.sample, &tail) ) return u3_none;
   u3_weak product = u3j_site_sample(context, &gate, parent, tail);
-  if ( product != u3_none ) *ip = pos;
+  if ( product != u3_none ) {
+    *ip = pos;
+    *keep = arg.keep;
+  }
   return product;
 }
 #endif

@@ -1944,6 +1944,47 @@ _radix_maker(u3_noun name)
               u3nt(11, u3nc(c3__fast, _lit(clue)), _slot(1)));
 }
 
+// One caller uses the same literal at a registered and an unregistered
+// constructor. Its sibling, when present, still sees the original subject.
+static void
+_literal_samples(void)
+{
+  c3_w flags = u3C.wag_h;
+  u3C.wag_h |= u3o_hashless;
+  u3m_hate(0);
+  u3_noun root = u3nc(_lit(93232), 0);
+  u3_noun one = u3nc(_lit(93233), u3k(root));
+  u3_noun mug = c3_s3('m', 'u', 'g');
+  u3_noun two = u3nc(_radix_maker(mug), u3k(one));
+  u3_noun other = u3nc(u3k(u3h(two)), 0);
+  u3j_mine(u3nt(u3i_string("k135"), _lit(0), 0), root);
+  u3j_mine(u3nt(u3i_string("one"), _slot(3), 0), one);
+  u3j_mine(u3nt(u3i_string("two"), _slot(3), 0), u3k(two));
+  u3_noun values[] = {0, 1, 42, 513, 65537, u3qc_bex(80), u3nc(21, 22)};
+  for ( c3_w i = 0; i < c3_array_len(values); i++ ) {
+    for ( c3_w keep = 0; keep < 2; keep++ ) {
+      u3_noun fol = u3nt(8, u3nt(9, 2, _slot(1)),
+                        _fold_kick(2, _lit(u3k(values[i])), 2));
+      if ( keep ) fol = u3nc(fol, _slot(1));
+      u3p(u3n_prog) prog = u3n_find(0, fol);
+      for ( c3_w pass = 0; pass < 4; pass++ ) {
+        if ( pass == 2 && i + 1 < c3_array_len(values) ) continue;
+        u3_noun sub = pass == 2 ? other : two;
+        u3_noun got = u3n_burn(prog, u3k(sub));
+        u3_noun want = pass == 2 ? mug : u3r_mug(values[i]);
+        u3_assert(keep ? u3h(got) == want && c3y == u3r_sing(u3t(got), sub)
+                       : got == want);
+        u3z(got);
+      }
+      u3z(fol);
+    }
+    u3z(values[i]);
+  }
+  u3z(other); u3z(two);
+  u3z(u3m_love(0));
+  u3C.wag_h = flags;
+}
+
 static u3_noun
 _sort_rows(u3_noun arg)
 {
@@ -2598,6 +2639,7 @@ main(void)
   _prepared_native();
   _known_sort();
   _radix_check();
+  _literal_samples();
   _sort_field_check();
   _skim_prefix_check();
 #if defined(U3_CPU_DEBUG)
