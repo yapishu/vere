@@ -1,6 +1,8 @@
 # Vere runtime benchmarks by commit
 
-Review branch `review/noun-runtime` through [6f32a9df58](https://github.com/yapishu/vere/commit/6f32a9df58763aa0ff20d7ec19d43ff4a2bb99de) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 30 November 2026 · [Commit index](#commit-index)
+Review branch `review/noun-runtime` through [bb0dcc3045](https://github.com/yapishu/vere/commit/bb0dcc3045006f1bd931ec90b90821f10c98381a) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 30 November 2026 · [Commit index](#commit-index)
+
+Tlon Notes searches a 4,096-note notebook with a 100-note budget in **65.3–72.9% less time** than the preceding review across the two loom widths. Sorting 1,024 Gora ticket records by timestamp takes **78.4–79.2% less time**. [bb0dcc3045](https://github.com/yapishu/vere/commit/bb0dcc3045006f1bd931ec90b90821f10c98381a) · [Sorting records by a verified numeric field](#change-bb0dcc3045)
 
 Selecting peers with the public Serval tracker formula takes **14.8–20.5% less time at 16 peers** and **45.1–45.5% less at 256 peers** than on the preceding review across the two loom widths. [6f32a9df58](https://github.com/yapishu/vere/commit/6f32a9df58763aa0ff20d7ec19d43ff4a2bb99de) · [Computing mug-order sort keys once per element](#change-6f32a9df58)
 
@@ -454,6 +456,7 @@ The index follows the review stack in first-parent order. Each benchmark section
 | [8fd3108da3](https://github.com/yapishu/vere/commit/8fd3108da319f03b79aff2f6eb6052ad3cffd053) | use shared subtrees to match type expansion keys | [Matching type expansions through shared subtrees](#change-8fd3108da3) |
 | [4bd5eee711](https://github.com/yapishu/vere/commit/4bd5eee7117e0acc8e5cea30f0e62d8894b73b14) | start the mug traversal only for uncached cells | [Reading the mug before walking a noun](#change-4bd5eee711) |
 | [6f32a9df58](https://github.com/yapishu/vere/commit/6f32a9df58763aa0ff20d7ec19d43ff4a2bb99de) | compute mug sort keys once per list element | [Computing mug-order sort keys once per element](#change-6f32a9df58) |
+| [bb0dcc3045](https://github.com/yapishu/vere/commit/bb0dcc3045006f1bd931ec90b90821f10c98381a) | sort records by a verified numeric field | [Sorting records by a verified numeric field](#change-bb0dcc3045) |
 
 ## Measurements by change
 
@@ -6262,3 +6265,46 @@ A second series runs the four review binaries on another physical core. The peer
 | Sort 4,096 descending atoms with `+lth` | 0.541 | 0.565 | 0.780 | 0.719 |
 
 Median combined king and worker PSS during the live commands is 131.7 → 130.9 MiB on the 32-bit loom and 168.0 → 167.4 MiB on the 64-bit loom. All live result hashes agree with develop. The bootstrap core, 155 replay products and four compiler records match develop’s canonical lengths and SHA-256 hashes across 34,238,910,561 bytes per loom width. Develop reopens the 32-bit candidate’s event-241 checkpoint and completes event 249. Ten native suites pass on each width. The Nock compiler suite also passes on emulated AArch64 on both widths. Its collision tests include two distinct mugs whose second hashes coincide and whose structural order reverses their mug order.
+
+<a id="change-bb0dcc3045"></a>
+
+### Sorting records by a verified numeric field
+
+Some Hoon comparators read the same field from each record and pass the two atoms to `+lth`, `+lte`, `+gth` or `+gte`. The first ordinary quicksort partition resolves the comparator’s constructor and native arm. Vere verifies the formula, lexical context, registration and matching field paths, then reads each row’s key once and merge-sorts the two partitions. Strict comparisons preserve input order among ties. Inclusive comparisons reverse it, as Hoon’s first-pivot sort does. The row and key pairs occupy the two existing partition buffers. The path uses up to three scratch words per input record and stores no keys between calls. [Implementation bb0dcc3045](https://github.com/yapishu/vere/commit/bb0dcc3045006f1bd931ec90b90821f10c98381a)
+
+**Tlon Notes search.** The complete `+no-search` arm traverses a notebook map, sorts its entries by descending ID, checks up to 100 notes for a case-insensitive title or body match and returns the pagination cursor with the matches. The fixture constructs the map before timing, with title `alpha` on every thirteenth note, title `queue` on the others and body `notes` on all entries. The query searches for `alpha`. The cursor case starts below note 2,000. Values are median milliseconds across 11 rounds after a warmup. [Notes search and text matching](https://github.com/tloncorp/tlon-apps/blob/78e1505fa13cb7fe7b31fba45b6d7824f8687b67/desk/app/notes.hoon#L3128-L3190)
+
+| Complete search (ms) | Develop (32) | Review (32) | This change (32) | Review (64) | This change (64) |
+|---|---:|---:|---:|---:|---:|
+| 128 notes | 1.204 | 0.776 | 0.705 | 0.724 | 0.665 |
+| 1,024 notes | 2.467 | 1.667 | 0.878 | 1.542 | 0.886 |
+| 4,096 notes | 8.469 | 5.350 | 1.452 | 5.480 | 1.900 |
+| 4,096 notes, supplied cursor | 8.579 | 5.451 | 1.591 | 5.147 | 1.706 |
+
+**Gora ticket history.** The application sorts outgoing records by descending timestamp before rendering one HTML row per record. The fixture supplies records with reproducible 128-bit dates based on the mug of the ID. The ties case uses 31 timestamps. The rendering row includes the public row template, date formatting and status cells. Values are median milliseconds across 12 rounds after a warmup. [Ticket comparator and renderer](https://github.com/dalten-collective/gora/blob/a1b32bddc1b6b3887a622acdb8971d526ff885e9/sail/app/gora/tiket.hoon#L221-L239)
+
+| Workload (ms) | Develop (32) | Review (32) | This change (32) | Review (64) | This change (64) |
+|---|---:|---:|---:|---:|---:|
+| 32 lists of 16 ticket records | 0.208 | 0.140 | 0.076 | 0.202 | 0.147 |
+| 256 ticket records | 0.272 | 0.171 | 0.048 | 0.165 | 0.071 |
+| 1,024 ticket records | 1.400 | 0.842 | 0.175 | 0.844 | 0.182 |
+| 1,024 records, repeated dates | 2.603 | 1.539 | 0.184 | 1.494 | 0.249 |
+| 1,024 records, already in descending order | 60.484 | 33.931 | 0.176 | 30.757 | 0.224 |
+| Sort and render 256 HTML rows | 12.384 | 7.723 | 7.692 | 7.064 | 6.470 |
+| 256 rows, different fields on the two sides | 3.413 | 1.807 | 1.878 | 1.609 | 1.695 |
+
+Each series runs five independent live Kelvin 135 fake ships. Builds take turns on one physical core with the order rotating. The benchmark compares the SHA-256 of each jammed result in every round. In a second boot on the 32-bit loom, searching 4,096 notes takes 5.248 → 1.450 ms. Sorting 1,024 distinct-date tickets takes 0.795 → 0.188 ms. Sorting and rendering 256 HTML rows takes 7.144 → 7.311 ms. Comparing different fields stays on the generic path and takes 1.736 → 1.805 ms. In an independent 32-bit control, 24 mug-order sorts of 540 desk paths take 0.464 → 0.486 ms, and sorting 4,096 type keys by mug takes 0.323 → 0.279 ms. [Preceding review](https://github.com/yapishu/vere/commit/f1d7f7c5df10f39052307fd887363a67d65f6ab2) · [Upstream develop](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b)
+
+A separate counter build records 59,610 ordinary predicate calls while the Notes arm searches the 4,096-note map. The field sort makes 4,095 calls, one for each remaining row against the first pivot. It extracts 4,096 keys for the remaining merges.
+
+**Compiler and memory controls.** Event 16 calls `+sort` 73 times, including eight custom sorts. Hoon and Lull each call it six times. None qualifies for the field comparison.
+
+| 32-bit workload | Review (s) | This change (s) | Peak RSS, review / change (MiB) |
+|---|---:|---:|---:|
+| Desk rebuild, event 16 | 56.98 | 57.10 | 348.2 / 348.0 |
+| Self-hosted Hoon | 2.64 | 2.66 | 218.1 / 217.8 |
+| Lull compiler | 1.45 | 1.44 | 231.7 / 231.4 |
+
+Desk times cover wall time for six trials per binary, with assignments rotating between two physical cores. Compiler times cover the timed Dojo command across six alternating pairs on one physical core after checkpoint preparation. Median combined king and worker PSS during Notes searches is 132.6 → 132.5 MiB on the 32-bit loom and 169.8 → 169.3 MiB on the 64-bit loom. For the ticket workloads it is 136.0 → 135.2 and 173.7 → 173.2 MiB respectively.
+
+Tests exercise all four orders against the native gate registration, equal large atoms on distinct rows and a replacement constructor that returns a constant predicate. Ten native suites pass on each loom width, and the compiler suite passes for both widths under AArch64 emulation. Both candidate looms match develop’s canonical jam lengths and SHA-256 for the bootstrap core, 155 replay products and four compiler records, totaling 34,238,910,561 bytes per width. Develop reopens the candidate’s event-241 checkpoint and replays through event 249.
