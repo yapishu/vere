@@ -547,6 +547,8 @@ _n_nock_on(u3_noun bus, u3_noun fol)
   X(APAR, "apar", &&do_apar),  /* pair sample fields for a kick */ \
   X(ASAM, "asam", &&do_asam),  /* edit the sample for a kick */ \
   X(AKSM, "aksm", &&do_aksm),  /* edit the sample for a kick, retaining the subject */ \
+  X(SMPB, "smpb", &&do_smpb),  /* sample pair, byte literal index */             \
+  X(SMPS, "smps", &&do_smps),  /* short literal index */                        \
   X(LAST,   NULL,      NULL),
 
 // Opcodes. Define X to select the enum name from OPCODES.
@@ -561,7 +563,7 @@ _n_arg(c3_y cod_y)
 {
   switch ( cod_y ) {
     case CASE: case PFRD: case PFHD: return 4;
-    case EDPB: case FABK: case FABL: case FIBL: case FIBK:
+    case SMPB: case EDPB: case FABK: case FABL: case FIBL: case FIBK:
     case LILB: case LITB: case LIBL: case LIBK:
     case SAMB: case SANB: case SBIP: case SBIN:
     case SLIB: case SKIB: case KICB: case TICB:
@@ -570,7 +572,7 @@ _n_arg(c3_y cod_y)
     case HILB: case HINB:
       return sizeof(c3_y);
 
-    case EDPS: case FASK: case FASL: case FISL: case FISK:
+    case SMPS: case EDPS: case FASK: case FASL: case FISL: case FISK:
     case LILS: case LITS: case LISL: case LISK:
     case SAMS: case SANS: case SIPS: case SINS:
     case SLIS: case SKIS: case KICS: case TICS:
@@ -726,7 +728,7 @@ _n_melt(_n_ops ops, c3_w* byc_w, c3_w* cal_w,
           }
           break;
 
-        case EDPB: case BUSH: case FIBK: case FIBL:
+        case SMPB: case EDPB: case BUSH: case FIBK: case FIBL:
         case SANB: case LIBL: case LIBK:
         case KITB: case MITB:
         case HILB: case HINB:
@@ -994,7 +996,7 @@ _n_prog_asm(_n_ops ops, u3n_prog* pog_u, const c3_w* end_w)
         }
 
         /* literal index args */
-        case EDPB:
+        case SMPB: case EDPB:
         case FIBK: case FIBL:
         case LIBK: case LIBL:
         case BUSH: case SANB:
@@ -1723,7 +1725,20 @@ _n_comp(_n_ops* ops, u3_noun fol, c3_o los_o, c3_o tel_o)
         _n_emit(ops, u3nc(EDPB, plan));
         return;
       }
-      _n_comp_operands(ops, tel, nef, los_o);
+      // Keep both operands for the worker. Sibling slots already select the pair.
+      u3_noun l, r, a, b;
+      c3_w flags = los_o == c3n ? _n_edit_keep : 0;
+      if ( axe == u3x_sam && c3y == u3du(tel) && u3h(tel) == 9 &&
+           c3y == u3r_cell(nef, &l, &r) &&
+           _n_edit_operand(l, &a, &flags, _n_edit_first_quote) &&
+           _n_edit_operand(r, &b, &flags, _n_edit_last_quote) &&
+           (flags & (_n_edit_first_quote | _n_edit_last_quote) ||
+            (a & 1) || b != a + 1) ) {
+        _n_comp(ops, tel, c3n, c3n);
+        _n_emit(ops, SWAP);
+        _n_emit(ops, u3nc(SMPB, u3nt(flags, u3k(a), u3k(b))));
+      }
+      else _n_comp_operands(ops, tel, nef, los_o);
 
       switch ( axe ) {
         case 2:
@@ -2616,6 +2631,7 @@ _n_check_arm(const u3n_prog* prog)
   for ( c3_w i = 0; i < prog->byc_u.len_w; ) {
     c3_y op = ops[i++];
     switch ( op ) {
+      case SMPB: case SMPS:
       case BNDE: case EDPB: case EDPS: case CELL: case PREF: case HALT: case COPY: case SWAP: case TOSS:
       case APAR: case ASAM: case AKSM:
       case AUTO: case AULT: case SNOC: case SNOL:
@@ -2760,10 +2776,22 @@ _n_prefix(const u3n_prog* prog, u3_noun subject)
   return subject;
 }
 
+// A pair of slot or literal operands. Read left to right while the subject owns both.
+static inline c3_t
+_n_sample_fields(u3_noun plan, u3_noun subject, u3_noun* a, u3_noun* b)
+{
+  u3_noun flags;
+  u3x_trel(plan, &flags, a, b);
+  if ( !(flags & _n_edit_first_quote) ) *a = u3r_at(*a, subject);
+  if ( *a == u3_none ) return 0;
+  if ( !(flags & _n_edit_last_quote) ) *b = u3r_at(*b, subject);
+  return *b != u3_none;
+}
+
 #if !defined(U3_CPU_DEBUG) && !defined(U3_MEMORY_DEBUG) && !defined(VERBOSE_BYTECODE)
-// Read the caller's slot, edit of axis 6 and kick as one operation.
+// Read the caller's sample, edit of axis 6 and kick as one operation.
 static inline const u3j_site*
-_n_sample_kick(u3n_prog* caller, c3_w* ip, c3_w* axis, c3_t* keep,
+_n_sample_kick(u3n_prog* caller, c3_w* ip, u3_noun* input, c3_t* keep,
                c3_y* kick, c3_t* cell)
 {
   c3_y* ops = caller->byc_u.ops_y;
@@ -2771,11 +2799,14 @@ _n_sample_kick(u3n_prog* caller, c3_w* ip, c3_w* axis, c3_t* keep,
   if ( ops[pos++] != SWAP ) return NULL;
   c3_y field = ops[pos++];
   switch ( field ) {
-    case FABK: case FABL: *axis = ops[pos++]; break;
-    case FASK: case FASL: *axis = _n_resh(ops, &pos); break;
+    case FABK: case FABL: *input = ops[pos++]; break;
+    case FASK: case FASL: *input = _n_resh(ops, &pos); break;
+    case SMPB: *input = caller->lit_u.non[ops[pos++]]; break;
+    case SMPS: *input = caller->lit_u.non[_n_resh(ops, &pos)]; break;
     default: return NULL;
   }
-  *keep = (field == FABK || field == FASK);
+  *keep = (field == SMPB || field == SMPS) ? !!(u3h(*input) & _n_edit_keep)
+                                          : (field == FABK || field == FASK);
   // Reconstructing a pair from its sibling slots checks their common parent.
   *cell = ops[pos] == CELL;
   if ( *cell ) pos++;
@@ -2800,11 +2831,12 @@ _n_prefix_sample(const u3n_prog* prefix, u3n_prog* caller, c3_w* ip,
                  u3_noun context, c3_ys mov, c3_ys off, c3_t* keep)
 {
   if ( prefix->lit_u.len_w != 2 + prefix->reg_u.len_w ) return u3_none;
-  c3_w pos = *ip, axis;
+  c3_w pos = *ip;
+  u3_noun input;
   c3_y kick;
   c3_t cell;
   u3j_prefix_call gate = { .prefix = prefix };
-  gate.site = _n_sample_kick(caller, &pos, &axis, keep, &kick, &cell);
+  gate.site = _n_sample_kick(caller, &pos, &input, keep, &kick, &cell);
   if ( !gate.site || gate.site->loc == u3_none ) return u3_none;
 
   u3j_prefix_call door;
@@ -2812,24 +2844,32 @@ _n_prefix_sample(const u3n_prog* prefix, u3n_prog* caller, c3_w* ip,
   if ( gate.site->jet_o == c3n ) {
     // This kick keeps the caller's subject for the next slot. An arm in
     // the battery depends only on the battery that locked its program.
-    if ( !*keep || (kick != KICB && kick != KICS) || !gate.site->pog_p ||
+    if ( c3y == u3du(input) || !*keep || (kick != KICB && kick != KICS) ||
+         !gate.site->pog_p ||
          gate.site->bat != prefix->lit_u.non[1] || gate.site->axe < 2 ||
          c3n == u3a_is_cat(gate.site->axe) || u3x_cap(gate.site->axe) != 2 ) return u3_none;
     const u3n_prog* inner = u3to(u3n_prog, gate.site->pog_p);
     if ( inner->byc_u.ops_y[0] != PREF || inner->lit_u.len_w != 2 + inner->reg_u.len_w )
       return u3_none;
     door = gate;
-    door.sample = u3r_at(axis, *_n_peet(mov, off));
+    door.sample = u3r_at(input, *_n_peet(mov, off));
     if ( door.sample == u3_none || (cell && c3n == u3du(door.sample)) ) return u3_none;
     parent = &door;
     gate.prefix = inner;
-    gate.site = _n_sample_kick(caller, &pos, &axis, keep, &kick, &cell);
+    gate.site = _n_sample_kick(caller, &pos, &input, keep, &kick, &cell);
     if ( !gate.site || gate.site->loc == u3_none ) return u3_none;
   }
   if ( gate.site->jet_o != c3y || !gate.site->ham_u->worker ) return u3_none;
-  gate.sample = u3r_at(axis, *_n_peet(mov, off));
-  if ( gate.sample == u3_none || (cell && c3n == u3du(gate.sample)) ) return u3_none;
-  u3_weak product = u3j_site_sample(context, &gate, parent);
+  u3_noun subject = *_n_peet(mov, off);
+  u3_weak tail = u3_none;
+  if ( c3y == u3du(input) ) {
+    if ( !_n_sample_fields(input, subject, &gate.sample, &tail) ) return u3_none;
+  }
+  else {
+    gate.sample = u3r_at(input, subject);
+    if ( gate.sample == u3_none || (cell && c3n == u3du(gate.sample)) ) return u3_none;
+  }
+  u3_weak product = u3j_site_sample(context, &gate, parent, tail);
   if ( product != u3_none ) *ip = pos;
   return product;
 }
@@ -2969,6 +3009,25 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off, c3_t in_arm,
 #endif
   BURN();
   {
+    do_smpb:
+      x = pog_u->lit_u.non[pog[ip_w++]];
+      goto sample_pair;
+    do_smps:
+      x = pog_u->lit_u.non[_n_resh(pog, &ip_w)];
+    sample_pair: {
+      top = _n_peek(off);
+      u3_noun a, b;
+      if ( !_n_sample_fields(x, *top, &a, &b) ) u3m_bail(c3__exit);
+      u3_noun sample = u3nc(u3k(a), u3k(b));
+      if ( u3h(x) & _n_edit_keep ) _n_push(mov, off, sample);
+      else {
+        u3_noun subject = *top;
+        *top = sample;
+        u3z(subject);
+      }
+      BURN();
+    }
+
     do_edpb:
       x = pog_u->lit_u.non[pog[ip_w++]];
       goto edit_pair_in;

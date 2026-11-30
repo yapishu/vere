@@ -124,6 +124,13 @@ _eval(u3_noun bus, u3_noun fol)
       b = _eval(a, u3t(arg));
       u3z(a);
       return b;
+    case 9: {
+      if ( (a = _eval(bus, u3t(arg))) == u3_none ) return a;
+      u3_weak arm = u3h(arg) ? u3r_at(u3h(arg), a) : u3_none;
+      b = (arm != u3_none && c3y == u3du(arm)) ? _eval(a, arm) : u3_none;
+      u3z(a);
+      return b;
+    }
     case 10: {
       u3_noun spec = u3h(arg), axis = u3h(spec);
       if ( (a = _eval(bus, u3t(arg))) == u3_none ) return a;
@@ -309,6 +316,29 @@ _bind_equal_cases(void)
     u3z(got);
   }
   u3z(fol);
+}
+
+// The gate returns its sample. Exercise both ownership modes, a failing slot,
+// a failing arm, and a literal table large enough for short indices.
+static void
+_sample_pair_cases(void)
+{
+  const c3_w axes[] = {1, 3, 6, 7, 13, 15, 65535};
+  u3_noun chain = _lit(0);
+  for ( c3_w i = 0; i < 300; i++ ) {
+    u3_noun a = _slot(axes[i % c3_array_len(axes)]);
+    u3_noun b = i & 1 ? _slot(6) : _lit(u3nc(i, 42));
+    u3_noun sample = i & 2 ? u3nc(a, b) : u3nc(b, a);
+    u3_noun target = u3nt(9, 2, _slot(2));
+    u3_noun call = u3nt(9, 2, u3nt(10, u3nc(6, sample), target));
+    u3_noun maker = u3nc(_lit(_slot(i % 11 ? 6 : 0)), u3nc(_lit(17), _slot(1)));
+    u3_noun bus = u3nc(u3nc(maker, 0), u3nc(18, u3nc(19, 20)));
+    _check(u3k(bus), u3k(call));
+    _check(bus, u3nc(u3k(call), _slot(1)));
+    chain = u3nc(call, chain);
+  }
+  u3_noun maker = u3nc(_lit(_slot(6)), u3nc(_lit(17), _slot(1)));
+  _check(u3nc(u3nc(maker, 0), _full(16)), chain);
 }
 
 static void
@@ -2152,7 +2182,7 @@ _call_args(void)
   u3_noun heads[] = { 0, bat, 42 };
   u3n_prog prefix = { .lit_u = { 2, heads } };
   u3j_prefix_call call = { &prefix, &site, nail };
-  u3_noun direct = u3j_site_sample(context, &call, NULL);
+  u3_noun direct = u3j_site_sample(context, &call, NULL, u3_none);
   u3_assert(c3y == u3r_sing(expected, direct));
   u3z(direct);
   u3_assert(u3_none == u3j_site_args(&site, gate, xs, 0));
@@ -2173,38 +2203,42 @@ _call_args(void)
   call.sample = xs;
   prefix.reg_u.rit_u = &rite;
   u3_noun mug = u3r_mug(xs);
-  u3_assert(mug == u3j_site_sample(context, &call, NULL));
+  u3_assert(mug == u3j_site_sample(context, &call, NULL, u3_none));
   prefix.reg_u.len_w = 1;
   prefix.lit_u.len_w = 3;
-  u3_assert(mug == u3j_site_sample(context, &call, NULL));
+  u3_assert(mug == u3j_site_sample(context, &call, NULL, u3_none));
   heads[2] = 43;
-  u3_assert(u3_none == u3j_site_sample(context, &call, NULL));
+  u3_assert(u3_none == u3j_site_sample(context, &call, NULL, u3_none));
   heads[2] = 42;
   registration->fis_u[1].pax = 2;
-  u3_assert(u3_none == u3j_site_sample(context, &call, NULL));
+  u3_assert(u3_none == u3j_site_sample(context, &call, NULL, u3_none));
   registration->fis_u[1].pax = 3;
   fine->fis_u[0].pax = 6;
-  u3_assert(u3_none == u3j_site_sample(context, &call, NULL));
+  u3_assert(u3_none == u3j_site_sample(context, &call, NULL, u3_none));
   fine->fis_u[0].pax = 7;
 
   // The caller owns the sample while its two fields go to the worker.
   worker = (u3j_worker){ u3wb_weld, u3qb_weld, u3j_args_pair };
   arm.fun_f = u3wb_weld;
   call.sample = sample;
-  actual = u3j_site_sample(context, &call, NULL);
+  actual = u3j_site_sample(context, &call, NULL, u3_none);
   u3_assert(actual == xs);
   u3z(actual);
   call.sample = 42;
-  u3_assert(u3_none == u3j_site_sample(context, &call, NULL));
+  u3_assert(u3_none == u3j_site_sample(context, &call, NULL, u3_none));
 
   worker = (u3j_worker){ u3wc_peg, u3qc_peg, u3j_args_atoms };
   arm.fun_f = u3wc_peg;
   call.sample = u3nc(6, 3);
-  u3_assert(13 == u3j_site_sample(context, &call, NULL));
+  u3_assert(13 == u3j_site_sample(context, &call, NULL, u3_none));
+  u3j_prefix_call split = { &prefix, &site, 6 };
+  u3_assert(13 == u3j_site_sample(context, &split, NULL, 3));
+  split.sample = xs;
+  u3_assert(u3_none == u3j_site_sample(context, &split, NULL, 1));
   u3z(call.sample);
   call.sample = u3nc(u3k(xs), 1);
   // The boxed +peg wrapper accepts a cell prefix for the identity axis.
-  u3_assert(u3_none == u3j_site_sample(context, &call, NULL));
+  u3_assert(u3_none == u3j_site_sample(context, &call, NULL, u3_none));
   u3z(call.sample);
 
   // The inner gate registers under the door. Its worker reads the new
@@ -2223,26 +2257,26 @@ _call_args(void)
   worker = (u3j_worker){ u3wdi_has, u3qdi_has, u3j_args_context };
   arm.fun_f = u3wdi_has;
   call.sample = u3nt(42, 0, 0);
-  u3_assert(c3y == u3j_site_sample(context, &has, &call));
+  u3_assert(c3y == u3j_site_sample(context, &has, &call, u3_none));
   has.sample = 43;
-  u3_assert(c3n == u3j_site_sample(context, &has, &call));
+  u3_assert(c3n == u3j_site_sample(context, &has, &call, u3_none));
   inner->fis_u[1].pax = 6;
-  u3_assert(u3_none == u3j_site_sample(context, &has, &call));
+  u3_assert(u3_none == u3j_site_sample(context, &has, &call, u3_none));
   inner->fis_u[1].pax = 7;
   inner->sat = 0;
-  u3_assert(u3_none == u3j_site_sample(context, &has, &call));
+  u3_assert(u3_none == u3j_site_sample(context, &has, &call, u3_none));
   inner->sat = context;
   fields[2] = 0;
-  u3_assert(u3_none == u3j_site_sample(context, &has, &call));
+  u3_assert(u3_none == u3j_site_sample(context, &has, &call, u3_none));
   fields[2] = 29;
   fine->fis_u[0].pax = 6;
-  u3_assert(u3_none == u3j_site_sample(context, &has, &call));
+  u3_assert(u3_none == u3j_site_sample(context, &has, &call, u3_none));
   fine->fis_u[0].pax = 7;
   heads[2] = 0;
-  u3_assert(u3_none == u3j_site_sample(context, &has, &call));
+  u3_assert(u3_none == u3j_site_sample(context, &has, &call, u3_none));
   heads[2] = 42;
   arm.liv = c3n;
-  u3_assert(u3_none == u3j_site_sample(context, &has, &call));
+  u3_assert(u3_none == u3j_site_sample(context, &has, &call, u3_none));
   arm.liv = c3y;
   u3z(call.sample);
   u3a_free(inner);
@@ -2346,6 +2380,7 @@ main(void)
   _projection_cases();
   _bind_equal_cases();
   _edit_pair_cases();
+  _sample_pair_cases();
   _check_short_axes();
   u3C.wag_h |= u3o_debug_ram;
   u3m_grab();

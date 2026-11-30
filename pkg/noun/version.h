@@ -25,7 +25,8 @@ typedef c3_h       u3n_version;
 #define U3N_VER_BIND (u3n_version)8  // split subject equality
 #define U3N_VER_CASE (u3n_version)9  // direct tag dispatch
 #define U3N_VER_ARGS (u3n_version)10  // calls with direct sample operands
-#define U3N_VERLAT U3N_VER_ARGS
+#define U3N_VER_SAMPLE (u3n_version)11  // paired gate samples
+#define U3N_VERLAT U3N_VER_SAMPLE
 
 /*  snapshot patch format
  */

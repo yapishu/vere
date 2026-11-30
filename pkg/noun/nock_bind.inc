@@ -29,6 +29,10 @@ _n_bind_body(u3_noun formula, u3_noun binding, c3_t* first, c3_w* budget)
     if ( c3n == u3r_cell(arg, &left, &right) ) return u3_none;
     u3_weak subject = _n_bind_body(op == 7 ? left : right, binding, first, budget);
     if ( subject == u3_none ) return u3_none;
+    if ( op == 7 && c3y == u3r_p(subject, 0, &axis) && axis == 1 ) {
+      u3z(subject);
+      return u3k(right);
+    }
     return op == 7 ? u3nt(7, subject, u3k(right)) : u3nt(9, u3k(left), subject);
   }
 
