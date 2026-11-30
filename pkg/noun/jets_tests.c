@@ -129,6 +129,31 @@ _test_date(void)
 }
 
 static c3_i
+_test_slaw_radix(void)
+{
+  c3_i ret_i = 1;
+  const c3_m auras[] = { c3__ux, c3__uv };
+  for ( c3_w j = 0; j < c3_array_len(auras); j++ ) {
+    for ( c3_w bits = 0; bits <= 3 * u3a_word_bits; bits++ ) {
+      u3_atom num = u3ka_dec(u3qc_bex(bits));
+      u3_noun cor = u3nt(0, u3nc(auras[j], u3qe_scot(auras[j], num)), 0);
+      u3_weak got = u3we_slaw_135(cor);
+      u3_noun exp = u3nc(0, num);
+      ret_i &= (u3_none != got && c3y == u3r_sing(got, exp));
+      if ( u3_none != got ) u3z(got);
+      u3z(exp); u3z(cor);
+    }
+  }
+  const c3_c* punt[] = { "0x", "0x0001", "0x1.a", "0xaa.aAaa", "0x1.00g0" };
+  for ( c3_w i = 0; i < c3_array_len(punt); i++ ) {
+    u3_noun cor = u3nt(0, u3nc(c3__ux, u3i_string(punt[i])), 0);
+    ret_i &= (u3_none == u3we_slaw_135(cor));
+    u3z(cor);
+  }
+  return ret_i;
+}
+
+static c3_i
 _test_scot_t(void)
 {
   const struct {
@@ -3429,6 +3454,11 @@ _test_jets(void)
 
   if ( !_test_date() ) {
     fprintf(stderr, "test jets: date: failed\r\n");
+    ret_i = 0;
+  }
+
+  if ( !_test_slaw_radix() ) {
+    fprintf(stderr, "test jets: slaw radix: failed\r\n");
     ret_i = 0;
   }
 

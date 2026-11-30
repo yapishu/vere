@@ -757,8 +757,59 @@ _sift_date(u3_atom txt)
   return u3nc(u3_nul, u3i_chubs(2, chubs));
 }
 
+/* _sift_radix(): pack the lowercase, dot-grouped digits of @ux and @uv.
+** The least significant group comes last in text and first in the noun.
+*/
+static u3_weak
+_sift_radix(u3_atom txt, c3_t hex)
+{
+  c3_w len = u3r_met(3, txt);
+  c3_y width = hex ? 4 : 5;
+  c3_s prefix = hex ? c3_s2('0','x') : c3_s2('0','v');
+  if ( len < 3 || u3r_short(0, txt) != prefix ) return u3_none;
+  if ( '0' == u3r_byte(2, txt) ) return len == 3 ? u3nc(0, 0) : u3_none;
+
+  // Hex groups have four digits and base-32 groups five.
+  c3_w body = len - 2;
+  if ( 0 == body % (width + 1) ) return u3_none;
+  c3_d digits = body - body / (width + 1);
+  if ( digits > (UINT64_MAX - (u3a_word_bits - 1)) / width ) return u3_none;
+
+  u3i_slab slab;
+  u3i_slab_bare(&slab, 0, digits * width);
+  c3_w out = 0, word = 0;
+  c3_y shift = 0, group = 0;
+  for ( c3_w i = len; i > 2; ) {
+    c3_y c = u3r_byte(--i, txt);
+    if ( group == width ) {
+      if ( '.' != c ) goto punt;
+      group = 0;
+      continue;
+    }
+    c3_y digit;
+    if      ( c >= '0' && c <= '9' ) digit = c - '0';
+    else if ( c >= 'a' && c <= (hex ? 'f' : 'v') ) digit = c - 'a' + 10;
+    else goto punt;
+
+    word |= (c3_w)digit << shift;
+    shift += width;
+    if ( shift >= u3a_word_bits ) {
+      slab.buf_w[out++] = word;
+      shift -= u3a_word_bits;
+      word = digit >> (width - shift);
+    }
+    group++;
+  }
+  if ( shift ) slab.buf_w[out] = word;
+  return u3nc(0, u3i_slab_mint(&slab));
+
+punt:
+  u3i_slab_free(&slab);
+  return u3_none;
+}
+
 static u3_noun
-_slaw(u3_noun cor, c3_t date)
+_slaw(u3_noun cor, c3_t kel135)
 {
   u3_noun mod;
   u3_noun txt;
@@ -767,8 +818,12 @@ _slaw(u3_noun cor, c3_t date)
   txt = u3t(u3h(u3t(cor)));
 
   switch (mod) {
+    case c3__ux:
+    case c3__uv:
+      return (kel135 && c3y == u3ud(txt)) ? _sift_radix(txt, mod == c3__ux) : u3_none;
+
     case c3__da:
-      if ( date && c3y == u3ud(txt) ) {
+      if ( kel135 && c3y == u3ud(txt) ) {
         u3_weak dat = _sift_date(txt);
         if ( u3_none != dat ) return dat;
       }
