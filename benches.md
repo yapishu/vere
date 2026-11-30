@@ -1,6 +1,8 @@
 # Vere runtime benchmarks by commit
 
-Review branch `review/noun-runtime` through [7d869d09ec](https://github.com/yapishu/vere/commit/7d869d09ecb94e97e54fae2b0c66fafaebf9db2a) · latest comparison [develop 8737fb2e2e](https://github.com/urbit/vere/commit/8737fb2e2e967f303659d10369a5b1554153ade8) · 30 November 2026 · [Commit index](#commit-index)
+Review branch `review/noun-runtime` through [e7146598bc](https://github.com/yapishu/vere/commit/e7146598bc8fb709d1f1489a282d6fe4ac58e2a4) · latest comparison [develop 8737fb2e2e](https://github.com/urbit/vere/commit/8737fb2e2e967f303659d10369a5b1554153ade8) · 30 November 2026 · [Commit index](#commit-index)
+
+On a Kelvin 135 checkpoint saved by the preceding review, searching 100 notes for an absent term takes **53.1% less time**. A term found in 85 notes takes **23.1% less time**. Both runs use the compiled search gate on the saved pier. [Implementation e7146598bc](https://github.com/yapishu/vere/commit/e7146598bc8fb709d1f1489a282d6fe4ac58e2a4) · [Note search timings and memory](#change-e7146598bc)
 
 On two Kelvin 135 fake ship boots, decoding 256 complete Tlon Presence actions takes **44.8–45.0% less time** on the 32-bit review stack than on develop. King and worker together use **61.8–62.2 MiB less PSS**. The preceding review takes within 1.3% of the merged review time on this workload. [Merge](https://github.com/yapishu/vere/commit/7d869d09ecb94e97e54fae2b0c66fafaebf9db2a) · [Presence timings and memory](#change-7d869d09ec)
 
@@ -485,6 +487,7 @@ The index follows the review stack in first-parent order. Each benchmark section
 | [a0ce98b324](https://github.com/yapishu/vere/commit/a0ce98b324b75eff5bbd6be71b05ca4ed31fbc5f) | decode object tuples through verified map and field gates | [Reading object tuples through verified field gates](#change-a0ce98b324) |
 | [58c0580af4](https://github.com/yapishu/vere/commit/58c0580af4bc0610dba28b56646941232b6a6379) | keep borrowed lookups outside the current road and its sand | [Borrowing nouns across roads with sand allocation](#change-58c0580af4) |
 | [7d869d09ec](https://github.com/yapishu/vere/commit/7d869d09ecb94e97e54fae2b0c66fafaebf9db2a) | merge upstream sand accounting | [Presence decoding with upstream sand accounting](#change-7d869d09ec) |
+| [e7146598bc](https://github.com/yapishu/vere/commit/e7146598bc8fb709d1f1489a282d6fe4ac58e2a4) | recognize bounded byte searches at program entry | [Searching consecutive byte windows in atoms](#change-e7146598bc) |
 
 ## Measurements by change
 
@@ -6784,3 +6787,33 @@ The generated actions and keys vary the ship and topic and share the context pat
 Median combined king and worker PSS in MiB is 291.84 / 291.86 on develop, 230.01 / 229.62 on preceding review, 229.62 / 230.03 on merged review at 32 bits, and 280.79 / 280.79 at 64 bits. The action timing and memory differences against develop measure the full review stack.
 
 Develop and both merged loom widths produce identical byte streams on 784 nested Nock cases. All three agree on the canonical jam lengths and SHA-256 digests of the bootstrap core, 138 cold-replay products, and 17 checkpoint products, totaling 33,279,069,693 bytes per build. All 25 native suite runs pass on the 32-bit loom. On the 64-bit loom, 24 pass directly and the allocator test passes when its 1 TiB virtual reservation uses Linux `MAP_NORESERVE`.
+
+<a id="change-e7146598bc"></a>
+
+### Searching consecutive byte windows in atoms
+
+A Nock loop advances an offset, compares a byte slice with a fixed atom and returns a literal on success or exhaustion. Vere recognizes this formula when it compiles or restores a program. It records the limit axis in two bytes of existing header padding. Once the comparison, slice and recursive calls resolve, Vere verifies their live drivers and searches the original atom bytes directly. Partial windows, substituted drivers and effectful formulas follow ordinary Nock evaluation. The saved program executes on the preceding review. [Implementation e7146598bc](https://github.com/yapishu/vere/commit/e7146598bc8fb709d1f1489a282d6fe4ac58e2a4) · [LLVM loop idiom recognition](https://llvm.org/doxygen/LoopIdiomVectorize_8cpp_source.html)
+
+Each Kelvin 135 fake ship compiles the public Notes search through Clay. A notebook contains 4,096 records with a 100-note scan budget. The bodies cycle through 128 distinct lines from Tlon documentation. The absent term is `zqxj`. The common term `the` matches 85 of the 100 notes. The first-byte and last-offset cases add the same term to each body. Titles and bodies in the short control have five bytes. The table gives median milliseconds for two independent boots, each with 16 measured rounds after warmup. All five builds rotate on one physical core per series. The hash of the complete jammed result agrees for every row. [Notes search](https://github.com/tloncorp/tlon-apps/blob/78e1505fa13cb7fe7b31fba45b6d7824f8687b67/desk/app/notes.hoon#L3130-L3189) · [Documentation inputs](https://github.com/tloncorp/tlon-apps/tree/78e1505fa13cb7fe7b31fba45b6d7824f8687b67/docs)
+
+| Workload | Develop 32 | Previous review 32 | Search 32 | Previous review 64 | Search 64 |
+|---|---:|---:|---:|---:|---:|
+| Absent term | 26.505 / 25.848 | 11.953 / 11.802 | 5.504 / 5.569 | 11.789 / 11.938 | 5.673 / 5.728 |
+| Common term | 19.799 / 19.777 | 7.274 / 7.171 | 5.648 / 5.491 | 7.242 / 7.364 | 5.728 / 5.561 |
+| Match at first byte | 17.790 / 17.677 | 5.825 / 5.934 | 5.761 / 5.723 | 5.764 / 5.917 | 5.830 / 5.795 |
+| Match at last offset | 26.454 / 26.219 | 12.169 / 12.059 | 5.821 / 5.758 | 12.088 / 12.473 | 5.926 / 5.726 |
+| Five-byte notes | 11.374 / 11.559 | 1.349 / 1.286 | 1.325 / 1.284 | 1.437 / 1.435 | 1.371 / 1.502 |
+| Zero scan budget | 10.175 / 10.105 | 0.178 / 0.203 | 0.194 / 0.204 | 0.246 / 0.230 | 0.219 / 0.220 |
+| Lowercase 128 lines | 3.975 / 4.007 | 1.956 / 1.976 | 1.953 / 1.995 | 1.765 / 1.768 | 1.794 / 1.810 |
+
+The body fixture traverses Markdown files under `docs/` in path order and keeps distinct, trimmed ASCII lines of 64–512 bytes that begin with a letter. It takes the first 128 lines at a stride of `max(1, count // 128)` and assigns them by note ID modulo 128.
+
+On separate boots from a checkpoint containing the preceding review’s compiled search gate, the 32-bit miss takes 11.675 → 5.473 ms and the common term takes 7.111 → 5.465 ms over 16 measured rounds. Develop and the preceding review also reopen a checkpoint saved by the candidate and reproduce its common-term result. Develop rebuilds its bytecode on reopen. In a separate paired comparison over 28 measured rounds, the five-byte search takes 5.6% less time on the 32-bit loom and 2.0% less on the 64-bit loom.
+
+Channels uses a different loop that conditionally lowercases each slice inside the comparison. Across twelve measured rounds on one efficiency core, a case-sensitive miss over the same 128 lines takes 13.354 ms on the preceding review and 13.652 ms on the candidate. A case-insensitive miss takes 66.046 and 65.837 ms, respectively. [Channels search](https://github.com/tloncorp/tlon-apps/blob/78e1505fa13cb7fe7b31fba45b6d7824f8687b67/desk/app/channels.hoon#L3504-L3525)
+
+Median combined king and worker PSS in MiB is 298.07 / 298.07 on develop 32, 238.25 / 238.26 on previous review 32, 238.94 / 238.98 on search 32, 293.21 / 293.21 on previous review 64, 293.37 / 293.38 on search 64. These figures include the prepared notebooks.
+
+Across twelve alternating single-core runs per 32-bit build, the self-hosted Hoon capture takes 2.480 → 2.506 s inside the event. The Lull capture takes 1.377 → 1.397 s. Checkpoint replay of events 234–249 takes 0.365 → 0.365 s wall time over six runs per build, with the initial binary roll outside timing.
+
+Develop and both candidate loom widths agree on the 784-case canonical Nock trace and the canonical jam lengths and SHA-256 hashes for the bootstrap core, 138 cold-replay products, and 17 checkpoint products (33,279,069,693 bytes per build). Focused tests exercise the last possible match, embedded zero bytes, partial and empty windows, substituted and disabled jets, and a recursive edge that logs on each step. All 25 native suite runs pass on the 32-bit loom. On the 64-bit loom the allocator test uses Linux `MAP_NORESERVE` for its 1 TiB virtual mapping, and the other 24 pass directly.
