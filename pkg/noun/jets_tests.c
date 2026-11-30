@@ -1879,9 +1879,16 @@ _test_arm_axes(void)
   u3_noun dom = u3nt(u3nc('a', both), 0, 0);
   u3_noun empty = u3nt(u3nc('b', 0), 0, 0);
   u3_noun named = u3nt(u3nc('c', u3nt(u3nc(u3qc_bex(80), u3k(gen)), 0, 0)), 0, 0);
+  c3_w san_w = u3C.san_w;
+  u3C.san_w = 1;
   u3m_hate(0);
+  u3_noun local_root = u3nc(1, 2);
+  u3_assert(u3a_in_sand(u3R, local_root));
+  u3_assert(c3n == u3a_is_ancestor(u3R, local_root));
+  u3_assert(c3y == u3a_is_ancestor(u3R, dom));
   for ( c3_w i = 0; i < 8; i++ ) {
     u3m_hate(0);
+    u3_assert(c3y == u3a_is_ancestor(u3R, local_root));
     u3_noun query = u3qc_bex(80 + (i & 1));
     u3_noun local = u3nt(u3nc('a', u3nt(u3nc('x', u3nc(0, i)), 0, 0)), 0, 0);
     u3m_hate(0);
@@ -1903,7 +1910,9 @@ _test_arm_axes(void)
     u3z(local); u3z(query);
     u3z(u3m_love(0));
   }
+  u3z(local_root);
   u3z(u3m_love(0));
+  u3C.san_w = san_w;
   u3z(named);
   u3z(dom); u3z(empty); u3z(alt);
   u3z(want); u3z(got); u3z(root); u3z(axe); u3z(dab); u3z(hit); u3z(miss); u3z(gen);

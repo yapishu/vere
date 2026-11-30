@@ -151,7 +151,7 @@ _cj_object_lookup(u3a_child_road* kid, u3_noun layer)
     u3m_hold();
     kid->object.get = get_arm;
     kid->object.need = need_arm;
-    kid->object.layer = (c3y == u3a_is_senior(u3R, layer)) ? layer : 0;
+    kid->object.layer = (c3y == u3a_is_ancestor(u3R, layer)) ? layer : 0;
     u3m_hold_done();
   }
   return match;
@@ -178,8 +178,8 @@ _cj_object_recurs(u3a_child_road* kid, u3_noun core, u3_noun bat)
   u3_weak result = _cj_object_constructor(inner, 0);
   if ( result == u3_none || c3n == u3r_sing(inner, factory) || c3n == u3r_sing(result, bat) ||
        !_cj_object_plain(caller) || !_cj_object_plain(factory) || !_cj_object_plain(bat) ) return 0;
-  if ( c3y == u3a_is_senior(u3R, caller) && c3y == u3a_is_senior(u3R, create) &&
-       c3y == u3a_is_senior(u3R, factory) ) {
+  if ( c3y == u3a_is_ancestor(u3R, caller) && c3y == u3a_is_ancestor(u3R, create) &&
+       c3y == u3a_is_ancestor(u3R, factory) ) {
     u3m_hold();
     kid->object.caller = caller;
     kid->object.constructor = create;
@@ -214,7 +214,7 @@ _cj_object_read(u3_noun core)
   if ( c3n == u3du(bat) ) return u3_none;
   if ( kid->object.battery != bat ) {
     if ( !_cj_object_formula(bat) ) return u3_none;
-    if ( c3y == u3a_is_senior(u3R, bat) ) kid->object.battery = bat;
+    if ( c3y == u3a_is_ancestor(u3R, bat) ) kid->object.battery = bat;
   }
   u3_weak schema = u3r_at(30, core), map = u3r_at(6, core), layer = u3r_at(32767, core);
   if ( schema == u3_none || c3n == u3du(schema) || map == u3_none || layer == u3_none ||

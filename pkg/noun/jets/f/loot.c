@@ -160,19 +160,19 @@ _loot_walk(u3_noun cog, u3_noun dom, c3_t note_t)
 }
 
 // Home nouns live through every nested call until the first child exits.
-// Its heap grows down from rut. The reserved words above rut end at the
-// child's stack frame and never belong to the heap.
+// The padding between its heap base and its road frame lies above the sand.
 static u3a_arm_entry*
 _arm_slot(u3_noun dom, u3_noun cog, c3_h hash)
 {
   u3a_child_road* outer = u3to(u3a_child_road, u3H->rod_u.kid_p);
   u3_road* road = &outer->road;
   if ( c3n == u3a_is_north(road) &&
-       c3y == u3a_is_senior(road, dom) && c3y == u3a_is_senior(road, cog) ) {
-    u3a_arm_entry* tab = u3to(u3a_arm_entry, road->rut_p);
+       c3y == u3a_is_ancestor(road, dom) && c3y == u3a_is_ancestor(road, cog) ) {
+    u3_post base = u3a_road_base(road);
+    u3a_arm_entry* tab = u3to(u3a_arm_entry, base);
     c3_s slots = outer->arm_slots_s;
     if ( !slots ) {
-      c3_w room = (u3of(u3a_child_road, outer) - road->rut_p) / c3_wiseof(*tab);
+      c3_w room = (u3of(u3a_child_road, outer) - base) / c3_wiseof(*tab);
       slots = room < 64 ? 1 : 1U << (c3_bits_word(c3_min(room, 512)) - 1);
       u3m_hold();
       if ( slots > 1 ) memset(tab, 0, slots * sizeof(*tab));
@@ -192,7 +192,7 @@ static u3_noun
 _loot(u3_noun cog, u3_noun dom, c3_t note_t)
 {
   if ( !u3R->par_p || !dom ||
-       c3n == u3a_is_senior(u3R, dom) || c3n == u3a_is_senior(u3R, cog) ) {
+       c3n == u3a_is_ancestor(u3R, dom) || c3n == u3a_is_ancestor(u3R, cog) ) {
     return _loot_walk(cog, dom, note_t);
   }
 

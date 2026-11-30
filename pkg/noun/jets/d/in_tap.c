@@ -106,8 +106,8 @@ u3qdi_tap(u3_noun a)
 {
   if ( !a ) return u3_nul;
   unsigned remaining = 256;
-  // Descendants of a senior root are also senior or direct atoms.
-  return _tap_start(a, u3_nul, &remaining, 24, c3y == u3a_is_senior(u3R, a));
+  // An ancestor tree only contains older nouns or direct atoms.
+  return _tap_start(a, u3_nul, &remaining, 24, c3y == u3a_is_ancestor(u3R, a));
 }
 
 u3_noun

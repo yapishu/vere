@@ -217,7 +217,7 @@ _n_fold_walk(_n_fold_scan* scan, u3_noun node)
   c3_w depth = 0, used = 0, budget = FOLD_SLOTS / 2;
   uint16_t value;
   u3a_road* road = u3R;
-  while ( road->par_p && c3y == u3a_is_senior(road, node) ) {
+  while ( road->par_p && c3y == u3a_is_ancestor(road, node) ) {
     road = u3to(u3a_road, road->par_p);
   }
 
@@ -234,7 +234,8 @@ _n_fold_walk(_n_fold_scan* scan, u3_noun node)
       c3_w slot = FOLD_SLOTS;
       // Multiple paths can meet at the tagged cell or its child pair.
       // References from a younger road do not count on an older pair.
-      if ( u3a_use(node) > 1 || u3a_use(data) > 1 || c3y == u3a_is_senior(road, data) ) {
+      if ( c3y == u3a_is_senior(road, node) || c3y == u3a_is_senior(road, data) ||
+           u3a_use(node) > 1 || u3a_use(data) > 1 ) {
         c3_w home = ((c3_d)data * 11400714819323198485ULL) >> (64 - FOLD_BITS);
         slot = home;
         while ( _n_fold_seen[slot].generation == _n_fold_generation ) {

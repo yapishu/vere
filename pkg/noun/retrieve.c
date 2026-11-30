@@ -205,7 +205,7 @@ static __attribute__((noinline)) u3_weak
 _cr_list_deep(c3_w len_w, u3_noun lis)
 {
   if ( u3R->par_p && c3y == u3du(lis) &&
-       c3y == u3a_is_senior(u3R, lis) ) {
+       c3y == u3a_is_ancestor(u3R, lis) ) {
     // An ancestor and its tails outlive the child road. Only repeated reads
     // borrow checkpoints. Reading a different root once leaves them intact.
     u3a_child_road* child = (u3a_child_road*)u3R;
@@ -592,7 +592,7 @@ _cr_sing_region(u3a_pile* pile, u3a_equal_pair* pair)
     eqframe* frame = u3to(eqframe, child + pile->off_ws);
     u3_noun a = frame->a, b = frame->b;
     if ( a != b && c3y == u3du(a) && c3y == u3du(b) &&
-         c3y == u3a_is_senior(u3R, a) && c3y == u3a_is_senior(u3R, b) ) {
+         c3y == u3a_is_ancestor(u3R, a) && c3y == u3a_is_ancestor(u3R, b) ) {
       pile->top_p = pile->beg_p = parent;
       *pair = (u3a_equal_pair){c3_min(a, b), c3_max(a, b)};
       return 1;
@@ -633,7 +633,7 @@ _cr_sing(u3_noun a, u3_noun b)
   c3_t resumed = 0;
 
   if ( u3R->par_p &&
-       c3y == u3a_is_senior(u3R, a) && c3y == u3a_is_senior(u3R, b) &&
+       c3y == u3a_is_ancestor(u3R, a) && c3y == u3a_is_ancestor(u3R, b) &&
        _cr_sing_known((u3a_child_road*)u3R,
                       (u3a_equal_pair){c3_min(a, b), c3_max(a, b)}) ) {
     return c3y;

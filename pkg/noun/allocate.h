@@ -894,6 +894,28 @@ u3a_post_info(u3_post);
           void
           u3a_sand_open(void);
 
+        /* u3a_road_base(): outer edge of the heap, including its sand.
+        */
+          static inline u3_post
+          u3a_road_base(u3a_road* rod_u)
+          {
+            return (rod_u->how.fag_w & u3a_flag_zone) ? rod_u->bas_p : rod_u->rut_p;
+          }
+
+        /* u3a_is_ancestor(): a direct atom or a noun outside the road
+        **                    on the heap of a suspended ancestor.
+        */
+          static inline c3_o
+          u3a_is_ancestor(u3a_road* rod_u, u3_noun som)
+          {
+            if ( c3y == u3a_is_cat(som) ) return c3y;
+            u3_post off_p = u3a_to_off(som);
+            u3_post bas_p = u3a_road_base(rod_u);
+            return (c3y == u3a_is_north(rod_u))
+                 ? __((off_p < bas_p) || (off_p >= rod_u->mat_p))
+                 : __((off_p < rod_u->mat_p) || (off_p >= bas_p));
+          }
+
         /* u3a_in_sand(): indirect [som] is in the sand zone of [rod_u]:
         **                memory of that road which every seniority test
         **                takes for senior.

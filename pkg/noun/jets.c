@@ -624,7 +624,7 @@ _cj_reg_check(u3a_child_road* kid_u)
 static u3_weak
 _cj_parent(u3_noun par)
 {
-  if ( !u3R->par_p || c3n == u3du(par) || c3n == u3a_is_senior(u3R, par) ) {
+  if ( !u3R->par_p || c3n == u3du(par) || c3n == u3a_is_ancestor(u3R, par) ) {
     return _cj_spot(par, NULL);
   }
 
@@ -639,7 +639,7 @@ _cj_parent(u3_noun par)
   u3_weak loc = _cj_spot(par, NULL);
   if ( loc != u3_none &&
        gen_d == atomic_load_explicit(&_cj_registry_d, memory_order_relaxed) &&
-       c3y == u3a_is_senior(u3R, loc) ) {
+       c3y == u3a_is_ancestor(u3R, loc) ) {
     u3m_hold();
     *ent_u = (u3a_jet_parent){par, loc};
     u3m_hold_done();
@@ -1857,7 +1857,7 @@ _cj_site_absent(u3_noun cor, const u3j_site* sit_u)
   if ( ent_u->battery == bat && ent_u->bash == bas ) return c3y;
 
   // Borrow indirect handles only from ancestor roads.
-  if ( c3n == u3a_is_senior(u3R, bat) || c3n == u3a_is_senior(u3R, bas) ||
+  if ( c3n == u3a_is_ancestor(u3R, bat) || c3n == u3a_is_ancestor(u3R, bas) ||
        c3n == u3j_site_unregistered(sit_u) ||
        gen_d != atomic_load_explicit(&_cj_registry_d, memory_order_relaxed) ) {
     return c3n;
@@ -1881,7 +1881,7 @@ _cj_worker_slot(const u3j_site* sit_u, u3_noun cor, c3_d* gen_d)
 
   u3_noun bat = u3h(cor), par = u3t(u3t(cor));
   if ( c3n == u3du(bat) || c3n == u3du(par) ||
-       c3n == u3a_is_senior(u3R, bat) || c3n == u3a_is_senior(u3R, par) ) return NULL;
+       c3n == u3a_is_ancestor(u3R, bat) || c3n == u3a_is_ancestor(u3R, par) ) return NULL;
 
   u3a_child_road* kid_u = (u3a_child_road*)u3R;
   size_t i = ((bat >> 3) ^ (bat >> 11) ^ (par >> 5)) % c3_array_len(kid_u->workers);
@@ -1893,7 +1893,7 @@ static void
 _cj_worker_save(u3a_jet_worker* ent_u, c3_d gen_d, u3_noun cor, u3_noun loc,
                 u3_noun lab, u3j_core* cop_u, u3j_harm* ham_u)
 {
-  if ( c3n == u3a_is_senior(u3R, loc) || c3n == u3a_is_senior(u3R, lab) ) return;
+  if ( c3n == u3a_is_ancestor(u3R, loc) || c3n == u3a_is_ancestor(u3R, lab) ) return;
   u3_noun bat = u3h(cor);
   u3_weak bar = _cj_find_cold(bat);
   if ( bar == u3_none ) return;
@@ -2029,7 +2029,7 @@ u3j_site_cue_return(u3_noun cor, u3j_site* site, u3_cue_plan** plan)
        c3n == _cj_fine(cor, site->fin_p) ) return u3_none;
 
   u3_weak a = u3r_at(u3x_sam, cor);
-  if ( a == u3_none || c3n == u3ud(a) || c3n == u3a_is_senior(u3R, a) )
+  if ( a == u3_none || c3n == u3ud(a) || c3n == u3a_is_ancestor(u3R, a) )
     return u3_none;
   u3n_arm_watch(site);
   u3n_arm_effect();
@@ -2238,13 +2238,13 @@ static u3_weak
 _cj_gate_path(_cj_gate* gate, u3_noun cor, c3_w depth)
 {
   if ( c3n == u3du(cor) ) return u3_none;
-  if ( depth && c3y == u3a_is_senior(u3R, cor) ) {
+  if ( depth && c3y == u3a_is_ancestor(u3R, cor) ) {
     gate->root = cor;
     gate->depth = depth;
     return _cj_parent(cor);
   }
   u3_noun bat = u3h(cor);
-  if ( depth == c3_array_len(gate->step) || c3n == u3a_is_senior(u3R, bat) )
+  if ( depth == c3_array_len(gate->step) || c3n == u3a_is_ancestor(u3R, bat) )
     return u3_none;
   u3_weak bar = _cj_find_cold(bat);
   if ( bar == u3_none ) {
@@ -2259,7 +2259,7 @@ _cj_gate_path(_cj_gate* gate, u3_noun cor, c3_w depth)
 
   u3_noun reg = u3t(bar), paths = u3t(reg);
   u3_weak loc = u3_none;
-  if ( !depth && c3y == u3a_is_senior(u3R, cor) ) {
+  if ( !depth && c3y == u3a_is_ancestor(u3R, cor) ) {
     gate->root = cor;
     loc = _cj_reg_find(reg, cor);
   }
@@ -2299,7 +2299,7 @@ static u3_weak
 _cj_gate_try(u3_noun cor)
 {
   if ( c3n == u3du(cor) || c3n == u3du(u3h(cor)) ||
-       c3n == u3a_is_senior(u3R, u3h(cor)) ) return u3_none;
+       c3n == u3a_is_ancestor(u3R, u3h(cor)) ) return u3_none;
 
   u3a_child_road* kid = (u3a_child_road*)u3R;
   c3_d gen = _cj_reg_check(kid);

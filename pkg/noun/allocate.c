@@ -285,9 +285,7 @@ static inline c3_t
 _ca_slot_on(u3a_road* rod_u, u3_noun* sot)
 {
   c3_d    off_d = (c3_d)u3a_outa(sot);
-  u3_post rut_p = ( rod_u->how.fag_w & u3a_flag_zone )
-                ? rod_u->bas_p
-                : rod_u->rut_p;
+  u3_post rut_p = u3a_road_base(rod_u);
 
   return ( c3y == u3a_is_north(rod_u) )
          ? ((off_d >= rut_p) && (off_d < rod_u->hat_p))
