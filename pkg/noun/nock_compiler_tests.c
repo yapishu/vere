@@ -1944,6 +1944,12 @@ _radix_maker(u3_noun name)
               u3nt(11, u3nc(c3__fast, _lit(clue)), _slot(1)));
 }
 
+static u3_noun
+_sort_rows(u3_noun arg)
+{
+  return u3qb_sort(u3t(arg), u3h(arg));
+}
+
 static void
 _sort_field_check(void)
 {
@@ -1952,14 +1958,11 @@ _sort_field_check(void)
   u3m_hate(0);
   u3_noun root = u3nc(_lit(93429), 0);
   u3j_mine(u3nt(u3i_string("k135"), _lit(0), 0), u3k(root));
-  u3_noun rows = 0;
-  for ( c3_w i = 40; i--; ) {
-    u3_noun key = i % 4 < 2 ? i % 4 : u3ka_add(u3qc_bex(70), i % 4);
-    rows = u3nc(u3nc(key, i), rows);
-  }
   u3_noun bat = u3nt(8, u3nt(9, 2, _slot(7)),
                       _fold_kick(2, u3nc(_slot(56), _slot(58)), 2));
   const char* orders[] = {"lth", "lte", "gth", "gte"};
+  u3_noun sample = 0;
+  const c3_w length = 137;
   for ( c3_w k = 0; k <= c3_array_len(orders); k++ ) {
     // Substituting a gate that always returns yes reverses the whole list.
     c3_t constant = k == c3_array_len(orders);
@@ -1968,16 +1971,31 @@ _sort_field_check(void)
     u3_noun lib = u3nc(make, u3k(root));
     u3j_mine(u3nt(u3i_string("one"), _slot(3), 0), u3k(lib));
     u3_noun gate = u3nt(u3k(bat), 0, lib);
-    u3_noun result = u3qb_sort(rows, gate), cur = result;
-    for ( c3_w group = 0; group < (constant ? 1 : 4); group++ ) {
-      for ( c3_w n = 0; n < 40; n++ ) {
-        c3_w id = (constant || (k & 1)) ? 39 - n : n;
-        if ( !constant && id % 4 != (k >= 2 ? 3 - group : group) ) continue;
-        u3_assert(u3t(u3h(cur)) == id);
-        cur = u3t(cur);
+    if ( k == 0 ) sample = u3k(gate);
+    for ( c3_w shape = 0; shape < 4; shape++ ) {
+      const c3_w sparse[4] = {3, 259, 263, u3a_direct_max};
+      u3_noun rows = 0;
+      for ( c3_w i = length; i--; ) {
+        c3_w idx = i % 4;
+        u3_noun key = idx;
+        if ( shape == 0 && idx >= 2 ) key = u3ka_add(u3qc_bex(70), idx);
+        else if ( shape == 2 ) key = sparse[idx];
+        else if ( shape == 3 ) key = 0;
+        rows = u3nc(u3nc(key, i), rows);
       }
+      u3_noun result = u3qb_sort(rows, gate), cur = result;
+      c3_w groups = (constant || shape == 3) ? 1 : 4;
+      for ( c3_w group = 0; group < groups; group++ ) {
+        for ( c3_w n = 0; n < length; n++ ) {
+          c3_w id = (constant || (k & 1)) ? length - 1 - n : n;
+          if ( groups > 1 && id % 4 != (k >= 2 ? 3 - group : group) ) continue;
+          u3_assert(u3t(u3h(cur)) == id);
+          cur = u3t(cur);
+        }
+      }
+      u3_assert(cur == 0);
+      u3z(rows); u3z(result);
     }
-    u3_assert(cur == 0);
 #if !defined(U3_MEMORY_DEBUG) && !defined(U3_CPU_DEBUG) && !defined(VERBOSE_BYTECODE)
     u3j_site site;
     c3_t descending, inclusive;
@@ -1987,7 +2005,7 @@ _sort_field_check(void)
                        : axis == 2 && descending == (k >= 2) && inclusive == (k & 1));
     u3j_gate_lose(&site);
 #endif
-    u3z(result); u3z(gate);
+    u3z(gate);
   }
   // A custom predicate logs its left argument. Both outcomes of the
   // first call resume at the second comparison with the original pivot.
@@ -2007,8 +2025,21 @@ _sort_field_check(void)
   }
   u3C.slog_f = 0;
   u3z(cmp);
-  u3z(rows); u3z(root); u3z(bat);
-  u3z(u3m_love(0));
+  u3z(root); u3z(bat);
+  sample = u3m_love(sample);
+  // A valid first pair is followed by a missing field or a cell key.
+  for ( c3_w i = 0; i < 2; i++ ) {
+    u3_noun bad = i ? u3nc(u3nc(1, 2), 3) : 4;
+    u3_noun rows = u3nc(u3nc(1, 0), u3nq(u3nc(2, 0), bad, u3nc(3, 0), 0));
+    u3_noun arg = u3nc(u3k(sample), rows);
+    u3_noun got = u3m_soft(0, _sort_rows, u3k(arg));
+    u3C.wag_h |= u3o_verbose;
+    u3_noun ref = u3m_soft(0, _sort_rows, arg);
+    u3C.wag_h = flags | u3o_hashless;
+    u3_assert(u3h(got) == (i ? c3__fail : c3__exit) && c3y == u3r_sing(got, ref));
+    u3z(got); u3z(ref);
+  }
+  u3z(sample);
   u3C.wag_h = flags;
 }
 

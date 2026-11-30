@@ -159,6 +159,65 @@ _sort_range(_sort_key* arr_u, _sort_key* tmp_u, c3_w len_w, _sort_kind kin_e)
   memcpy(arr_u + pos_w, tmp_u + lef_w, (mid_w - lef_w) * sizeof(*tmp_u));
 }
 
+// Stable least-significant-digit sort for direct atom fields. A digit's
+// buckets fit in the input array. Each row holds its destination until
+// scatter frees the buckets, then the same array holds the output nouns.
+// https://algs4.cs.princeton.edu/51radix/
+static c3_t
+_sort_digits(u3_noun* out, _sort_key* rows, c3_w len, c3_w axis,
+             c3_t descending, c3_t inclusive)
+{
+  if ( len <= 64 ) return 0;
+  c3_w lo = rows[0].pre_w, hi = lo, diff = 0;
+  for ( c3_w i = 0; i < len; i++ ) {
+    c3_w key = rows[i].pre_w;
+    if ( c3n == u3a_is_cat(key) ) return 0;
+    lo = c3_min(lo, key);
+    hi = c3_max(hi, key);
+    diff |= rows[0].pre_w ^ key;
+  }
+  if ( !diff ) {
+    for ( c3_w i = 0; i < len; i++ ) {
+      out[i] = rows[inclusive ? len - 1 - i : i].noun;
+    }
+    return 1;
+  }
+
+  c3_w bits = u3x_dep(len), mask = ((c3_w)1 << bits) - 1;
+  c3_w shift = __builtin_ctzll(diff), remaining = (hi - lo) >> shift;
+  for (;;) {
+    c3_w digit_mask = remaining < len ? c3_w_max : mask;
+    c3_w span = c3_min(remaining, digit_mask) + 1;
+    memset(out, 0, span * sizeof(*out));
+    for ( c3_w i = 0; i < len; i++ ) {
+      rows[i].pre_w = ((rows[i].pre_w - lo) >> shift) & digit_mask;
+      ++out[rows[i].pre_w];
+    }
+    c3_w pos = 0;
+    for ( c3_w i = 0; i < span; i++ ) {
+      c3_w digit = descending ? span - 1 - i : i;
+      c3_w count = out[digit];
+      out[digit] = pos;
+      pos += count;
+    }
+    for ( c3_w i = 0; i < len; i++ ) {
+      _sort_key* row = &rows[inclusive ? len - 1 - i : i];
+      row->pre_w = out[row->pre_w]++;
+    }
+    for ( c3_w i = 0; i < len; i++ ) out[rows[i].pre_w] = rows[i].noun;
+    if ( remaining < len ) return 1;
+
+    // Only the first pass reverses inclusive ties. The rows own the same
+    // nouns throughout, so their complete fields can be read again.
+    inclusive = 0;
+    remaining >>= bits;
+    shift += bits;
+    for ( c3_w i = 0; i < len; i++ ) {
+      rows[i] = (_sort_key){out[i], u3r_at(axis, out[i])};
+    }
+  }
+}
+
 // Validate every field before reusing the input array as merge scratch.
 static c3_t
 _sort_fields(u3_noun* arr_u, c3_w len_w, c3_o first, const u3j_site* site)
@@ -179,6 +238,7 @@ _sort_fields(u3_noun* arr_u, c3_w len_w, c3_o first, const u3j_site* site)
   // The first call compares row 1 to row 0. Merge order accounts for ties.
   if ( first != __(!_sort_before(rows[0], rows[1], kind)) ) return 0;
   u3n_arm_effect();
+  if ( _sort_digits(arr_u, rows, len_w, axis, descending, inclusive) ) return 1;
   _sort_range(rows, (_sort_key*)arr_u, len_w, kind);
   for ( c3_w i = 0; i < len_w; i++ ) arr_u[i] = rows[i].noun;
   return 1;
