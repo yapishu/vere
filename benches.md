@@ -1,6 +1,8 @@
 # Vere runtime benchmarks by commit
 
-Review branch `review/noun-runtime` through [4bd5eee711](https://github.com/yapishu/vere/commit/4bd5eee7117e0acc8e5cea30f0e62d8894b73b14) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 30 November 2026 · [Commit index](#commit-index)
+Review branch `review/noun-runtime` through [6f32a9df58](https://github.com/yapishu/vere/commit/6f32a9df58763aa0ff20d7ec19d43ff4a2bb99de) · upstream [develop baf98ea9c3](https://github.com/urbit/vere/commit/baf98ea9c31cfd4f45586d41db02cf4156c11b7b) · 30 November 2026 · [Commit index](#commit-index)
+
+Selecting peers with the public Serval tracker formula takes **14.8–20.5% less time at 16 peers** and **45.1–45.5% less at 256 peers** than on the preceding review across the two loom widths. [6f32a9df58](https://github.com/yapishu/vere/commit/6f32a9df58763aa0ff20d7ec19d43ff4a2bb99de) · [Computing mug-order sort keys once per element](#change-6f32a9df58)
 
 Sorting 540 paths from the base desk by mug takes **14.0–17.5% less time** than on the preceding review across the two loom widths. Sorting 4,096 type keys takes **13.7–17.1% less time**. [4bd5eee711](https://github.com/yapishu/vere/commit/4bd5eee7117e0acc8e5cea30f0e62d8894b73b14) · [Reading the mug before walking a noun](#change-4bd5eee711)
 
@@ -451,6 +453,7 @@ The index follows the review stack in first-parent order. Each benchmark section
 | [e5b8c42f9b](https://github.com/yapishu/vere/commit/e5b8c42f9b4e05c34567ddc260684afbf9889f8f) | reuse edited cores across mapped gate calls | [Reusing edited cores in mapped gate calls](#change-e5b8c42f9b) |
 | [8fd3108da3](https://github.com/yapishu/vere/commit/8fd3108da319f03b79aff2f6eb6052ad3cffd053) | use shared subtrees to match type expansion keys | [Matching type expansions through shared subtrees](#change-8fd3108da3) |
 | [4bd5eee711](https://github.com/yapishu/vere/commit/4bd5eee7117e0acc8e5cea30f0e62d8894b73b14) | start the mug traversal only for uncached cells | [Reading the mug before walking a noun](#change-4bd5eee711) |
+| [6f32a9df58](https://github.com/yapishu/vere/commit/6f32a9df58763aa0ff20d7ec19d43ff4a2bb99de) | compute mug sort keys once per list element | [Computing mug-order sort keys once per element](#change-6f32a9df58) |
 
 ## Measurements by change
 
@@ -6215,3 +6218,47 @@ The nested list contains 24 batches of 4,096 freshly allocated pairs over shared
 The compiler commands alternate on one core per workload. The desk and cold replay pairs rotate builds across two cores per workload. The timings include process startup. In a second compiler series with 12 alternating pairs, self-hosted Hoon takes 3.04 → 3.07 s and Lull takes 1.84 → 1.83 s. Median combined king and worker PSS during the live commands is 141.3 → 141.2 MiB on the 32-bit loom and 191.0 → 190.4 MiB on the 64-bit loom.
 
 Both loom widths match develop’s canonical lengths and SHA-256 for the bootstrap core, 155 replay products and four compiler records, totaling 34,238,910,561 bytes per width. Develop reopens the 32-bit candidate checkpoint at event 241 and replays through 249. Ten native suites pass on each width. The retrieve suite also passes on emulated AArch64 with both loom widths, including forwarded roots and children.
+
+<a id="change-6f32a9df58"></a>
+
+### Computing mug-order sort keys once per element
+
+`+gor` orders nouns by their 31-bit mug. `+mor` orders them by the mug of that mug. Both break ties with structural noun order (`+dor`). When gate preparation verifies either jet, `+sort` computes the key once per element and sends the records through its existing merge sort. Different keys compare as integers. Equal keys use the complete structural comparison. For a list of length *n*, the scratch array occupies at most 3*n* noun words, the same bound as the generic sort. [Implementation 6f32a9df58](https://github.com/yapishu/vere/commit/6f32a9df58763aa0ff20d7ec19d43ff4a2bb99de) · [Kuhrt et al., *Adaptive sorting for large keys, strings, and database rows*](https://www.wild-inter.net/publications/kuhrt-seeger-wild-graefe-2025)
+
+Serval’s BitTorrent tracker shuffles the peer map when it answers an announce. The Dojo fixture runs its peer-selection formula over generated maps. It converts the map to a list, attaches the request timestamp, sorts with `+gor`, retrieves the peer entries, and filters them for a compact seeder response with a limit of 30. One batch uses 64 timestamps. Each ship runs the same requests and hashes the jammed result outside the timer. [Serval peer selection](https://github.com/Fang-/suite/blob/7338af08c32c2af11d1bcbc3fcd87b2daac49d83/app/serval.hoon#L525-L548)
+
+The five fake ~zod ships take turns on one physical core with the run order rotating. Values are median milliseconds over 12 rounds after a warmup. The two review columns use the same runtime on 32-bit and 64-bit looms. [Preceding review implementation](https://github.com/yapishu/vere/commit/4bd5eee7117e0acc8e5cea30f0e62d8894b73b14)
+
+| Live Dojo workload | Develop (32) | Review (32) | This change (32) | Review (64) | This change (64) |
+|---|---:|---:|---:|---:|---:|
+| Select from 4 peers, 64 requests | 0.236 | 0.162 | 0.153 | 0.164 | 0.151 |
+| Select from 16 peers, 64 requests | 0.606 | 0.409 | 0.348 | 0.409 | 0.325 |
+| Select from 64 peers, 64 requests | 2.176 | 1.465 | 1.065 | 1.443 | 1.000 |
+| Select from 256 peers, 64 requests | 7.602 | 5.246 | 2.882 | 5.147 | 2.804 |
+| Select from 1,024 peers, 64 requests | 34.114 | 23.822 | 10.996 | 24.656 | 11.484 |
+| Sort 540 base-desk paths by mug, 24 times | 2.876 | 2.312 | 0.335 | 2.397 | 0.326 |
+| Sort the paths by mug of mug, 24 times | 4.055 | 3.320 | 0.366 | 3.477 | 0.407 |
+| Sort the already mug-ordered paths once | 3.237 | 2.179 | 0.017 | 2.205 | 0.035 |
+| Sort 4,096 type keys by mug | 1.325 | 1.117 | 0.249 | 1.277 | 0.445 |
+| Sort the type keys by mug of mug | 1.873 | 1.554 | 0.268 | 1.833 | 0.527 |
+| Sort the paths by structural order once | 0.333 | 0.145 | 0.137 | 0.123 | 0.134 |
+
+A separate instrumented 32-bit runtime counts every sort gate in the ship log through event 143, the 17-event checkpoint replay and the recorded Hoon, Lull, Zuse, Arvo and CSV commands. It records zero sorts using either mug comparator across those events. The following wall times include process startup. Each compiler uses six alternating pairs on one core. The cold replay uses three pairs with the builds rotating across two cores.
+
+| Complete 32-bit command | Preceding review (s) | This change (s) | Peak RSS, review / change (MiB) |
+|---|---:|---:|---:|
+| Self-hosted Hoon | 3.37 | 3.36 | 218.1 / 217.8 |
+| Lull compiler | 2.01 | 2.00 | 231.7 / 231.4 |
+| Cold replay through event 143 | 71.84 | 71.34 | 815.9 / 815.7 |
+
+A second series runs the four review binaries on another physical core. The peer batches use 64 requests, and each sort control makes 24 calls per batch. Values are median milliseconds across 12 rounds after warmup.
+
+| Workload | Review (32) | This change (32) | Review (64) | This change (64) |
+|---|---:|---:|---:|---:|
+| Select from 16 peers | 0.400 | 0.334 | 0.400 | 0.333 |
+| Select from 256 peers | 5.074 | 2.771 | 5.131 | 2.808 |
+| Sort the paths with `+aor` | 0.341 | 0.348 | 0.254 | 0.255 |
+| Sort the paths with `+dor` | 1.462 | 1.472 | 1.316 | 1.311 |
+| Sort 4,096 descending atoms with `+lth` | 0.541 | 0.565 | 0.780 | 0.719 |
+
+Median combined king and worker PSS during the live commands is 131.7 → 130.9 MiB on the 32-bit loom and 168.0 → 167.4 MiB on the 64-bit loom. All live result hashes agree with develop. The bootstrap core, 155 replay products and four compiler records match develop’s canonical lengths and SHA-256 hashes across 34,238,910,561 bytes per loom width. Develop reopens the 32-bit candidate’s event-241 checkpoint and completes event 249. Ten native suites pass on each width. The Nock compiler suite also passes on emulated AArch64 on both widths. Its collision tests include two distinct mugs whose second hashes coincide and whose structural order reverses their mug order.
