@@ -2021,17 +2021,41 @@ _cj_site_kick(u3_noun cor, u3j_site* sit_u)
 
 // Check all roads for the battery, independently of the current sample.
 // This decision lasts only while executing a body with no registrations.
-c3_o
-u3j_site_unregistered(const u3j_site* site)
+static c3_o
+_cj_battery_absent(const u3j_site* site)
 {
-  if ( site->loc != u3_none || site->bas == u3_none ||
-       (u3C.wag_h & (u3o_trace | u3o_debug_cpu)) ) return c3n;
+  if ( site->bas == u3_none || (u3C.wag_h & (u3o_trace | u3o_debug_cpu)) ) return c3n;
   if ( !(u3C.wag_h & u3o_hashless) &&
        u3_none != u3h_git(u3H->rod_u.jed.hot_p, site->bas) ) return c3n;
   u3_weak reg = _cj_find_cold(site->bat);
   if ( reg == u3_none ) return c3y;
   u3z(reg);
   return c3n;
+}
+
+c3_o
+u3j_site_unregistered(const u3j_site* site)
+{
+  return site->loc == u3_none ? _cj_battery_absent(site) : c3n;
+}
+
+// A polymorphic site can retain a native registration for a different
+// battery. No sample can satisfy its first battery comparison.
+c3_o
+u3j_site_disjoint(const u3j_site* site)
+{
+  if ( site->loc == u3_none || !site->fin_p || site->bat == u3_none ) return c3n;
+  const u3j_fink* fin = u3to(u3j_fink, site->fin_p);
+  if ( !fin->len_w || c3y == u3r_sing(fin->fis_u[0].bat, site->bat) ) return c3n;
+  if ( c3n == _cj_battery_absent(site) ) return c3n;
+  if ( !(u3C.wag_h & u3o_hashless) ) {
+    // A polymorphic site's saved bash may belong to its earlier battery.
+    u3_noun bash = _cj_bash(site->bat);
+    c3_o clear = __(u3_none == u3h_git(u3H->rod_u.jed.hot_p, bash));
+    u3z(bash);
+    return clear;
+  }
+  return c3y;
 }
 
 u3_weak

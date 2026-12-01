@@ -306,6 +306,9 @@
       c3_o
       u3j_site_unregistered(const u3j_site* site);
 
+      c3_o
+      u3j_site_disjoint(const u3j_site* site);
+
       /* u3j_site_cue_return(): try a registered, trusted cue at a hot site.
       ** Returns the senior source atom on success, retaining cor on a miss.
       */

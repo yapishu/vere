@@ -104,6 +104,10 @@
       c3_s u3n_flat_entry(u3_noun fol, const u3n_prog* prog);
       u3_weak u3n_flat_try(u3_noun cor, const u3n_prog* prog);
 
+    /* Consume a bounded span with its resolved character rule. */
+      c3_s u3n_span_library(u3_noun fol, const u3j_site* sites);
+      u3_weak u3n_span_try(u3_noun cor, const u3n_prog* prog, c3_t recursive);
+
     /* Construct the list of a resolved decrement-and-cons loop. */
       c3_t u3n_is_repeat(u3_noun fol, const u3j_site* sites);
       u3_weak u3n_repeat_try(u3_noun cor, const u3n_prog* prog);

@@ -260,6 +260,18 @@ _registry(void)
   u3_assert(c3y == u3j_site_unregistered(&site));
   site.loc = 0;
   u3_assert(c3n == u3j_site_unregistered(&site));
+  u3j_fink* fine = u3a_malloc(sizeof(*fine) + sizeof(u3j_fist));
+  fine->len_w = 1;
+  fine->fis_u[0] = (u3j_fist){site.bat, 7};
+  site.fin_p = u3of(u3j_fink, fine);
+  u3_assert(c3n == u3j_site_disjoint(&site));
+  fine->fis_u[0].bat = 42;
+  u3_assert(c3y == u3j_site_disjoint(&site));
+  u3h_put(u3R->jed.cod_p, site.bat, 0);
+  u3_assert(c3n == u3j_site_disjoint(&site));
+  u3h_del(u3R->jed.cod_p, site.bat);
+  site.fin_p = 0;
+  u3a_free(fine);
   site.loc = u3_none;
   u3h_put(u3H->rod_u.jed.hot_p, site.bas, 0);
   u3_assert(c3n == u3j_site_unregistered(&site));

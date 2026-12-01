@@ -663,6 +663,7 @@ u3n_is_block_map(u3_noun fol, const u3j_site* sites)
 }
 
 #include "nock_window.inc"
+#include "nock_span.inc"
 
 // A range test compares the sample with a byte literal. Addition also
 // accepts the literal in the first argument.
