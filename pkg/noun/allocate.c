@@ -625,12 +625,45 @@ u3a_cfree(c3_w* cel_w)
   u3a_wfree(cel_w);
 }
 
+/* _ca_free_list_page(): retire a full page when a list covers its slots
+** in address order. Verify each link before reading the next cell.
+*/
+static __attribute__((noinline)) c3_t
+_ca_free_list_page(u3a_crag* pag_u, const u3a_hunk_dose* hun_u,
+                   u3_post som_p, u3_noun* tel)
+{
+  const c3_w len_w = c3_wiseof(u3a_cell);
+  u3_post bas_p = page_to_post(pag_u->pag_w);
+  c3_ws   dif_ws;
+
+  if ( !hun_u->hun_s || bas_p != u3of(u3a_crag, pag_u) || u3a_Gack.siz_w ) return 0;
+  if ( som_p == bas_p + hun_u->hun_s * len_w ) dif_ws = len_w;
+  else if ( som_p == bas_p + (hun_u->tot_s - 1) * len_w ) dif_ws = -(c3_ws)len_w;
+  else return 0;
+
+  for ( c3_w i_w = hun_u->ful_s; ; --i_w ) {
+    const u3a_cell* cel_u = u3to(u3a_cell, som_p);
+    if ( cel_u->use_w != 1 || c3n == u3a_is_cat(cel_u->hed) ) return 0;
+    if ( i_w == 1 ) {
+      *tel = cel_u->tel;
+      break;
+    }
+    som_p += dif_ws;
+    if ( cel_u->tel != u3a_to_pom(som_p) ) return 0;
+  }
+
+  // A full page is off the hunk free list and has no free words to debit.
+  u3to(u3_post, HEAP.pag_p)[pag_u->pag_w] = u3a_head_pg;
+  _ifree(bas_p);
+  return 1;
+}
+
 /* _ca_free_slot(): return a counted cell directly to a partially free
-** page. The allocator links a full page on its first free and unlinks it
-** on its last. Both transitions take the ordinary path.
+** page, or retire a full page covered by one list. Other page-list
+** transitions take the ordinary allocation path.
 */
 static inline c3_t
-_ca_free_slot(u3_post som_p)
+_ca_free_slot(u3_post som_p, u3_noun* tel)
 {
   const c3_w cel_w = c3_wiseof(u3a_cell);
   c3_w       pag_w = post_to_page(som_p);
@@ -644,16 +677,17 @@ _ca_free_slot(u3_post som_p)
   }
 
   u3a_crag* pag_u = u3to(u3a_crag, dir_p);
-  c3_s      ful_s = u3a_Hunk[u3a_sole_log - u3a_min_log].ful_s;
-  return (pag_u->log_s == u3a_sole_log) && pag_u->fre_s &&
-         (pag_u->fre_s + 1 < ful_s) && _free_slot(pag_u, som_p, u3a_sole_log);
+  const u3a_hunk_dose* hun_u = &u3a_Hunk[u3a_sole_log - u3a_min_log];
+  if ( pag_u->log_s != u3a_sole_log ) return 0;
+  if ( !pag_u->fre_s ) return tel && _ca_free_list_page(pag_u, hun_u, som_p, tel);
+  return (pag_u->fre_s + 1 < hun_u->ful_s) && _free_slot(pag_u, som_p, u3a_sole_log);
 }
 
 /* _ca_cfree(): free a cell of [rod_u], the current road: onto its cell
 **              cache in line, the rest out of line.
 */
 static inline __attribute__((always_inline)) void
-_ca_cfree(u3a_road* rod_u, u3a_cell* cel_u)
+_ca_cfree(u3a_road* rod_u, u3a_cell* cel_u, u3_noun* tel)
 {
   c3_w hav_w = rod_u->cel.hav_w;
 
@@ -661,7 +695,7 @@ _ca_cfree(u3a_road* rod_u, u3a_cell* cel_u)
     u3to(u3_post, rod_u->cel.cel_p)[hav_w] = u3a_outa(cel_u);
     rod_u->cel.hav_w = hav_w + 1;
   }
-  else if ( !rod_u->cel.cel_p || !_ca_free_slot(u3a_outa(cel_u)) ) {
+  else if ( !rod_u->cel.cel_p || !_ca_free_slot(u3a_outa(cel_u), tel) ) {
     u3a_cfree((c3_w*)cel_u);
   }
 }
@@ -1695,7 +1729,7 @@ _me_free_home(u3_noun dog, const c3_t nor_t)
         u3_noun   t_dog = dog_u->tel;
         c3_t      hed_t, tel_t;
 
-        _ca_cfree(rod_u, dog_u);
+        _ca_cfree(rod_u, dog_u, NULL);
 
         hed_t = _me_part(rod_u, h_dog, nor_t);
         tel_t = _me_part(rod_u, t_dog, nor_t);
@@ -1774,7 +1808,7 @@ _me_free_in(u3_noun dog, const c3_t nor_t)
         u3_noun   t_dog = dog_u->tel;
         c3_t      hed_t = 0, tel_t = 0;
 
-        _ca_cfree(rod_u, dog_u);
+        _ca_cfree(rod_u, dog_u, &t_dog);
 
         //  its parts: decremented here unless they die too
         //
@@ -1889,7 +1923,7 @@ u3a_lose_many(c3_w len_w, const u3_noun* som)
     else if ( c3y == u3a_is_pom(dog) ) {
       u3a_cell* cel_u = (u3a_cell*)box_u;
       u3_noun hed = cel_u->hed, tel = cel_u->tel;
-      _ca_cfree(rod_u, cel_u);
+      _ca_cfree(rod_u, cel_u, NULL);
       _me_drop_add(&dro_u, hed);
       _me_drop_add(&dro_u, tel);
     }

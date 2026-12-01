@@ -308,8 +308,8 @@ _dag(c3_w dep_w)
   return x;
 }
 
-/* The prefix fills the cell cache and returns the remaining cells to
-** their pages. Its shared tail keeps exactly one owner.
+/* Releasing the prefix passes an indirect head and stops at the shared
+** tail. Check the owners and page maps on both sides of that boundary.
 */
 static c3_i
 _test_lose_pages(void)
@@ -319,15 +319,22 @@ _test_lose_pages(void)
   u3C.wag_h |= u3o_debug_ram;
   u3m_hate(0);
 
-  u3_noun end = u3nc(42, 7), lis = u3k(end);
-  for ( c3_w i_w = 0; i_w < (4U << u3a_page); i_w++ ) {
-    lis = u3nc(i_w, lis);
+  const c3_w cap_w = 1U << u3a_page;
+  u3_noun end = u3nc(42, 7), lis = u3k(end), mid = 0;
+  u3_noun box = u3nc(3, 4);
+  for ( c3_w i_w = 0; i_w < 4 * cap_w; i_w++ ) {
+    lis = u3nc((i_w == 2 * cap_w + 19) ? u3k(box) : i_w, lis);
+    if ( i_w == cap_w + 17 ) mid = u3k(lis);
   }
   u3z(lis);
-  u3_assert(u3R->cel.hav_w == (1U << u3a_page));
+  u3_assert(u3R->cel.hav_w == cap_w && u3a_use(box) == 1);
+  u3_assert(u3a_use(mid) == 1 && u3h(mid) == cap_w + 17);
+  u3_assert(u3a_use(end) == 2);
+  _GRAB_EXACT("lose page prefix", mid, box, end);
+  u3z(mid);
   u3_assert(u3a_use(end) == 1 && u3h(end) == 42 && u3t(end) == 7);
-  _GRAB_EXACT("lose pages", end);
-  u3z(end);
+  _GRAB_EXACT("lose pages", box, end);
+  u3z(box); u3z(end);
 
   u3m_love(0);
   u3C.wag_h = wag_h;
