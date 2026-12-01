@@ -1,6 +1,8 @@
 # Vere runtime benchmarks by commit
 
-Review branch `review/noun-runtime` through [3159c27c7b](https://github.com/yapishu/vere/commit/3159c27c7b848441fe58c3da14ba2d0a00f86f0e) · latest comparison [develop 8737fb2e2e](https://github.com/urbit/vere/commit/8737fb2e2e967f303659d10369a5b1554153ade8) · 30 November 2026 · [Commit index](#commit-index)
+Review branch `review/noun-runtime` through [0c31bfd2a1](https://github.com/yapishu/vere/commit/0c31bfd2a1309ba1cbe2ac4baeea9dc960fd6ea1) · latest comparison [develop 8737fb2e2e](https://github.com/urbit/vere/commit/8737fb2e2e967f303659d10369a5b1554153ade8) · 1 December 2026 · [Commit index](#commit-index)
+
+Metagrab classifies six HTTP 200 responses in **72.1% / 69.0% less time** than the preceding review on the 32- and 64-bit looms. Excluding the largest page still saves **37.6% / 38.5%**. [0c31bfd2a1](https://github.com/yapishu/vere/commit/0c31bfd2a1309ba1cbe2ac4baeea9dc960fd6ea1) · [Measurements](#change-0c31bfd2a1)
 
 Notify builds 64 mixed forms in **32.6% / 30.6% less time** than the preceding review on the 32- and 64-bit looms. Printing 128 parsed URLs takes **27.3% / 22.1% less time**. Building one signed notification request takes 1.9% less time on the 32-bit loom and 1.7% more on the 64-bit loom. [3159c27c7b](https://github.com/yapishu/vere/commit/3159c27c7b848441fe58c3da14ba2d0a00f86f0e) · [Measurements](#change-3159c27c7b)
 
@@ -535,6 +537,7 @@ The index follows the review stack in first-parent order. Each benchmark section
 | [8ba06eaf03](https://github.com/yapishu/vere/commit/8ba06eaf03bff4385427a96e3515340276c77d6d) | stream tree renderings through a bounded fragment buffer | [Streaming fragments into a rendered list](#change-8ba06eaf03) |
 | [836a2720c6](https://github.com/yapishu/vere/commit/836a2720c6d67b3f8567b7998b73d6005601e281) | return a counted cell directly to a partially free page | [Returning a cell to a partially free page](#change-836a2720c6) |
 | [3159c27c7b](https://github.com/yapishu/vere/commit/3159c27c7b848441fe58c3da14ba2d0a00f86f0e) | classify byte inputs of singleton list maps | [Classifying byte inputs of a list map](#change-3159c27c7b) |
+| [0c31bfd2a1](https://github.com/yapishu/vere/commit/0c31bfd2a1309ba1cbe2ac4baeea9dc960fd6ea1) | consume bounded character parses in one span | [Consuming bounded character parses in one span](#change-0c31bfd2a1) |
 
 ## Measurements by change
 
@@ -7439,3 +7442,38 @@ A separate 11-round comparison puts the mixed batch at 35.6% / 28.8% less time. 
 **Correctness.** An independent evaluator supplies 6,216 expected products from 24 generated predicates applied to every byte and three wider atoms. Both loom widths and develop agree. Further comparisons cover cold and warm sites for the same arm, changing the library under the same battery, ordered diagnostics and one closure alternating between present and absent Clay scry paths. A callback that disables the registered comparison midway through a map produces the same ordered diagnostics and fallback values on both looms. An independent percent encoder and canonical jam implementation check the form bodies and object keys.
 
 Both widths match develop on 784 canonical Nock traces and on the canonical jam lengths and SHA-256 hashes for the bootstrap core, 138 cold-replay products and 17 checkpoint products, covering 33,279,069,693 bytes per width. Develop resumes the review’s event-241 checkpoint and completes event 249. All 25 native suites pass per width, with Linux `MAP_NORESERVE` for the 64-bit allocator test’s 1 TiB reservation. The Nock compiler suite also passes under AArch64 Linux emulation.
+
+<a id="change-0c31bfd2a1"></a>
+
+### Consuming bounded character parses in one span
+
+Vere recognizes the Nock loop that implements bounded parser repetition. When the active rule consumes one character and advances the line and column, Vere can collect the requested prefix without building a recursive stack of intermediate parse results. It shares the input list when the prefix ends at the end of a proper tape and copies only the prefix cells when a suffix remains. The runtime checks the actual decrement and position-update gates before taking this path. A short or improper tape runs the original parser, including its end-of-input callback. An advisory counter skips redundant probes on that walk. [Implementation 0c31bfd2a1](https://github.com/yapishu/vere/commit/0c31bfd2a1309ba1cbe2ac4baeea9dc960fd6ea1) · [Krishnaswami and Yallop on parser-combinator specialization](https://www.cl.cam.ac.uk/~jdy22/papers/a-typed-algebraic-approach-to-parsing.pdf)
+
+A live Kelvin 135 fake ship calls Metagrab’s published `+extract-data` with a URL, fixture headers and six different Tlon HTML bodies. The timer includes extracting the head, parsing its tree, collecting metadata and producing the result for each response. Each timed result is jammed and hashed after the timer stops. The benchmark supplies the responses locally. The deployed HTML library uses a counted span for the text inside a script or style element after locating its closing tag. [Metagrab response handler](https://github.com/tloncorp/tlon-apps/blob/b40110971b0f80f867169de9e2fc4a338ff1aec3/desk/app/metagrab.hoon#L122-L237) · [HTML raw-text parser](https://github.com/tloncorp/tlon-apps/blob/b40110971b0f80f867169de9e2fc4a338ff1aec3/desk/lib/de-html.hoon#L69-L91)
+
+The table gives median milliseconds from 15 measured rounds after one warm-up. ReleaseFast builds alternate on the same physical core of an Intel Core i7-12700K within each loom-width series. The final column measures the incremental change from the preceding review. [Preceding review](https://github.com/yapishu/vere/commit/29b7149bc6a38dcedbcb6ec5a7c0a54aa26dd730) · [Develop](https://github.com/urbit/vere/commit/8737fb2e2e967f303659d10369a5b1554153ade8)
+
+| Workload (ms) | Develop 32 | Prior review 32 | Review 32 | Prior review 64 | Review 64 | Less time, 32 / 64 |
+|---|---:|---:|---:|---:|---:|---:|
+| Classify six HTTP 200 responses | 41.911 | 31.336 | 8.746 | 35.589 | 11.032 | +72.1% / +69.0% |
+| Classify five responses, excluding Notes UI | 9.887 | 6.283 | 3.923 | 6.876 | 4.229 | +37.6% / +38.5% |
+| Onboarding sandbox | 2.609 | 2.229 | 0.904 | 2.395 | 1.035 | +59.4% / +56.8% |
+| Tlon web shell | 2.387 | 1.536 | 1.527 | 1.618 | 1.610 | +0.6% / +0.5% |
+| Notes share page | 1.998 | 1.655 | 0.832 | 1.783 | 0.924 | +49.7% / +48.2% |
+| Notes UI | 31.207 | 24.510 | 5.584 | 27.348 | 6.903 | +77.2% / +74.8% |
+| Notes AsyncAPI page | 1.294 | 0.946 | 0.896 | 1.025 | 0.976 | +5.3% / +4.8% |
+| Editor shell | 0.992 | 0.717 | 0.719 | 0.783 | 0.776 | -0.3% / +0.9% |
+| Classify the same six bodies as HTTP 403 | 2.317 | 1.327 | 1.329 | 2.703 | 2.603 | -0.2% / +3.7% |
+| Parse 128 URLs | 18.262 | 4.820 | 4.862 | 4.984 | 4.958 | -0.9% / +0.5% |
+| Read exactly 256 characters, returning a suffix | 0.114 | 0.114 | 0.018 | 0.118 | 0.028 | +84.2% / +76.3% |
+| Read one to 32 characters | 0.018 | 0.018 | 0.008 | 0.019 | 0.011 | +55.6% / +42.1% |
+| Read an entire 1,024-character tape | 0.442 | 0.431 | 0.042 | 0.444 | 0.058 | +90.3% / +86.9% |
+| Request 1,025 characters from the same tape | 0.414 | 0.406 | 0.406 | 0.389 | 0.391 | +0.0% / -0.5% |
+
+For the exact-length control, the tape is `(trip (crip (zing (reap 256 "abcz"))))`. Evaluate `((stun [1.024 1.024] next) [[1 1] tape])` and change both bounds to `1.025` for the short-input control.
+
+Four of the six page heads contain a counted raw-text span. The Notes UI page has the longest, with 43,132 UTF-8 bytes between its tags. The smaller Notes share page and onboarding sandbox have spans of 1,954 and 3,176 bytes. [Notes UI](https://github.com/tloncorp/tlon-apps/blob/b40110971b0f80f867169de9e2fc4a338ff1aec3/desk/app/notes/ui.html) · [Notes share](https://github.com/tloncorp/tlon-apps/blob/b40110971b0f80f867169de9e2fc4a338ff1aec3/desk/app/notes/share.html) · [Onboarding sandbox](https://github.com/tloncorp/tlon-apps/blob/b40110971b0f80f867169de9e2fc4a338ff1aec3/apps/onboarding-sandbox/public/index.html) · [Tlon web](https://github.com/tloncorp/tlon-apps/blob/b40110971b0f80f867169de9e2fc4a338ff1aec3/apps/tlon-web/index.html) · [AsyncAPI](https://github.com/tloncorp/tlon-apps/blob/b40110971b0f80f867169de9e2fc4a338ff1aec3/docs/notes/asyncapi.html) · [Editor](https://github.com/tloncorp/tlon-apps/blob/b40110971b0f80f867169de9e2fc4a338ff1aec3/packages/editor/index.html)
+
+Median summed king and worker PSS during the app series is 268.0 MiB on the preceding 32-bit review and 265.8 MiB on this revision. The 64-bit figures are 327.5 and 323.7 MiB. On the 32-bit loom, the preceding review and this revision take 0.378 / 0.379 seconds for checkpoint replay of events 234–249, after each binary rolls its own copy before timing. Five fresh-ship compilation pairs take 2.465 / 2.462 seconds for Hoon and 1.415 / 1.382 seconds for Lull.
+
+Both loom widths agree with develop on all 14 app and parser workloads, 784 canonical Nock traces, and the canonical lengths and SHA-256 hashes of 33,279,069,693 bytes of bootstrap and replay products per width. Develop reopens the candidate’s event-241 checkpoint and plays events 242–249. An independent noun encoder reproduces 60 combinations of bounds and starting positions, including positions beyond 64 bits, and eight additional products covering altered position and failure gates, alternating scry paths, a cell in the tape and an improper remainder. A read past an improper tail also matches develop’s trapped result. All 25 installed suite runs pass per width. The recursive Nock and compiler suites also pass under AArch64 emulation at both widths.
