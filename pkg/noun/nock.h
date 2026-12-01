@@ -27,7 +27,7 @@
   typedef struct _u3n_prog {
     struct {
       c3_o      own_o;                // program owns ops_y?
-      c3_s      entry_s;              // ordinary (0), fold (1), block map (2), or an entry axis
+      c3_s      entry_s;              // ordinary (0), fold (1), block map (2), repeat (3), or axis
       c3_h      len_w;                // length of bytecode (bytes)
       c3_y*     ops_y;                // actual array of bytes
     } byc_u;                          // bytecode
@@ -97,6 +97,10 @@
       }
       u3_weak u3n_literal_driver(u3_noun context, const u3j_site* make,
                                  const u3j_site* call, u3_funk worker);
+
+    /* Construct the list of a resolved decrement-and-cons loop. */
+      c3_t u3n_is_repeat(u3_noun fol, const u3j_site* sites);
+      u3_weak u3n_repeat_try(u3_noun cor, const u3n_prog* prog);
 
     /* Ordered parser choices store their constructor axis in three-site programs. */
       c3_s u3n_choice_axis(u3_noun fol, const u3j_site* sites);

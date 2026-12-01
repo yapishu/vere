@@ -2130,6 +2130,54 @@ _radix_maker(u3_noun name)
               u3nt(11, u3nc(c3__fast, _lit(clue)), _slot(1)));
 }
 
+#if !defined(U3_MEMORY_DEBUG) && !defined(U3_CPU_DEBUG) && !defined(VERBOSE_BYTECODE)
+static void
+_repeat_cases(void)
+{
+  c3_w flags = u3C.wag_h;
+  u3C.wag_h |= u3o_hashless;
+  u3m_hate(0);
+  u3_noun root = u3nc(_lit(93417), 0);
+  u3j_mine(u3nt(u3i_string("k135"), _lit(0), 0), u3k(root));
+  u3_noun one = u3nc(_radix_maker(u3i_string("dec")), root);
+  u3j_mine(u3nt(u3i_string("one"), _slot(3), 0), u3k(one));
+  u3_noun item = u3nc(41, 42), tail = u3nc(43, 44);
+  for ( c3_w field = 24; field <= 25; field++ ) {
+    u3_noun make = u3nt(9, 2, _slot(7));
+    u3_noun dec = u3nt(8, make, _fold_kick(2, _slot(56), 2));
+    u3_noun loop = u3nt(9, 2, u3nt(10, u3nc(24, dec), _slot(1)));
+    u3_noun test = u3nt(5, _lit(0), _slot(24));
+    u3_noun bat = u3nq(6, test, _slot(13), u3nc(_slot(field), loop));
+    u3_noun sample = u3nc(u3nc(7, u3k(item)), u3k(tail));
+    u3_noun gate = u3nt(bat, sample, u3k(one));
+    u3p(u3n_prog) ref = u3n_find(0, bat);
+    u3n_prog* prog = u3to(u3n_prog, ref);
+    u3_assert(prog->byc_u.entry_s == (field == 25 ? 3 : 0));
+    u3_noun out = u3n_burn(ref, u3k(gate)), cur = out;
+    for ( c3_w n = 7; n; --n ) {
+      u3_assert(u3h(cur) == (field == 25 ? item : n));
+      cur = u3t(cur);
+    }
+    u3_assert(cur == tail);
+    if ( field == 25 ) {
+      u3_weak fast = u3n_repeat_try(gate, prog);
+      u3_assert(fast != u3_none && c3y == u3r_sing(fast, out));
+      u3z(fast);
+      // This constructor returns a soft gate which sets the count to zero.
+      u3_noun other = u3nc(_fold_maker(_lit(0), _lit(0)), 0);
+      u3_noun alt = u3nt(u3k(bat), u3k(sample), other);
+      u3_noun once = u3n_burn(ref, alt);
+      u3_assert(u3h(once) == item && u3t(once) == tail);
+      u3z(once);
+    }
+    u3z(out); u3z(gate);
+  }
+  u3z(tail); u3z(item); u3z(one);
+  u3z(u3m_love(0));
+  u3C.wag_h = flags;
+}
+#endif
+
 // One caller uses the same literal at a registered and an unregistered
 // constructor. Its sibling, when present, still sees the original subject.
 static void
@@ -3253,6 +3301,7 @@ main(void)
   _radix_check();
   _literal_samples();
 #if !defined(U3_MEMORY_DEBUG) && !defined(U3_CPU_DEBUG) && !defined(VERBOSE_BYTECODE)
+  _repeat_cases();
   _block_map();
   _byte_range();
 #endif

@@ -543,6 +543,69 @@ _n_scan_relative(u3_noun axis, c3_w parent)
   return (axis >> depth) == parent ? root | (axis & (root - 1)) : 0;
 }
 
+typedef struct {
+  u3_noun count, item, tail, library;
+} _n_repeat;
+
+// At zero return the tail. Otherwise cons an item onto the recursive call
+// with one field decremented. Only that field changes between iterations.
+static c3_t
+_n_repeat_read(u3_noun fol, const u3j_site* sites, _n_repeat* plan)
+{
+  u3_noun test, base, step, left, right, head, call, axis, edit, patch, core;
+  u3_noun count, value, make, kick, arm, lib, sample;
+  if ( sites[0].axe != 2 || sites[1].axe != 2 ||
+       c3n == u3r_pqr(fol, 6, &test, &base, &step) ||
+       c3n == u3r_pq(test, 5, &left, &right) || c3n == u3r_p(left, 1, &value) || value ||
+       !_n_scan_slot(right, &plan->count) || !_n_scan_relative(plan->count, 6) ||
+       !_n_scan_slot(base, &plan->tail) || c3n == u3r_cell(step, &head, &call) ||
+       !_n_scan_slot(head, &plan->item) || c3n == u3r_pq(call, 9, &axis, &edit) || axis != 2 ||
+       c3n == u3r_pq(edit, 10, &patch, &core) || !_n_fold_slot(core, 1) ||
+       c3n == u3r_cell(patch, &count, &value) || count != plan->count ) return 0;
+
+  // The decrement gate comes from the unchanged context. Its operand under
+  // the pushed gate is the very field replaced by Nock 10.
+  if ( c3n == u3r_pq(value, 8, &make, &kick) || c3n == u3r_pq(make, 9, &arm, &lib) ||
+       c3n == u3a_is_cat(arm) || arm < 2 || u3qc_cap(arm) != 2 || arm != sites[2].axe ||
+       !_n_scan_slot(lib, &plan->library) || !_n_scan_relative(plan->library, 7) ||
+       !_n_fold_call(kick, &axis, &sample, 2) || axis != 2 ||
+       !_n_scan_arg(sample, &axis) || axis != count ) return 0;
+
+  return !_n_scan_relative(plan->item, count) && !_n_scan_relative(count, plan->item) &&
+         !_n_scan_relative(plan->tail, count) && !_n_scan_relative(count, plan->tail);
+}
+
+c3_t
+u3n_is_repeat(u3_noun fol, const u3j_site* sites)
+{
+  _n_repeat plan;
+  return _n_repeat_read(fol, sites, &plan);
+}
+
+u3_weak
+u3n_repeat_try(u3_noun cor, const u3n_prog* prog)
+{
+  const u3j_site* sites = prog->cal_u.sit_u;
+  if ( !u3R->par_p || (u3C.wag_h & (u3o_debug_ram | u3o_debug_cpu | u3o_trace | u3o_verbose)) ||
+       c3n == u3du(cor) || sites->bat != u3h(cor) || sites->loc != u3_none ||
+       !sites->pog_p || u3to(u3n_prog, sites->pog_p) != prog ) return u3_none;
+  _n_repeat plan;
+  if ( !_n_repeat_read(u3h(cor), sites, &plan) ) return u3_none;
+  u3_weak count = u3r_at(plan.count, cor);
+  if ( count < 2 || count > 65536 || count > u3a_open(u3R) / 8 ||
+       c3n == u3j_site_unregistered(sites) ) return u3_none;
+  u3_weak lib = u3r_at(plan.library, cor);
+  if ( lib == u3_none || c3n == u3du(lib) ||
+       u3n_literal_driver(lib, sites + 2, sites + 1, u3wa_dec) == u3_none ) return u3_none;
+
+  // Registration lookup can unify children of the battery.
+  u3_weak item = u3r_at(plan.item, cor), tail = u3r_at(plan.tail, cor);
+  if ( item == u3_none || tail == u3_none ) return u3_none;
+  u3_noun result = u3k(tail);
+  for ( ; count >= 2; count -= 2 ) result = u3nt(u3k(item), u3k(item), result);
+  return count ? u3nc(u3k(item), result) : result;
+}
+
 // In (f a (g (h a b) c)), each constructor reads the same library.
 // The pushed gate shifts the caller's sample axes to 28, 58 and 59.
 static c3_t

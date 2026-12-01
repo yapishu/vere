@@ -1065,8 +1065,10 @@ _n_prog_entry(u3n_prog* pog_u, u3_noun fol)
 #ifndef VERBOSE_BYTECODE
   else if ( pog_u->cal_u.len_w == 6 && u3n_is_block_map(fol, pog_u->cal_u.sit_u) )
     pog_u->byc_u.entry_s = 2;
-  else if ( pog_u->cal_u.len_w == 3 )
-    pog_u->byc_u.entry_s = u3n_choice_axis(fol, pog_u->cal_u.sit_u);
+  else if ( pog_u->cal_u.len_w == 3 ) {
+    const u3j_site* sites = pog_u->cal_u.sit_u;
+    pog_u->byc_u.entry_s = u3n_is_repeat(fol, sites) ? 3 : u3n_choice_axis(fol, sites);
+  }
   else if ( pog_u->cal_u.len_w == 5 ) pog_u->byc_u.entry_s = u3n_window_limit(fol);
 #endif
 #endif
@@ -2708,6 +2710,13 @@ _n_kick(u3_noun cor, u3j_site* sit_u, u3_cue_plan** plan)
       if ( pro != u3_none ) u3z(cor);
     }
 #ifndef VERBOSE_BYTECODE
+    else if ( arm->byc_u.entry_s == 3 && arm->cal_u.len_w == 3 ) {
+      pro = u3n_repeat_try(cor, arm);
+      if ( pro != u3_none ) {
+        u3n_arm_effect();
+        u3z(cor);
+      }
+    }
     // Only try at entry. A guard miss interprets the entire loop.
     else if ( arm->byc_u.entry_s && sit_u != arm->cal_u.sit_u ) {
       if ( arm->byc_u.entry_s == 2 ) pro = u3n_blocks_try(cor, arm);
