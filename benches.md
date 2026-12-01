@@ -1,6 +1,8 @@
 # Vere runtime benchmarks by commit
 
-Review branch `review/noun-runtime` through [8ba06eaf03](https://github.com/yapishu/vere/commit/8ba06eaf03bff4385427a96e3515340276c77d6d) · latest comparison [develop 8737fb2e2e](https://github.com/urbit/vere/commit/8737fb2e2e967f303659d10369a5b1554153ade8) · 30 November 2026 · [Commit index](#commit-index)
+Review branch `review/noun-runtime` through [836a2720c6](https://github.com/yapishu/vere/commit/836a2720c6d67b3f8567b7998b73d6005601e281) · latest comparison [develop 8737fb2e2e](https://github.com/urbit/vere/commit/8737fb2e2e967f303659d10369a5b1554153ade8) · 30 November 2026 · [Commit index](#commit-index)
+
+Classifying eight distinct large HTTP error bodies with Metagrab takes **18.2–27.5% less time on the 32-bit loom** and **3.9–7.6% less on 64-bit** than the preceding review. The range covers a marker at the start, at the end and absent. On a single large response the change is mixed. [836a2720c6](https://github.com/yapishu/vere/commit/836a2720c6d67b3f8567b7998b73d6005601e281) · [Returning a cell to a partially free page](#change-836a2720c6)
 
 Dojo renders the CSV library’s syntax tree at 80 columns in **46.3% / 46.4% less time** than the preceding review on the 32- and 64-bit looms. Printing 128 paths from the base desk, including their type and value description, takes **16.9% / 14.2% less time**. [8ba06eaf03](https://github.com/yapishu/vere/commit/8ba06eaf03bff4385427a96e3515340276c77d6d) · [Streaming fragments into a rendered list](#change-8ba06eaf03)
 
@@ -529,6 +531,7 @@ The index follows the review stack in first-parent order. Each benchmark section
 | [c7ed6f4806](https://github.com/yapishu/vere/commit/c7ed6f480692e01ef6b889c0c73d430cdfc373f4) | join the fragments of a recursive tree rendering once | [Rendering a tree of list fragments](#change-c7ed6f4806) |
 | [b85afc12d4](https://github.com/yapishu/vere/commit/b85afc12d4ccd61ba2bcbdcc5dc5ab60353181cd) | reject a tuple when its first literal cannot match | [Rejecting a tuple at its first literal](#change-b85afc12d4) |
 | [8ba06eaf03](https://github.com/yapishu/vere/commit/8ba06eaf03bff4385427a96e3515340276c77d6d) | stream tree renderings through a bounded fragment buffer | [Streaming fragments into a rendered list](#change-8ba06eaf03) |
+| [836a2720c6](https://github.com/yapishu/vere/commit/836a2720c6d67b3f8567b7998b73d6005601e281) | return a counted cell directly to a partially free page | [Returning a cell to a partially free page](#change-836a2720c6) |
 
 ## Measurements by change
 
@@ -7348,3 +7351,54 @@ On the 32-bit loom, compiling Hoon takes 3.031 s on the preceding review and 2.9
 **Correctness.** The deployed tree-rendering formula and two variants with renamed tags and relocated libraries produce the same 705 complete outcomes as develop at both loom widths. An independent generator supplies 588 expected products. The other 117 cases compare irregular inputs directly with develop, including late failures. A substituted byte-expansion gate scries after 1,030 leaves and sees the expected answer on all 12 calls per build. The native test checks the shared output tail and reference counts after a late guard failure.
 
 Both loom widths reproduce develop’s 784 canonical Nock traces and the jam lengths and SHA-256 digests of the bootstrap core, 138 cold-replay products and 17 checkpoint products (33,279,069,693 bytes per width). Develop resumes the candidate’s saved checkpoint at event 241 and plays through event 249. All 25 installed native suite runs pass at each width, with Linux `MAP_NORESERVE` for the 64-bit allocator test’s 1 TiB virtual reservation. The boot suite also passes under AArch64 Linux emulation.
+
+<a id="change-836a2720c6"></a>
+
+### Returning a cell to a partially free page
+
+When an inner road’s cell cache fills, a cell usually returns to a page that already has free slots and still has live cells. Vere looks up the page in the road’s directory and marks that cell’s slot free. The general allocator handles the first and last frees on a page, which change the page list. Both paths share the bitmap update, free count and sanitizer poisoning. The change adds no page metadata. [Implementation](https://github.com/yapishu/vere/commit/836a2720c6d67b3f8567b7998b73d6005601e281) · [Preceding review](https://github.com/yapishu/vere/commit/e8feea856e11464d7dc44fccc4708afb2821d4cb)
+
+In a counted build, rendering 128 lines at 32 widths on a live Kelvin 135 ship sends 1,861,923 cells past the road cache. Of these, 1,724,465 have an immediately following unshared cell in the same bitmap word. A prototype groups those releases. Handling each cell individually retains the normal reference-count walk and gives comparable 32-bit reflow times in the initial screen. Page-local fast paths are also the subject of the mimalloc study. [Leijen, Zorn and de Moura, *Mimalloc*](https://www.microsoft.com/en-us/research/publication/mimalloc-free-list-sharding-in-action/)
+
+**Ship timings.** One warm-up precedes 19 measured rounds per build. Builds take turns on one physical core, in rotating order, with each loom width timed separately. Every timing checks the complete jammed product digest outside the timer. The source contains 447,548 bytes and 14,452 newlines. The first match starts at byte 129,508. The width batch runs `+wash` at widths 40 through 71.
+
+| Workload (ms) | Develop 32 | Prior review 32 | Candidate 32 | Prior review 64 | Candidate 64 | Less time, 32 / 64 |
+|---|---:|---:|---:|---:|---:|---:|
+| Find `++  wash` in the Hoon source | 2.358 | 1.999 | 1.666 | 3.406 | 3.287 | +16.7% / +3.5% |
+| Length of the Hoon source as a tape | 2.966 | 2.678 | 2.315 | 4.438 | 4.227 | +13.6% / +4.8% |
+| Count newlines in the Hoon source | 10.801 | 5.592 | 5.071 | 7.022 | 6.872 | +9.3% / +2.1% |
+| Render 128 text lines at 32 widths | 42.948 | 26.767 | 24.092 | 40.229 | 39.359 | +10.0% / +2.2% |
+| Render the same text at 80 columns | 0.872 | 0.810 | 0.804 | 1.542 | 1.556 | +0.7% / -0.9% |
+| Describe and print that text at 80 columns | 1.809 | 0.788 | 0.784 | 1.371 | 1.376 | +0.5% / -0.4% |
+| Render the CSV syntax tree at 80 columns | 21.976 | 1.988 | 2.016 | 2.402 | 2.389 | -1.4% / +0.5% |
+| Parse the CSV library | 7.375 | 3.885 | 3.837 | 4.245 | 4.193 | +1.2% / +1.2% |
+| Describe and print 128 Clay paths | 2.355 | 0.736 | 0.737 | 0.813 | 0.835 | -0.1% / -2.7% |
+| Format 128 text lines as a Dojo HTTP response body | 7.066 | 3.233 | 3.158 | 3.088 | 3.127 | +2.3% / -1.3% |
+| Format Lull source as a Dojo HTTP response body | 58.381 | 23.461 | 23.447 | 23.956 | 23.354 | +0.1% / +2.5% |
+
+**Metagrab.** The gate contains the published redirect and HTTP error branches of `+extract-data`, with its argument and result types. A fake ship supplies the status, headers and optional body. The HTTP 403 cases search for `captcha-delivery.com`. The large and small Notes HTML bodies contain 245,375 and 4,544 bytes after conversion from Clay text lines. The marker-positive bodies add it at one end. [Metagrab error handling](https://github.com/tloncorp/tlon-apps/blob/b40110971b0f80f867169de9e2fc4a338ff1aec3/desk/app/metagrab.hoon#L122-L152) · [Notes UI HTML](https://github.com/tloncorp/tlon-apps/blob/b40110971b0f80f867169de9e2fc4a338ff1aec3/desk/app/notes/ui.html) · [Notes sharing HTML](https://github.com/tloncorp/tlon-apps/blob/b40110971b0f80f867169de9e2fc4a338ff1aec3/desk/app/notes/share.html)
+
+| Workload (ms) | Develop 32 | Prior review 32 | Candidate 32 | Prior review 64 | Candidate 64 | Less time, 32 / 64 |
+|---|---:|---:|---:|---:|---:|---:|
+| Notes UI, marker absent | 1.193 | 1.056 | 1.018 | 2.092 | 2.125 | +3.6% / -1.6% |
+| Notes UI, marker prepended | 0.611 | 0.399 | 0.424 | 1.033 | 1.035 | -6.3% / -0.2% |
+| Notes UI, marker appended | 1.210 | 1.006 | 1.028 | 2.045 | 2.044 | -2.2% / +0.0% |
+| Notes sharing page, marker absent | 0.031 | 0.030 | 0.038 | 0.038 | 0.037 | -26.7% / +2.6% |
+| Protected header, Notes UI body | 0.009 | 0.011 | 0.010 | 0.011 | 0.012 | +9.1% / -9.1% |
+| HTTP 302 | 0.008 | 0.009 | 0.009 | 0.009 | 0.010 | +0.0% / -11.1% |
+| HTTP 503 | 0.006 | 0.007 | 0.008 | 0.008 | 0.008 | -14.3% / +0.0% |
+
+Each batch classifies distinct responses in one Dojo evaluation. A decimal request number is appended to each body before timing. The table reports 15 measured rounds after one warm-up on fresh ships. In an independent 12-round series, the eight large responses take 16.3–23.9% less time on 32-bit and 5.4–10.6% less on 64-bit across the three marker positions.
+
+| Batch (ms) | Develop 32 | Prior 32 | Candidate 32 | Prior 64 | Candidate 64 | Less time, 32 / 64 |
+|---|---:|---:|---:|---:|---:|---:|
+| 64 short bodies, marker absent | 2.314 | 1.435 | 1.366 | 2.190 | 2.129 | +4.8% / +2.8% |
+| Eight large bodies, marker absent | 17.412 | 14.817 | 12.117 | 20.601 | 19.323 | +18.2% / +6.2% |
+| Eight large bodies, early marker | 13.115 | 10.668 | 7.734 | 16.036 | 14.811 | +27.5% / +7.6% |
+| Eight large bodies, late marker | 17.416 | 15.102 | 12.124 | 20.653 | 19.841 | +19.7% / +3.9% |
+
+Median combined king and worker PSS is 298.3 MiB on develop, 258.4 and 258.2 MiB on the 32-bit reviews, and 321.0 and 321.3 MiB on the 64-bit reviews. Self-hosted Hoon takes 2.485 and 2.482 s, and Lull takes 1.335 and 1.351 s over five measured pairs after warm-up. Checkpoint replay of events 234–249 takes 0.373 and 0.369 s over 11 alternating pairs, after each binary rolls its pier.
+
+**Correctness.** At each width 304 allocator observations match the preceding review exactly. They cover both inner-road directions, shared tails, indirect heads, sand and RAM debugging, and include the allocation addresses, cell cache, page lists, free counts and bitmaps. A retained test fills the cache, returns the rest of a list to pages and checks the surviving tail with a heap sweep. Focused ASan and UBSan checks at each width verify that only the selected cell becomes poisoned. Independent calculations reproduce the length, newline count and search result for the Hoon file and all seven single-response and four batch products.
+
+Both widths match develop on 784 canonical Nock traces and on the canonical jam lengths and SHA-256 hashes of 33,279,069,693 bytes of bootstrap and replay products. Develop reopens the candidate’s event-241 checkpoint and completes event 249. All 25 installed suite runs pass per width, with Linux `MAP_NORESERVE` for the 64-bit allocator test’s 1 TiB virtual reservation. The ownership tests also pass under AArch64 emulation.
