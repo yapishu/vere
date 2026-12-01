@@ -1,6 +1,8 @@
 # Vere runtime benchmarks by commit
 
-Review branch `review/noun-runtime` through [836a2720c6](https://github.com/yapishu/vere/commit/836a2720c6d67b3f8567b7998b73d6005601e281) · latest comparison [develop 8737fb2e2e](https://github.com/urbit/vere/commit/8737fb2e2e967f303659d10369a5b1554153ade8) · 30 November 2026 · [Commit index](#commit-index)
+Review branch `review/noun-runtime` through [3159c27c7b](https://github.com/yapishu/vere/commit/3159c27c7b848441fe58c3da14ba2d0a00f86f0e) · latest comparison [develop 8737fb2e2e](https://github.com/urbit/vere/commit/8737fb2e2e967f303659d10369a5b1554153ade8) · 30 November 2026 · [Commit index](#commit-index)
+
+Notify builds 64 mixed forms in **32.6% / 30.6% less time** than the preceding review on the 32- and 64-bit looms. Printing 128 parsed URLs takes **27.3% / 22.1% less time**. Building one signed notification request takes 1.9% less time on the 32-bit loom and 1.7% more on the 64-bit loom. [3159c27c7b](https://github.com/yapishu/vere/commit/3159c27c7b848441fe58c3da14ba2d0a00f86f0e) · [Measurements](#change-3159c27c7b)
 
 Classifying eight distinct large HTTP error bodies with Metagrab takes **18.2–27.5% less time on the 32-bit loom** and **3.9–7.6% less on 64-bit** than the preceding review. The range covers a marker at the start, at the end and absent. On a single large response the change is mixed. [836a2720c6](https://github.com/yapishu/vere/commit/836a2720c6d67b3f8567b7998b73d6005601e281) · [Returning a cell to a partially free page](#change-836a2720c6)
 
@@ -532,6 +534,7 @@ The index follows the review stack in first-parent order. Each benchmark section
 | [b85afc12d4](https://github.com/yapishu/vere/commit/b85afc12d4ccd61ba2bcbdcc5dc5ab60353181cd) | reject a tuple when its first literal cannot match | [Rejecting a tuple at its first literal](#change-b85afc12d4) |
 | [8ba06eaf03](https://github.com/yapishu/vere/commit/8ba06eaf03bff4385427a96e3515340276c77d6d) | stream tree renderings through a bounded fragment buffer | [Streaming fragments into a rendered list](#change-8ba06eaf03) |
 | [836a2720c6](https://github.com/yapishu/vere/commit/836a2720c6d67b3f8567b7998b73d6005601e281) | return a counted cell directly to a partially free page | [Returning a cell to a partially free page](#change-836a2720c6) |
+| [3159c27c7b](https://github.com/yapishu/vere/commit/3159c27c7b848441fe58c3da14ba2d0a00f86f0e) | classify byte inputs of singleton list maps | [Classifying byte inputs of a list map](#change-3159c27c7b) |
 
 ## Measurements by change
 
@@ -7402,3 +7405,37 @@ Median combined king and worker PSS is 298.3 MiB on develop, 258.4 and 258.2 MiB
 **Correctness.** At each width 304 allocator observations match the preceding review exactly. They cover both inner-road directions, shared tails, indirect heads, sand and RAM debugging, and include the allocation addresses, cell cache, page lists, free counts and bitmaps. A retained test fills the cache, returns the rest of a list to pages and checks the surviving tail with a heap sweep. Focused ASan and UBSan checks at each width verify that only the selected cell becomes poisoned. Independent calculations reproduce the length, newline count and search result for the Hoon file and all seven single-response and four batch products.
 
 Both widths match develop on 784 canonical Nock traces and on the canonical jam lengths and SHA-256 hashes of 33,279,069,693 bytes of bootstrap and replay products. Develop reopens the candidate’s event-241 checkpoint and completes event 249. All 25 installed suite runs pass per width, with Linux `MAP_NORESERVE` for the 64-bit allocator test’s 1 TiB virtual reservation. The ownership tests also pass under AArch64 emulation.
+
+<a id="change-3159c27c7b"></a>
+
+### Classifying byte inputs of a list map
+
+When an interpreted `+turn` callback returns `[sample ~]` on one branch, Vere can determine which byte values reach that branch. It evaluates literal equality, registered numeric comparisons and Nock conditionals over all 256 inputs using four 64-bit words. Each numeric comparison must match the constructor, library and active worker at its own call site. The other inputs run the original callback in list order. An ordinary callback can change a jet registration, so the next fast run checks its comparisons again. A child road keeps one 256-bit set and its comparison sites for a repeatedly used battery owned by an ancestor road. [Implementation 3159c27c7b](https://github.com/yapishu/vere/commit/3159c27c7b848441fe58c3da14ba2d0a00f86f0e) · [Bitwise character classification in Parabix](https://www.cs.sfu.ca/~cameron/parabix-study-preprint.pdf)
+
+**Application workloads.** The live Kelvin 135 fake ship runs Notify’s form builder, the Buckets percent-encoding expression and the stock URL printer. The 64 generated forms vary a decimal ID. The three-field form uses URL-safe keys and values, and the four-field form adds `Hello world & friends!` as a value. The 128 generated object keys contain slashes, a space and a percent sign. Single-form controls also use the field layouts for sending notifications, registering a device and removing a device. The request-card fixture runs the published `+post-form` body with a test key, including its diagnostic, and returns the Iris card. The timer stops before the ship hashes the complete product. [Notify form builder and callers](https://github.com/tloncorp/tlon-apps/blob/b40110971b0f80f867169de9e2fc4a338ff1aec3/desk/app/notify.hoon#L925-L1007) · [Buckets encoder](https://github.com/tloncorp/tlon-apps/blob/b40110971b0f80f867169de9e2fc4a338ff1aec3/desk/lib/buckets-util.hoon#L127-L132)
+
+The table gives medians from 17 measured rounds following one warm-up. Builds alternate on one physical core, with a separate series for each loom width. URL parsing and fixture preparation finish before timing. The final column measures the change from the preceding review at each width. [Preceding review](https://github.com/yapishu/vere/commit/c43bc5210b57bd16ed669cd60c197c73c6ac3e38) · [Upstream develop](https://github.com/urbit/vere/commit/8737fb2e2e967f303659d10369a5b1554153ade8)
+
+| Workload (ms) | Develop 32 | Prior review 32 | Review 32 | Prior review 64 | Review 64 | Less time, 32 / 64 |
+|---|---:|---:|---:|---:|---:|---:|
+| 64 mixed four-field Notify forms | 1.703 | 1.036 | 0.698 | 1.074 | 0.745 | +32.6% / +30.6% |
+| 64 three-field Notify forms with URL-safe values | 0.854 | 0.597 | 0.378 | 0.632 | 0.416 | +36.7% / +34.2% |
+| Percent-encode 128 Buckets path segments | 1.542 | 0.865 | 0.562 | 0.807 | 0.547 | +35.0% / +32.2% |
+| Print 128 parsed HTTPS URLs | 0.927 | 0.615 | 0.447 | 0.661 | 0.515 | +27.3% / +22.1% |
+| One mixed four-field form | 0.042 | 0.035 | 0.036 | 0.039 | 0.040 | -2.9% / -2.6% |
+| One URL-safe three-field form | 0.027 | 0.024 | 0.025 | 0.029 | 0.029 | -4.2% / +0.0% |
+| One seven-field notification form | 0.095 | 0.067 | 0.062 | 0.071 | 0.067 | +7.5% / +5.6% |
+| One device registration form | 0.049 | 0.036 | 0.037 | 0.039 | 0.040 | -2.8% / -2.6% |
+| One device removal form | 0.027 | 0.023 | 0.024 | 0.026 | 0.026 | -4.3% / +0.0% |
+| Build one signed notification request card | 2.936 | 1.605 | 1.575 | 1.633 | 1.660 | +1.9% / -1.7% |
+| Build one signed registration request card | 2.638 | 1.349 | 1.345 | 1.397 | 1.411 | +0.3% / -1.0% |
+| Build one signed removal request card | 2.429 | 1.188 | 1.235 | 1.289 | 1.270 | -4.0% / +1.5% |
+| Classify six successful HTML responses in Metagrab | 43.068 | 31.623 | 31.514 | 34.956 | 35.119 | +0.3% / -0.5% |
+
+A separate 11-round comparison puts the mixed batch at 35.6% / 28.8% less time. Individual form construction takes tens of microseconds. Complete request-card timings vary more across runs, including the direction of the difference. The batch percentages apply to encoding multiple values in one evaluation.
+
+**Memory and controls.** Median combined king and worker PSS during the application trials is 312.1 MiB on develop, 272.4 and 272.3 MiB on the 32-bit reviews, and 344.4 and 344.7 MiB on the 64-bit reviews. The transient child-road structure grows by 184 and 248 bytes respectively. Over five measured pairs after warm-up, self-hosted Hoon takes 2.534 and 2.466 s, and Lull takes 1.389 and 1.399 s. Checkpoint replay of events 234–249 takes 0.384 and 0.386 s over 11 alternating pairs. Each binary saves its own starting checkpoint before timing.
+
+**Correctness.** An independent evaluator supplies 6,216 expected products from 24 generated predicates applied to every byte and three wider atoms. Both loom widths and develop agree. Further comparisons cover cold and warm sites for the same arm, changing the library under the same battery, ordered diagnostics and one closure alternating between present and absent Clay scry paths. A callback that disables the registered comparison midway through a map produces the same ordered diagnostics and fallback values on both looms. An independent percent encoder and canonical jam implementation check the form bodies and object keys.
+
+Both widths match develop on 784 canonical Nock traces and on the canonical jam lengths and SHA-256 hashes for the bootstrap core, 138 cold-replay products and 17 checkpoint products, covering 33,279,069,693 bytes per width. Develop resumes the review’s event-241 checkpoint and completes event 249. All 25 native suites pass per width, with Linux `MAP_NORESERVE` for the 64-bit allocator test’s 1 TiB reservation. The Nock compiler suite also passes under AArch64 Linux emulation.
