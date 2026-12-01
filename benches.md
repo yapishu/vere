@@ -1,6 +1,8 @@
 # Vere runtime benchmarks by commit
 
-Review branch `review/noun-runtime` through [b85afc12d4](https://github.com/yapishu/vere/commit/b85afc12d4ccd61ba2bcbdcc5dc5ab60353181cd) · latest comparison [develop 8737fb2e2e](https://github.com/urbit/vere/commit/8737fb2e2e967f303659d10369a5b1554153ade8) · 30 November 2026 · [Commit index](#commit-index)
+Review branch `review/noun-runtime` through [8ba06eaf03](https://github.com/yapishu/vere/commit/8ba06eaf03bff4385427a96e3515340276c77d6d) · latest comparison [develop 8737fb2e2e](https://github.com/urbit/vere/commit/8737fb2e2e967f303659d10369a5b1554153ade8) · 30 November 2026 · [Commit index](#commit-index)
+
+Dojo renders the CSV library’s syntax tree at 80 columns in **46.3% / 46.4% less time** than the preceding review on the 32- and 64-bit looms. Printing 128 paths from the base desk, including their type and value description, takes **16.9% / 14.2% less time**. [8ba06eaf03](https://github.com/yapishu/vere/commit/8ba06eaf03bff4385427a96e3515340276c77d6d) · [Streaming fragments into a rendered list](#change-8ba06eaf03)
 
 Describing and printing the CSV library’s syntax tree in Dojo takes **22.8% / 20.8% less time** than the preceding review on the 32- and 64-bit looms. Matching the typed CSV value alone takes **41.7% / 39.5% less time**. The complete operation on the 32-bit review takes **74.0% less time than develop**. [b85afc12d4](https://github.com/yapishu/vere/commit/b85afc12d4ccd61ba2bcbdcc5dc5ab60353181cd) · [Rejecting a tuple at its first literal](#change-b85afc12d4)
 
@@ -526,6 +528,7 @@ The index follows the review stack in first-parent order. Each benchmark section
 | [b4bf553f1d](https://github.com/yapishu/vere/commit/b4bf553f1d4922b94a0494fdf6728f22d9de5060) | construct the prefix of a decrement-and-cons loop | [Building a counted list prefix](#change-b4bf553f1d) |
 | [c7ed6f4806](https://github.com/yapishu/vere/commit/c7ed6f480692e01ef6b889c0c73d430cdfc373f4) | join the fragments of a recursive tree rendering once | [Rendering a tree of list fragments](#change-c7ed6f4806) |
 | [b85afc12d4](https://github.com/yapishu/vere/commit/b85afc12d4ccd61ba2bcbdcc5dc5ab60353181cd) | reject a tuple when its first literal cannot match | [Rejecting a tuple at its first literal](#change-b85afc12d4) |
+| [8ba06eaf03](https://github.com/yapishu/vere/commit/8ba06eaf03bff4385427a96e3515340276c77d6d) | stream tree renderings through a bounded fragment buffer | [Streaming fragments into a rendered list](#change-8ba06eaf03) |
 
 ## Measurements by change
 
@@ -7300,3 +7303,48 @@ On a separate set of fake ships, eight measured rounds put the complete CSV prin
 Across six measured pairs, self-hosted Hoon takes 2.451 s and 2.398 s on the preceding review and this change respectively. Lull takes 1.369 s and 1.379 s. Checkpoint events 234–249 take 0.439 s and 0.435 s after each binary rolls its own pier.
 
 **Correctness.** The 828 inputs cover the deployed matcher and eight independent variants, including changed tags, relocated fields, duplicate tags, an altered helper, a scry and a diagnostic on the mismatch path. Calling each once, twice on the same road and before a subsequent scry or exit gives 2,484 outcomes per loom width. The complete jammed products and exit traces agree with develop. An independent evaluator predicts 493 successful matches and 243 exits among the synthetic inputs. A native test registers a jet for the warmed tuple helper and checks that the next call observes the new product. Both widths match develop on 784 canonical Nock traces and the jam lengths and SHA-256 digests of the bootstrap core and all 155 replay products, covering 33,279,069,693 bytes per width. Develop opens a checkpoint saved by this change at event 241 and replays events 242–249. All 25 native suite runs pass per width, using Linux `MAP_NORESERVE` for the 64-bit allocator test’s 1 TiB reservation. The Nock compiler suite also passes under AArch64 Linux emulation.
+
+<a id="change-8ba06eaf03"></a>
+
+### Streaming fragments into a rendered list
+
+A recursive Nock fold produces a flat list by joining fragments of text. Vere stages up to 64 nonempty fragments. When another arrives, it appends the staged fragments to the output and reuses the buffer. The final tape can supply the output tail directly. If a later node exceeds the traversal budget, contains a malformed tape or calls a different worker, Vere releases the partial output and evaluates the original formula. The limit of 64 levels and the combined budget of 65,536 nodes and output elements still apply. The preceding review stages up to 512 fragments and falls back to Nock when that array fills. [Implementation](https://github.com/yapishu/vere/commit/8ba06eaf03bff4385427a96e3515340276c77d6d) · [Preceding review](https://github.com/yapishu/vere/commit/35101160bab9416718117a102db7dd697b3945b4) · [Tree-to-list fold](#change-c7ed6f4806)
+
+**Live Kelvin 135 Dojo.** The ship parses each source and prepares its printable tree before the rendering measurements. “Describe and print” includes `+sell` and `+wash` on the parsed value. Each loom width runs separately on the same physical core, with rotating build order. Medians cover 15 measured rounds after one warm-up. Each trial checks the SHA-256 of the complete jammed product outside the timer.
+
+| Workload (ms) | Develop 32 | Prior review 32 | Review 32 | Prior review 64 | Review 64 | Less time, 32 / 64 |
+|---|---:|---:|---:|---:|---:|
+| CSV tree, 32 columns | 22.593 | 4.089 | 2.307 | 5.140 | 2.884 | +43.6% / +43.9% |
+| CSV tree, 80 columns | 21.854 | 3.713 | 1.995 | 4.880 | 2.617 | +46.3% / +46.4% |
+| CSV tree, 160 columns | 18.690 | 3.042 | 1.349 | 4.129 | 1.838 | +55.7% / +55.5% |
+| CSV tree, one flat tape | 0.886 | 0.267 | 0.099 | 0.412 | 0.202 | +62.9% / +51.0% |
+| CSV tree, describe and print at 80 columns | 60.704 | 15.907 | 13.525 | 16.873 | 14.630 | +15.0% / +13.3% |
+| Plum types, 80 columns | 8.339 | 1.058 | 0.855 | 1.235 | 0.965 | +19.2% / +21.9% |
+| Plum types, describe and print at 80 columns | 32.097 | 7.470 | 7.185 | 7.910 | 7.586 | +3.8% / +4.1% |
+| Eyre arm, 80 columns | 2.026 | 0.313 | 0.319 | 0.359 | 0.368 | -1.9% / -2.5% |
+| 128 text lines, 80 columns | 0.892 | 0.836 | 0.802 | 1.480 | 1.650 | +4.1% / -11.5% |
+| 128 text lines, describe and print at 80 columns | 1.797 | 0.958 | 0.817 | 1.893 | 1.358 | +14.7% / +28.3% |
+| One path, 80 columns | 0.014 | 0.014 | 0.013 | 0.016 | 0.015 | +7.1% / +6.2% |
+
+At 80 columns, 21 of 336 fit decisions on the CSV tree receive more than 512 fragments. The largest receives 2,539. The corresponding counts are 8 of 131 for Plum and 1 of 62 for Eyre. A separate implementation reproduces all 15 walls from the five inputs at 32, 80 and 160 columns, including their indentation. This measurement of repeated scanning follows the analysis of grouped layouts by Swierstra and Chitil. [*Linear, bounded, functional pretty-printing*](https://doi.org/10.1017/S0956796808006990)
+
+In separate 32-bit builds with counters, the CSV render copies 269,554 list elements through `u3i_list_prefix` on the preceding review and 90,563 on review. Visits to the native fragment collector fall from 150,924 to 33,503. Median combined king and worker PSS on the timed ships is 283.7 MiB on develop, 224.1 and 223.6 MiB on the 32-bit reviews, and 271.0 and 270.4 MiB on the 64-bit reviews.
+
+A separate 31-round repeat after warm-up renders the CSV tree at 80 columns in 3.746 and 1.988 ms on the 32-bit reviews and 4.841 and 2.538 ms on the 64-bit reviews. Rendering 128 plain text lines takes 0.822 and 0.775 ms on 32-bit and 1.461 and 1.526 ms on 64-bit. The plain-text render takes 4.4% longer on 64-bit in the repeat and 11.5% longer in the main series. All five repeated workloads produce identical full-product digests across builds.
+
+**Desk listing and controls.** Eight measured rounds follow one warm-up. The listing uses the first 128 paths returned by a Clay `%ct` scry on the fake ship’s base desk. The diagnostic renders the complete trace from a missing Hoon binding.
+
+| Workload (ms) | Develop 32 | Prior review 32 | Review 32 | Prior review 64 | Review 64 | Less time, 32 / 64 |
+|---|---:|---:|---:|---:|---:|
+| 128 Clay paths, 80 columns | 1.127 | 0.424 | 0.265 | 0.478 | 0.326 | +37.5% / +31.9% |
+| 128 Clay paths, describe and print at 80 columns | 2.351 | 0.890 | 0.740 | 0.977 | 0.839 | +16.9% / +14.2% |
+| 128 Clay paths, one flat tape | 0.255 | 0.107 | 0.058 | 0.142 | 0.075 | +46.5% / +47.2% |
+| Syntax-tree type description, 80 columns | 0.013 | 0.012 | 0.012 | 0.014 | 0.014 | +0.0% / +0.0% |
+| Missing-binding diagnostic, 80 columns | 0.018 | 0.013 | 0.014 | 0.015 | 0.016 | -7.7% / -3.2% |
+| Parse Hoon source | 1221.780 | 448.673 | 446.185 | 477.847 | 460.768 | +0.6% / +3.6% |
+
+On the 32-bit loom, compiling Hoon takes 3.031 s on the preceding review and 2.968 s on review. Lull takes 1.494 and 1.529 s. These are six measured rounds per build after warm-up. Replaying events 234–249 from checkpoints rolled by each binary takes 0.469 and 0.491 s over seven pairs.
+
+**Correctness.** The deployed tree-rendering formula and two variants with renamed tags and relocated libraries produce the same 705 complete outcomes as develop at both loom widths. An independent generator supplies 588 expected products. The other 117 cases compare irregular inputs directly with develop, including late failures. A substituted byte-expansion gate scries after 1,030 leaves and sees the expected answer on all 12 calls per build. The native test checks the shared output tail and reference counts after a late guard failure.
+
+Both loom widths reproduce develop’s 784 canonical Nock traces and the jam lengths and SHA-256 digests of the bootstrap core, 138 cold-replay products and 17 checkpoint products (33,279,069,693 bytes per width). Develop resumes the candidate’s saved checkpoint at event 241 and plays through event 249. All 25 installed native suite runs pass at each width, with Linux `MAP_NORESERVE` for the 64-bit allocator test’s 1 TiB virtual reservation. The boot suite also passes under AArch64 Linux emulation.
