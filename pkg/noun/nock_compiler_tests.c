@@ -1987,14 +1987,24 @@ _choice_cases(void)
 {
   u3_noun lib = u3nt(_lit(u3nt(_lit(55), 0, 0)), 0, 0);
   u3_noun rule = u3nt(_lit(u3nc(u3nc(1, 1), 0)), 0, 0);
-  for ( c3_w sample = 6; sample <= 7; ++sample ) {
-    u3_noun make = u3nt(7, _slot(7), u3nt(9, 2, _slot(7)));
+  // A literal source location describes the constructor. A computed
+  // location must evaluate its clue, even when the constructor is known.
+  const struct { c3_w sample, hint, entry; } cases[] = {
+    {6, 0, 31}, {7, 0, 0}, {6, 1, 31}, {6, 2, 0}
+  };
+  for ( size_t i = 0; i < c3_array_len(cases); ++i ) {
+    u3_noun get = u3nt(9, 2, _slot(7));
+    if ( cases[i].hint ) {
+      u3_noun clue = cases[i].hint == 1 ? _lit(0) : _slot(1);
+      get = u3nt(11, u3nc(c3__spot, clue), get);
+    }
+    u3_noun make = u3nt(7, _slot(7), get);
     u3_noun left = u3nt(7, _slot(3), u3nt(8, _slot(14), _fold_kick(2, _slot(14), 2)));
-    u3_noun right = u3nt(7, _slot(3), u3nt(10, u3nc(6, _slot(sample)), _slot(30)));
+    u3_noun right = u3nt(7, _slot(3), u3nt(10, u3nc(6, _slot(cases[i].sample)), _slot(30)));
     u3_noun bat = u3nt(8, make, _fold_kick(2, u3nc(left, right), 2));
     u3p(u3n_prog) ref = u3n_find(0, bat);
 #if !defined(U3_CPU_DEBUG) && !defined(U3_MEMORY_DEBUG) && !defined(VERBOSE_BYTECODE)
-    u3_assert(u3to(u3n_prog, ref)->byc_u.entry_s == (sample == 6 ? 31 : 0));
+    u3_assert(u3to(u3n_prog, ref)->byc_u.entry_s == cases[i].entry);
 #endif
     u3_noun nail = u3nc(u3nc(1, 1), u3nc(65, 0));
     u3_noun gate = u3nt(bat, nail, u3nt(u3k(rule), u3k(rule), u3k(lib)));

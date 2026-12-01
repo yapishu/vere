@@ -2123,6 +2123,21 @@ _n_prog_key_match(u3_noun ent, void* ptr_v)
   return u3r_sing(_n_prog_key_noun(key_u), ent);
 }
 
+// A speculative walk only inspects programs already active on this road.
+const u3n_prog*
+u3n_choice_program(u3_noun battery)
+{
+  if ( c3n == u3du(battery) || u3h(battery) != 8 ||
+       !((u3a_cell*)u3a_to_ptr(battery))->mug_w ) return NULL;
+  _n_prog_key key = {0, battery, u3_none, u3r_mug_cell(0, battery)};
+  u3_weak ref = u3h_git_with(u3R->byc.har_p, key.mug_h, _n_prog_key_match, &key);
+  if ( key.key != u3_none ) u3z(key.key);
+  if ( ref == u3_none ) return NULL;
+  const u3n_prog* prog = _cn_to_prog(ref);
+  return prog->cal_u.len_w == 3 && prog->byc_u.entry_s >= 7 &&
+         u3j_battery_unregistered(battery) ? prog : NULL;
+}
+
 /* _n_find(): return prog for given formula with prefix (u3_nul for none).
  *            RETAIN.
  */

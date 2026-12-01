@@ -40,6 +40,18 @@ _n_fold_call(u3_noun fol, u3_noun* axis, u3_noun* value, c3_w subject)
          c3y == u3r_p(patch, 6, value);
 }
 
+// Only literal source positions can be skipped on a proven path.
+static u3_noun
+_n_scan_body(u3_noun fol)
+{
+  u3_noun hint, clue, body;
+  for ( c3_w i = 0; i < 8 && c3y == u3r_pq(fol, 11, &hint, &body) &&
+        c3y == u3r_p(hint, c3__spot, &clue) && c3y == u3r_p(clue, 1, NULL); ++i ) {
+    fol = body;
+  }
+  return fol;
+}
+
 // Bind a constructor, call the left parser with this nail, and edit the
 // right parser with the same nail for the ordered-choice worker.
 c3_s
@@ -48,7 +60,7 @@ u3n_choice_axis(u3_noun fol, const u3j_site* sites)
   u3_noun make, body, context, get, factory, lib, base, suffix;
   if ( c3n == u3r_pq(fol, 8, &make, &body) ||
        c3n == u3r_pq(make, 7, &context, &get) ||
-       c3n == u3r_pq(get, 9, &factory, &lib) || sites[2].axe != factory ||
+       c3n == u3r_pq(_n_scan_body(get), 9, &factory, &lib) || sites[2].axe != factory ||
        c3n == u3r_p(context, 0, &base) || base < 7 || base > UINT16_MAX ||
        c3n == u3r_p(lib, 0, &suffix) || !suffix || suffix > UINT16_MAX ) return 0;
 
@@ -503,19 +515,6 @@ _n_fold_driver(const u3j_site* make, u3_noun context, const u3j_site* call,
   return ok;
 }
 
-// Only literal source positions can be skipped. On a malformed row the
-// interpreter runs the predicate with its original trace.
-static u3_noun
-_n_scan_body(u3_noun fol)
-{
-  u3_noun hint, clue, body;
-  for ( c3_w i = 0; i < 8 && c3y == u3r_pq(fol, 11, &hint, &body) &&
-        c3y == u3r_p(hint, c3__spot, &clue) && c3y == u3r_p(clue, 1, NULL); ++i ) {
-    fol = body;
-  }
-  return fol;
-}
-
 static c3_t
 _n_scan_slot(u3_noun fol, u3_noun* axis)
 {
@@ -664,6 +663,70 @@ u3n_is_block_map(u3_noun fol, const u3j_site* sites)
 
 #include "nock_window.inc"
 #include "nock_span.inc"
+
+// On one line, the furthest hair is the one with the greater column.
+static c3_t
+_parse_compare(u3_noun fol, u3_noun gate, const u3j_site* call)
+{
+  u3_noun test, yes, no, axis, arm, a, b;
+  if ( c3n == u3r_pqr(fol, 6, &test, &yes, &no) ||
+       !_n_fold_slot(yes, 12) || !_n_fold_slot(no, 13) ||
+       !_n_radix_call(test, &axis, &arm, &a, &b) || arm != call[1].axe ||
+       !_n_fold_slot(a, 57) || !_n_fold_slot(b, 59) ) return 0;
+  u3_weak lib = u3r_at(axis, gate);
+  return lib != u3_none && c3y == u3du(lib) &&
+         u3n_literal_driver(lib, call + 1, call, u3wa_gth) != u3_none;
+}
+
+static c3_t
+_parse_library_call(u3_noun fol, const u3j_site* make, c3_w context, u3_noun* sample)
+{
+  u3_noun get, arm, from;
+  return _span_slam(fol, &get, sample) && c3y == u3r_pq(get, 9, &arm, &from) &&
+         arm == make->axe && arm >= 2 && c3y == u3a_is_cat(arm) && u3qc_cap(arm) == 2 &&
+         _n_fold_slot(from, context);
+}
+
+c3_t
+u3n_choice_after_miss(u3_noun rule, const u3n_prog* outer)
+{
+  const u3j_site* s = outer->cal_u.sit_u;
+  if ( !s->pog_p || s->loc != u3_none ) return 0;
+  const u3n_prog* join = u3to(u3n_prog, s->pog_p);
+  if ( join->cal_u.len_w != 5 ) return 0;
+  u3_weak lib = u3r_at(outer->byc_u.entry_s, rule);
+  if ( lib == u3_none || c3n == u3du(lib) ) return 0;
+  u3_weak gate = _n_fold_factory(s + 2, lib);
+  if ( gate == u3_none ) return 0;
+  c3_t ok = 0;
+  const u3j_site* c = join->cal_u.sit_u;
+  u3_noun test, miss, run, out, pos, unit, sel, kick, arm, self, sample, lhs, rhs;
+  // When the left parser rejects at its input, call the sampled right
+  // parser and join its furthest position with the original position.
+  // The other branch may do anything. It always runs in the interpreter.
+  if ( !_n_fold_soft(s, gate, 1) || c3n == u3r_pqr(u3h(gate), 6, &test, &miss, NULL) ||
+       !_span_equal(test, 0, 25) || c3n == u3r_pq(miss, 8, &run, &out) ||
+       c3n == u3r_pq(run, 7, &sel, &kick) || !_n_fold_slot(sel, 13) ||
+       c3n == u3r_pq(kick, 9, &arm, &self) || arm != 2 || !_n_fold_slot(self, 1) ||
+       c[4].axe != 2 || c3n == u3r_cell(out, &pos, &unit) || !_n_fold_slot(unit, 5) ||
+       !_parse_library_call(pos, c + 3, 15, &sample) || c3n == u3r_cell(sample, &lhs, &rhs) ||
+       !_n_fold_slot(lhs, 120) || !_n_fold_slot(rhs, 12) ) goto done;
+  lib = u3t(u3t(gate));
+  u3_weak far = _n_fold_factory(c + 3, lib);
+  if ( far != u3_none ) {
+    u3_noun same, a, b;
+    if ( _n_fold_soft(c + 2, far, 1) && c3y == u3r_pqr(u3h(far), 6, &test, &same, NULL) &&
+         c3y == u3r_pq(test, 5, &a, &b) && _n_fold_slot(a, 24) && _n_fold_slot(b, 26) ) {
+      const u3n_prog* cmp = u3to(u3n_prog, c[2].pog_p);
+      if ( cmp->cal_u.len_w == 4 && _parse_compare(same, far, cmp->cal_u.sit_u + 2) ) ok = 1;
+    }
+    u3z(far);
+  }
+done:
+  u3z(gate);
+  return ok;
+}
+
 
 // A range test compares the sample with a byte literal. Addition also
 // accepts the literal in the first argument.

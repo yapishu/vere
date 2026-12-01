@@ -114,6 +114,8 @@
 
     /* Ordered parser choices store their constructor axis in three-site programs. */
       c3_s u3n_choice_axis(u3_noun fol, const u3j_site* sites);
+      const u3n_prog* u3n_choice_program(u3_noun battery);
+      c3_t u3n_choice_after_miss(u3_noun rule, const u3n_prog* outer);
       u3_weak u3n_choice_try(u3_noun cor, const u3n_prog* prog);
 
     /* Scan a resolved five-site byte window loop. Retains its core. */

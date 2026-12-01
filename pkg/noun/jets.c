@@ -2022,12 +2022,12 @@ _cj_site_kick(u3_noun cor, u3j_site* sit_u)
 // Check all roads for the battery, independently of the current sample.
 // This decision lasts only while executing a body with no registrations.
 static c3_o
-_cj_battery_absent(const u3j_site* site)
+_cj_battery_absent(u3_noun bat, u3_weak bash)
 {
-  if ( site->bas == u3_none || (u3C.wag_h & (u3o_trace | u3o_debug_cpu)) ) return c3n;
+  if ( bash == u3_none || (u3C.wag_h & (u3o_trace | u3o_debug_cpu)) ) return c3n;
   if ( !(u3C.wag_h & u3o_hashless) &&
-       u3_none != u3h_git(u3H->rod_u.jed.hot_p, site->bas) ) return c3n;
-  u3_weak reg = _cj_find_cold(site->bat);
+       u3_none != u3h_git(u3H->rod_u.jed.hot_p, bash) ) return c3n;
+  u3_weak reg = _cj_find_cold(bat);
   if ( reg == u3_none ) return c3y;
   u3z(reg);
   return c3n;
@@ -2036,7 +2036,23 @@ _cj_battery_absent(const u3j_site* site)
 c3_o
 u3j_site_unregistered(const u3j_site* site)
 {
-  return site->loc == u3_none ? _cj_battery_absent(site) : c3n;
+  return site->loc == u3_none ? _cj_battery_absent(site->bat, site->bas) : c3n;
+}
+
+// Only inspect known battery hashes. Probing an unused alternative may
+// neither register its parent nor run its formula.
+c3_t
+u3j_battery_unregistered(u3_noun bat)
+{
+  u3_weak bash = 0;
+  if ( !(u3C.wag_h & u3o_hashless) ) {
+    u3a_road* road = u3R;
+    while ( (bash = u3h_git(road->jed.bas_p, bat)) == u3_none ) {
+      if ( !road->par_p ) return 0;
+      road = u3to(u3_road, road->par_p);
+    }
+  }
+  return c3y == _cj_battery_absent(bat, bash);
 }
 
 // A polymorphic site can retain a native registration for a different
@@ -2047,7 +2063,7 @@ u3j_site_disjoint(const u3j_site* site)
   if ( site->loc == u3_none || !site->fin_p || site->bat == u3_none ) return c3n;
   const u3j_fink* fin = u3to(u3j_fink, site->fin_p);
   if ( !fin->len_w || c3y == u3r_sing(fin->fis_u[0].bat, site->bat) ) return c3n;
-  if ( c3n == _cj_battery_absent(site) ) return c3n;
+  if ( c3n == _cj_battery_absent(site->bat, site->bas) ) return c3n;
   if ( !(u3C.wag_h & u3o_hashless) ) {
     // A polymorphic site's saved bash may belong to its earlier battery.
     u3_noun bash = _cj_bash(site->bat);

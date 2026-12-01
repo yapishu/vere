@@ -303,6 +303,8 @@
         void
         u3j_site_ream(u3j_site* sit_u);
 
+      c3_t u3j_battery_unregistered(u3_noun bat);
+
       c3_o
       u3j_site_unregistered(const u3j_site* site);
 

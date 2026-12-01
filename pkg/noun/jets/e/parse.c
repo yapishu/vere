@@ -1017,6 +1017,70 @@ _choice_active(u3_noun gate, const u3n_prog* prog, u3_funk join)
          u3n_literal_driver(lib, sites + 2, sites, join) != u3_none;
 }
 
+// Only a one-character success or a failure at the starting position can
+// cross a choice. Other bytes, actions and effects run in parser order.
+// https://doi.org/10.1145/3314221.3314625
+typedef struct { c3_d hit[4], miss[4]; } _stir_choices;
+
+static _stir_choices
+_stir_classify(u3_noun gate, const u3j_harm* arm, const u3n_prog* prog, c3_w* budget)
+{
+  _stir_choices out = {0};
+  if ( !*budget ) return out;
+  --*budget;
+  if ( !prog && !arm ) prog = u3n_choice_program(u3h(gate));
+  if ( arm ) {
+    _stir_chars leaf;
+    if ( _stir_chars_init(&leaf, arm, gate) ) {
+      for ( c3_w i = 0; i < 4; ++i ) {
+        c3_w start = 64 * i;
+        if ( leaf.masked ) out.hit[i] = leaf.bits[i];
+        else if ( leaf.lo <= leaf.hi && leaf.lo < start + 64 && leaf.hi >= start ) {
+          c3_w lo = c3_max(start, leaf.lo) - start;
+          c3_w hi = c3_min(start + 63, leaf.hi) - start;
+          out.hit[i] = (UINT64_MAX << lo) & (UINT64_MAX >> (63 - hi));
+        }
+        out.miss[i] = ~out.hit[i];
+      }
+    }
+    return out;
+  }
+  if ( !prog || prog->byc_u.entry_s < 7 || prog->cal_u.len_w != 3 ) return out;
+  u3_noun left, right;
+  const u3j_site* sites = prog->cal_u.sit_u;
+  u3_funk join = _choice_join(sites);
+  if ( join ) {
+    if ( !_choice_active(gate, prog, join) ) return out;
+  }
+  else if ( !u3n_choice_after_miss(gate, prog) ) return out;
+  // Looking up a program can unify the other child through shared structure.
+  if ( !_choice_parts(gate, &left, &right) ) return out;
+  u3k(left); u3k(right);
+  arm = u3j_site_gate_driver(sites + 1, left);
+  const u3n_prog* child = arm ? NULL : u3j_gate_cached(left, &arm);
+  if ( !child && !arm && sites[1].pog_p && sites[1].bat == u3h(left) &&
+       c3y == u3j_site_unregistered(sites + 1) ) child = u3to(u3n_prog, sites[1].pog_p);
+  _stir_choices l = _stir_classify(left, arm, child, budget);
+  if ( join && join != u3we_pose ) memcpy(out.miss, l.miss, sizeof(l.miss));
+  else {
+    child = u3j_gate_cached(right, &arm);
+    if ( !join && !child && !arm ) {
+      const u3j_site* run = u3to(u3n_prog, sites->pog_p)->cal_u.sit_u + 4;
+      arm = u3j_site_gate_driver(run, right);
+      if ( !arm && run->pog_p && run->bat == u3h(right) && c3y == u3j_site_unregistered(run) )
+        child = u3to(u3n_prog, run->pog_p);
+    }
+    _stir_choices r = _stir_classify(right, arm, child, budget);
+    for ( c3_w i = 0; i < 4; ++i ) {
+      out.hit[i] = l.miss[i] & r.hit[i];
+      out.miss[i] = l.miss[i] & r.miss[i];
+      if ( join == u3we_pose ) out.hit[i] |= l.hit[i];
+    }
+  }
+  u3z(right); u3z(left);
+  return out;
+}
+
 // A sequence rejects at its input when its left rule does. An ordered
 // choice requires both rules to reject there. Maps and tags only run on
 // success. Verify every constructor and driver used by a prediction.
@@ -1251,6 +1315,38 @@ u3n_choice_try(u3_noun cor, const u3n_prog* prog)
     u3z(tape); u3z(map); u3z(inner);
   }
 
+#if !defined(U3_CPU_DEBUG) && !defined(U3_MEMORY_DEBUG) && !defined(VERBOSE_BYTECODE)
+  static void
+  _stir_prefix(const _stir_chars* set, c3_d generation, u3_noun* input, u3a_pile* pile)
+  {
+    u3_noun hair, tape, line, col;
+    if ( c3n == u3r_cell(*input, &hair, &tape) || c3n == u3r_cell(hair, &line, &col) ||
+         c3n == u3a_is_cat(line) || c3n == u3a_is_cat(col) ) return;
+    _stir_pair* last = NULL;
+    while ( c3y == u3du(tape) && generation == u3j_registry_generation() ) {
+      u3_noun ch = u3h(tape);
+      if ( !_stir_accept(set, ch) ) break;
+      if ( ch == 10 ) {
+        if ( line == u3a_direct_max ) break;
+        ++line; col = 1;
+      }
+      else {
+        if ( col == u3a_direct_max ) break;
+        ++col;
+      }
+      last = u3a_push(pile);
+      last->har = u3_none;
+      last->res = ch;
+      tape = u3t(tape);
+    }
+    if ( last ) {
+      last->har = u3nc(line, col);
+      u3_noun next = u3nc(u3k(last->har), u3k(tape));
+      u3z(*input); *input = next;
+    }
+  }
+#endif
+
 /* stir
 */
   static u3_noun
@@ -1281,6 +1377,17 @@ u3n_choice_try(u3_noun cor, const u3n_prog* prog)
         return run;
       }
 
+#if !defined(U3_CPU_DEBUG) && !defined(U3_MEMORY_DEBUG) && !defined(VERBOSE_BYTECODE)
+      const u3n_prog* choices = NULL;
+      if ( fel_u.loc == u3_none && fel_u.pog_p && u3R->par_p &&
+           !(u3C.wag_h & (u3o_debug_cpu | u3o_debug_ram | u3o_trace | u3o_verbose)) ) {
+        const u3n_prog* prog = u3to(u3n_prog, fel_u.pog_p);
+        if ( prog->byc_u.entry_s >= 7 && prog->cal_u.len_w == 3 ) choices = prog;
+      }
+      _stir_chars chars = {.masked = 1, .hi = 255};
+      c3_d generation = 0;
+      c3_t ready = 0;
+#endif
       u3k(tub);
       _stir_mapped(&fel_u, &tub, &pil_u);
       vex = u3j_gate_slam(&fel_u, u3k(tub));
@@ -1297,6 +1404,19 @@ u3n_choice_try(u3_noun cor, const u3n_prog* prog)
         tub = u3k(quq_vex);
 
         u3z(vex);
+#if !defined(U3_CPU_DEBUG) && !defined(U3_MEMORY_DEBUG) && !defined(VERBOSE_BYTECODE)
+        if ( choices ) {
+          c3_w budget = 48;
+          generation = u3j_registry_generation();
+          _stir_choices grams = _stir_classify(fel_u.bat, NULL, choices, &budget);
+          memcpy(chars.bits, grams.hit, sizeof(chars.bits));
+          // The position proof compares columns on the same line.
+          chars.bits[0] &= ~(UINT64_C(1) << 10);
+          ready = (chars.bits[0] | chars.bits[1] | chars.bits[2] | chars.bits[3]) != 0;
+          choices = NULL;
+        }
+        if ( ready ) _stir_prefix(&chars, generation, &tub, &pil_u);
+#endif
         vex = u3j_gate_slam(&fel_u, u3k(tub));
         u3x_cell(vex, &p_vex, &q_vex);
       }
