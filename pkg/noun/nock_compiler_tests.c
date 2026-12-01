@@ -2012,6 +2012,19 @@ static void
 _sequence_cases(void)
 {
   u3m_hate(0);
+  c3_w flags = u3C.wag_h;
+  u3C.wag_h |= u3o_hashless;
+  const c3_c* names[] = { "k135", "one", "two", "tri", "qua" };
+  u3_noun layer = 0;
+  for ( c3_w i = 0; i < c3_array_len(names); ++i ) {
+    layer = u3nc(_lit(94000 + i), layer);
+    u3j_mine(u3nt(u3i_string(names[i]), i ? _slot(3) : _lit(0), 0), u3k(layer));
+  }
+  u3_noun spec = u3nt(_lit(94005), 'a', layer);
+  u3_noun leaf = _lit(94006);
+  u3j_mine(u3nt(u3i_string("just"), _slot(7), 0), u3k(spec));
+  u3j_mine(u3nt(u3i_string("fun"), _slot(7), 0), u3nt(u3k(leaf), 0, u3k(spec)));
+  u3m_hate(0);
   u3_noun factory = u3nc(_lit(123), u3nc(_lit(0), _slot(1)));
   u3_noun lib = u3nt(factory, 0, 0);
   u3_noun parent = u3nt(0, 10, 0);
@@ -2051,9 +2064,33 @@ _sequence_cases(void)
       u3z(got); u3z(want); u3z(cor);
     }
   }
+  // A mapped character can reject immediately. On success its mapper
+  // must run. The same battery under a different context runs Nock.
+  just.fun_f = u3we_cook_fun;
+  u3_noun nail = u3nc(u3nc(3, 4), u3nc('b', 0));
+  u3z(u3j_kink(u3nt(u3k(leaf), u3k(nail), u3k(spec)), 2));
+  for ( c3_w i = 0; i < 3; ++i ) {
+    u3_noun inner = u3nt(u3k(leaf), 0, i == 2 ? 0 : u3k(spec));
+    u3_noun context = u3nt(0, u3nc(0, inner), 0);
+    u3to(u3j_fink, sites[1].fin_p)->sat = context;
+    u3_noun sample = i == 1 ? u3nc(u3nc(3, 4), u3nc('a', 0)) : u3k(nail);
+    u3_noun cor = u3nt(0, sample, u3nt(u3nt(11, 0, context), u3nt(_slot(0), 0, 0), u3k(lib)));
+    u3_weak got = u3n_choice_try(cor, &prog);
+    if ( i == 0 ) {
+      u3_noun want = u3nc(u3nc(3, 4), 0);
+      u3_assert(got != u3_none && c3y == u3r_sing(got, want));
+      u3z(got); u3z(want);
+    }
+    else u3_assert(got == u3_none);
+    u3z(cor);
+  }
+  u3z(nail);
   for ( c3_w i = 0; i < 3; ++i ) u3a_free(u3to(u3j_fink, sites[i].fin_p));
   u3z(left); u3z(lib);
   u3z(u3m_love(0));
+  u3z(leaf); u3z(spec);
+  u3z(u3m_love(0));
+  u3C.wag_h = flags;
 }
 #endif
 

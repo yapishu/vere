@@ -988,6 +988,72 @@
   }
 
 #if !defined(U3_CPU_DEBUG) && !defined(U3_MEMORY_DEBUG) && !defined(VERBOSE_BYTECODE)
+// Both sample edits must be defined, including the deferred right call.
+static c3_t
+_choice_parts(u3_noun gate, u3_noun* left, u3_noun* right)
+{
+  u3_noun tail;
+  if ( c3n == u3r_cell(u3t(u3t(gate)), left, &tail) || c3n == u3du(tail) ) return 0;
+  *right = u3h(tail);
+  return c3y == u3du(*left) && c3y == u3du(u3t(*left)) &&
+         c3y == u3du(*right) && c3y == u3du(u3t(*right));
+}
+
+static u3_funk
+_choice_join(const u3j_site* site)
+{
+  if ( site->loc == u3_none || site->jet_o != c3y || !site->ham_u ) return NULL;
+  u3_funk join = site->ham_u->fun_f;
+  return (join == u3we_pose || join == u3we_plug ||
+          join == u3we_pfix || join == u3we_sfix) ? join : NULL;
+}
+
+static c3_t
+_choice_active(u3_noun gate, const u3n_prog* prog, u3_funk join)
+{
+  const u3j_site* sites = prog->cal_u.sit_u;
+  u3_weak lib = u3r_at(prog->byc_u.entry_s, gate);
+  return lib != u3_none && c3y == u3du(lib) &&
+         u3n_literal_driver(lib, sites + 2, sites, join) != u3_none;
+}
+
+// A sequence rejects at its input when its left rule does. An ordered
+// choice requires both rules to reject there. Maps and tags only run on
+// success. Verify every constructor and driver used by a prediction.
+// https://doi.org/10.1145/3314221.3314625
+static c3_t
+_choice_reject(u3_noun gate, u3_weak ch, const u3j_harm* arm,
+               const u3n_prog* prog, c3_w* budget)
+{
+  if ( !*budget ) return 0;
+  --*budget;
+  if ( arm ) {
+    _stir_chars set;
+    if ( _stir_chars_init(&set, arm, gate) ) return ch == u3_none || !_stir_accept(&set, ch);
+    if ( arm->fun_f != u3we_cold_fun && arm->fun_f != u3we_cook_fun &&
+         arm->fun_f != u3we_stag_fun && arm->fun_f != u3we_here_fun ) return 0;
+    u3_weak inner = u3r_at(u3x_con_sam_3, gate);
+    if ( inner == u3_none || c3n == u3du(inner) || c3n == u3du(u3t(inner)) ) return 0;
+    prog = u3j_gate_cached(inner, &arm);
+    return _choice_reject(inner, ch, arm, prog, budget);
+  }
+
+  if ( !prog || prog->byc_u.entry_s < 7 || prog->cal_u.len_w != 3 ) return 0;
+  u3_noun left, right;
+  if ( !_choice_parts(gate, &left, &right) ) return 0;
+  const u3j_site* sites = prog->cal_u.sit_u;
+  u3_funk join = _choice_join(sites);
+  if ( !join ) return 0;
+  arm = u3j_site_gate_driver(sites + 1, left);
+  const u3n_prog* child = arm ? NULL : u3j_gate_cached(left, &arm);
+  if ( !_choice_reject(left, ch, arm, child, budget) ) return 0;
+  if ( join == u3we_pose ) {
+    child = u3j_gate_cached(right, &arm);
+    if ( !_choice_reject(right, ch, arm, child, budget) ) return 0;
+  }
+  return _choice_active(gate, prog, join);
+}
+
 // Each rejected single-character alternative leaves the same position.
 // Walk the remaining choices on the original nail. The first unknown
 // parser gets that nail and can report a further position or an effect.
@@ -1006,25 +1072,26 @@ u3n_choice_try(u3_noun cor, const u3n_prog* prog)
 
   u3_noun gate = cor;
   for ( c3_w depth = 0; depth < 32; ++depth ) {
-    u3_noun left, right, tail;
-    if ( c3n == u3r_cell(u3t(u3t(gate)), &left, &tail) || c3n == u3du(tail) ) break;
-    right = u3h(tail);
-    // Both sample edits must be defined, including the deferred right call.
-    if ( c3n == u3du(left) || c3n == u3du(u3t(left)) ||
-         c3n == u3du(right) || c3n == u3du(u3t(right)) ) break;
+    u3_noun left, right;
+    if ( !_choice_parts(gate, &left, &right) ) break;
     const u3j_site* sites = prog->cal_u.sit_u;
+    const u3j_harm* arm = u3j_site_gate_driver(sites + 1, left);
+    const u3n_prog* child = arm ? NULL : u3j_gate_cached(left, &arm);
     _stir_chars set;
-    if ( !_stir_chars_init(&set, u3j_site_gate_driver(sites + 1, left), left) ) break;
-    u3_weak lib = u3r_at(prog->byc_u.entry_s, gate);
-    if ( lib == u3_none || c3n == u3du(lib) ||
-         sites->loc == u3_none || sites->jet_o != c3y || !sites->ham_u ) break;
-    u3_funk join = sites->ham_u->fun_f;
-    if ( join != u3we_pose && join != u3we_plug &&
-         join != u3we_pfix && join != u3we_sfix ) break;
-    if ( u3n_literal_driver(lib, sites + 2, sites, join) == u3_none ) break;
+    c3_t accept;
+    if ( _stir_chars_init(&set, arm, left) ) {
+      accept = ch != u3_none && _stir_accept(&set, ch);
+    }
+    else {
+      c3_w budget = 8;
+      if ( !_choice_reject(left, ch, arm, child, &budget) ) break;
+      accept = 0;
+    }
+    u3_funk join = _choice_join(sites);
+    if ( !join || !_choice_active(gate, prog, join) ) break;
 
     if ( gate == cor ) u3n_arm_effect();
-    if ( ch != u3_none && _stir_accept(&set, ch) ) {
+    if ( accept ) {
       u3_noun edge = _next(nail);
       if ( join == u3we_pose ) return edge;
 
