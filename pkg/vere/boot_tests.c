@@ -97,6 +97,35 @@ _flat_retag(u3_noun noun)
   return noun == c3__rose ? c3_s4('f','o','r','k') : u3k(noun);
 }
 
+// A late guard miss releases every prefix cell. On success the final
+// tape supplies the tail of the output directly.
+static void
+_test_flat_batches(u3_noun cor, const u3n_prog* prog, u3_noun tag)
+{
+  u3_noun item = u3nc(17, 19), leaf = u3nc(c3__leaf, u3nc(u3k(item), 0));
+  u3_noun kids = 0, tail = u3i_tape("end");
+  for ( c3_w i = 0; i < 1025; ++i ) kids = u3nc(u3k(leaf), kids);
+  u3z(leaf);
+  u3_noun node = u3nt(tag, u3nt(0, 0, u3k(tail)), u3k(kids));
+  u3_noun sub = u3i_edit(u3k(cor), 6, node);
+  u3_noun out = u3n_flat_try(sub, prog);
+  u3_assert(out != u3_none);
+  u3_noun it = out;
+  for ( c3_w i = 0; i < 1025; ++i ) {
+    u3_assert(u3h(it) == item);
+    it = u3t(it);
+  }
+  u3_assert(it == tail);
+  u3z(out); u3z(sub); u3z(tail);
+
+  node = u3nt(tag, u3nt(0, 0, 42), kids);
+  sub = u3i_edit(u3k(cor), 6, node);
+  c3_w refs = u3a_use(item);
+  u3_assert(u3_none == u3n_flat_try(sub, prog));
+  u3_assert(refs == u3a_use(item));
+  u3z(sub); u3z(item);
+}
+
 // Change the join constructor under an already compiled renderer. Its
 // replacement scries, so every invocation observes the current namespace.
 static void
@@ -119,6 +148,7 @@ _test_flat_join(void)
   out = u3n_flat_try(cor, prog);
   u3_assert(out != u3_none && c3y == u3r_sing(out, want));
   u3z(out); u3z(want);
+  _test_flat_batches(cor, prog, c3_s4('f','o','r','k'));
 
   u3_noun path = u3qc_peg(prog->byc_u.entry_s & 255, prog->cal_u.sit_u[2].axe);
   u3_noun scry = u3nt(12, u3nc(1, 0), u3nc(1, 42));

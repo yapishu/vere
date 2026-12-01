@@ -545,6 +545,35 @@ _n_scan_relative(u3_noun axis, c3_w parent)
 
 #include "nock_flat.inc"
 
+u3_weak
+u3n_flat_try(u3_noun cor, const u3n_prog* prog)
+{
+  if ( !u3R->par_p || (u3C.wag_h & (u3o_debug_cpu | u3o_trace | u3o_debug_ram | u3o_verbose)) )
+    return u3_none;
+  u3_weak tree = u3r_at(6, cor);
+  if ( tree == u3_none || c3n == u3du(tree) ) return u3_none;
+  if ( u3h(tree) == prog->lit_u.non[5] ) return u3k(u3t(tree));
+  _n_flat_list list;
+  u3_noun out = 0;
+  list.end = &out;
+  list.count = 0;
+  list.remaining = c3_min(65536, u3a_open(u3R) / 8);
+  list.allowed = _n_flat_allowed(cor, prog);
+  if ( !(list.allowed & _fl_nodes) ||
+       !_n_flat_collect(&list, prog->lit_u.non, u3r_at(6, cor), 0) ) {
+    u3z(out);
+    return u3_none;
+  }
+
+  u3_noun tail = 0;
+  if ( list.count && c3y == u3du(list.parts[list.count - 1]) ) {
+    tail = u3k(list.parts[--list.count]);
+  }
+  _n_flat_flush(&list);
+  *list.end = tail;
+  return out;
+}
+
 typedef struct {
   u3_noun count, item, tail, library;
 } _n_repeat;

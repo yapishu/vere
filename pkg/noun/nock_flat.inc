@@ -193,16 +193,39 @@ _n_flat_allowed(u3_noun cor, const u3n_prog* prog)
 }
 
 typedef struct {
-  u3_noun parts[512];
+  u3_noun parts[64], *end;
   c3_w count, remaining, allowed;
 } _n_flat_list;
+
+// Emit a full batch when another piece follows. Keep the partial list
+// terminated so a guard miss can release it before interpreting the fold.
+static void
+_n_flat_flush(_n_flat_list* list)
+{
+  u3_noun* end = list->end;
+  for ( c3_w i = 0; i < list->count; ++i ) {
+    u3_noun part = list->parts[i];
+    if ( c3y == u3ud(part) ) {
+      c3_w len = u3r_met(3, part);
+      for ( c3_w j = 0; j < len; ++j ) {
+        u3_noun *head, *tail;
+        *end = u3i_defcons(&head, &tail);
+        *head = u3r_byte(j, part);
+        end = tail;
+      }
+    }
+    else end = u3i_list_prefix(end, part, 0);
+  }
+  *end = 0;
+  list->end = end;
+  list->count = 0;
+}
 
 // A nonzero atom expands into bytes. A cell contributes a proper list.
 static c3_t
 _n_flat_add(_n_flat_list* list, u3_noun part, c3_t atom)
 {
   if ( !part ) return 1;
-  if ( list->count == c3_array_len(list->parts) ) return 0;
   if ( atom ) {
     c3_w size = u3r_met(3, part);
     if ( list->remaining < size ) return 0;
@@ -212,6 +235,7 @@ _n_flat_add(_n_flat_list* list, u3_noun part, c3_t atom)
     if ( !list->remaining || c3n == u3du(it) ) return 0;
     --list->remaining;
   }
+  if ( list->count == c3_array_len(list->parts) ) _n_flat_flush(list);
   list->parts[list->count++] = part;
   return 1;
 }
@@ -242,41 +266,4 @@ _n_flat_collect(_n_flat_list* list, const u3_noun* lit, u3_noun tree, c3_w depth
     else if ( !(list->allowed & _fl_last) ) return 0;
   }
   return _n_flat_add(list, close, 0);
-}
-
-u3_weak
-u3n_flat_try(u3_noun cor, const u3n_prog* prog)
-{
-  if ( !u3R->par_p || (u3C.wag_h & (u3o_debug_cpu | u3o_trace | u3o_debug_ram | u3o_verbose)) )
-    return u3_none;
-  u3_weak tree = u3r_at(6, cor);
-  if ( tree == u3_none || c3n == u3du(tree) ) return u3_none;
-  if ( u3h(tree) == prog->lit_u.non[5] ) return u3k(u3t(tree));
-  _n_flat_list list;
-  list.count = 0;
-  list.remaining = c3_min(65536, u3a_open(u3R) / 8);
-  list.allowed = _n_flat_allowed(cor, prog);
-  if ( !(list.allowed & _fl_nodes) ||
-       !_n_flat_collect(&list, prog->lit_u.non, u3r_at(6, cor), 0) ) return u3_none;
-
-  u3_noun out = 0, *end = &out;
-  for ( c3_w i = 0; i < list.count; ++i ) {
-    u3_noun part = list.parts[i];
-    if ( c3y == u3ud(part) ) {
-      c3_w len = u3r_met(3, part);
-      for ( c3_w j = 0; j < len; ++j ) {
-        u3_noun *head, *tail;
-        *end = u3i_defcons(&head, &tail);
-        *head = u3r_byte(j, part);
-        end = tail;
-      }
-    }
-    else if ( i + 1 == list.count ) {
-      *end = u3k(part);
-      return out;
-    }
-    else end = u3i_list_prefix(end, part, 0);
-  }
-  *end = 0;
-  return out;
 }
