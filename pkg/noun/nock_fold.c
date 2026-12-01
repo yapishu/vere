@@ -723,6 +723,8 @@ u3n_gate_range(const u3j_site* site, u3n_byte_range* range)
   return u3n_range_shift;
 }
 
+#include "nock_byte_set.inc"
+
 // A comparator reads the same field from each row and supplies those two
 // values to a numeric order. Its first comparison resolves both call sites.
 c3_w

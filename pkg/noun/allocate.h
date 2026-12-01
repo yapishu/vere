@@ -374,6 +374,12 @@ STATIC_ASSERT( u3a_vits <= u3a_min_log,
       } u3a_list_index;
 
       typedef struct {
+        c3_d bits[4];
+        struct { u3_noun lib; c3_s arm, index; u3_funk worker; } calls[8];
+        c3_w count;
+      } u3a_byte_set;
+
+      typedef struct {
         u3a_road        road;
         u3a_jet_parent  parents[8];
         u3a_jet_worker  workers[16];
@@ -390,6 +396,11 @@ STATIC_ASSERT( u3a_vits <= u3a_min_log,
           c3_h    flags;
           c3_t    running;
         } object;
+        struct {
+          u3_noun battery;       // borrowed from a suspended ancestor
+          u3a_byte_set set;
+          c3_y retry;
+        } byte_map;
         u3a_list_index  lists[2];
         u3a_arm_entry   arms[32];
         u3a_equal_pair  pairs[8];

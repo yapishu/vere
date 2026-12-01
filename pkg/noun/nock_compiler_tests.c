@@ -2457,6 +2457,105 @@ _byte_range(void)
 }
 
 static void
+_byte_singletons(void)
+{
+  c3_w flags = u3C.wag_h;
+  u3C.wag_h |= u3o_hashless;
+  u3m_hate(0);
+  u3_noun root = u3nc(_lit(93981), 0);
+  u3j_mine(u3nt(u3i_string("k135"), _lit(0), 0), u3k(root));
+  u3_noun lo = _block_call(4, _slot(14), _lit(39));
+  u3_noun hi = _block_call(10, _slot(14), _lit(81));
+  u3_noun cond = u3nq(6, lo, u3nq(6, hi, _lit(0), _lit(1)), _lit(1));
+  u3_noun battery = u3nq(6, u3k(cond), u3nc(_slot(6), _lit(0)), _lit(42));
+  u3_noun gates[2];
+  for ( c3_w i = 0; i < 2; i++ ) {
+    // The same battery calls different comparisons through the same axes.
+    u3_noun row = u3nt(_radix_maker(u3i_string(i ? "gth" : "gte")),
+                       _radix_maker(u3i_string(i ? "lth" : "lte")), 0);
+    u3_noun lib = u3nc(row, u3k(root));
+    u3j_mine(u3nt(u3i_string("one"), _slot(3), 0), u3k(lib));
+    u3_noun gate = u3nt(u3k(battery), 53, u3k(lib));
+    u3_noun warm = u3n_kick_on(u3k(gate));
+    u3_assert(u3h(warm) == 53 && u3t(warm) == 0);
+    u3z(warm);
+    u3j_site site;
+    u3j_gate_prep(&site, u3k(gate));
+    u3a_byte_set set = {0};
+    u3_assert(u3n_byte_singletons(&site, &set));
+    u3_noun list = u3nc(u3qc_bex(80), 0), want = u3nc(42, 0);
+    for ( c3_i byte = 255; byte >= 0; --byte ) {
+      c3_t hit = i ? byte > 39 && byte < 81 : byte >= 39 && byte <= 81;
+      u3_assert(((set.bits[byte >> 6] >> (byte & 63)) & 1) == hit);
+      list = u3nc(byte, list);
+      want = u3nc(hit ? u3nc(byte, 0) : 42, want);
+    }
+    u3_noun got = u3qb_turn(list, gate);
+    u3_assert(c3y == u3r_sing(got, want));
+    u3z(got); u3z(want); u3z(list);
+    const u3n_prog* prog = u3to(u3n_prog, site.pog_p);
+    for ( c3_w j = 0; j < 4; j += 2 ) {
+      u3j_harm* harm = prog->cal_u.sit_u[j].ham_u;
+      harm->liv = c3n;
+      u3_assert(!u3n_byte_set_valid(&site, &set));
+      harm->liv = c3y;
+    }
+    u3j_gate_lose(&site);
+    if ( !i ) {
+      u3_noun lower = _block_call(4, _slot(14), _lit(10));
+      u3_noun upper = _block_call(10, _slot(14), _lit(20));
+      u3_noun test = u3nq(6, u3k(cond), _lit(0),
+                          u3nq(6, lower, upper, _lit(1)));
+      u3_noun other = u3nt(u3nq(6, test, u3nc(_slot(6), _lit(0)), _lit(42)),
+                           53, u3k(lib));
+      u3z(u3n_kick_on(u3k(other)));
+      u3j_gate_prep(&site, other);
+      u3_assert(u3n_byte_singletons(&site, &set));
+      u3_assert((set.bits[0] >> 53 & 1) && !(set.bits[0] >> 18 & 1));
+      u3_noun hit = u3j_gate_slam(&site, 18);
+      u3_assert(u3h(hit) == 18 && !u3t(hit));
+      u3z(hit);
+      u3_assert(u3n_byte_singletons(&site, &set) && (set.bits[0] >> 18 & 1));
+      u3j_gate_lose(&site);
+    }
+    gates[i] = gate;
+    u3z(lib);
+  }
+  // Reusing an ancestor battery on a child road must recheck its library.
+  u3m_hate(0);
+  for ( c3_w pass = 0; pass < 3; pass++ ) {
+    u3j_site site;
+    u3j_gate_prep(&site, u3k(gates[pass & 1]));
+    u3a_byte_set set = {0};
+    c3_w tries = 0;
+    while ( !u3n_byte_singletons(&site, &set) && tries < 64 ) {
+      u3z(u3j_gate_slam(&site, 53));
+      ++tries;
+    }
+    u3_assert(tries < 64 && ((set.bits[0] >> 39) & 1) == !(pass & 1));
+    u3j_gate_lose(&site);
+  }
+  u3z(u3m_love(0));
+  u3z(gates[0]); u3z(gates[1]);
+  u3z(battery); u3z(cond); u3z(root);
+
+  // Unproved rows still run their hint in order, including non-byte samples.
+  u3_noun test = u3nt(5, _lit('a'), _slot(6));
+  u3_noun log = u3nt(11, u3nc(c3__slog, _slot(6)), _slot(6));
+  u3_noun gate = u3nt(u3nq(6, test, u3nc(_slot(6), _lit(0)), log), 0, 0);
+  u3_noun list = u3nq('a', 99, 'a', u3nc(256, 0));
+  logs = 0; u3C.slog_f = _log;
+  u3_noun got = u3qb_turn(list, gate);
+  u3C.slog_f = 0;
+  u3_noun want = u3nq(u3nc('a', 0), 99, u3nc('a', 0), u3nc(256, 0));
+  u3_assert(c3y == u3r_sing(got, want) && logs == 2 &&
+            logged[0] == 99 && logged[1] == 256);
+  u3z(want); u3z(got); u3z(list); u3z(gate);
+  u3z(u3m_love(0));
+  u3C.wag_h = flags;
+}
+
+static void
 _block_log(u3_noun value)
 {
   if ( rep_driver ) rep_driver->liv = c3n;
@@ -3395,6 +3494,7 @@ main(void)
   _repeat_cases();
   _block_map();
   _byte_range();
+  _byte_singletons();
 #endif
   _window_search();
   _sort_field_check();

@@ -88,6 +88,8 @@
      */
       typedef struct { c3_i first, end, shift; } u3n_byte_range;
       typedef enum { u3n_range_none, u3n_range_outside, u3n_range_shift } u3n_range_kind;
+      c3_t u3n_byte_singletons(const u3j_site* site, u3a_byte_set* set);
+      c3_t u3n_byte_set_valid(const u3j_site* site, const u3a_byte_set* set);
       u3n_range_kind u3n_gate_range(const u3j_site* site, u3n_byte_range* range);
 
       static inline c3_i

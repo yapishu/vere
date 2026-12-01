@@ -128,6 +128,43 @@ punt:
 #endif
 
 #if !defined(U3_CPU_DEBUG) && !defined(U3_MEMORY_DEBUG) && !defined(VERBOSE_BYTECODE)
+// The conditional arm returns [byte ~] on the proven set. After an
+// ordinary callback, recheck the comparison workers before using it again.
+static u3_weak
+_turn_singletons(u3j_site* site, u3_noun list)
+{
+  u3a_byte_set set = {0};
+  if ( !u3n_byte_singletons(site, &set) ) return u3_none;
+  u3_noun out, *end = &out;
+  c3_t dirty = 0, valid = 1;
+  u3n_arm_effect();
+  u3k(list);
+  while ( list ) {
+    u3_noun byte = u3h(list), value;
+    c3_t hit = valid && byte <= 255 && ((set.bits[byte >> 6] >> (byte & 63)) & 1);
+    if ( hit && dirty ) {
+      hit = valid = u3n_byte_set_valid(site, &set);
+      dirty = 0;
+    }
+    if ( hit ) {
+      value = u3nc(byte, u3_nul);
+    }
+    else {
+      value = u3j_gate_slam(site, u3k(byte));
+      dirty = 1;
+    }
+    u3_noun *head, *tail;
+    *end = u3i_defcons(&head, &tail);
+    *head = value;
+    end = tail;
+    u3_noun next = u3k(u3t(list));
+    u3z(list);
+    list = next;
+  }
+  *end = u3_nul;
+  return out;
+}
+
 // Validate the whole tape before allocating. Only the prefix through the
 // last changed byte needs new cells. The rest belongs to both lists.
 static u3_weak
@@ -238,7 +275,11 @@ u3qb_turn(u3_noun a, u3_noun b)
 #endif
 #if !defined(U3_CPU_DEBUG) && !defined(U3_MEMORY_DEBUG) && !defined(VERBOSE_BYTECODE)
     if ( c3y == u3du(a) && c3y == u3du(u3t(a)) ) {
-      pro = u3h(a) <= 255 ? _turn_bytes(&sit_u, a) : u3_none;
+      pro = u3_none;
+      if ( u3h(a) <= 255 ) {
+        pro = _turn_bytes(&sit_u, a);
+        if ( pro == u3_none ) pro = _turn_singletons(&sit_u, a);
+      }
       if ( pro == u3_none ) pro = _turn_edit(&sit_u, a);
       if ( pro != u3_none ) {
         u3j_gate_lose(&sit_u);
