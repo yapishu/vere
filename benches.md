@@ -1,6 +1,8 @@
 # Vere runtime benchmarks by commit
 
-Review branch `review/noun-runtime` through [6392fd5dd6](https://github.com/yapishu/vere/commit/6392fd5dd65ca44c58a4d2cdac244640d4c7db4e) · latest comparison [develop 8737fb2e2e](https://github.com/urbit/vere/commit/8737fb2e2e967f303659d10369a5b1554153ade8) · 1 December 2026 · [Commit index](#commit-index)
+Review branch `review/noun-runtime` through [d7e3c33be3](https://github.com/yapishu/vere/commit/d7e3c33be3002d3591b964452d8f2719628bfcee) · latest comparison [develop 8737fb2e2e](https://github.com/urbit/vere/commit/8737fb2e2e967f303659d10369a5b1554153ade8) · 1 December 2026 · [Commit index](#commit-index)
+
+Metagrab classifies eight large HTTP error responses in **35.6–53.1% less time on the 32-bit loom and 44.2–63.7% less on 64-bit** than the preceding review. Computing the tape length of the deployed Hoon source takes **17.0% and 24.1% less time**, respectively. [d7e3c33be3](https://github.com/yapishu/vere/commit/d7e3c33be3002d3591b964452d8f2719628bfcee) · [Measurements](#change-d7e3c33be3)
 
 Metagrab extracts metadata from six Tlon HTML pages in **27.0% less time on the 32-bit loom and 22.1% less on 64-bit** than the preceding review. Excluding the largest page saves **33.2% and 28.8%**. The full 32-bit review takes **6.274 ms** for all six, down from **41.886 ms on develop**. [6392fd5dd6](https://github.com/yapishu/vere/commit/6392fd5dd65ca44c58a4d2cdac244640d4c7db4e) · [Measurements](#change-6392fd5dd6)
 
@@ -541,6 +543,7 @@ The index follows the review stack in first-parent order. Each benchmark section
 | [3159c27c7b](https://github.com/yapishu/vere/commit/3159c27c7b848441fe58c3da14ba2d0a00f86f0e) | classify byte inputs of singleton list maps | [Classifying byte inputs of a list map](#change-3159c27c7b) |
 | [0c31bfd2a1](https://github.com/yapishu/vere/commit/0c31bfd2a1309ba1cbe2ac4baeea9dc960fd6ea1) | consume bounded character parses in one span | [Consuming bounded character parses in one span](#change-0c31bfd2a1) |
 | [6392fd5dd6](https://github.com/yapishu/vere/commit/6392fd5dd65ca44c58a4d2cdac244640d4c7db4e) | scan characters shared by verified parser alternatives | [Scanning repeated parser alternatives one byte at a time](#change-6392fd5dd6) |
+| [d7e3c33be3](https://github.com/yapishu/vere/commit/d7e3c33be3002d3591b964452d8f2719628bfcee) | release full pages of unshared list cells together | [Returning a full page of unshared list cells](#change-d7e3c33be3) |
 
 ## Measurements by change
 
@@ -7507,3 +7510,50 @@ All six pages take less time individually on both widths. In a separate 15-round
 Median combined king and worker PSS during the app series is 265.9 MiB on the preceding 32-bit review and 264.3 MiB on this revision. The 64-bit figures are 323.4 and 321.2 MiB. Across eleven alternating 32-bit pairs, checkpoint replay of events 234–249 takes 0.370 seconds on both revisions after each binary rolls its own copy before timing. A separate run alongside the product audit takes 0.435 and 0.449 seconds. In five fresh-ship compilation pairs, Hoon takes 2.498 and 2.438 seconds and Lull takes 1.390 and 1.375 seconds.
 
 Develop and both review loom widths agree on all ten timed products and 784 canonical Nock traces. The bootstrap core, 138 cold-replay products and 17 checkpoint products match develop in canonical length and SHA-256 across 33,279,069,693 bytes per width. Develop resumes the review’s event-241 checkpoint through event 249. An independent encoder checks the complete parse result on 884 inputs, including characters outside the byte range and alternatives that fail beyond the starting position. Additional cases cover altered position and failure gates, an improper remainder, and the same parser under alternating virtual scry handlers returning different values. All 25 installed suite runs pass per loom width, using Linux `MAP_NORESERVE` for the 64-bit allocator test’s 1 TiB reservation. The compiler and recursive Nock suites pass on both widths under AArch64 emulation.
+
+<a id="change-d7e3c33be3"></a>
+
+### Returning a full page of unshared list cells
+
+When an inner road’s cell cache is full, releasing a long list can send every cell on an allocator page back to the same bitmap. Vere checks whether the list starts at either end of a full page and follows its slots in order. Each cell must have one owner and a direct atom for its head. Only after checking every link does Vere return the page and continue at the last cell’s tail. A shared suffix, indirect head or broken run takes the ordinary reference-count path. The check uses the existing page header. Hanson describes reclaiming objects with a common lifetime together. Here the links and reference counts establish that lifetime at release. [Implementation d7e3c33be3](https://github.com/yapishu/vere/commit/d7e3c33be3002d3591b964452d8f2719628bfcee) · [Hanson on allocation by object lifetime](https://www.cs.princeton.edu/research/techreps/719)
+
+A live Kelvin 135 fake ship calls Metagrab’s `+extract-data` on locally supplied HTTP responses. For HTTP 403 the handler scans for the bot-protection marker. The eight-body cases use the 245,376-byte Notes UI fixture with a distinct request number appended to each body before timing. The marker is absent, prepended or appended. The 64-body control uses the 760-byte Tlon web shell. The HTTP 200 cases extract the HTML head, parse it and collect metadata. The source search reads the 447,548-byte deployed Hoon file, whose first `++  wash` starts at byte 129,508. [Metagrab response handler](https://github.com/tloncorp/tlon-apps/blob/b40110971b0f80f867169de9e2fc4a338ff1aec3/desk/app/metagrab.hoon#L122-L237) · [Notes UI](https://github.com/tloncorp/tlon-apps/blob/b40110971b0f80f867169de9e2fc4a338ff1aec3/desk/app/notes/ui.html) · [Tlon web shell](https://github.com/tloncorp/tlon-apps/blob/b40110971b0f80f867169de9e2fc4a338ff1aec3/apps/tlon-web/index.html) · [Six page fixtures](#change-0c31bfd2a1)
+
+The table gives median milliseconds over 15 measured rounds after one warm-up, following the replay audit. ReleaseFast binaries take turns on the same physical core of an Intel Core i7-12700K. Each round checks the hash of the complete jammed result outside the timer. The percentages compare each width with its preceding review. [Preceding review](https://github.com/yapishu/vere/commit/06332885c38bd1c403eec604c9cdb8fe02883abd) · [Develop](https://github.com/urbit/vere/commit/8737fb2e2e967f303659d10369a5b1554153ade8)
+
+| Workload (ms) | Develop 32 | Prior review 32 | Review 32 | Prior review 64 | Review 64 | Less time, 32 / 64 |
+|---|---:|---:|---:|---:|---:|---:|
+| Eight large HTTP 403 bodies, marker absent | 17.674 | 12.372 | 7.754 | 18.858 | 10.514 | +37.3% / +44.2% |
+| Eight large HTTP 403 bodies, early marker | 13.142 | 7.753 | 3.638 | 14.363 | 5.212 | +53.1% / +63.7% |
+| Eight large HTTP 403 bodies, late marker | 17.885 | 12.371 | 7.962 | 19.730 | 10.569 | +35.6% / +46.4% |
+| 64 small HTTP 403 bodies, marker absent | 0.437 | 0.293 | 0.281 | 0.415 | 0.397 | +4.1% / +4.3% |
+| Classify six distinct HTTP 200 bodies | 42.019 | 6.390 | 5.688 | 8.178 | 6.918 | +11.0% / +15.4% |
+| The five smaller HTTP 200 bodies | 10.023 | 2.577 | 2.540 | 2.772 | 2.836 | +1.4% / -2.3% |
+| Notes UI, HTTP 200 | 31.123 | 4.198 | 4.096 | 5.345 | 5.059 | +2.4% / +5.4% |
+| Six distinct bodies, HTTP 403 | 2.639 | 1.365 | 1.205 | 2.339 | 2.034 | +11.7% / +13.0% |
+| Find the first `++  wash` in the Hoon source | 2.340 | 1.637 | 1.523 | 3.555 | 2.802 | +7.0% / +21.2% |
+| Measure the Hoon source as a tape | 2.940 | 2.306 | 1.915 | 4.886 | 3.708 | +17.0% / +24.1% |
+| Render 128 text lines at 32 widths | 11.710 | 8.946 | 9.208 | 14.935 | 13.819 | -2.9% / +7.5% |
+| Render the same text at 80 columns | 0.338 | 0.337 | 0.324 | 0.558 | 0.572 | +3.9% / -2.5% |
+| Parse 128 generated URLs | 18.139 | 4.469 | 4.430 | 4.466 | 4.502 | +0.9% / -0.8% |
+
+A separate 15-round boot, timed alongside the replay audit, measures 35.2–44.6% less time on the eight large error responses on the 32-bit loom and 43.8–52.2% less on 64-bit. The six successful responses take 13.2% and 33.2% less time, respectively. The single-width text render varies between boots. It ranges from 0.3% slower to 3.9% faster on 32-bit and from 2.5% slower to 8.7% faster on 64-bit.
+
+An instrumented 32-bit build of the page check measures worker-thread CPU time with whole-page release enabled and disabled. Across 11 paired rounds after warm-up, it releases a median of 1,661–1,662 pages per eight-response batch and takes **38.9–60.6% less CPU time**. Six successful pages release 285 pages and take **10.3% less CPU time**. Source search releases 189 pages and takes **26.8% less CPU time**. Rendering text at 32 widths releases zero pages and takes 2.6% more CPU time. The five smaller successful pages also release zero pages.
+
+For a separate control, a fake ship decodes four published Tlon JSON documents through `+de:json:html` and encodes the parsed Init document with `+en:json:html`. The table gives medians from 12 measured rounds after warm-up. These four decodes together take 0.2% more time on 32-bit and 4.1% less on 64-bit. The placement of the full-page check matters on the 32-bit loom. A three-way comparison of the preceding review, an inlined check and an out-of-line check measures 1.985, 2.124 and 1.982 ms for the four documents together. In this comparison each individual decode with the out-of-line check is within 1% of its preceding review. The same-binary CPU check releases zero pages on every JSON workload, with changes within 1.2%. [Contacts Directory](https://github.com/tloncorp/tlon-apps/blob/b40110971b0f80f867169de9e2fc4a338ff1aec3/packages/shared/src/test/contactsDirectory.json) · [Channel Posts](https://github.com/tloncorp/tlon-apps/blob/b40110971b0f80f867169de9e2fc4a338ff1aec3/packages/api/src/__tests__/fixtures/channelPosts.json) · [Init](https://github.com/tloncorp/tlon-apps/blob/b40110971b0f80f867169de9e2fc4a338ff1aec3/packages/shared/src/test/init.json) · [Notes OpenAPI schema](https://github.com/tloncorp/tlon-apps/blob/b40110971b0f80f867169de9e2fc4a338ff1aec3/desk/app/notes/openapi.json)
+
+| Workload (ms) | Develop 32 | Prior review 32 | Review 32 | Prior review 64 | Review 64 | Less time, 32 / 64 |
+|---|---:|---:|---:|---:|---:|---:|
+| Decode Contacts Directory | 0.697 | 0.338 | 0.334 | 0.356 | 0.337 | +1.0% / +5.5% |
+| Decode Channel Posts | 0.259 | 0.119 | 0.118 | 0.129 | 0.122 | +0.4% / +5.0% |
+| Decode Init | 4.738 | 1.423 | 1.385 | 1.507 | 1.437 | +2.7% / +4.6% |
+| Decode the Notes OpenAPI schema | 0.348 | 0.177 | 0.177 | 0.192 | 0.180 | -0.3% / +6.0% |
+| Decode all four documents | 6.265 | 1.980 | 1.985 | 2.146 | 2.057 | -0.2% / +4.1% |
+| Encode the parsed Init value | 2.864 | 1.249 | 1.175 | 1.618 | 1.595 | +5.9% / +1.4% |
+
+Median combined king and worker PSS during the Metagrab, source and rendering series is 271.26 and 270.87 MiB for the preceding and current 32-bit reviews, respectively. The 64-bit figures are 332.35 and 332.34 MiB. Eleven alternating checkpoint replays of events 234–249 take 0.378 and 0.376 seconds after each 32-bit binary rolls its own copy. Across five fresh-ship compilation pairs, Hoon takes 2.6% longer (2.393 to 2.455 seconds) and Lull takes 1.382 and 1.384 seconds.
+
+On both loom widths, 656 allocator observations agree with the preceding review on cell addresses, reference counts, surviving nouns, the cell cache, page lists and free-slot bitmaps. The cases span both road directions, direct and indirect heads, shared tails, sand and RAM debugging. AddressSanitizer and UndefinedBehaviorSanitizer checks exercise both directions across a page, a shared interior cell, a broken link followed by a poisoned slot, and an indirect head. All 25 installed suite runs pass per width, with Linux `MAP_NORESERVE` for the 64-bit allocator test’s 1 TiB reservation. The ownership suite also passes in CPU-accounting builds and under AArch64 emulation at each width.
+
+The 19 timed app and source products and 784 canonical Nock traces agree with develop. An independent noun encoder reproduces the five HTTP 403 products and both source queries. Both widths reproduce develop’s canonical lengths and SHA-256 hashes for the bootstrap core, 138 cold-replay products and 17 checkpoint products, covering 33,279,069,693 bytes per width. Develop reopens a review checkpoint saved at event 241 and replays events 242–249.
