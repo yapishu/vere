@@ -1,6 +1,8 @@
 # Vere runtime benchmarks by commit
 
-Review branch `review/noun-runtime` through [c7ed6f4806](https://github.com/yapishu/vere/commit/c7ed6f480692e01ef6b889c0c73d430cdfc373f4) · latest comparison [develop 8737fb2e2e](https://github.com/urbit/vere/commit/8737fb2e2e967f303659d10369a5b1554153ade8) · 30 November 2026 · [Commit index](#commit-index)
+Review branch `review/noun-runtime` through [b85afc12d4](https://github.com/yapishu/vere/commit/b85afc12d4ccd61ba2bcbdcc5dc5ab60353181cd) · latest comparison [develop 8737fb2e2e](https://github.com/urbit/vere/commit/8737fb2e2e967f303659d10369a5b1554153ade8) · 30 November 2026 · [Commit index](#commit-index)
+
+Describing and printing the CSV library’s syntax tree in Dojo takes **22.8% / 20.8% less time** than the preceding review on the 32- and 64-bit looms. Matching the typed CSV value alone takes **41.7% / 39.5% less time**. The complete operation on the 32-bit review takes **74.0% less time than develop**. [b85afc12d4](https://github.com/yapishu/vere/commit/b85afc12d4ccd61ba2bcbdcc5dc5ab60353181cd) · [Rejecting a tuple at its first literal](#change-b85afc12d4)
 
 Dojo renders the CSV library’s syntax tree at 80 columns in **68.6% / 66.0% less time** than the preceding review on the 32- and 64-bit looms. Including the work to describe the tree, the reductions are **29.7% / 29.8%**. The full 32-bit review takes **66.2% less time than develop** on that combined operation. [c7ed6f4806](https://github.com/yapishu/vere/commit/c7ed6f480692e01ef6b889c0c73d430cdfc373f4) · [Rendering a tree of list fragments](#change-c7ed6f4806)
 
@@ -523,6 +525,7 @@ The index follows the review stack in first-parent order. Each benchmark section
 | [d7141e020a](https://github.com/yapishu/vere/commit/d7141e020a8ead5d8999ca6847e1aad3b106b593) | reject a composite parser at its starting position | [Rejecting a parser at its first character](#change-d7141e020a) |
 | [b4bf553f1d](https://github.com/yapishu/vere/commit/b4bf553f1d4922b94a0494fdf6728f22d9de5060) | construct the prefix of a decrement-and-cons loop | [Building a counted list prefix](#change-b4bf553f1d) |
 | [c7ed6f4806](https://github.com/yapishu/vere/commit/c7ed6f480692e01ef6b889c0c73d430cdfc373f4) | join the fragments of a recursive tree rendering once | [Rendering a tree of list fragments](#change-c7ed6f4806) |
+| [b85afc12d4](https://github.com/yapishu/vere/commit/b85afc12d4ccd61ba2bcbdcc5dc5ab60353181cd) | reject a tuple when its first literal cannot match | [Rejecting a tuple at its first literal](#change-b85afc12d4) |
 
 ## Measurements by change
 
@@ -7254,3 +7257,46 @@ Median combined king and worker PSS across the rendering and parsing series is 3
 **Compilation and replay.** Across six alternating measured pairs, self-hosted Hoon takes 2.477 s and 2.490 s on the preceding review and this change respectively. Lull takes 1.388 s and 1.366 s. Checkpoint events 234–249 take 0.394 s and 0.375 s wall time after each binary rolls its own pier.
 
 **Correctness.** All 540 tree outcomes agree byte for byte with develop on both loom widths. The cases exercise three Nock programs with original tags, renamed tags, and renamed tags plus relocated libraries. An independent generator supplies 507 expected products. The other 33 cases compare irregular inputs directly with develop, including their exit traces. The native test replaces the join gate with one that scries and observes each of two namespaces after the renderer is warm. Both widths match develop on 784 canonical Nock traces and the jam lengths and SHA-256 digests of the bootstrap core and all 155 replay products, covering 33,279,069,693 bytes per width. Develop opens a checkpoint saved by this change at event 241 and replays events 242–249. All 25 native suite runs pass per width, using Linux `MAP_NORESERVE` for the 64-bit allocator test’s 1 TiB reservation. The boot suite also passes under AArch64 Linux emulation.
+
+<a id="change-b85afc12d4"></a>
+
+### Rejecting a tuple at its first literal
+
+The Nock compiler recognizes a matcher that compares a literal with a value and returns zero on a mismatch. It also checks how the tuple helper calls that matcher on the first field and propagates zero. On a pair of distinct direct atoms, the interpreter can return that zero immediately. The proof comes from the formula, including its ordered tests, inferred tags and subject axes. Before crossing either nested call, the runtime checks the active jet registries. Other inputs run the ordinary bytecode with their hints. Each decision covers one call, so later alternatives retain their own traces and scries. [Implementation b85afc12d4](https://github.com/yapishu/vere/commit/b85afc12d4ccd61ba2bcbdcc5dc5ab60353181cd) · [Maranget, *Compiling Pattern Matching to Good Decision Trees*](https://moscova.inria.fr/~maranget/papers/ml05e-maranget.pdf)
+
+**Live Kelvin 135 Dojo.** The ship parses Eyre’s `+find-channel-mode`, the CSV library and the Plum type definitions before timing. The text control contains 128 lines. Each row times a complete invocation. The final row for each value includes deriving its type description (`+dole`), matching it (`+dish`) and printing the result (`+wash`). Medians cover 11 measured rounds after a warm-up. Builds alternate on one physical core. The ordered jammed result agrees by SHA-256 on every trial across all five builds. The preceding review is [7bfd1cd79c](https://github.com/yapishu/vere/commit/7bfd1cd79cfb606b7c89c3d3d856f40ee6deecc7).
+
+| Workload (ms) | Develop 32 | Prior review 32 | Review 32 | Prior review 64 | Review 64 | Less time, 32 / 64 |
+|---|---:|---:|---:|---:|---:|---:|
+| CSV library type description | 19.713 | 4.766 | 4.729 | 5.007 | 4.994 | +0.8% / +0.3% |
+| CSV library value match | 16.285 | 10.693 | 6.232 | 10.589 | 6.407 | +41.7% / +39.5% |
+| CSV library type and value description | 36.984 | 15.654 | 11.101 | 15.716 | 11.462 | +29.1% / +27.1% |
+| CSV library description and 80-column print | 60.274 | 20.304 | 15.665 | 21.160 | 16.766 | +22.8% / +20.8% |
+| Eyre arm type description | 19.817 | 4.801 | 4.760 | 4.969 | 5.008 | +0.9% / -0.8% |
+| Eyre arm value match | 3.784 | 2.563 | 1.617 | 2.686 | 1.762 | +36.9% / +34.4% |
+| Eyre arm type and value description | 23.767 | 7.421 | 6.411 | 7.631 | 6.687 | +13.6% / +12.4% |
+| Eyre arm description and 80-column print | 26.261 | 7.691 | 6.845 | 7.995 | 7.096 | +11.0% / +11.2% |
+| Plum types type description | 19.615 | 4.755 | 4.722 | 5.040 | 4.973 | +0.7% / +1.3% |
+| Plum types value match | 3.018 | 1.994 | 1.363 | 2.188 | 1.532 | +31.6% / +30.0% |
+| Plum types type and value description | 22.935 | 6.823 | 6.133 | 7.029 | 6.473 | +10.1% / +7.9% |
+| Plum types description and 80-column print | 32.011 | 8.266 | 7.399 | 8.652 | 7.884 | +10.5% / +8.9% |
+| 128 lines of text type description | 0.324 | 0.102 | 0.103 | 0.111 | 0.114 | -1.0% / -2.7% |
+| 128 lines of text value match | 0.184 | 0.124 | 0.126 | 0.186 | 0.181 | -1.6% / +2.7% |
+| 128 lines of text type and value description | 0.506 | 0.229 | 0.255 | 0.295 | 0.300 | -11.4% / -1.7% |
+| 128 lines of text description and 80-column print | 1.785 | 0.815 | 0.772 | 1.386 | 1.378 | +5.3% / +0.6% |
+
+Median combined king and worker PSS for this series is 283.4 MiB on develop. It moves from 223.7 to 223.5 MiB on the 32-bit loom and from 269.5 to 270.2 MiB on the 64-bit loom.
+
+On a separate set of fake ships, eight measured rounds put the complete CSV print at 20.951 and 16.337 ms on the 32-bit builds and 23.073 and 17.616 ms on 64-bit. Develop takes 61.601 ms. These builds alternate on one physical core while the replay audits use other cores.
+
+**Other work.** Nine measured rounds after one warm-up use the same timing and product checks. Sorting and rendering 256 Gora tickets takes 1.1% and 5.2% longer. Sorting Clay paths takes 6.7% longer on 32-bit and 3.0% less time on 64-bit.
+
+| Workload (ms) | Develop 32 | Prior review 32 | Review 32 | Prior review 64 | Review 64 | Less time, 32 / 64 |
+|---|---:|---:|---:|---:|---:|---:|
+| Sort 1,024 Gora tickets by timestamp | 1.341 | 0.091 | 0.091 | 0.138 | 0.131 | +0.0% / +5.1% |
+| Sort and render 256 Gora tickets | 11.952 | 0.280 | 0.283 | 0.306 | 0.322 | -1.1% / -5.2% |
+| Sort Clay paths by mug | 0.113 | 0.030 | 0.032 | 0.066 | 0.064 | -6.7% / +3.0% |
+
+Across six measured pairs, self-hosted Hoon takes 2.451 s and 2.398 s on the preceding review and this change respectively. Lull takes 1.369 s and 1.379 s. Checkpoint events 234–249 take 0.439 s and 0.435 s after each binary rolls its own pier.
+
+**Correctness.** The 828 inputs cover the deployed matcher and eight independent variants, including changed tags, relocated fields, duplicate tags, an altered helper, a scry and a diagnostic on the mismatch path. Calling each once, twice on the same road and before a subsequent scry or exit gives 2,484 outcomes per loom width. The complete jammed products and exit traces agree with develop. An independent evaluator predicts 493 successful matches and 243 exits among the synthetic inputs. A native test registers a jet for the warmed tuple helper and checks that the next call observes the new product. Both widths match develop on 784 canonical Nock traces and the jam lengths and SHA-256 digests of the bootstrap core and all 155 replay products, covering 33,279,069,693 bytes per width. Develop opens a checkpoint saved by this change at event 241 and replays events 242–249. All 25 native suite runs pass per width, using Linux `MAP_NORESERVE` for the 64-bit allocator test’s 1 TiB reservation. The Nock compiler suite also passes under AArch64 Linux emulation.
