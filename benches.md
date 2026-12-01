@@ -1,6 +1,8 @@
 # Vere runtime benchmarks by commit
 
-Review branch `review/noun-runtime` through [b4bf553f1d](https://github.com/yapishu/vere/commit/b4bf553f1d4922b94a0494fdf6728f22d9de5060) · latest comparison [develop 8737fb2e2e](https://github.com/urbit/vere/commit/8737fb2e2e967f303659d10369a5b1554153ade8) · 30 November 2026 · [Commit index](#commit-index)
+Review branch `review/noun-runtime` through [c7ed6f4806](https://github.com/yapishu/vere/commit/c7ed6f480692e01ef6b889c0c73d430cdfc373f4) · latest comparison [develop 8737fb2e2e](https://github.com/urbit/vere/commit/8737fb2e2e967f303659d10369a5b1554153ade8) · 30 November 2026 · [Commit index](#commit-index)
+
+Dojo renders the CSV library’s syntax tree at 80 columns in **68.6% / 66.0% less time** than the preceding review on the 32- and 64-bit looms. Including the work to describe the tree, the reductions are **29.7% / 29.8%**. The full 32-bit review takes **66.2% less time than develop** on that combined operation. [c7ed6f4806](https://github.com/yapishu/vere/commit/c7ed6f480692e01ef6b889c0c73d430cdfc373f4) · [Rendering a tree of list fragments](#change-c7ed6f4806)
 
 Indenting 128 tapes to varying depths takes **84.9% / 82.9% less time** than the preceding review on the 32- and 64-bit looms. Dojo renders the syntax tree of Eyre’s `+find-channel-mode` at 32 columns in **17.3% / 13.4% less time**, or **42.5% less time than develop** on 32-bit. [b4bf553f1d](https://github.com/yapishu/vere/commit/b4bf553f1d4922b94a0494fdf6728f22d9de5060) · [Building a counted list prefix](#change-b4bf553f1d)
 
@@ -520,6 +522,7 @@ The index follows the review stack in first-parent order. Each benchmark section
 | [6d97f982a6](https://github.com/yapishu/vere/commit/6d97f982a62cce167e171709b3c01024421083bc) | pass the remaining input to a parser sequence | [Following a character parser into a sequence](#change-6d97f982a6) |
 | [d7141e020a](https://github.com/yapishu/vere/commit/d7141e020a8ead5d8999ca6847e1aad3b106b593) | reject a composite parser at its starting position | [Rejecting a parser at its first character](#change-d7141e020a) |
 | [b4bf553f1d](https://github.com/yapishu/vere/commit/b4bf553f1d4922b94a0494fdf6728f22d9de5060) | construct the prefix of a decrement-and-cons loop | [Building a counted list prefix](#change-b4bf553f1d) |
+| [c7ed6f4806](https://github.com/yapishu/vere/commit/c7ed6f480692e01ef6b889c0c73d430cdfc373f4) | join the fragments of a recursive tree rendering once | [Rendering a tree of list fragments](#change-c7ed6f4806) |
 
 ## Measurements by change
 
@@ -7202,3 +7205,52 @@ The prefix cases call `+runt` with the tape "trailing text" as the tail. The bat
 **Controls.** Across six alternating measured pairs, self-hosted Hoon takes 2.445 s on the preceding review and 2.399 s with this change. Lull takes 1.386 s and 1.395 s. Checkpoint events 234–249 take 0.372 s and 0.373 s wall time after each binary rolls its own pier.
 
 **Correctness.** An independent encoder constructs the 15 expected nouns and reproduces the jam digests from both loom widths and develop. The cases cover improper tails, repeated indirect cells, an item that changes with the count, and counts of 65,536 and 65,537. A native test substitutes a different decrement constructor in the same compiled loop and checks its distinct result. Both loom widths match develop on 784 canonical Nock traces and on the jam lengths and SHA-256 digests of the bootstrap core and 155 replay products, covering 33,279,069,693 bytes per width. Develop resumes the saved 32-bit checkpoint at event 241 and plays through event 249. All 25 installed suite runs pass per width, using Linux `MAP_NORESERVE` for the 64-bit allocator test’s 1 TiB reservation. The Nock compiler suite also passes under AArch64 Linux emulation.
+
+<a id="change-c7ed6f4806"></a>
+
+### Rendering a tree of list fragments
+
+Dojo’s `+wash` uses `+ram` to flatten a printable tree (a tank) when deciding where to wrap. Joining two Hoon lists copies the left list. On a nested tree, that can copy one leaf at every ancestor. Vere recognizes the recursive Nock formula, collects its tapes and byte-string atoms in order, and builds each flat result once. A trailing tape can supply the result’s tail directly. The compiler derives the tags and library slots from the formula. At evaluation time, the runtime checks the active join and byte-expansion gates before using them. Ordinary Nock handles other formulas, unresolved calls and inputs beyond the limits of 512 fragments, 64 levels or 65,536 units of traversal and output work. The design draws on Hughes’s representation of list concatenation. [Implementation](https://github.com/yapishu/vere/commit/c7ed6f480692e01ef6b889c0c73d430cdfc373f4) · [Kernel renderer](https://github.com/urbit/urbit/blob/5a187fededc4582a34fcd6055c67bb63e0917b94/pkg/arvo/sys/hoon.hoon#L4498-L4560) · [Hughes, *A novel representation of lists and its application to the function “reverse”*](https://doi.org/10.1016/0020-0190(86)90059-1)
+
+**Live Dojo.** Median milliseconds over 13 measured rounds after one warm-up on Kelvin 135 fake ships. Each loom width runs separately on the same pinned core with rotating binary order. Every trial checks the SHA-256 of the complete jammed product outside the timer. The rendering rows time `+wash` on a prepared tank. “Describe and render” includes both `+sell` and `+wash` on a prepared value, at 80 columns. Eyre uses the 300-byte body of `+find-channel-mode`. The last row times `+ream` on the full Hoon source as a separate control. [Eyre input](https://github.com/urbit/urbit/blob/5a187fededc4582a34fcd6055c67bb63e0917b94/pkg/arvo/sys/vane/eyre.hoon#L196-L205) · [Preceding review](https://github.com/yapishu/vere/commit/2255535c43f91bd7f7871f4ed7bbc5241c640c3c) · [Develop](https://github.com/urbit/vere/commit/8737fb2e2e967f303659d10369a5b1554153ade8)
+
+| Workload (ms) | Develop 32 | Prior review 32 | Review 32 | Prior review 64 | Review 64 | Less time, 32 / 64 |
+|---|---:|---:|---:|---:|---:|---:|
+| Eyre arm, 32 columns | 2.849 | 1.652 | 0.575 | 1.767 | 0.628 | +65.2% / +64.5% |
+| Eyre arm, 80 columns | 2.036 | 1.289 | 0.330 | 1.393 | 0.368 | +74.4% / +73.6% |
+| Eyre arm, 160 columns | 1.588 | 1.036 | 0.231 | 1.167 | 0.266 | +77.7% / +77.2% |
+| CSV library, 80 columns | 21.722 | 12.530 | 3.935 | 13.898 | 4.730 | +68.6% / +66.0% |
+| Plum types, 80 columns | 8.392 | 4.800 | 1.101 | 5.061 | 1.222 | +77.1% / +75.9% |
+| 128 text lines, 80 columns | 0.804 | 0.747 | 0.643 | 1.805 | 1.668 | +13.9% / +7.6% |
+| Eyre arm, describe and render | 26.370 | 8.798 | 7.739 | 9.053 | 8.057 | +12.0% / +11.0% |
+| CSV library, describe and render | 59.999 | 28.849 | 20.292 | 30.162 | 21.182 | +29.7% / +29.8% |
+| 128 text lines, describe and render | 1.808 | 0.854 | 0.761 | 1.490 | 1.502 | +10.9% / -0.8% |
+| One Clay path | 0.014 | 0.013 | 0.013 | 0.015 | 0.016 | +0.0% / -6.7% |
+| Missing-binding diagnostic | 0.017 | 0.013 | 0.014 | 0.016 | 0.016 | -7.7% / +0.0% |
+| Parse the Hoon source | 1185.847 | 434.904 | 445.325 | 497.669 | 466.126 | -2.4% / +6.3% |
+
+**Flat output.** The same trials also call `+ram` directly, with one flat tape as the result. The 128-line value takes longer on the 64-bit loom in this comparison.
+
+| Workload (µs) | Develop 32 | Prior review 32 | Review 32 | Prior review 64 | Review 64 | Less time, 32 / 64 |
+|---|---:|---:|---:|---:|---:|---:|
+| Eyre arm | 185 | 138 | 40 | 176 | 56 | +71.0% / +68.2% |
+| CSV library | 911 | 629 | 276 | 815 | 384 | +56.1% / +52.9% |
+| Plum types | 298 | 208 | 84 | 246 | 105 | +59.6% / +57.3% |
+| 128 text lines | 248 | 295 | 221 | 622 | 652 | +25.1% / -4.8% |
+
+Median combined king and worker PSS across the rendering and parsing series is 304.4 MiB on develop. It moves from 247.0 to 247.7 MiB on the 32-bit review and from 315.6 to 316.4 MiB on 64-bit.
+
+**Other printers.** The stock `pprint` and `plume` libraries use different rendering paths. These medians cover ten measured rounds after one warm-up under the same protocol.
+
+| Workload (ms) | Develop 32 | Prior review 32 | Review 32 | Prior review 64 | Review 64 | Less time, 32 / 64 |
+|---|---:|---:|---:|---:|---:|---:|
+| pprint, Hoon source tree | 0.650 | 0.309 | 0.317 | 0.358 | 0.382 | -2.3% / -6.7% |
+| pprint, 128 text lines | 79.862 | 2.824 | 2.793 | 3.437 | 3.574 | +1.1% / -4.0% |
+| pprint, nested paths | 7.273 | 1.966 | 1.983 | 2.297 | 2.309 | -0.9% / -0.5% |
+| pprint, Hoon type | 258.455 | 109.183 | 109.826 | 121.334 | 120.071 | -0.6% / +1.0% |
+| plume, tall layout | 0.015 | 0.015 | 0.016 | 0.019 | 0.019 | -6.7% / +0.0% |
+| plume, flat layout | 0.011 | 0.011 | 0.011 | 0.014 | 0.013 | +0.0% / +7.1% |
+
+**Compilation and replay.** Across six alternating measured pairs, self-hosted Hoon takes 2.477 s and 2.490 s on the preceding review and this change respectively. Lull takes 1.388 s and 1.366 s. Checkpoint events 234–249 take 0.394 s and 0.375 s wall time after each binary rolls its own pier.
+
+**Correctness.** All 540 tree outcomes agree byte for byte with develop on both loom widths. The cases exercise three Nock programs with original tags, renamed tags, and renamed tags plus relocated libraries. An independent generator supplies 507 expected products. The other 33 cases compare irregular inputs directly with develop, including their exit traces. The native test replaces the join gate with one that scries and observes each of two namespaces after the renderer is warm. Both widths match develop on 784 canonical Nock traces and the jam lengths and SHA-256 digests of the bootstrap core and all 155 replay products, covering 33,279,069,693 bytes per width. Develop opens a checkpoint saved by this change at event 241 and replays events 242–249. All 25 native suite runs pass per width, using Linux `MAP_NORESERVE` for the 64-bit allocator test’s 1 TiB reservation. The boot suite also passes under AArch64 Linux emulation.
