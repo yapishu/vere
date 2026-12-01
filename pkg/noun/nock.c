@@ -1063,6 +1063,8 @@ _n_prog_entry(u3n_prog* pog_u, u3_noun fol)
   if ( pog_u->byc_u.len_w >= 2 && pog_u->byc_u.ops_y[0] == SBIP &&
        pog_u->byc_u.ops_y[1] == 0 ) pog_u->byc_u.entry_s = 1;
 #ifndef VERBOSE_BYTECODE
+  else if ( pog_u->cal_u.len_w == 8 )
+    pog_u->byc_u.entry_s = u3n_flat_entry(fol, pog_u);
   else if ( pog_u->cal_u.len_w == 6 && u3n_is_block_map(fol, pog_u->cal_u.sit_u) )
     pog_u->byc_u.entry_s = 2;
   else if ( pog_u->cal_u.len_w == 3 ) {
@@ -2702,6 +2704,18 @@ _n_kick(u3_noun cor, u3j_site* sit_u, u3_cue_plan** plan)
   pro = plan ? u3j_site_cue_return(cor, sit_u, plan) : u3_none;
   if ( pro == u3_none ) pro = u3j_site_kick(cor, sit_u);
 #ifdef NOCK_FOLD
+#ifndef VERBOSE_BYTECODE
+  if ( pro == u3_none && sit_u->pog_p ) {
+    const u3n_prog* arm = u3to(u3n_prog, sit_u->pog_p);
+    if ( arm->byc_u.entry_s > 3 && arm->cal_u.len_w == 8 ) {
+      pro = u3n_flat_try(cor, arm);
+      if ( pro != u3_none ) {
+        u3n_arm_effect();
+        u3z(cor);
+      }
+    }
+  }
+#endif
   if ( pro == u3_none && sit_u->axe == 2 ) {
     const u3n_prog* arm = u3to(u3n_prog, sit_u->pog_p);
     if ( arm->byc_u.entry_s == 1 ) {

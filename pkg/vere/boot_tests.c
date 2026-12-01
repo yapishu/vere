@@ -1,6 +1,7 @@
 /// @file
 
 #include "ivory.h"
+#include "jets/q.h"
 #include "noun.h"
 #include "ur/ur.h"
 #include "vere.h"
@@ -88,6 +89,55 @@ _test_lily()
   }
 }
 
+#if !defined(U3_MEMORY_DEBUG) && !defined(U3_CPU_DEBUG) && !defined(VERBOSE_BYTECODE)
+static u3_noun
+_flat_retag(u3_noun noun)
+{
+  if ( c3y == u3du(noun) ) return u3nc(_flat_retag(u3h(noun)), _flat_retag(u3t(noun)));
+  return noun == c3__rose ? c3_s4('f','o','r','k') : u3k(noun);
+}
+
+// Change the join constructor under an already compiled renderer. Its
+// replacement scries, so every invocation observes the current namespace.
+static void
+_test_flat_join(void)
+{
+  u3_noun source = u3v_wish("~(. re ~)");
+  u3m_hate(0);
+  u3_noun door = u3i_edit(u3k(source), 2, _flat_retag(u3h(source)));
+  u3_noun kids = u3nt(u3i_string("A"), u3nc(c3__leaf, u3i_tape("B")), 0);
+  u3_noun node = u3nt(c3_s4('f','o','r','k'), u3nt(u3i_tape(","), u3i_tape("("), u3i_tape(")")), kids);
+  u3_noun cor = u3i_edit(u3k(door), 6, node);
+  u3j_site site = { .axe = 5, .bat = u3_none, .bas = u3_none, .loc = u3_none };
+  u3_assert(u3_none == u3j_site_kick(cor, &site));
+  u3n_prog* prog = u3to(u3n_prog, site.pog_p);
+  u3_assert(prog->cal_u.len_w == 8 && prog->byc_u.entry_s > 3);
+  u3_noun want = u3i_tape("(A,B)");
+  u3_noun out = u3n_burn(site.pog_p, u3k(cor));
+  u3_assert(c3y == u3r_sing(out, want));
+  u3z(out);
+  out = u3n_flat_try(cor, prog);
+  u3_assert(out != u3_none && c3y == u3r_sing(out, want));
+  u3z(out); u3z(want);
+
+  u3_noun path = u3qc_peg(prog->byc_u.entry_s & 255, prog->cal_u.sit_u[2].axe);
+  u3_noun scry = u3nt(12, u3nc(1, 0), u3nc(1, 42));
+  cor = u3i_edit(cor, path, u3nc(1, u3nt(scry, 0, 0)));
+  u3z(path);
+  u3_assert(u3_none == u3n_flat_try(cor, prog));
+  for ( c3_w i = 70; i <= 71; ++i ) {
+    want = u3nc(i, u3_nul);
+    u3_noun sky = u3nt(u3nc(1, u3nt(0, 0, u3k(want))), 0, 0);
+    out = u3m_soft_run(sky, u3n_nock_on, u3k(cor), u3nt(9, 5, u3nc(0, 1)));
+    u3_assert(u3h(out) == 0 && c3y == u3r_sing(u3t(out), want));
+    u3z(out); u3z(want);
+  }
+  u3j_site_lose(&site);
+  u3z(cor); u3z(door);
+  u3z(u3m_love(0)); u3z(source);
+}
+#endif
+
 /* Equal cells with distinct children and different mug cache states
 ** acquire one representative. Swapping the children gives another.
 */
@@ -150,6 +200,9 @@ main(int argc, char* argv[])
   _setup();
 
   _test_lily();
+#if !defined(U3_MEMORY_DEBUG) && !defined(U3_CPU_DEBUG) && !defined(VERBOSE_BYTECODE)
+  _test_flat_join();
+#endif
   _test_melt_cells();
 #ifndef U3_MEMORY_DEBUG
   _test_cram_write_failure();

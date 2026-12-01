@@ -543,6 +543,8 @@ _n_scan_relative(u3_noun axis, c3_w parent)
   return (axis >> depth) == parent ? root | (axis & (root - 1)) : 0;
 }
 
+#include "nock_flat.inc"
+
 typedef struct {
   u3_noun count, item, tail, library;
 } _n_repeat;
