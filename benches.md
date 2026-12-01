@@ -1,6 +1,8 @@
 # Vere runtime benchmarks by commit
 
-Review branch `review/noun-runtime` through [6d97f982a6](https://github.com/yapishu/vere/commit/6d97f982a62cce167e171709b3c01024421083bc) · latest comparison [develop 8737fb2e2e](https://github.com/urbit/vere/commit/8737fb2e2e967f303659d10369a5b1554153ade8) · 30 November 2026 · [Commit index](#commit-index)
+Review branch `review/noun-runtime` through [d7141e020a](https://github.com/yapishu/vere/commit/d7141e020a8ead5d8999ca6847e1aad3b106b593) · latest comparison [develop 8737fb2e2e](https://github.com/urbit/vere/commit/8737fb2e2e967f303659d10369a5b1554153ade8) · 30 November 2026 · [Commit index](#commit-index)
+
+Parsing the Hoon source takes **16.7% / 15.0% less time** than the preceding review on the 32- and 64-bit looms. Parsing Zuse takes **17.3% / 16.9% less time**. The 32-bit review parses Hoon in **61.5% less time than develop**. [d7141e020a](https://github.com/yapishu/vere/commit/d7141e020a8ead5d8999ca6847e1aad3b106b593) · [Rejecting a parser at its first character](#change-d7141e020a)
 
 Metagrab expands an absolute link across 57 base URLs in **15.3% / 7.3% less time** than the preceding review on the 32- and 64-bit looms. The 32-bit review takes **74.0% less time than develop** on this batch. [6d97f982a6](https://github.com/yapishu/vere/commit/6d97f982a62cce167e171709b3c01024421083bc) · [Parser timings and ship memory](#change-6d97f982a6)
 
@@ -514,6 +516,7 @@ The index follows the review stack in first-parent order. Each benchmark section
 | [2daa7b204a](https://github.com/yapishu/vere/commit/2daa7b204aeee4dc87690f7233737f57b260b1cd) | reuse the interpreted first binding of a gate builder | [Reusing the first interpreted binding of a gate builder](#change-2daa7b204a) |
 | [8900826734](https://github.com/yapishu/vere/commit/8900826734d1fb37abe23c1d146c13cbdce19c92) | resume an interpreted gate builder at its final call | [Resuming an interpreted gate builder at its final call](#change-8900826734) |
 | [6d97f982a6](https://github.com/yapishu/vere/commit/6d97f982a62cce167e171709b3c01024421083bc) | pass the remaining input to a parser sequence | [Following a character parser into a sequence](#change-6d97f982a6) |
+| [d7141e020a](https://github.com/yapishu/vere/commit/d7141e020a8ead5d8999ca6847e1aad3b106b593) | reject a composite parser at its starting position | [Rejecting a parser at its first character](#change-d7141e020a) |
 
 ## Measurements by change
 
@@ -7117,3 +7120,44 @@ Median combined king and worker PSS in MiB, in table-column order, is 290.4, 228
 **Compiler and replay controls.** In four alternating pairs, self-hosted Hoon takes 2.452 s and 2.432 s on the preceding review and this change respectively. Lull compilation takes 1.348 s and 1.391 s. In six checkpoint pairs, events 234–249 take 0.380 s and 0.370 s wall time. Each binary rolls its own checkpoint before measurement.
 
 **Correctness.** An independent encoder agrees on every complete parse edge for the three sequencers over 256 inputs, including empty input, newline, a second-character mismatch and remaining tape. The right parser observes each live virtual namespace in a focused test with 48 scry handler calls at each loom width. Both widths match develop on 784 canonical Nock traces and the canonical jam lengths and SHA-256 digests of the bootstrap core and 155 replay products, covering 33,279,069,693 bytes per width. Develop and the preceding review open the release's saved ship, reproduce its application results and recover the stored 57-link list. All 25 native suite runs pass on both widths, using Linux `MAP_NORESERVE` for the 64-bit allocator test's 1 TiB virtual reservation. The Nock compiler suite also passes under AArch64 Linux emulation.
+
+<a id="change-d7141e020a"></a>
+
+### Rejecting a parser at its first character
+
+Vere inspects the next character before it enters a composite parser. A sequence can reject immediately when its left rule must fail at the starting position. An ordered choice can do so when both rules must fail there. The same reasoning applies through `+cold`, `+cook`, `+stag` and `+here`, whose result transformations run on success. The runtime verifies the active constructors and workers, inspects at most eight rules per prediction and leaves possible matches and later failure positions to the parser. Each prediction uses the current call’s stack. The approach draws on the use of first sets in predictive parser combinators. [Implementation](https://github.com/yapishu/vere/commit/d7141e020a8ead5d8999ca6847e1aad3b106b593) · [Krishnaswami and Yallop, PLDI 2019](https://doi.org/10.1145/3314221.3314625)
+
+**Live fake ships.** Median milliseconds on Kelvin 135. Each row compares binaries on the same pinned core at its loom width, rotates their order, discards the warm-up round and checks the SHA-256 of the full jammed result outside the timer. The five Tlon cases parse the final Hoon expression of each public agent with `+ream`, after its Ford imports and declarations. They cover 384,017 bytes of source in total. The agent, stock source, Clay/Lull/SVG/URL, and Metagrab/HTTP series use 12, 8, 14, and 18 measured rounds respectively. Positive percentages mean less time than the preceding review. [Tlon agent sources](https://github.com/tloncorp/tlon-apps/tree/78e1505fa13cb7fe7b31fba45b6d7824f8687b67/desk/app) · [Preceding review](https://github.com/yapishu/vere/commit/7bd06d917f88ee4de856ecfff8ef606dfb2f4915) · [Develop](https://github.com/urbit/vere/commit/8737fb2e2e967f303659d10369a5b1554153ade8)
+
+| Workload | Develop 32 | Prior review 32 | Review 32 | Prior review 64 | Review 64 | Less time, 32 / 64 |
+|---|---:|---:|---:|---:|---:|---:|
+| Groups agent body | 442.767 | 179.401 | 170.277 | 181.496 | 157.870 | +5.1% / +13.0% |
+| Channels agent body | 320.288 | 140.358 | 114.924 | 135.214 | 117.998 | +18.1% / +12.7% |
+| Contacts agent body | 66.944 | 31.310 | 27.144 | 31.450 | 27.511 | +13.3% / +12.5% |
+| Activity agent body | 141.360 | 63.591 | 56.060 | 64.678 | 56.978 | +11.8% / +11.9% |
+| Metagrab agent body | 27.797 | 14.372 | 13.253 | 14.829 | 13.359 | +7.8% / +9.9% |
+| Hoon source | 1222.504 | 564.982 | 470.542 | 549.918 | 467.613 | +16.7% / +15.0% |
+| Arvo source | 137.520 | 66.166 | 57.244 | 67.545 | 60.552 | +13.5% / +10.4% |
+| Zuse source | 541.668 | 244.418 | 202.064 | 253.315 | 210.559 | +17.3% / +16.9% |
+| Ames source | 1145.897 | 487.791 | 410.375 | 497.375 | 455.033 | +15.9% / +8.5% |
+| Eyre source | 339.000 | 162.657 | 146.679 | 162.762 | 146.416 | +9.8% / +10.0% |
+| Clay source | 470.404 | 211.165 | 182.452 | 237.618 | 196.859 | +13.6% / +17.2% |
+| Lull source | 297.543 | 139.521 | 118.840 | 146.033 | 128.290 | +14.8% / +12.1% |
+| Five SVG documents | 8.989 | 4.590 | 4.611 | 4.839 | 6.046 | -0.5% / -25.0% |
+| 60 desk URLs | 6.497 | 1.597 | 1.676 | 1.648 | 1.694 | -5.0% / -2.8% |
+| Metagrab, one relative link | 0.216 | 0.165 | 0.170 | 0.190 | 0.189 | -2.7% / +0.3% |
+| Metagrab, one absolute link | 0.197 | 0.146 | 0.155 | 0.160 | 0.167 | -6.5% / -4.1% |
+| HTTP utilities, one request target | 0.137 | 0.095 | 0.103 | 0.109 | 0.108 | -9.0% / +0.5% |
+| Metagrab, relative link against 57 bases | 6.920 | 2.055 | 2.082 | 2.173 | 2.202 | -1.3% / -1.3% |
+| Metagrab, absolute link against 57 bases | 6.419 | 1.656 | 1.702 | 1.744 | 1.793 | -2.7% / -2.8% |
+| HTTP utilities, 60 request targets | 4.062 | 1.736 | 1.784 | 1.780 | 1.801 | -2.8% / -1.2% |
+
+Median combined king and worker PSS on the agent sources moves from 229.1 to 229.4 MiB on 32-bit and from 280.4 to 280.5 MiB on 64-bit. Develop uses 288.5 MiB on 32-bit. Across Metagrab and HTTP calls, PSS moves from 227.7 to 227.9 MiB on 32-bit, and both 64-bit builds use 277.0 MiB.
+
+The same 32-bit executable, run with and without the prediction on two ships for 16 paired rounds, reduces parse time by 14.2% on Groups, 14.6% on Channels, 14.2% on Contacts, 13.4% on Activity and 11.0% on Metagrab. Both ships use 225.4 MiB median PSS. A separate instrumented 32-bit run observes 85,680 three-rule rejections on Clay and 64,317 on Lull.
+
+**Sequential repeat.** Each loom width runs separately on the same physical core, with 13 measured pairs per workload. Parsing takes 8.4–20.2% less time across the five agent bodies on 32-bit and 9.4–13.2% less on 64-bit. Clay takes 14.5% / 15.8% less time and Lull 13.0% / 14.1% less. The URL batch takes 3.4% longer on 32-bit and 1.4% less time on 64-bit. The 64-bit SVG measurement varies most between series. The concurrent series gives 4.839 and 6.046 ms on the preceding and current reviews, and this sequential repeat gives 4.747 and 4.690 ms.
+
+**Compilation and replay.** In six alternating pairs, self-hosted Hoon takes 2.440 s and 2.432 s on the preceding review and this change respectively. Lull compilation takes 1.403 s and 1.415 s. Checkpoint events 234–249 take 0.375 s and 0.370 s wall time after each binary rolls its own pier.
+
+**Correctness.** At both loom widths, 768 complete parse results match an independent encoder for three grammars. The cases include end of input, newline, a later mismatch, ordered fallback, tagged values and remaining tape. A mapped rule calls its observable callback once on a match and zero times on a miss. Scry handlers return the active namespace's value on all 48 calls per width. Both widths match develop on 784 canonical Nock traces and on the jam lengths and SHA-256 digests of the bootstrap core and all 155 replay products, covering 33,279,069,693 bytes per width. Develop reopens a ship saved by the change and reproduces its stored 57-link list and application results. All 25 native suite runs pass per width, using Linux `MAP_NORESERVE` for the 64-bit allocator test's 1 TiB virtual reservation. The Nock compiler suite also passes under AArch64 Linux emulation.
