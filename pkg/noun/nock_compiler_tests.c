@@ -2005,6 +2005,58 @@ _choice_cases(void)
   u3z(lib);
 }
 
+#if !defined(U3_CPU_DEBUG) && !defined(U3_MEMORY_DEBUG) && !defined(VERBOSE_BYTECODE)
+// On a match the right parser reads the remaining nail. On a miss its
+// battery exits if the sequencer calls it.
+static void
+_sequence_cases(void)
+{
+  u3m_hate(0);
+  u3_noun factory = u3nc(_lit(123), u3nc(_lit(0), _slot(1)));
+  u3_noun lib = u3nt(factory, 0, 0);
+  u3_noun parent = u3nt(0, 10, 0);
+  u3_noun left = u3nt(11, 0, parent);
+  u3j_harm just = { .fun_f = u3we_just_fun, .liv = c3y, .ice = c3y };
+  u3j_harm join = { .liv = c3y, .ice = c3y };
+  u3j_site sites[3] = {
+    { .ham_u = &join, .jet_o = c3y, .axe = 2 },
+    { .ham_u = &just, .jet_o = c3y, .axe = 2 },
+    { .bat = factory, .pog_p = u3n_find(0, factory), .jet_o = c3n }
+  };
+  u3n_prog prog = { .byc_u.entry_s = 31, .cal_u = { 3, sites } };
+  for ( c3_w i = 0; i < 3; ++i ) {
+    u3j_fink* fin = u3a_malloc(sizeof(*fin) + sizeof(u3j_fist));
+    fin->sat = (i == 1) ? parent : lib;
+    fin->len_w = (i != 2);
+    fin->fis_u[0] = (u3j_fist){ (i == 1) ? 11 : 123, 7 };
+    sites[i].fin_p = u3of(u3j_fink, fin);
+  }
+  const u3_funk joins[] = { u3we_plug, u3we_pfix, u3we_sfix };
+  for ( c3_w i = 0; i < c3_array_len(joins); ++i ) {
+    join.fun_f = joins[i];
+    for ( c3_w hit = 0; hit <= 1; ++hit ) {
+      u3_noun body = hit ? u3nc(_slot(12), u3nc(_lit(0), u3nc(_lit(77), _slot(6))))
+                         : _slot(0);
+      u3_noun nail = u3nc(u3nc(3, 4), u3nt(hit ? 10 : 11, 'x', 0));
+      u3_noun right = u3nt(body, 42, 0);
+      u3_noun cor = u3nt(0, nail, u3nt(u3k(left), right, u3k(lib)));
+      u3_noun want;
+      if ( hit ) {
+        u3_noun item = (i == 0) ? u3nc(10, 77) : (i == 1) ? 77 : 10;
+        want = u3nq(u3nc(4, 1), 0, item, u3nc(u3nc(4, 1), u3nc('x', 0)));
+      }
+      else want = u3nc(u3nc(3, 4), 0);
+      u3_noun got = u3n_choice_try(cor, &prog);
+      u3_assert(got != u3_none && c3y == u3r_sing(got, want));
+      u3z(got); u3z(want); u3z(cor);
+    }
+  }
+  for ( c3_w i = 0; i < 3; ++i ) u3a_free(u3to(u3j_fink, sites[i].fin_p));
+  u3z(left); u3z(lib);
+  u3z(u3m_love(0));
+}
+#endif
+
 static u3_noun
 _fold_child(c3_w axis)
 {
@@ -3133,6 +3185,9 @@ main(void)
 {
   u3m_boot_lite(1 << 27);
   _choice_cases();
+#if !defined(U3_CPU_DEBUG) && !defined(U3_MEMORY_DEBUG) && !defined(VERBOSE_BYTECODE)
+  _sequence_cases();
+#endif
   _call_args();
   _parent_registration();
   _late_registration();

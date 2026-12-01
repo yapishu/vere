@@ -1017,10 +1017,26 @@ u3n_choice_try(u3_noun cor, const u3n_prog* prog)
     if ( !_stir_chars_init(&set, u3j_site_gate_driver(sites + 1, left), left) ) break;
     u3_weak lib = u3r_at(prog->byc_u.entry_s, gate);
     if ( lib == u3_none || c3n == u3du(lib) ||
-         u3n_literal_driver(lib, sites + 2, sites, u3we_pose) == u3_none ) break;
+         sites->loc == u3_none || sites->jet_o != c3y || !sites->ham_u ) break;
+    u3_funk join = sites->ham_u->fun_f;
+    if ( join != u3we_pose && join != u3we_plug &&
+         join != u3we_pfix && join != u3we_sfix ) break;
+    if ( u3n_literal_driver(lib, sites + 2, sites, join) == u3_none ) break;
 
     if ( gate == cor ) u3n_arm_effect();
-    if ( ch != u3_none && _stir_accept(&set, ch) ) return _next(nail);
+    if ( ch != u3_none && _stir_accept(&set, ch) ) {
+      u3_noun edge = _next(nail);
+      if ( join == u3we_pose ) return edge;
+
+      // These three sequencers replace the right gate's sample with the
+      // remaining input. Its preliminary edit to the original nail is dead.
+      u3_noun result = (join == u3we_plug) ? u3qe_plug(edge, right)
+                     : (join == u3we_pfix) ? u3qe_pfix(edge, right)
+                                           : u3qe_sfix(edge, right);
+      u3z(edge);
+      return result;
+    }
+    if ( join != u3we_pose ) return _fail(nail);
     gate = right;
     const u3j_harm* leaf;
     prog = u3j_gate_cached(gate, &leaf);
