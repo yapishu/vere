@@ -1053,6 +1053,10 @@ _n_prog_asm(_n_ops ops, u3n_prog* pog_u, const c3_w* end_w)
 #define NOCK_FOLD
 #endif
 
+#if defined(NOCK_FOLD) && !defined(VERBOSE_BYTECODE)
+#include "nock_reject.inc"
+#endif
+
 // Derive the entry guard from the program after assembly or checkpoint restore.
 static void
 _n_prog_entry(u3n_prog* pog_u, u3_noun fol)
@@ -1102,9 +1106,19 @@ _n_prog_from_ops(_n_ops ops, u3_noun fol)
   }
 #endif
   end_w = _n_melt(ops, &byc_w, &cal_w, &reg_w, &lit_w, &mem_w, &tab_w);
-  pog_u = _n_prog_new(byc_w, cal_w, reg_w, lit_w + tab_w, mem_w);
+  u3_weak plan = u3_none;
+#if defined(NOCK_FOLD) && !defined(VERBOSE_BYTECODE)
+  if ( cal_w > 8 && lit_w < UINT16_MAX - 1 ) plan = _n_reject_plan(fol);
+#endif
+  c3_w extra = (plan != u3_none);
+  pog_u = _n_prog_new(byc_w, cal_w, reg_w, lit_w + tab_w + extra, mem_w);
   _n_prog_asm(ops, pog_u, end_w);
-  _n_prog_entry(pog_u, fol);
+  if ( extra ) {
+    // Ordinary literals grow up and case tables grow down.
+    pog_u->lit_u.non[lit_w] = plan;
+    pog_u->byc_u.entry_s = lit_w + 2;
+  }
+  else _n_prog_entry(pog_u, fol);
   u3a_free(end_w);
   return pog_u;
 }
@@ -2733,7 +2747,11 @@ _n_kick(u3_noun cor, u3j_site* sit_u, u3_cue_plan** plan)
     }
     // Only try at entry. A guard miss interprets the entire loop.
     else if ( arm->byc_u.entry_s && sit_u != arm->cal_u.sit_u ) {
-      if ( arm->byc_u.entry_s == 2 ) pro = u3n_blocks_try(cor, arm);
+      if ( arm->cal_u.len_w > 8 ) {
+        u3_noun plan = arm->lit_u.non[arm->byc_u.entry_s - 2];
+        if ( _n_reject_miss(cor, arm, plan) ) pro = 0;
+      }
+      else if ( arm->byc_u.entry_s == 2 ) pro = u3n_blocks_try(cor, arm);
       else if ( arm->cal_u.len_w == 3 ) pro = u3n_choice_try(cor, arm);
       else pro = u3n_window_try(cor, arm);
       if ( pro != u3_none ) {
@@ -4642,7 +4660,21 @@ _n_ream(u3_noun kev)
   for ( c3_w i_w = 0; i_w < pog_u->cal_u.len_w; ++i_w ) {
     u3j_site_ream(&(pog_u->cal_u.sit_u[i_w]));
   }
-  _n_prog_entry(pog_u, u3t(u3h(kev)));
+  u3_noun fol = u3t(u3h(kev));
+#if defined(NOCK_FOLD) && !defined(VERBOSE_BYTECODE)
+  // A saved entry names its plan in the literal pool. Authenticate the
+  // formula before enabling it on this road.
+  c3_s entry = pog_u->byc_u.entry_s;
+  if ( pog_u->cal_u.len_w > 8 && entry >= 2 && (c3_w)(entry - 2) < pog_u->lit_u.len_w ) {
+    u3_weak plan = _n_reject_plan(fol);
+    if ( plan != u3_none ) {
+      c3_o same = u3r_sing(plan, pog_u->lit_u.non[entry - 2]);
+      u3z(plan);
+      if ( same == c3y ) return;
+    }
+  }
+#endif
+  _n_prog_entry(pog_u, fol);
 }
 
 /* u3n_ream(): refresh after restoring from checkpoint.

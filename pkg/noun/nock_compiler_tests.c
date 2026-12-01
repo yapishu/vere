@@ -2094,6 +2094,96 @@ _sequence_cases(void)
 }
 #endif
 
+// On [battery value pattern context], match the tuple's first field.
+// A failed literal can return zero. An effect at that point must still run.
+static u3_noun
+_match_tag(c3_w tag)
+{
+  return u3nq(6, u3nc(3, _slot(14)), u3nt(5, _lit(tag), _slot(28)), _lit(1));
+}
+
+static u3_noun
+_match_zero(c3_w axis)
+{
+  return u3nt(5, _lit(0), _slot(axis));
+}
+
+static u3_noun
+_match_result(void)
+{
+  return u3nq(6, _match_zero(2), _lit(0), _lit(42));
+}
+
+static void
+_match_literals(void)
+{
+  for ( c3_w scry = 0; scry < 2; ++scry ) {
+    u3_noun miss = scry ? u3nt(12, _lit(4), _lit(5)) : _lit(0);
+    u3_noun leaf = u3nq(6, u3nt(5, _slot(6), _slot(59)), _lit(1), miss);
+    // On [helper core], axis 61 holds the field list and 14 the value.
+    u3_noun edits = u3nt(10, u3nc(14, _slot(122)),
+                         u3nt(10, u3nc(6, _slot(28)), _slot(3)));
+    u3_noun pair = u3nt(8, u3nt(9, 2, edits), _match_result());
+    u3_noun atom = u3nq(6, u3nc(3, _slot(14)), _lit(1), _lit(0));
+    u3_noun last = u3nq(6, u3nc(3, _slot(61)), _match_zero(123), _lit(1));
+    u3_noun loop = u3nq(6, _match_zero(61), _lit(7),
+                        u3nq(6, last, _lit(8), u3nq(6, atom, _lit(9), pair)));
+    u3_noun tuple = u3nt(8, u3nt(8, _lit(loop), u3nt(9, 2, _slot(1))), _match_result());
+    u3_noun rest = _lit(99);
+    for ( c3_w tag = 100; tag < 110; ++tag ) {
+      rest = u3nq(6, _match_tag(tag), _fold_kick(2, _lit(tag), 1), rest);
+    }
+    u3_noun fol = u3nq(6, _match_tag(17), leaf, u3nq(6, _match_tag(18), tuple, rest));
+#if !defined(U3_CPU_DEBUG) && !defined(U3_MEMORY_DEBUG) && !defined(VERBOSE_BYTECODE)
+    u3n_prog* prog = u3to(u3n_prog, u3n_find(0, fol));
+    u3_assert((prog->byc_u.entry_s >= 2) == !scry);
+#endif
+    for ( c3_w i = 0; i < 8; ++i ) {
+      u3_noun pattern = u3nt(17, 0, 4), value = (i & 1) ? 4 : 5;
+      u3_noun want = value == 4 ? 1 : scry ? 60 + i : 0;
+      if ( i & 2 ) {
+        pattern = u3nt(18, pattern, u3nc(0, 0));
+        value = u3nc(value, 90);
+        want = want ? 42 : 0;
+      }
+      u3_noun cor = u3nq(u3k(fol), value, pattern, 0);
+      u3_noun handler = u3nt(_lit(u3nt(0, 0, 60 + i)), 0, 0);
+      u3_noun kick = u3nt(9, 2, _slot(1));
+      u3_noun twice = u3nc(u3k(kick), kick);
+      u3_noun result = u3m_soft_run(handler, u3n_nock_on, cor, twice);
+      u3_noun expected = u3nt(0, want, want);
+      u3_assert(c3y == u3r_sing(result, expected));
+      u3z(expected);
+      u3z(result);
+    }
+    if ( !scry ) {
+      // Register the tuple helper after the interpreted call sites are warm.
+      // Its new mug product selects the nonzero continuation.
+      u3m_hate(0);
+      c3_w flags = u3C.wag_h;
+      u3C.wag_h |= u3o_hashless;
+      u3_noun root = u3nc(_lit(83100), 0);
+      u3_noun pat = u3nt(18, u3nt(17, 0, 4), u3nc(0, 0));
+      u3_noun one = u3nc(pat, u3k(root));
+      u3_noun two = u3nc(u3nc(5, 90), u3k(one));
+      u3_noun core = u3nc(u3k(fol), u3k(two));
+      u3_noun helper = u3nc(u3k(loop), u3k(core));
+      u3_noun kick = u3nt(9, 2, _slot(1));
+      for ( c3_w i = 0; i < 3; ++i ) {
+        u3_assert(0 == u3n_nock_on(u3k(core), u3k(kick)));
+      }
+      u3j_mine(u3nt(u3i_string("k135"), _lit(0), 0), root);
+      u3j_mine(u3nt(u3i_string("one"), _slot(3), 0), one);
+      u3j_mine(u3nt(u3i_string("two"), _slot(3), 0), two);
+      u3j_mine(u3nt(u3i_string("mug"), _slot(7), 0), helper);
+      u3_assert(42 == u3n_nock_on(core, kick));
+      u3C.wag_h = flags;
+      u3z(u3m_love(0));
+    }
+    u3z(fol);
+  }
+}
+
 static u3_noun
 _fold_child(c3_w axis)
 {
@@ -3270,6 +3360,7 @@ main(void)
 {
   u3m_boot_lite(1 << 27);
   _choice_cases();
+  _match_literals();
 #if !defined(U3_CPU_DEBUG) && !defined(U3_MEMORY_DEBUG) && !defined(VERBOSE_BYTECODE)
   _sequence_cases();
 #endif
