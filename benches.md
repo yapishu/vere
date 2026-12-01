@@ -1,6 +1,8 @@
 # Vere runtime benchmarks by commit
 
-Review branch `review/noun-runtime` through [0c31bfd2a1](https://github.com/yapishu/vere/commit/0c31bfd2a1309ba1cbe2ac4baeea9dc960fd6ea1) · latest comparison [develop 8737fb2e2e](https://github.com/urbit/vere/commit/8737fb2e2e967f303659d10369a5b1554153ade8) · 1 December 2026 · [Commit index](#commit-index)
+Review branch `review/noun-runtime` through [6392fd5dd6](https://github.com/yapishu/vere/commit/6392fd5dd65ca44c58a4d2cdac244640d4c7db4e) · latest comparison [develop 8737fb2e2e](https://github.com/urbit/vere/commit/8737fb2e2e967f303659d10369a5b1554153ade8) · 1 December 2026 · [Commit index](#commit-index)
+
+Metagrab extracts metadata from six Tlon HTML pages in **27.0% less time on the 32-bit loom and 22.1% less on 64-bit** than the preceding review. Excluding the largest page saves **33.2% and 28.8%**. The full 32-bit review takes **6.274 ms** for all six, down from **41.886 ms on develop**. [6392fd5dd6](https://github.com/yapishu/vere/commit/6392fd5dd65ca44c58a4d2cdac244640d4c7db4e) · [Measurements](#change-6392fd5dd6)
 
 Metagrab classifies six HTTP 200 responses in **72.1% / 69.0% less time** than the preceding review on the 32- and 64-bit looms. Excluding the largest page still saves **37.6% / 38.5%**. [0c31bfd2a1](https://github.com/yapishu/vere/commit/0c31bfd2a1309ba1cbe2ac4baeea9dc960fd6ea1) · [Measurements](#change-0c31bfd2a1)
 
@@ -538,6 +540,7 @@ The index follows the review stack in first-parent order. Each benchmark section
 | [836a2720c6](https://github.com/yapishu/vere/commit/836a2720c6d67b3f8567b7998b73d6005601e281) | return a counted cell directly to a partially free page | [Returning a cell to a partially free page](#change-836a2720c6) |
 | [3159c27c7b](https://github.com/yapishu/vere/commit/3159c27c7b848441fe58c3da14ba2d0a00f86f0e) | classify byte inputs of singleton list maps | [Classifying byte inputs of a list map](#change-3159c27c7b) |
 | [0c31bfd2a1](https://github.com/yapishu/vere/commit/0c31bfd2a1309ba1cbe2ac4baeea9dc960fd6ea1) | consume bounded character parses in one span | [Consuming bounded character parses in one span](#change-0c31bfd2a1) |
+| [6392fd5dd6](https://github.com/yapishu/vere/commit/6392fd5dd65ca44c58a4d2cdac244640d4c7db4e) | scan characters shared by verified parser alternatives | [Scanning repeated parser alternatives one byte at a time](#change-6392fd5dd6) |
 
 ## Measurements by change
 
@@ -7477,3 +7480,30 @@ Four of the six page heads contain a counted raw-text span. The Notes UI page ha
 Median summed king and worker PSS during the app series is 268.0 MiB on the preceding 32-bit review and 265.8 MiB on this revision. The 64-bit figures are 327.5 and 323.7 MiB. On the 32-bit loom, the preceding review and this revision take 0.378 / 0.379 seconds for checkpoint replay of events 234–249, after each binary rolls its own copy before timing. Five fresh-ship compilation pairs take 2.465 / 2.462 seconds for Hoon and 1.415 / 1.382 seconds for Lull.
 
 Both loom widths agree with develop on all 14 app and parser workloads, 784 canonical Nock traces, and the canonical lengths and SHA-256 hashes of 33,279,069,693 bytes of bootstrap and replay products per width. Develop reopens the candidate’s event-241 checkpoint and plays events 242–249. An independent noun encoder reproduces 60 combinations of bounds and starting positions, including positions beyond 64 bits, and eight additional products covering altered position and failure gates, alternating scry paths, a cell in the tape and an improper remainder. A read past an improper tail also matches develop’s trapped result. All 25 installed suite runs pass per width. The recursive Nock and compiler suites also pass under AArch64 emulation at both widths.
+
+<a id="change-6392fd5dd6"></a>
+
+### Scanning repeated parser alternatives one byte at a time
+
+A quoted HTML attribute can contain ordinary characters, escapes and entities. For a run of ordinary characters, the repeated parser returns each input byte unchanged and advances one column. After the first successful parse, Vere walks the active parser alternatives to find which bytes have that behavior. It can then scan those bytes and give each one to the original reducer in order. It resumes the parser at a newline, an unknown byte, or a case where a rejected alternative could report an error farther into the input. The byte set lasts for one call and depends on the registered drivers. Callbacks and scries execute through the ordinary parser. [Implementation 6392fd5dd6](https://github.com/yapishu/vere/commit/6392fd5dd65ca44c58a4d2cdac244640d4c7db4e) · [Tlon’s quoted attribute parser](https://github.com/tloncorp/tlon-apps/blob/b40110971b0f80f867169de9e2fc4a338ff1aec3/desk/lib/de-html.hoon#L103-L126) · [Krishnaswami and Yallop on analyzing parser combinators](https://doi.org/10.1145/3314221.3314625)
+
+A Kelvin 135 fake ship runs the published Metagrab `+extract-data` gate on six local HTTP response bodies. The timer covers extracting and parsing the HTML head, collecting metadata and returning the result. Each build jams and hashes the complete result outside the timer. The table gives median milliseconds over 15 rounds after one warm-up. ReleaseFast binaries take turns on the same physical core of an Intel Core i7-12700K. The final column compares each loom width to its preceding review. [Response handler](https://github.com/tloncorp/tlon-apps/blob/b40110971b0f80f867169de9e2fc4a338ff1aec3/desk/app/metagrab.hoon#L122-L237) · [Six page fixtures](#change-0c31bfd2a1) · [Preceding review](https://github.com/yapishu/vere/commit/218d424a3134c742212921b15bac5cf4618b97d9) · [Develop](https://github.com/urbit/vere/commit/8737fb2e2e967f303659d10369a5b1554153ade8)
+
+| Workload (ms) | Develop 32 | Prior review 32 | Review 32 | Prior review 64 | Review 64 | Less time, 32 / 64 |
+|---|---:|---:|---:|---:|---:|---:|
+| Classify six HTTP 200 responses | 41.886 | 8.599 | 6.274 | 10.968 | 8.541 | +27.0% / +22.1% |
+| Five responses, excluding Notes UI | 9.938 | 3.907 | 2.608 | 4.053 | 2.886 | +33.2% / +28.8% |
+| Onboarding sandbox | 2.622 | 0.907 | 0.771 | 1.023 | 0.901 | +15.0% / +11.9% |
+| Tlon web shell | 2.374 | 1.591 | 1.114 | 1.675 | 1.145 | +30.0% / +31.6% |
+| Notes share page | 1.968 | 0.827 | 0.716 | 0.925 | 0.779 | +13.4% / +15.8% |
+| Notes UI | 30.776 | 5.285 | 4.195 | 6.658 | 5.400 | +20.6% / +18.9% |
+| Notes AsyncAPI page | 1.280 | 0.897 | 0.702 | 1.005 | 0.752 | +21.7% / +25.2% |
+| Editor shell | 0.986 | 0.714 | 0.596 | 0.786 | 0.648 | +16.5% / +17.6% |
+| The same six bodies as HTTP 403 | 2.187 | 1.485 | 1.353 | 2.493 | 2.503 | +8.9% / -0.4% |
+| Parse 128 generated URLs | 18.040 | 4.853 | 4.485 | 4.902 | 4.445 | +7.6% / +9.3% |
+
+All six pages take less time individually on both widths. In a separate 15-round 32-bit run, the six-page workload takes 23.7% less time and the five-page workload takes 34.0% less. The 32-bit HTTP 403 control varies from 6.6% slower in that run to 8.9% faster in the table. In eight measured 32-bit rounds, parsing four Tlon agent source bodies with `+ream` takes 3.0% less time for Contacts, 6.6% less for Channels, 4.6% less for Metagrab and 0.7% more for Activity. [Agent sources](https://github.com/tloncorp/tlon-apps/tree/b40110971b0f80f867169de9e2fc4a338ff1aec3/desk/app)
+
+Median combined king and worker PSS during the app series is 265.9 MiB on the preceding 32-bit review and 264.3 MiB on this revision. The 64-bit figures are 323.4 and 321.2 MiB. Across eleven alternating 32-bit pairs, checkpoint replay of events 234–249 takes 0.370 seconds on both revisions after each binary rolls its own copy before timing. A separate run alongside the product audit takes 0.435 and 0.449 seconds. In five fresh-ship compilation pairs, Hoon takes 2.498 and 2.438 seconds and Lull takes 1.390 and 1.375 seconds.
+
+Develop and both review loom widths agree on all ten timed products and 784 canonical Nock traces. The bootstrap core, 138 cold-replay products and 17 checkpoint products match develop in canonical length and SHA-256 across 33,279,069,693 bytes per width. Develop resumes the review’s event-241 checkpoint through event 249. An independent encoder checks the complete parse result on 884 inputs, including characters outside the byte range and alternatives that fail beyond the starting position. Additional cases cover altered position and failure gates, an improper remainder, and the same parser under alternating virtual scry handlers returning different values. All 25 installed suite runs pass per loom width, using Linux `MAP_NORESERVE` for the 64-bit allocator test’s 1 TiB reservation. The compiler and recursive Nock suites pass on both widths under AArch64 emulation.
