@@ -625,6 +625,30 @@ u3a_cfree(c3_w* cel_w)
   u3a_wfree(cel_w);
 }
 
+/* _ca_free_slot(): return a counted cell directly to a partially free
+** page. The allocator links a full page on its first free and unlinks it
+** on its last. Both transitions take the ordinary path.
+*/
+static inline c3_t
+_ca_free_slot(u3_post som_p)
+{
+  const c3_w cel_w = c3_wiseof(u3a_cell);
+  c3_w       pag_w = post_to_page(som_p);
+  if ( c3_unlikely(pag_w >= HEAP.len_w || (som_p & (cel_w - 1))) ) {
+    return 0;
+  }
+
+  u3_post dir_p = u3to(u3_post, HEAP.pag_p)[pag_w];
+  if ( c3_unlikely(dir_p <= u3a_rest_pg) ) {
+    return 0;
+  }
+
+  u3a_crag* pag_u = u3to(u3a_crag, dir_p);
+  c3_s      ful_s = u3a_Hunk[u3a_sole_log - u3a_min_log].ful_s;
+  return (pag_u->log_s == u3a_sole_log) && pag_u->fre_s &&
+         (pag_u->fre_s + 1 < ful_s) && _free_slot(pag_u, som_p, u3a_sole_log);
+}
+
 /* _ca_cfree(): free a cell of [rod_u], the current road: onto its cell
 **              cache in line, the rest out of line.
 */
@@ -637,7 +661,7 @@ _ca_cfree(u3a_road* rod_u, u3a_cell* cel_u)
     u3to(u3_post, rod_u->cel.cel_p)[hav_w] = u3a_outa(cel_u);
     rod_u->cel.hav_w = hav_w + 1;
   }
-  else {
+  else if ( !rod_u->cel.cel_p || !_ca_free_slot(u3a_outa(cel_u)) ) {
     u3a_cfree((c3_w*)cel_u);
   }
 }

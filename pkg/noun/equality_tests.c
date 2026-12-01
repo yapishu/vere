@@ -308,6 +308,32 @@ _dag(c3_w dep_w)
   return x;
 }
 
+/* The prefix fills the cell cache and returns the remaining cells to
+** their pages. Its shared tail keeps exactly one owner.
+*/
+static c3_i
+_test_lose_pages(void)
+{
+  c3_i ret_i = 1;
+  c3_h wag_h = u3C.wag_h;
+  u3C.wag_h |= u3o_debug_ram;
+  u3m_hate(0);
+
+  u3_noun end = u3nc(42, 7), lis = u3k(end);
+  for ( c3_w i_w = 0; i_w < (4U << u3a_page); i_w++ ) {
+    lis = u3nc(i_w, lis);
+  }
+  u3z(lis);
+  u3_assert(u3R->cel.hav_w == (1U << u3a_page));
+  u3_assert(u3a_use(end) == 1 && u3h(end) == 42 && u3t(end) == 7);
+  _GRAB_EXACT("lose pages", end);
+  u3z(end);
+
+  u3m_love(0);
+  u3C.wag_h = wag_h;
+  return ret_i;
+}
+
 /* _test_lose_full(): past the home lose list's ceiling, a home slot is
 **                    still written and its old value leaked, for the grab
 **                    u3o_check_corrupt asks for; debugging memory, the
@@ -2561,6 +2587,9 @@ _test_equality(void)
 
   if ( !_test_unify_senior_full() ) {
     fprintf(stderr, "test: equality: unify senior full: failed\r\n");
+    ret_i = 0;
+  }
+  if ( !_test_lose_pages() ) {
     ret_i = 0;
   }
   if ( !_test_lose_full() ) {

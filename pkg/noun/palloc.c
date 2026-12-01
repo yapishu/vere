@@ -996,6 +996,25 @@ _jump_find(c3_g bit_g, c3_w pag_w)
   }
 }
 
+/* _free_slot(): return an aligned chunk to its page bitmap.
+*/
+static inline c3_t
+_free_slot(u3a_crag* pag_u, u3_post som_p, c3_g log_g)
+{
+  c3_w pos_w = (som_p & ((((c3_w)1) << u3a_page) - 1)) >> log_g;
+  c3_h* map_h = &pag_u->map_h[pos_w >> 5];
+  c3_h  bit_h = (c3_h)1 << (pos_w & 31);
+
+  if ( *map_h & bit_h ) {
+    return 0;
+  }
+  *map_h |= bit_h;
+  pag_u->fre_s++;
+  _box_count(((c3_w)1) << log_g);
+  ASAN_POISON_MEMORY_REGION(u3a_into(som_p), (c3_z)sizeof(c3_w) << log_g);
+  return 1;
+}
+
 static void
 _free_words(u3_post som_p, c3_w pag_w, u3_post dir_p)
 {
@@ -1012,7 +1031,6 @@ _free_words(u3_post som_p, c3_w pag_w, u3_post dir_p)
 #endif
 
   c3_g bit_g = pag_u->log_s - u3a_min_log;
-  c3_w pos_w = (som_p & ((((c3_w)1) << u3a_page) - 1)) >> pag_u->log_s;
   const u3a_hunk_dose *hun_u = &(u3a_Hunk[bit_g]);
 
   if ( som_p & (hun_u->len_s - 1) ) {
@@ -1023,20 +1041,13 @@ _free_words(u3_post som_p, c3_w pag_w, u3_post dir_p)
     u3_assert(!"loom: corrupt"); return;
   }
 
-  if ( pag_u->map_h[pos_w >> 5] & ((c3_h)1 << (pos_w & 31)) ) {
+  if ( !_free_slot(pag_u, som_p, pag_u->log_s) ) {
     fprintf(stderr, "\033[31m"
                     "palloc: double free som_p=0x%"PRIxc3_w" pag=0x%"PRIxc3_w"\r\n"
                     "\033[0m",
                     som_p, dir_p);
     u3_assert(!"loom: corrupt"); return;
   }
-
-  pag_u->map_h[pos_w >> 5] |= (((c3_h)1) << (pos_w & 31));
-  pag_u->fre_s++;
-
-  _box_count( hun_u->len_s );
-
-  ASAN_POISON_MEMORY_REGION(u3a_into(som_p), hun_u->len_s << (u3a_word_bits_log-3));
 
   {
     u3_post *bit_p = &(HEAP.wee_p[bit_g]);
