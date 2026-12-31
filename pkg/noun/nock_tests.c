@@ -24,6 +24,74 @@ _nock_fol(u3_noun fol)
   return u3n_nock_on(u3_nul, fol);
 }
 
+// Compare both slot shapes and both equality orders across the table
+// threshold, including a duplicate key and a fall-through on atoms.
+static u3_noun
+_tag_chain(c3_w n, c3_w guard)
+{
+  u3_noun fol = u3nc(1, 1000);
+  while ( n ) {
+    c3_w i = --n;
+    u3_noun tag = u3nc(1, i == 6 ? 0 : i);
+    u3_noun key = u3nc(0, 2);
+    u3_noun cmp = i & 1 ? u3nt(5, tag, key) : u3nt(5, key, tag);
+    if ( guard ) {
+      cmp = u3nq(6, u3nt(3, 0, 1), cmp, u3nc(1, 1));
+    }
+    fol = u3nq(6, cmp, u3nc(1, 100+i), fol);
+  }
+  return fol;
+}
+
+static void
+_test_tag_tables(void)
+{
+  for ( c3_w g=0; g<2; ++g ) {
+    c3_w lengths[] = {7, 8, 27, 128, 140};
+    for ( c3_w j=0; j<5; ++j ) {
+      c3_w n = lengths[j];
+      u3_noun fol = _tag_chain(n, g);
+      for ( c3_w k=0; k<=n; ++k ) {
+        u3_noun res = u3n_nock_on(u3nc(k, 0), u3k(fol));
+        u3_assert(res == ((k == 6 || k == n) ? 1000 : 100+k));
+      }
+      // Two independent tables in a pair exercise both stack conventions.
+      u3_noun pair = u3nc(u3k(fol), u3k(fol));
+      u3_noun pro = u3n_nock_on(u3nc(2, 0), pair);
+      u3_assert(102 == u3h(pro) && 102 == u3t(pro));
+      u3z(pro);
+      u3_noun got = u3m_soft(0, _nock_fol, fol);
+      if ( g ) {
+        u3_assert(0 == u3h(got) && 1000 == u3t(got));
+      }
+      else u3_assert(c3__exit == u3h(got));
+      u3z(got);
+    }
+  }
+  // Place the table before enough indirect literals to require TBLS.
+  u3_noun tail = u3nc(1, 1000000);
+  for ( c3_w i=0; i<300; i++ ) {
+    tail = u3nc(u3nc(1, 1000001+i), tail);
+  }
+  u3_noun wide = u3nc(_tag_chain(16, 0), tail);
+  u3_noun result = u3n_nock_on(u3nc(10, 0), wide);
+  u3_assert(110 == u3h(result));
+  u3z(result);
+
+  // A guarded prefix must fall through to an unguarded test on an
+  // atom. The unguarded slot lookup still has to fail.
+  u3_noun chain = _tag_chain(8, 0);
+  for ( c3_w i=0; i<8; i++ ) {
+    u3_noun cmp = u3nt(5, u3nc(1, i), u3nc(0, 2));
+    u3_noun test = u3nq(6, u3nt(3, 0, 1), cmp, u3nc(1, 1));
+    chain = u3nq(6, test, u3nc(1, 42), chain);
+  }
+  u3_noun failed = u3m_soft(0, _nock_fol, chain);
+  u3_assert(c3__exit == u3h(failed));
+  u3z(failed);
+  fprintf(stderr,"test tag tables: ok\r\n");
+}
+
 static c3_i
 _test_nock_meme(void)
 {
@@ -1616,6 +1684,7 @@ int
 main(int argc, char* argv[])
 {
   _setup();
+  _test_tag_tables();
 
   if ( !_test_meme() ) {
     fprintf(stderr, "test meme: failed\r\n");

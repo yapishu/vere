@@ -536,7 +536,9 @@ _n_nock_on(u3_noun bus, u3_noun fol)
   X(KUTS, "kuts", &&do_kuts),  /* 92: c3_s */                                  \
   X(KITB, "kitb", &&do_kitb),  /* 93: c3_b */                                  \
   X(KITS, "kits", &&do_kits),  /* 94: c3_s */                                  \
-  X(LAST,   NULL,      NULL),  /* 95 */
+  X(TBLB, "tblb", &&do_tblb),  /* 95 */                                        \
+  X(TBLS, "tbls", &&do_tbls),  /* 96 */                                        \
+  X(LAST,   NULL,      NULL),  /* 97 */
 
 // Opcodes. Define X to select the enum name from OPCODES.
 #define X(opcode, name, indirect_jump) opcode
@@ -555,6 +557,7 @@ _n_arg(c3_y cod_y)
     case SLIB: case SKIB: case KICB: case TICB:
     case BUSH: case BAST: case BALT:
     case MUTB: case KUTB: case MITB: case KITB:
+    case TBLB:
     case HILB: case HINB:
       return sizeof(c3_y);
 
@@ -564,6 +567,7 @@ _n_arg(c3_y cod_y)
     case SLIS: case SKIS: case KICS: case TICS:
     case SUSH: case SAST: case SALT:
     case MUTS: case KUTS: case MITS: case KITS:
+    case TBLS:
     case HILS: case HINS:
       return sizeof(c3_s);
 
@@ -576,6 +580,44 @@ _n_arg(c3_y cod_y)
   }
 }
 
+
+// Offsets are measured from the end of the dispatch instruction.
+// The trailing word keeps the whole zero-padded table in the atom.
+static inline c3_w
+_n_bucket(c3_w key, c3_w mask)
+{
+  c3_w mix = key * 0x9e3779b1u;
+  return (mix ^ (mix >> 16)) & mask;
+}
+
+static u3_atom
+_n_table(u3_noun arg, c3_y* widths)
+{
+  u3_noun axis, guard, rows;
+  u3x_trel(arg, &axis, &guard, &rows);
+  c3_w n = u3qb_lent(rows), cap = 16;
+  while ( cap < 2*n ) cap <<= 1;
+  c3_w data[5 + 2*cap];
+  memset(data, 0, sizeof(data));
+  data[0] = axis;
+  data[1] = guard;
+  data[2] = cap - 1;
+  data[4 + 2*cap] = 1;
+  for ( ; rows; rows = u3t(rows) ) {
+    u3_noun row = u3h(rows);
+    c3_w key = u3h(row);
+    c3_w pos = _n_bucket(key, cap-1);
+    while ( data[4 + pos*2] && data[4 + pos*2] != key+1 ) {
+      pos = (pos + 1) & (cap-1);
+    }
+    if ( !data[4 + pos*2] ) {
+      data[4 + pos*2] = key+1;
+      data[5 + pos*2] = data[3];
+    }
+    for ( c3_w left = u3t(row); left; left-- ) data[3] += *widths++;
+  }
+  return u3i_words(5 + 2*cap, data);
+}
 
 /* _n_melt(): measure space for list of ops (from _n_comp) */
 static u3_noun
@@ -676,6 +718,9 @@ _n_melt(u3_noun ops, c3_w* byc_w, c3_w* cal_w,
           }
           break;
 
+        case TBLB:
+          sip = u3nc(_n_table(u3t(op), siz_y + i_w + 1), sip);
+          __attribute__((fallthrough));
         case BUSH: case FIBK: case FIBL:
         case SANB: case LIBL: case LIBK:
         case KITB: case MITB:
@@ -912,6 +957,15 @@ _n_prog_asm(u3_noun ops, u3n_prog* pog_u, u3_noun sip)
           buf_y[i_w--] = (c3_y) (off_l >> 8);
           buf_y[i_w--] = (c3_y) off_l;
           buf_y[i_w]   = (c3_y) cod;
+          break;
+        }
+
+        case TBLB: {
+          u3_noun tmp = sip;
+          _n_prog_asm_inx(buf_y, &i_w, lit_s, cod);
+          pog_u->lit_u.non[lit_s++] = u3k(u3h(sip));
+          sip = u3k(u3t(sip));
+          u3z(tmp);
           break;
         }
 
@@ -1254,6 +1308,64 @@ _n_formulaic(u3_noun fol)
   }
 }
 
+// Match an equality on a slot, optionally guarded by a cell test.
+static c3_t
+_n_tag(u3_noun test, u3_noun* axis, u3_noun* guard, u3_noun* key)
+{
+  u3_noun cell, no, a, b, slot;
+  *guard = 0;
+  if ( c3y == u3r_pqr(test, 6, &cell, &a, &no) ) {
+    if ( c3n == u3r_p(cell, 3, &b) || c3n == u3r_p(b, 0, axis)
+      || !*axis || *axis > 0x3fffffff || c3n == u3r_p(no, 1, &b) || b != 1 )
+      return 0;
+    *guard = 1;
+    test = a;
+  }
+  if ( c3n == u3r_pq(test, 5, &a, &b) ) return 0;
+  if ( c3n == u3r_p(a, 1, key) ) {
+    if ( c3n == u3r_p(b, 1, key) ) return 0;
+    b = a;
+  }
+  if ( *key > 0x7fffffff || c3n == u3r_p(b, 0, &slot)
+    || !slot || slot > 0x7fffffff ) return 0;
+  if ( *guard ) return slot == (*axis << 1);
+  *axis = slot;
+  return 1;
+}
+
+static c3_w
+_n_dispatch(u3_noun* ops, u3_noun fol, c3_o los_o, c3_o tel_o)
+{
+  u3_noun test, body, rest, axis = 0, guard = 0, ax, gd, key;
+  u3_noun keys[128], cases[128], blocks[128];
+  c3_w n = 0;
+  while ( n < 128 && c3y == u3r_pqr(fol, 6, &test, &body, &rest)
+       && _n_tag(test, &ax, &gd, &key)
+       && (!n || (axis == ax && gd == guard)) ) {
+    axis = ax;
+    guard = gd;
+    keys[n] = key;
+    cases[n++] = body;
+    fol = rest;
+  }
+  if ( n < 8 || !_n_formulaic(fol) ) return 0;
+  for ( c3_w i=0; i<n; ++i ) if ( !_n_formulaic(cases[i]) ) return 0;
+  u3_noun tail = u3_nul, rows = u3_nul;
+  c3_w total = _n_comp(&tail, fol, los_o, tel_o);
+  for ( c3_w j=n; j; ) {
+    c3_w i = --j;
+    blocks[i] = u3_nul;
+    c3_w len = _n_comp(&blocks[i], cases[i], los_o, tel_o) + 1;
+    _n_emit(&blocks[i], u3nc(SBIP, total));
+    rows = u3nc(u3nc(keys[i], len), rows);
+    total += len;
+  }
+  _n_emit(ops, u3nq(TBLB, axis, guard, rows));
+  for ( c3_w i=0; i<n; ++i ) _n_apen(ops, blocks[i]);
+  _n_apen(ops, tail);
+  return total + 1;
+}
+
 /* _n_comp(): compile nock formula to reversed opcode list
  *            ops is a pointer to a list (to be emitted to)
  *            fol is the nock formula to compile. RETAIN.
@@ -1397,6 +1509,7 @@ _n_comp(u3_noun* ops, u3_noun fol, c3_o los_o, c3_o tel_o)
 
     case 6: {
       u3_noun mid, lit;
+      if ( (tot_w = _n_dispatch(ops, fol, los_o, tel_o)) ) return tot_w;
       u3x_trel(arg, &hed, &mid, &tel);
       if ( c3y == u3r_safe(hed, &lit) && u3_none != lit ) {
         switch ( lit ) {
@@ -1858,6 +1971,7 @@ _cn_is_indexed(c3_w bop_w)
     case KITB: case KITS:
     case MITB: case MITS:
     case HILB: case HILS:
+    case TBLB: case TBLS:
     case HINB: case HINS:
     return 1;
   default:
@@ -2610,6 +2724,31 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
     do_sins:
       sip_w = _n_resh(pog, &ip_w);
       goto skin_in;
+
+    do_tbls:
+      x = _n_resh(pog, &ip_w);
+      goto table_in;
+    do_tblb:
+      x = pog[ip_w++];
+    table_in: {
+      u3a_atom* tab = u3a_to_ptr(pog_u->lit_u.non[x]);
+      const c3_w* data = tab->buf_w;
+      u3_noun key = u3x_at(data[0], *_n_peek(off));
+      c3_w delta = data[3];
+      if ( data[1] ) key = c3y == u3du(key) ? u3h(key) : u3_none;
+      if ( key <= 0x7fffffff ) {
+        c3_w mask = data[2], pos = _n_bucket(key, mask);
+        while ( data[4 + pos*2] ) {
+          if ( data[4 + pos*2] == key+1 ) {
+            delta = data[5 + pos*2];
+            break;
+          }
+          pos = (pos+1) & mask;
+        }
+      }
+      ip_w += delta;
+      BURN();
+    }
 
     do_sbin:
       sip_w = pog[ip_w++];

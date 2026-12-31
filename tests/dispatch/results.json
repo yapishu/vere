@@ -1,0 +1,339 @@
+{
+  "base": {
+    "groups": [
+      {
+        "mode": "install",
+        "cpu": 0,
+        "agents": 25,
+        "init": "[0 %avow 0 %noun 0 0]",
+        "commit_s": 1.0025794673711061,
+        "activation_s": 151.62524525355548,
+        "wall_s": 152.62782472092658,
+        "worker_cpu_s": 151.95,
+        "worker_peak_kib": 335736
+      },
+      {
+        "mode": "install",
+        "cpu": 2,
+        "agents": 25,
+        "init": "[0 %avow 0 %noun 0 0]",
+        "commit_s": 0.9970952039584517,
+        "activation_s": 148.34606602787971,
+        "wall_s": 149.34316123183817,
+        "worker_cpu_s": 147.52,
+        "worker_peak_kib": 334912
+      },
+      {
+        "mode": "install",
+        "cpu": 0,
+        "agents": 25,
+        "init": "[0 %avow 0 %noun 0 0]",
+        "commit_s": 0.9353240337222815,
+        "activation_s": 145.9457329865545,
+        "wall_s": 146.88105702027678,
+        "worker_cpu_s": 146.29,
+        "worker_peak_kib": 335700
+      },
+      {
+        "mode": "install",
+        "cpu": 10,
+        "agents": 25,
+        "init": "[0 %avow 0 %noun 0 0]",
+        "commit_s": 0.9089058469980955,
+        "activation_s": 137.44754280801862,
+        "wall_s": 138.35644865501672,
+        "worker_cpu_s": 137.78,
+        "worker_peak_kib": 335720
+      }
+    ],
+    "controls": [
+      [
+        {
+          "case": "loop",
+          "cpu": 18,
+          "value": "[0 %avow 0 %noun 0x41931a8]",
+          "us": 552981
+        },
+        {
+          "case": "csv",
+          "cpu": 18,
+          "value": "[0 %avow 0 %noun 0x8da5537a5]",
+          "us": 4190085
+        },
+        {
+          "case": "number-to-words",
+          "cpu": 18,
+          "value": "[0 %avow 0 %noun 0x8dfbbeae5]",
+          "us": 2161299
+        }
+      ],
+      [
+        {
+          "case": "loop",
+          "cpu": 16,
+          "value": "[0 %avow 0 %noun 0x41931a8]",
+          "us": 552455
+        },
+        {
+          "case": "csv",
+          "cpu": 16,
+          "value": "[0 %avow 0 %noun 0x8da5537a5]",
+          "us": 4171852
+        },
+        {
+          "case": "number-to-words",
+          "cpu": 16,
+          "value": "[0 %avow 0 %noun 0x8dfbbeae5]",
+          "us": 2130513
+        }
+      ],
+      [
+        {
+          "case": "loop",
+          "cpu": 18,
+          "value": "[0 %avow 0 %noun 0x41931a8]",
+          "us": 547806
+        },
+        {
+          "case": "csv",
+          "cpu": 18,
+          "value": "[0 %avow 0 %noun 0x8da5537a5]",
+          "us": 4122791
+        },
+        {
+          "case": "number-to-words",
+          "cpu": 18,
+          "value": "[0 %avow 0 %noun 0x8dfbbeae5]",
+          "us": 2176124
+        }
+      ],
+      [
+        {
+          "case": "loop",
+          "cpu": 16,
+          "value": "[0 %avow 0 %noun 0x41931a8]",
+          "us": 556923
+        },
+        {
+          "case": "csv",
+          "cpu": 16,
+          "value": "[0 %avow 0 %noun 0x8da5537a5]",
+          "us": 4203186
+        },
+        {
+          "case": "number-to-words",
+          "cpu": 16,
+          "value": "[0 %avow 0 %noun 0x8dfbbeae5]",
+          "us": 2161060
+        }
+      ]
+    ],
+    "ford": [
+      {
+        "wall_s": 0.480943,
+        "cpu_s": 0.48094000000000003,
+        "core": 14
+      },
+      {
+        "wall_s": 0.448111,
+        "cpu_s": 0.44812499999999994,
+        "core": 6
+      },
+      {
+        "wall_s": 0.463639,
+        "cpu_s": 0.4636350000000001,
+        "core": 14
+      },
+      {
+        "wall_s": 0.46956,
+        "cpu_s": 0.469566,
+        "core": 6
+      }
+    ]
+  },
+  "jump": {
+    "groups": [
+      {
+        "mode": "install",
+        "cpu": 2,
+        "agents": 25,
+        "init": "[0 %avow 0 %noun 0 0]",
+        "commit_s": 0.973669009283185,
+        "activation_s": 135.85667370259762,
+        "wall_s": 136.8303427118808,
+        "worker_cpu_s": 136.13,
+        "worker_peak_kib": 335792
+      },
+      {
+        "mode": "install",
+        "cpu": 0,
+        "agents": 25,
+        "init": "[0 %avow 0 %noun 0 0]",
+        "commit_s": 0.9475191850215197,
+        "activation_s": 140.93606144096702,
+        "wall_s": 141.88358062598854,
+        "worker_cpu_s": 140.75,
+        "worker_peak_kib": 334920
+      },
+      {
+        "mode": "install",
+        "cpu": 2,
+        "agents": 25,
+        "init": "[0 %avow 0 %noun 0 0]",
+        "commit_s": 0.9026037845760584,
+        "activation_s": 131.06894629262388,
+        "wall_s": 131.97155007719994,
+        "worker_cpu_s": 131.39999999999998,
+        "worker_peak_kib": 335832
+      },
+      {
+        "mode": "install",
+        "cpu": 8,
+        "agents": 25,
+        "init": "[0 %avow 0 %noun 0 0]",
+        "commit_s": 0.8778808498755097,
+        "activation_s": 127.24401819892228,
+        "wall_s": 128.1218990487978,
+        "worker_cpu_s": 127.53000000000002,
+        "worker_peak_kib": 334896
+      }
+    ],
+    "controls": [
+      [
+        {
+          "case": "loop",
+          "cpu": 16,
+          "value": "[0 %avow 0 %noun 0x41931a8]",
+          "us": 546477
+        },
+        {
+          "case": "csv",
+          "cpu": 16,
+          "value": "[0 %avow 0 %noun 0x8da5537a5]",
+          "us": 3318119
+        },
+        {
+          "case": "number-to-words",
+          "cpu": 16,
+          "value": "[0 %avow 0 %noun 0x8dfbbeae5]",
+          "us": 1903012
+        }
+      ],
+      [
+        {
+          "case": "loop",
+          "cpu": 18,
+          "value": "[0 %avow 0 %noun 0x41931a8]",
+          "us": 548246
+        },
+        {
+          "case": "csv",
+          "cpu": 18,
+          "value": "[0 %avow 0 %noun 0x8da5537a5]",
+          "us": 3302781
+        },
+        {
+          "case": "number-to-words",
+          "cpu": 18,
+          "value": "[0 %avow 0 %noun 0x8dfbbeae5]",
+          "us": 1892155
+        }
+      ],
+      [
+        {
+          "case": "loop",
+          "cpu": 16,
+          "value": "[0 %avow 0 %noun 0x41931a8]",
+          "us": 548172
+        },
+        {
+          "case": "csv",
+          "cpu": 16,
+          "value": "[0 %avow 0 %noun 0x8da5537a5]",
+          "us": 3238886
+        },
+        {
+          "case": "number-to-words",
+          "cpu": 16,
+          "value": "[0 %avow 0 %noun 0x8dfbbeae5]",
+          "us": 1922713
+        }
+      ],
+      [
+        {
+          "case": "loop",
+          "cpu": 18,
+          "value": "[0 %avow 0 %noun 0x41931a8]",
+          "us": 553381
+        },
+        {
+          "case": "csv",
+          "cpu": 18,
+          "value": "[0 %avow 0 %noun 0x8da5537a5]",
+          "us": 3314248
+        },
+        {
+          "case": "number-to-words",
+          "cpu": 18,
+          "value": "[0 %avow 0 %noun 0x8dfbbeae5]",
+          "us": 1912933
+        }
+      ]
+    ],
+    "ford": [
+      {
+        "wall_s": 0.442027,
+        "cpu_s": 0.44203800000000004,
+        "core": 6
+      },
+      {
+        "wall_s": 0.418905,
+        "cpu_s": 0.418926,
+        "core": 14
+      },
+      {
+        "wall_s": 0.426883,
+        "cpu_s": 0.42687699999999995,
+        "core": 6
+      },
+      {
+        "wall_s": 0.444276,
+        "cpu_s": 0.44404299999999997,
+        "core": 14
+      }
+    ]
+  },
+  "agent_sha256": {
+    "logs": "2b2983532103a6f5c406ffa2ffe848e8971ecb2ad83c87a564df62fe78897bb4",
+    "groups": "d2ccfe421f2ba9722dfe29b1f611c40a9ea7b4b06b94436e60ad896912a63c84",
+    "chat": "580e9dab120cc6dfeb3f636cee03c1b5f7df7eb11ea8b867fcbf49a5379770a8",
+    "notify": "5e1a974018be25f99af7a16c0d25283a57654f132bc0315f040fe8eff171193f",
+    "grouper": "05bda9346d6dfae20759530b2fbebd4cb441cefbd3c3e5829b45a78c79ed5bab",
+    "groups-ui": "21537d2fe65843586aaf1bbd989770d356dc1eecfe0a0e0d7b5a792b3cc30c29",
+    "channels": "9cac1c2a2917fd756e92775d211759e7c5efe156e4e224e7e27e319327ab7719",
+    "channels-server": "840e4bef72903f87534d216b17428c43b504a28e0d5c3c474b547a5acd4b9152",
+    "profile": "9fa9e88511532d6369088bf20035dba0dfd848bf385a1483467458836b678082",
+    "activity": "065659c83fc1404691b301c9e597dda532ea39588bbc584801b4b96dfa779c78",
+    "contacts": "965c1830f7d5582644123aa6893d0a6485441a859a9a8650a6027aef0f78b166",
+    "reel": "7b3f5ce9e80b68cd8c1145d4d100d4f0caa09ac7127f2888036f410f0d3a88e9",
+    "bait": "d478114e052cd8501307e1f7f3148e4a462a103e4d292f426e23b420bafb699c",
+    "growl": "81d57a3c44d2a22d08bf5ea9c20f8cf7935e04f9e4d2185e686ce9918828c16b",
+    "bark": "6f5caf9f62fa503fed6450c8b630b795f19d340d6a8359eeab5d22e19701d10b",
+    "genuine": "3a20abacfa973b5182788defa078570ac0617a1d835927ddc709d91a793eb70f",
+    "lanyard": "27a540e5f092b316926008e8a970181f059857ce7f6890b8143ef9b30dcf9f19",
+    "dumb-proxy": "9616e74230bc6398fb7b966cd459f41e2cf3f9f5d0d6e7bb85707bfb0d4532ad",
+    "expose": "7efe168bcb8dd1bd6942d7ae321f8f4ad66fe97b8b120f79619dee9a551f93cf",
+    "metagrab": "50cbbd7934cbe231751a34d43592dfe71207a9720d036bcdfbeedc5637dcdb43",
+    "presence": "edad80f6fd329c057d22cc7604bc83d0ffad4bf425e81f57cf65b8a82401f904",
+    "steward": "0541b42b44d66dc02f2e6e28f749429d33224b612286f9819d0421cd33037f49",
+    "buckets": "8890ba3f8de31873d156884866ecbb18c880bbec9e60cc8a26e35946d3e37ab1",
+    "search": "0690a950e5521ea69a120c6a0326ee7729aabaaa904a063f339d764e16b0581f"
+  },
+  "library_sha256": {
+    "math": "086ac83bca5217e87d87c2ae3d294cfdd67d7413cc6fc8e4df6cff82fbe42c89",
+    "csv": "5552dee752b00b7916f5f0f4e903e4506f3e542a5e9aa486020821e5af8e33d8",
+    "number-to-words": "f56e3a0b7d8af93d330facf5e0ba4a1ec77c151ba64c027debb55f157db51be2",
+    "bits": "c53761b4c4926800d08506558c6f428fc734956e0bae7e0d9a551c1084a54a45",
+    "list": "999755138bd39e735eeecec0a712e091b526f19d0f630efa3a1007cb9bd1bc6c"
+  }
+}
