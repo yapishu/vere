@@ -39,7 +39,7 @@ def main():
     for name, data in [("incremental", inc), ("fresh", full)]:
         elapsed = [row[0] for row in data.values()]
         print(name, "seconds", sum(elapsed) / 1e9, "median us", median(elapsed) / 1e3,
-              "boxed nouns", sum(row[1] for row in data.values()))
+              "stored values", sum(row[1] for row in data.values()))
 
 
 if __name__ == "__main__":

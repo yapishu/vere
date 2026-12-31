@@ -1,56 +1,64 @@
-# Naming a changing Arvo state
+# Sparse columns for changing Arvo state
 
-This experiment combines content names with incremental updates. It asks
-what it costs to give the **saved kernel root** a stable SHA-256 digest
-after every replayed event. It leaves ordinary mug checks, equality,
-checkpoint format and consensus unchanged.
+This replay experiment computes a SHA-256 name for the saved kernel
+root at each event. It preserves the encoding of the dense column on
+`research/nock-state-digests`. The sparse column saves about 368 MiB
+of peak memory on the test log. An ordinary Vere build has no probe.
 
-## Algorithm
+## What a column stores
 
-An atom's digest covers byte 0 followed by its minimal little-endian
-representation (zero has no payload). A cell's digest covers byte 1,
-then the 32-byte head digest and the 32-byte tail digest in order.
-Vere uses `urcrypt_shay` throughout. The address of a noun and the
-amount of physical sharing don't enter the digest.
+An atom contributes SHA-256 of byte 0 followed by its minimal
+little-endian bytes. A cell contributes SHA-256 of byte 1 followed
+by the 32-byte head and tail digests, in that order.
 
-An iterative postorder walk stores a digest for each reachable boxed
-noun. Subsequent walks stop at a cached noun. The home allocator
-removes its index on release. A sweep, ream or compaction clears the
-table. The table lives outside the loom, takes no noun references, and
-can retain entries for live nouns that leave the root. There is no
-persistent cache. This is a replay probe, with no authority to accept a
-result or skip a check.
+An iterative postorder walk returns a value and a count of uncovered
+cells. A cached child contributes zero uncovered cells. A newly visited
+cell contributes one plus the two child counts. The walker stores a
+result when the count reaches `U3_DIGEST_GAP` and resets the count to
+zero. The default threshold is eight. At threshold one it stores every
+boxed result. Larger thresholds still cache indirect atoms of 64 bytes
+or more. It also keeps a 65,536-slot scratch table for the current walk,
+keyed by noun and generation. Each scratch hit returns the original
+count so that sharing within a walk leaves placement unchanged.
 
-## Cost
+A 64-bit bitmap indexes a packed vector of results per 64 home
+allocation units. A popcount gives the rank within the vector. Release
+removes the corresponding entry. Ream, sweep, compaction and replay
+completion discard the table. No cache owns a noun reference. A column
+fixes two pure C callbacks and an atom argument for the cache lifetime.
+Results are fixed-width data. The Nock test checks isolation using a
+second fold that counts occurrences of a chosen atom, including repeated
+paths through a shared node. Arbitrary Nock, effects and noun-valued
+results are outside this experiment.
+
+## Measurements
 
 Zig 0.15.2, x86-64 Linux musl, ReleaseFast without LTO, 32-bit nouns on
-an i7-12700K. Three pairs on CPU 14 alternate order, while separate
-validation jobs use other cores. Each run starts with a fresh copy of
-the same frozen fake ~zod checkpoint at 16 and plays through 143.
+an i7-12700K. Runs on CPU 12 use fresh copies of one frozen fake ~zod
+checkpoint at event 16 and play through 143. Other validation jobs run
+on separate cores. Timings include the full replay. The stock and dense
+series alternate order. The sparse series runs separately.
 
-| Trial | Stock wall, s | With names, s | Stock RSS, KiB | With names, KiB |
-|---|---:|---:|---:|---:|
-| 1 | 6.94 | 10.96 | 1,028,124 | 1,481,608 |
-| 2 | 6.59 | 11.01 | 1,028,096 | 1,481,560 |
-| 3 | 6.63 | 11.03 | 1,028,124 | 1,481,556 |
+| Build | Wall seconds across three trials | Median peak RSS, KiB | Extra MiB over stock |
+|---|---|---:|---:|
+| Stock develop b1a32152f3 | 6.79, 6.56, 6.30 | 1,028,104 | 0 |
+| Dense SHA-256 000fe4022f | 10.68, 10.74, 11.77 | 1,481,592 | 442.9 |
+| Sparse SHA-256, gap 8 | 11.33, 10.82, 10.46 | 1,104,376 | 74.5 |
 
-The initial 4,901,225 boxed nouns take about 2 seconds. Event 17 adds
-3,783,870 names in about 2.15 seconds. Events 18–143 add only 45,672
-names in total, with a median walk of about 34 microseconds and about
-75 ms for all 126 walks. Walk time excludes allocator hooks, logging
-and cache destruction. End-to-end replay **costs more** than stock.
-The extra 443 MiB at peak makes a selective cache worth testing.
+At gap eight, extra peak RSS falls by 83%. Wall times are close to
+dense replay. The dense probe inserts 8,730,767 values across 128
+roots. The sparse probe inserts 1,488,194. Insertions count retained
+values. They exclude recomputations inside gaps. The median of the
+three median walk times rises from 34 to 72 microseconds. The median
+total time inside the walker falls from 4.18 to 3.85 seconds, including
+the large initial roots. These walk timers exclude release hooks and
+teardown.
 
-All 128 digests in each trial agree with independent fresh walks
-of the same states. The fresh reference names 1,108,902,981 boxed
-nouns across the 128 roots. The incremental walks name 8,730,767
-(99.2% fewer). Trial 1 takes 4.225 s of walk time. The fresh walks
-sum to 536.104 s across six concurrent processes. The two numbers
-measure hashing work under different system load. The reference
-shares the encoding implementation, so this checks reuse and cache
-invalidation. Stock `cram --yolo` on trial 1 produces the same event-143
-rock as stock replay. The event-143 kernel digest is
-`1d528ccaafcf4372959f81c7cb4be39a360d8cd085f860cf2979e9f965333386`.
+All three runs agree at every root with six disjoint reference replays
+using the dense implementation and empty caches. The event-143 root
+digest is `1d528ccaafcf4372959f81c7cb4be39a360d8cd085f860cf2979e9f965333386`.
+Stock `cram --yolo` produces byte-identical rocks from trial one and
+stock replay. The Nock, jets and soft tests pass with both noun widths.
 
 ## Reproduction
 
@@ -67,7 +75,7 @@ bin="$out/x86_64-linux-musl/urbit"
 cp -a "$seed16" "$out/inc"
 cp -a "$seed16" "$out/ref"
 "$bin" play -y -n 143 "$out/inc" >"$out/inc.log" 2>&1
-U3_DIGEST_FRESH=0/1 "$bin" play -y -n 143 "$out/ref" >"$out/ref.log" 2>&1
+U3_DIGEST_GAP=1 U3_DIGEST_FRESH=0/1 "$bin" play -y -n 143 "$out/ref" >"$out/ref.log" 2>&1
 python3 tests/check-state-digests.py "$out/inc.log" "$out/ref.log"
 ```
 

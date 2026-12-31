@@ -1617,6 +1617,11 @@ main(int argc, char* argv[])
 {
   _setup();
 
+#ifdef U3_STATE_DIGEST
+  u3v_digest_test();
+  fprintf(stderr, "test sparse columns: ok\r\n");
+#endif
+
   if ( !_test_meme() ) {
     fprintf(stderr, "test meme: failed\r\n");
     exit(1);
