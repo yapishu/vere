@@ -22,7 +22,7 @@
           u3_assert(u3_none != a);
 
           if ( c3y == u3a_is_cell(a) ) {
-            cel_u = u3a_to_ptr(a);
+            cel_u = u3a_read_cell(a, (b ? 1 : 0) | (c ? 2 : 0));
             if ( b ) *b = cel_u->hed;
             if ( c ) *c = cel_u->tel;
             return c3y;

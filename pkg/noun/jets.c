@@ -885,6 +885,10 @@ _cj_kick_z(u3_noun cor, u3j_core* cop_u, u3j_harm* ham_u, u3_atom axe)
     }
 #endif
 
+#ifdef U3_MINT_TRACE
+    extern c3_d u3j_Kicks_d;
+    u3j_Kicks_d++;
+#endif
     if ( _(ham_u->ice) ) {
       u3_weak pro = ham_u->fun_f(cor);
 

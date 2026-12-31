@@ -60,7 +60,7 @@ _frag_word(c3_w a_w, u3_noun b)
         return u3_none;
       }
       else {
-        u3a_cell* b_u = u3a_to_ptr(b);
+        u3a_cell* b_u = u3a_read_cell(b, 1 + (1 & (a_w >> (dep_w - 1))));
 
         b = *(((u3_noun*)&(b_u->hed)) + (1 & (a_w >> (dep_w - 1))));
         dep_w--;
@@ -82,7 +82,7 @@ _frag_deep(c3_w a_w, u3_noun b)
       return u3_none;
     }
     else {
-      u3a_cell* b_u = u3a_to_ptr(b);
+      u3a_cell* b_u = u3a_read_cell(b, 1 + (1 & (a_w >> (dep_w - 1))));
 
       b = *(((u3_noun*)&(b_u->hed)) + (1 & (a_w >> (dep_w - 1))));
       dep_w--;

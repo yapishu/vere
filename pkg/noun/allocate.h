@@ -418,11 +418,29 @@ STATIC_ASSERT( u3a_vits <= u3a_min_log,
 #     define u3a_is_cell(som)    u3a_is_pom(som)
 #     define u3du(som)           u3a_is_cell(som)
 
+#ifdef U3_MINT_TRACE
+    //  Monotone epochs include reads by nested mint calls. Aliased slots
+    //  can only add observations. The tracer itself runs with epoch zero.
+    extern c3_h u3a_Epoch_h, u3a_Read_h[1 << 21][2];
+#   define u3a_trace_slot(som) ((u3a_to_off(som) >> u3a_min_log) & 0x1fffff)
+#   define u3a_read_cell(som, side) ({                                    \
+      u3_noun _rc_som = (som);                                            \
+      if ( u3a_Epoch_h ) {                                                \
+        c3_h* _rc_h = u3a_Read_h[u3a_trace_slot(_rc_som)];                \
+        if ( (side) & 1 ) _rc_h[0] = u3a_Epoch_h;                        \
+        if ( (side) & 2 ) _rc_h[1] = u3a_Epoch_h;                        \
+      }                                                                   \
+      (u3a_cell*)u3a_to_ptr(_rc_som);                                     \
+    })
+#else
+#   define u3a_read_cell(som, side) ((u3a_cell*)u3a_to_ptr(som))
+#endif
+
     /* u3a_h(): get head of cell [som]. Bail if [som] is not cell.
     */
 #     define u3a_h(som) \
         ( _(u3a_is_cell(som)) \
-           ? ( ((u3a_cell *)u3a_to_ptr(som))->hed )\
+           ? u3a_read_cell(som, 1)->hed\
            : u3m_bail(c3__exit) )
 #     define u3h(som) u3a_h(som)
 
@@ -430,7 +448,7 @@ STATIC_ASSERT( u3a_vits <= u3a_min_log,
     */
 #     define u3a_t(som) \
         ( _(u3a_is_cell(som)) \
-           ? ( ((u3a_cell *)u3a_to_ptr(som))->tel )\
+           ? u3a_read_cell(som, 2)->tel\
            : u3m_bail(c3__exit) )
 #     define u3t(som) u3a_t(som)
 
