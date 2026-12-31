@@ -17,6 +17,69 @@
 #include "zave.h"
 #include "events.h"
 
+#ifdef U3_COMPILE_CENSUS
+#include <time.h>
+
+//  Measure one replay batch. A mint jet can call itself, so count
+//  its elapsed time only at the outermost level.
+static struct {
+  c3_d beg_d, byt_d, num_d, dep_d, tic_d, min_d, cal_d;
+} _cn_cost;
+
+static c3_d
+_cn_now(void)
+{
+  struct timespec tim_u;
+  clock_gettime(CLOCK_MONOTONIC, &tim_u);
+  return (c3_d)tim_u.tv_sec * 1000000000 + tim_u.tv_nsec;
+}
+
+void
+u3n_census_start(void)
+{
+  memset(&_cn_cost, 0, sizeof(_cn_cost));
+  _cn_cost.beg_d = _cn_now();
+}
+
+void
+u3n_census_mint(c3_t enter_t)
+{
+  if ( !_cn_cost.beg_d ) return;
+  if ( enter_t ) {
+    _cn_cost.cal_d++;
+    if ( !_cn_cost.dep_d++ ) _cn_cost.tic_d = _cn_now();
+  }
+  else if ( !--_cn_cost.dep_d ) {
+    _cn_cost.min_d += _cn_now() - _cn_cost.tic_d;
+  }
+}
+
+//  At a batch boundary on the home road, compare the [prefix formula]
+//  cache with an idealized formula-only key. Check equality on collisions.
+static uint64_t
+_cn_hash(u3_noun fol)
+{
+  return u3r_mug(fol);
+}
+
+static int
+_cn_eq(u3_noun a, u3_noun b)
+{
+  return c3y == u3r_sing(a, b);
+}
+
+#define NAME _cn_forms
+#define KEY_TY u3_noun
+#define HASH_FN _cn_hash
+#define CMPR_FN _cn_eq
+#include "verstable.h"
+
+typedef struct {
+  _cn_forms set_u;
+  c3_d      num_d, byt_d, dup_d, pre_d;
+} _cn_keys;
+#endif
+
 //  measurement: home-road programs looked up this interval
 //
 #define NAME    _cn_used
@@ -1783,7 +1846,14 @@ _n_find(u3_noun pre, u3_noun fol)
   key = u3m_sole_try(key);
 
   {
+#ifdef U3_COMPILE_CENSUS
+    c3_d tic_d = _cn_now();
+#endif
     u3n_prog* gop = _n_bite(fol);
+#ifdef U3_COMPILE_CENSUS
+    _cn_cost.num_d++;
+    _cn_cost.byt_d += _cn_now() - tic_d;
+#endif
     u3e_Meter.bcc_d++;
     if ( &u3H->rod_u == u3R ) {
       u3e_Meter.bca_d++;
@@ -3250,6 +3320,43 @@ _cn_meas_cb(u3_noun kev, void* ptr_v)
     tab_u->ded_d++;
   }
 }
+
+#ifdef U3_COMPILE_CENSUS
+static void
+_cn_check_key(u3_noun kev, void* ptr_v)
+{
+  _cn_keys* tab_u = ptr_v;
+  u3_noun key = u3h(kev);
+  c3_d len_d = _cn_to_prog(u3t(kev))->byc_u.len_w;
+  size_t old_i = _cn_forms_size(&tab_u->set_u);
+
+  tab_u->num_d++;
+  tab_u->pre_d += (u3_nul != u3h(key));
+  tab_u->byt_d += len_d;
+  _cn_forms_itr itr_u = _cn_forms_insert(&tab_u->set_u, u3t(key));
+  u3_assert( !_cn_forms_is_end(itr_u) );
+  if ( old_i == _cn_forms_size(&tab_u->set_u) ) tab_u->dup_d += len_d;
+}
+
+void
+u3n_census_end(void)
+{
+  c3_d tot_d = _cn_now() - _cn_cost.beg_d;
+  _cn_keys tab_u = {0};
+  _cn_cost.beg_d = 0;
+  _cn_forms_init(&tab_u.set_u);
+  u3h_walk_with(u3H->rod_u.byc.har_p, _cn_check_key, &tab_u);
+  fprintf(stderr, "compile total_ns=%" PRIc3_d " bytecode_ns=%" PRIc3_d
+                  " compiles=%" PRIc3_d " mint_ns=%" PRIc3_d
+                  " mint_calls=%" PRIc3_d " unclosed=%" PRIc3_d
+                  " keys=%" PRIc3_d " prefixed=%" PRIc3_d " formulas=%zu"
+                  " bytes=%" PRIc3_d " duplicate_bytes=%" PRIc3_d "\n",
+          tot_d, _cn_cost.byt_d, _cn_cost.num_d, _cn_cost.min_d,
+          _cn_cost.cal_d, _cn_cost.dep_d, tab_u.num_d, tab_u.pre_d,
+          _cn_forms_size(&tab_u.set_u), tab_u.byt_d, tab_u.dup_d);
+  _cn_forms_cleanup(&tab_u.set_u);
+}
+#endif
 
 /* u3n_meas(): the home road's programs: count, bytes, those whose
 **             formula only their key holds, and those looked up since

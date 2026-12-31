@@ -10,6 +10,12 @@
 #include "types.h"
 #include "zave.h"
 
+#ifdef U3_COMPILE_CENSUS
+  void u3n_census_start(void);
+  void u3n_census_end(void);
+  void u3n_census_mint(c3_t enter_t);
+#endif
+
   /** Data structures.
   ***
   **/

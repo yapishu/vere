@@ -1687,6 +1687,9 @@ u3_mars_play(u3_mars* mar_u, c3_d eve_d, c3_d sap_d)
     c3_c  wen_c[48];
     c3_w  bat_w;
 
+#ifdef U3_COMPILE_CENSUS
+    u3n_census_start();
+#endif
     while ( mar_u->dun_d < eve_d ) {
       _mars_step_trace(mar_u->dir_c);
 
@@ -1778,6 +1781,9 @@ u3_mars_play(u3_mars* mar_u, c3_d eve_d, c3_d sap_d)
     }
   }
 
+#ifdef U3_COMPILE_CENSUS
+  u3n_census_end();
+#endif
   u3l_log("---------------- playback complete ----------------");
   u3m_save();
 

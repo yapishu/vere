@@ -5,8 +5,8 @@
 
 #include "noun.h"
 
-u3_noun
-u3wfu_mint(u3_noun cor)
+static u3_noun
+_cqfu_mint(u3_noun cor)
 {
   u3_noun bat, sut, gol, gen, van;
 
@@ -34,4 +34,17 @@ u3wfu_mint(u3_noun cor)
       return u3z_save(u3z_memo_toss, key, pro);
     }
   }
+}
+
+u3_noun
+u3wfu_mint(u3_noun cor)
+{
+#ifdef U3_COMPILE_CENSUS
+  u3n_census_mint(1);
+#endif
+  u3_noun pro = _cqfu_mint(cor);
+#ifdef U3_COMPILE_CENSUS
+  u3n_census_mint(0);
+#endif
+  return pro;
 }
