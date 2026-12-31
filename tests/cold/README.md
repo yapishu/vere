@@ -1,5 +1,7 @@
 # Packing cold Arvo cells
 
+See [cold starts and demand paging](demand.md) for the cost of
+opening packed and melded checkpoints under memory pressure.
 See [resident memory and replay time](resident.md) for the runtime
 experiment, including cold atoms. The estimates below describe the
 standalone cell layout solvers.

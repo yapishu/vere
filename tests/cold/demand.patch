@@ -1,0 +1,137 @@
+diff --git a/pkg/noun/manage.c b/pkg/noun/manage.c
+index bfdffe4e9f..f8f33fb1f8 100644
+--- a/pkg/noun/manage.c
++++ b/pkg/noun/manage.c
+@@ -3357,6 +3357,30 @@ u3m_pier(c3_c* dir_c)
+   return strdup(dir_c);
+ }
+
++// Linux boot experiment. Count reads only during the initial hashcons walk.
++static struct {
++  size_t bytes;
++  long   start;
++  size_t keys;
++  int    watch, random;
++} demand_boot;
++
++static void
++demand_poll(void)
++{
++  if ( demand_boot.watch && !(++demand_boot.keys % 256) ) {
++    struct rusage r;
++    if ( getrusage(RUSAGE_SELF, &r) ) abort();
++    long blocks = r.ru_inblock - demand_boot.start;
++    if ( blocks > (long)(demand_boot.bytes / 512) ) {
++      if ( madvise(u3_Loom, demand_boot.bytes, MADV_RANDOM) ) abort();
++      demand_boot.watch = 0;
++      demand_boot.random = 1;
++      fprintf(stderr, "SWITCH %zu %ld\n", demand_boot.keys, blocks);
++    }
++  }
++}
++
+ /* u3m_boot(): start the u3 system. return next event, starting from 1.
+ */
+ c3_d
+@@ -3400,7 +3424,26 @@ u3m_boot(c3_c* dir_c, size_t len_i)
+   /* Rebuild the home-road hashcons set.
+   */
+   if ( c3n == nuu_o ) {
++    const char* test = getenv("DEMAND_BOOT");
++    if ( test ) {
++      struct rusage r;
++      if ( getrusage(RUSAGE_SELF, &r) ) abort();
++      demand_boot.start = r.ru_inblock;
++      demand_boot.bytes = (size_t)u3P.img_u.pgs_w
++                       << (u3a_page + u3a_word_bytes_shift);
++      demand_boot.watch = !strcmp(test, "adaptive");
++      demand_boot.random = !strcmp(test, "random");
++      fprintf(stderr, "DIRTY before %u\n", u3e_dirty());
++      if ( demand_boot.random &&
++           madvise(u3_Loom, demand_boot.bytes, MADV_RANDOM) ) abort();
++    }
+     u3m_sole_ream();
++    if ( test ) {
++      if ( demand_boot.random &&
++           madvise(u3_Loom, demand_boot.bytes, MADV_NORMAL) ) abort();
++      memset(&demand_boot, 0, sizeof(demand_boot));
++      fprintf(stderr, "DIRTY after %u\n", u3e_dirty());
++    }
+   }
+
+   /* Initialize the jet system.
+@@ -4678,6 +4721,7 @@ _cm_sole_ream_kev(u3_noun kev, void* ptr_v)
+ {
+   u3a_cell* kev_u = u3a_to_ptr(kev);
+
++  demand_poll();
+   _cm_sole_canon_ptr(ptr_v, &kev_u->hed);
+   _cm_sole_canon_ptr(ptr_v, &kev_u->tel);
+ }
+@@ -4690,6 +4734,7 @@ _cm_sole_ream_key(u3_noun kev, void* ptr_v)
+ {
+   u3a_cell* kev_u = u3a_to_ptr(kev);
+
++  demand_poll();
+   _cm_sole_canon_ptr(ptr_v, &kev_u->hed);
+ }
+
+diff --git a/pkg/vere/mars.c b/pkg/vere/mars.c
+index 625b1f9c62..6cdb557b30 100644
+--- a/pkg/vere/mars.c
++++ b/pkg/vere/mars.c
+@@ -1613,6 +1613,8 @@ _mars_measure_init(u3_mars* mar_u, c3_d sap_d)
+   c3_free(who_c);
+ }
+
++#include "demand.h"
++
+ /* u3_mars_play(): replay up to [eve_d], snapshot every [sap_d].
+ */
+ c3_d
+@@ -1621,6 +1623,7 @@ u3_mars_play(u3_mars* mar_u, c3_d eve_d, c3_d sap_d)
+   u3_disk* log_u = mar_u->log_u;
+   c3_d     pay_d = 0;
+
++  c3_d cut_d = getenv("DEMAND_AT") ? strtoull(getenv("DEMAND_AT"), 0, 10) : 0;
+   _mars_measure_init(mar_u, sap_d);
+
+   if ( !eve_d ) {
+@@ -1687,12 +1690,14 @@ u3_mars_play(u3_mars* mar_u, c3_d eve_d, c3_d sap_d)
+     c3_c  wen_c[48];
+     c3_w  bat_w;
+
++    if ( cut_d ) demand_start(mar_u->dun_d);
+     while ( mar_u->dun_d < eve_d ) {
+       _mars_step_trace(mar_u->dir_c);
+
+       //  XX get batch from args
+       //
+       bat_w = c3_min(1024ULL, eve_d - mar_u->dun_d);
++      if ( cut_d > mar_u->dun_d ) bat_w = c3_min(bat_w, cut_d - mar_u->dun_d);
+
+       switch ( _mars_play_batch(mar_u, c3y, bat_w, wen_c, sizeof(wen_c)) ) {
+         case _play_yes_e: {
+@@ -1706,7 +1711,11 @@ u3_mars_play(u3_mars* mar_u, c3_d eve_d, c3_d sap_d)
+
+           u3m_reclaim_due();
+
+-          if ( sap_d && ((mar_u->dun_d - pas_d) >= sap_d) ) {
++          if ( cut_d && mar_u->dun_d == cut_d ) {
++            demand_boundary(cut_d);
++            pas_d = cut_d;
++          }
++          else if ( sap_d && ((mar_u->dun_d - pas_d) >= sap_d) ) {
+             u3m_save();
+             pas_d = mar_u->dun_d;
+             u3l_log("play (%" PRIu64 "): save (%s, now=%s)",
+@@ -1779,7 +1788,9 @@ u3_mars_play(u3_mars* mar_u, c3_d eve_d, c3_d sap_d)
+   }
+
+   u3l_log("---------------- playback complete ----------------");
++  if ( cut_d ) demand_sample("end", mar_u->dun_d);
+   u3m_save();
++  if ( cut_d ) demand_end(mar_u->dun_d);
+
+   if (  (mar_u->dun_d == log_u->dun_d)
+      && !log_u->epo_d
