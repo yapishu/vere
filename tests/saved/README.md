@@ -1,5 +1,9 @@
 # Saving Vere’s shared-noun index
 
+[Checkpoint IDs and live shutdown](image-id.md) covers reusable indexes,
+the supported epoch range and the restart tests. The table below covers
+the one-use modes. All builds here are for disposable copies only.
+
 **A saved index cuts a cold start from 30.73 s to 4.32–4.37 s
 with a 512 MiB reclaim threshold, including a full image check.**
 That clears the 10 s target on this pier. At 768 MiB the walk
@@ -98,14 +102,12 @@ is the size its two tables would occupy in the file.
   Both replacement indexes load at 99,449 and the two core jams
   match after another 50 events. The meld hook drops the memo cache.
 
-**Open question.** A cheap generation identifier needs to change
-on every image rewrite, including offline maintenance, recovery
-and restore. File metadata alone gives no such guarantee. These
+**Scope.** The file metadata check cannot reliably identify every
+rewrite. The [ID experiment](image-id.md) binds the index to a save. These
 tests assume trusted local data and exclusive access. Checksums
 do not authenticate the sidecar. Process kills do not simulate
-power loss. The probe covers offline playback and its last save.
-Live shutdown ordering, concurrent access, other platforms and
-other piers need separate validation.
+power loss. The one-use modes cover offline playback.
+Concurrent access, other platforms and other piers need separate validation.
 
 ## Reproduce
 
@@ -121,11 +123,13 @@ Choose the epoch and event numbers for that copy.
 ```sh
 set -eu
 umask 077
+git apply tests/saved/image-id.patch
 git apply tests/saved/sole.patch
 cp tests/saved/sole-probe.h pkg/noun/
 zig build -Doptimize=ReleaseFast -Dno-lto=true -p "$OUT/build"
 unlink pkg/noun/sole-probe.h
 git apply -R tests/saved/sole.patch
+git apply -R tests/saved/image-id.patch
 bin="$OUT/build/x86_64-linux-musl/urbit"
 copy="$OUT/trial"
 test ! -e "$copy"
@@ -140,7 +144,7 @@ python3 tests/saved/recovery.py "$bin" "$copy" "$OUT/crashes" 95000
 `cold.py` checks file residency with `mincore` before launching
 the process in a fresh systemd user scope. For repeated cold starts,
 retain a private copy of the index and copy it back only while the
-image and binary are unchanged. Each load consumes one file.
+image and binary are unchanged. Each `full` or `stat` load consumes one file.
 `recovery.py` creates a separate copy and needs at least 1,025
 further logged events. `SOLE_JAM` names a fresh file for a
 verification run. Omit it from timed runs. `-y` skips version

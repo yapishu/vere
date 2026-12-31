@@ -46,10 +46,30 @@ index bfdffe4e9f..2b628d89ab 100644
  }
 
 diff --git a/pkg/vere/mars.c b/pkg/vere/mars.c
-index 625b1f9c62..04bd9fa0f2 100644
+index 625b1f9c62..95bb00b32e 100644
 --- a/pkg/vere/mars.c
 +++ b/pkg/vere/mars.c
-@@ -1779,7 +1779,20 @@ u3_mars_play(u3_mars* mar_u, c3_d eve_d, c3_d sap_d)
+@@ -16,6 +16,8 @@
+ #include <mars.h>
+ #include <stdio.h>
+
++extern void saved_after_save(void);
++
+ c3_c tac_c[256];  //  tracing label
+
+ /*
+@@ -1036,6 +1038,10 @@ top:
+     }
+     else if ( u3_mars_exit_e == mar_u->sat_e ) {
+       u3m_save();
++      const char *mode = getenv("SOLE_SAVE");
++      if ( mode && !strcmp(mode, "id") ) {
++        saved_after_save();
++      }
+       u3_disk_exit(mar_u->log_u);
+       u3s_cue_xeno_done(mar_u->sil_u);
+       u3t_trace_close();
+@@ -1779,7 +1785,19 @@ u3_mars_play(u3_mars* mar_u, c3_d eve_d, c3_d sap_d)
    }
 
    u3l_log("---------------- playback complete ----------------");
@@ -57,8 +77,7 @@ index 625b1f9c62..04bd9fa0f2 100644
 +  if (op && !strcmp(op,"pack")) u3m_pack();
 +  if (op && !strcmp(op,"meld")) u3_meld_all(stderr, u3_melt_memo);
    u3m_save();
-+  extern void saved_after_play(void);
-+  saved_after_play();
++  saved_after_save();
 +  if (getenv("SOLE_JAM")) {
 +    c3_d len;
 +    c3_y *buf;

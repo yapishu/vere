@@ -1,0 +1,123 @@
+diff --git a/pkg/noun/allocate.h b/pkg/noun/allocate.h
+index 09844eb10b..2bd2337abc 100644
+--- a/pkg/noun/allocate.h
++++ b/pkg/noun/allocate.h
+@@ -290,7 +290,8 @@ STATIC_ASSERT( u3a_vits <= u3a_min_log,
+   U3_W(S) san_p;                                /*  next word of the sand zone (inner roads)  */ \
+   U3_W(S) bas_p;                                /*  rut before the sand zone (inner roads)    */ \
+   U3_W(S) big_w;                                /*  words counted beside sand (inner roads)   */ \
+-  U3_W(S) fut_w[22];                            /*  futureproof buffer                        */ \
++  c3_h    sid_h[4];                             /*  this image's ID (home road; manage.c)     */ \
++  U3_W(S) fut_w[22 - 16 / sizeof(U3_W(S))];     /*  futureproof buffer                        */ \
+                                                                                                  \
+   U3_PASTE(u3a_road_esc, S) esc;                /*  escape buffer                             */ \
+                                                                                                  \
+diff --git a/pkg/noun/manage.c b/pkg/noun/manage.c
+index bfdffe4e9f..c21596c458 100644
+--- a/pkg/noun/manage.c
++++ b/pkg/noun/manage.c
+@@ -21,6 +21,7 @@
+
+ #include "allocate.h"
+ #include "backtrace.h"
++#include "ent/ent.h"
+ #include "events.h"
+ #include "hashtable.h"
+ #include "imprison.h"
+@@ -3084,6 +3085,29 @@ u3m_foul(void)
+   u3e_foul();
+ }
+
++c3_t u3m_Save_id_t;
++
++/* _cm_save_id(): stamp a save before dirty pages are collected.
++**   A zero stamp disables reuse. Draw into writable memory first so
++**   the store to the loom goes through normal page fault tracking.
++*/
++static void
++_cm_save_id(void)
++{
++  c3_h sid_h[4];
++
++  if ( !u3m_Save_id_t || !u3R->hcz_w ) {
++    memset(u3R->sid_h, 0, sizeof(u3R->sid_h));
++    return;
++  }
++
++  if ( 0 != ent_getentropy(sid_h, sizeof(sid_h)) ) {
++    fprintf(stderr, "loom: no entropy for image ID: %s\r\n", strerror(errno));
++    memset(sid_h, 0, sizeof(sid_h));
++  }
++  memcpy(u3R->sid_h, sid_h, sizeof(sid_h));
++}
++
+ /* u3m_save(): update the checkpoint.
+ */
+ void
+@@ -3100,6 +3124,8 @@ u3m_save(void)
+   //
+   u3m_sole_hint();
+
++  _cm_save_id();
++
+   {
+     c3_y pha_y = u3e_Phase;
+     u3e_Phase = u3e_pha_save;
+diff --git a/pkg/noun/manage.h b/pkg/noun/manage.h
+index 1aa4cf2ead..23b2ceefdc 100644
+--- a/pkg/noun/manage.h
++++ b/pkg/noun/manage.h
+@@ -68,6 +68,10 @@ extern c3_h u3m_Ford_fresh_road_depth_h;
+         c3_o
+         u3m_backup(c3_o);
+
++      /* Allow checkpoint IDs for the active epoch.
++      */
++        extern c3_t u3m_Save_id_t;
++
+       /* u3m_save(): update the checkpoint.
+       */
+         void
+diff --git a/pkg/vere/disk.c b/pkg/vere/disk.c
+index f27d6094f2..3a20007f91 100644
+--- a/pkg/vere/disk.c
++++ b/pkg/vere/disk.c
+@@ -2174,6 +2174,22 @@ typedef enum {
+   _epoc_late = 4   // format from the future
+ } _epoc_kind;
+
++/* _disk_save_id(): restrict the probe to epochs with downgrade checks.
++*/
++static c3_t
++_disk_save_id(u3_disk* log_u, c3_d lat_d)
++{
++  c3_c ver_c[128];
++  unsigned maj, min;
++  int end;
++
++  return (getenv("SOLE_SAVE") || getenv("SOLE_LOAD")) &&
++         (c3y == _disk_epoc_meta(log_u, lat_d, "vere", sizeof(ver_c)-1, ver_c)) &&
++         (2 == sscanf(ver_c, "%u.%u%n", &maj, &min, &end)) &&
++         (!ver_c[end] || ('.' == ver_c[end]) || ('-' == ver_c[end])) &&
++         ((maj > 4) || ((maj == 4) && (min >= 4)));
++}
++
+ /* _disk_epoc_load(): load existing epoch, enumerating failures
+ */
+ static _epoc_kind
+@@ -2279,6 +2295,7 @@ _disk_epoc_load(u3_disk* log_u, c3_d lat_d, u3_disk_load_e lod_e)
+     } break;
+
+     case U3E_VER2: {
++      u3m_Save_id_t = _disk_save_id(log_u, lat_d);
+       if ( u3_dlod_epoc == lod_e ) {
+         c3_c chk_c[8193];
+         snprintf(chk_c, 8193, "%s/.urb/chk", log_u->dir_u->pax_c);
+@@ -2471,6 +2488,7 @@ _disk_require_dir(const c3_c* dir_c)
+ u3_disk*
+ u3_disk_load(c3_c* pax_c, u3_disk_load_e lod_e)
+ {
++  u3m_Save_id_t = 0;
+   u3_disk* log_u = c3_calloc(sizeof(*log_u));
+   log_u->lok_i = -1;
+   log_u->liv_o = c3n;

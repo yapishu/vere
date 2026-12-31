@@ -1,0 +1,20 @@
+diff --git a/pkg/noun/events.c b/pkg/noun/events.c
+index b4ce748bd4..cd93b5eaac 100644
+--- a/pkg/noun/events.c
++++ b/pkg/noun/events.c
+@@ -2761,6 +2761,7 @@ _ce_patch_compose(c3_w max_w, c3_w pgs_w)
+       pat_u->con_u->has_h = _ce_muk_buf(len_z - off_z, ptr_y);
+     }
+
++    if ( getenv("SOLE_KILL_PARTIAL") ) raise(SIGKILL);
+     _ce_patch_write_control(pat_u);
+     return pat_u;
+   }
+@@ -3820,6 +3821,7 @@ _ce_save_patch(c3_w max_w, c3_w pgs_w, c3_w* sip_w)
+   //  that a crash cut short.
+   //
+   _ce_patch_sync(pat_u);
++  if ( getenv("SOLE_KILL_DURABLE") ) raise(SIGKILL);
+
+ #ifdef U3_SNAPSHOT_VALIDATION
+   //  check that clean pages are correct

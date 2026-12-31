@@ -1,12 +1,15 @@
-// Single-threaded Linux replay on private disposable snapshots only.
+// Linux probe for private disposable snapshots only.
 #include <time.h>
 
 typedef struct {
   uint64_t dev, ino, size, sec, nsec;
 } saved_file;
 
+enum { saved_stat_mode, saved_full_mode, saved_id_mode };
+
 typedef struct {
-  uint64_t version, event, hat, hint, word, full;
+  uint64_t version, event, hat, hint, word, mode;
+  c3_h id[4];
   saved_file image, binary;
   c3_y digest[32];
   struct {
@@ -64,17 +67,28 @@ static int saved_id(saved_header *h, const char *mode) {
   if (sizeof(c3_w) != 4 ||
       (u3C.wag_h & (u3o_dryrun | u3o_swap | u3o_no_demand)) || !u3R->hcz_w ||
       u3h_wyt(u3R->dup_p) || _cm_sole_meas_on() ||
-      (strcmp(mode, "full") && strcmp(mode, "stat")) ||
-      fstat(u3P.img_u.fid_i, &image) || stat("/proc/self/exe", &exe) ||
+      (strcmp(mode, "full") && strcmp(mode, "stat") && strcmp(mode, "id")) ||
+      fstat(u3P.img_u.fid_i, &image) ||
       image.st_size != (off_t)u3P.img_u.pgs_w * (sizeof(c3_w) << u3a_page) ||
       image.st_size <= 0)
     return 0;
-  h->version = 1;
+  h->version = 3;
   h->event = u3A->eve_d;
   h->hat = u3R->hat_p;
   h->hint = u3R->hcz_w;
   h->word = sizeof(c3_w);
-  h->full = !strcmp(mode, "full");
+  h->mode = !strcmp(mode, "full") ? saved_full_mode : saved_stat_mode;
+  h->image.size = image.st_size;
+  if (!strcmp(mode, "id")) {
+    // Every save draws a new ID, so an equal one names the same bytes. The
+    // files themselves may be moved, copied or restored.
+    static const c3_h none[4];
+    memcpy(h->id, u3R->sid_h, sizeof h->id);
+    h->mode = saved_id_mode;
+    return u3m_Save_id_t && memcmp(h->id, none, sizeof none) != 0;
+  }
+  if (stat("/proc/self/exe", &exe))
+    return 0;
   h->image = saved_stat(&image);
   h->binary = saved_stat(&exe);
   return 1;
@@ -99,7 +113,7 @@ static int saved_write(int dir, const char *mode) {
   _cs_tab *tabs[2] = {&_cm_sole_u.vat_u, &_cm_sole_u.cel_u};
   if (!_cm_sole_u.ini_t || u3e_dirty() || !saved_id(&h, mode) ||
       tabs[1]->len_d != h.hint ||
-      (h.full && !saved_digest(h.image.size, h.digest)))
+      (h.mode == saved_full_mode && !saved_digest(h.image.size, h.digest)))
     return 0;
   for (int i = 0; i < 2; i++) {
     _cs_tab *t = tabs[i];
@@ -134,7 +148,8 @@ static int saved_load(int fd, const char *mode) {
   c3_y check[32];
   _cs_tab t[2] = {{0}, {0}};
   if (_cm_sole_u.ini_t || !saved_id(&expected, mode) || fstat(fd, &st) ||
-      !S_ISREG(st.st_mode) || st.st_uid != geteuid() || st.st_nlink ||
+      !S_ISREG(st.st_mode) || st.st_uid != geteuid() ||
+      st.st_nlink != (expected.mode == saved_id_mode ? 1 : 0) ||
       !saved_io(fd, &h, sizeof h, 0))
     return 0;
   urcrypt_shay((c3_y *)&h, offsetof(saved_header, check), check);
@@ -159,7 +174,7 @@ static int saved_load(int fd, const char *mode) {
     total += _cs_bytes(&t[i]);
   }
   if (total != (uint64_t)st.st_size ||
-      (h.full &&
+      (h.mode == saved_full_mode &&
        (!saved_digest(h.image.size, check) || memcmp(h.digest, check, 32))))
     return 0;
   for (int i = 0; i < 2; i++) {
@@ -252,7 +267,7 @@ static void saved_walk(void) {
 
 static void saved_boot(void) {
   const char *mode = getenv("SOLE_LOAD");
-  if (!mode) {
+  if (!mode || !u3m_Save_id_t) {
     u3m_sole_ream();
     return;
   }
@@ -261,11 +276,20 @@ static void saved_boot(void) {
   if (dir >= 0) {
     int fd = openat(dir, "sole.test", O_RDONLY | O_NOFOLLOW | O_NONBLOCK);
     if (fd >= 0) {
-      if (!unlinkat(dir, "sole.test", 0) && !fsync(dir))
+      if (!strcmp(mode, "id")) {
+        // Good until the next save changes the ID, so keep it for a restart.
+        // Out of the way while loading: a crash in here means a walk next time.
+        if (!renameat(dir, "sole.test", dir, "sole.try") && !fsync(dir)) {
+          ok = saved_load(fd, mode);
+          if (ok && !renameat(dir, "sole.try", dir, "sole.test"))
+            fsync(dir);
+        }
+      } else if (!unlinkat(dir, "sole.test", 0) && !fsync(dir))
         ok = saved_load(fd, mode);
       close(fd);
     }
     unlinkat(dir, "sole.tmp", 0);
+    unlinkat(dir, "sole.try", 0);
     close(dir);
   }
   if (!ok)
@@ -273,9 +297,9 @@ static void saved_boot(void) {
   saved_log(ok ? "hit" : "walk", start);
 }
 
-void saved_after_play(void) {
+void saved_after_save(void) {
   const char *mode = getenv("SOLE_SAVE");
-  if (!mode)
+  if (!mode || !u3m_Save_id_t)
     return;
   double start = saved_now();
   int dir = saved_dir();
