@@ -1,0 +1,72 @@
+diff --git a/pkg/noun/manage.c b/pkg/noun/manage.c
+index bfdffe4e9f..2b628d89ab 100644
+--- a/pkg/noun/manage.c
++++ b/pkg/noun/manage.c
+@@ -3357,6 +3357,8 @@ u3m_pier(c3_c* dir_c)
+   return strdup(dir_c);
+ }
+
++static void saved_boot(void);
++
+ /* u3m_boot(): start the u3 system. return next event, starting from 1.
+ */
+ c3_d
+@@ -3400,7 +3402,7 @@ u3m_boot(c3_c* dir_c, size_t len_i)
+   /* Rebuild the home-road hashcons set.
+   */
+   if ( c3n == nuu_o ) {
+-    u3m_sole_ream();
++    saved_boot();
+   }
+
+   /* Initialize the jet system.
+@@ -3941,6 +3943,8 @@ _cm_sole_clear(void)
+   }
+ }
+
++#include "sole-probe.h"
++
+ /* _cm_sole_get(): member of the home-road set equal to [som], or none.
+ **
+ **   [som] is indirect. a cell matches only if its children are
+@@ -4678,6 +4682,7 @@ _cm_sole_ream_kev(u3_noun kev, void* ptr_v)
+ {
+   u3a_cell* kev_u = u3a_to_ptr(kev);
+
++  saved_poll();
+   _cm_sole_canon_ptr(ptr_v, &kev_u->hed);
+   _cm_sole_canon_ptr(ptr_v, &kev_u->tel);
+ }
+@@ -4690,6 +4695,7 @@ _cm_sole_ream_key(u3_noun kev, void* ptr_v)
+ {
+   u3a_cell* kev_u = u3a_to_ptr(kev);
+
++  saved_poll();
+   _cm_sole_canon_ptr(ptr_v, &kev_u->hed);
+ }
+
+diff --git a/pkg/vere/mars.c b/pkg/vere/mars.c
+index 625b1f9c62..04bd9fa0f2 100644
+--- a/pkg/vere/mars.c
++++ b/pkg/vere/mars.c
+@@ -1779,7 +1779,20 @@ u3_mars_play(u3_mars* mar_u, c3_d eve_d, c3_d sap_d)
+   }
+
+   u3l_log("---------------- playback complete ----------------");
++  const char *op = getenv("SOLE_MAINT");
++  if (op && !strcmp(op,"pack")) u3m_pack();
++  if (op && !strcmp(op,"meld")) u3_meld_all(stderr, u3_melt_memo);
+   u3m_save();
++  extern void saved_after_play(void);
++  saved_after_play();
++  if (getenv("SOLE_JAM")) {
++    c3_d len;
++    c3_y *buf;
++    u3s_jam_xeno(u3A->roc, &len, &buf);
++    FILE *out = fopen(getenv("SOLE_JAM"), "wx");
++    if (!out || fwrite(buf, 1, len, out) != len || fclose(out)) abort();
++    free(buf);
++  }
+
+   if (  (mar_u->dun_d == log_u->dun_d)
+      && !log_u->epo_d
