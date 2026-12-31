@@ -79,10 +79,10 @@ index bfdffe4e9f..cfcaa4b737 100644
    u3_post low_p, hig_p;
 
 diff --git a/pkg/vere/mars.c b/pkg/vere/mars.c
-index 625b1f9c62..3f7bbc0c9d 100644
+index 625b1f9c62..8fecb7a1e4 100644
 --- a/pkg/vere/mars.c
 +++ b/pkg/vere/mars.c
-@@ -1319,6 +1319,159 @@ typedef enum {
+@@ -1319,6 +1319,162 @@ typedef enum {
    _play_bad_e   //  total failure
  } _mars_play_e;
 
@@ -103,6 +103,7 @@ index 625b1f9c62..3f7bbc0c9d 100644
 +static int pp_child(u3_noun x) {
 +  return (c3y == u3a_is_cell(x)) ? (int)pp_id[pp_pos(x)] - 1 : -1;
 +}
++#include "pack-atoms.h"
 +static void pp_init(void) {
 +  pp_len = (u3R->hat_p + 3ULL) / 4;
 +  pp_heap = 4ULL * (u3a_heap(u3R) - u3a_idle(u3R));
@@ -161,6 +162,7 @@ index 625b1f9c62..3f7bbc0c9d 100644
 +  }
 +  if (live != pp_heap)
 +    abort();
++  if (getenv("PACK_ATOMS")) pp_compress();
 +  pp_pages = calloc(pp_count, 1);
 +  if (mprotect(u3_Loom, pp_count * 4096, PROT_NONE))
 +    abort();
@@ -225,6 +227,7 @@ index 625b1f9c62..3f7bbc0c9d 100644
 +    done = 0;
 +  }
 +  if (done) {
++    if (getenv("PACK_ATOMS")) pp_write_atoms();
 +    FILE *f = fopen(getenv("PACK_TRACE"), "wbx");
 +    if (!f)
 +      abort();
@@ -242,7 +245,7 @@ index 625b1f9c62..3f7bbc0c9d 100644
  /* _mars_play_batch(): replay a batch of events, return status and batch date.
  */
  static _mars_play_e
-@@ -1349,6 +1502,11 @@ _mars_play_batch(u3_mars* mar_u,
+@@ -1349,6 +1505,11 @@ _mars_play_batch(u3_mars* mar_u,
 
      u3_assert( ++mar_u->sen_d == tac_u.eve_d );
 
@@ -254,7 +257,7 @@ index 625b1f9c62..3f7bbc0c9d 100644
      if ( c3n == wen_o ) {
        _mars_show_date(u3h(tac_u.job), wen_c, len_i);
        wen_o = c3y;
-@@ -1392,6 +1550,17 @@ _mars_play_batch(u3_mars* mar_u,
+@@ -1392,6 +1553,17 @@ _mars_play_batch(u3_mars* mar_u,
      }
 
      mar_u->dun_d = mar_u->sen_d;

@@ -1,0 +1,53 @@
+diff --git a/pkg/noun/manage.c b/pkg/noun/manage.c
+index bfdffe4e9f..32f7f65176 100644
+--- a/pkg/noun/manage.c
++++ b/pkg/noun/manage.c
+@@ -2997,6 +2997,8 @@ _cm_limits(void)
+ c3_i
+ u3m_fault(void* adr_v, c3_i ser_i)
+ {
++  extern int cold_active, cold_fault(void*);
++  if (cold_active && cold_fault(adr_v)) return 1;
+   c3_w*   adr_w = (c3_w*)adr_v;
+   u3_post low_p, hig_p;
+
+@@ -3089,6 +3091,8 @@ u3m_foul(void)
+ void
+ u3m_save(void)
+ {
++  extern int cold_active;
++  if (cold_active) _exit(85);
+   u3_post low_p, hig_p;
+   u3m_water(&low_p, &hig_p);
+
+diff --git a/pkg/vere/mars.c b/pkg/vere/mars.c
+index 625b1f9c62..c2ebf5cd21 100644
+--- a/pkg/vere/mars.c
++++ b/pkg/vere/mars.c
+@@ -1319,6 +1319,8 @@ typedef enum {
+   _play_bad_e   //  total failure
+ } _mars_play_e;
+
++#include "cold.h"
++
+ /* _mars_play_batch(): replay a batch of events, return status and batch date.
+ */
+ static _mars_play_e
+@@ -1349,6 +1351,8 @@ _mars_play_batch(u3_mars* mar_u,
+
+     u3_assert( ++mar_u->sen_d == tac_u.eve_d );
+
++    uint64_t cold_now = u3r_chub(1, u3h(tac_u.job));
++    if (!stage && getenv("COLD_MODE")) cold_begin(cold_now, tac_u.eve_d);
+     if ( c3n == wen_o ) {
+       _mars_show_date(u3h(tac_u.job), wen_c, len_i);
+       wen_o = c3y;
+@@ -1392,6 +1396,8 @@ _mars_play_batch(u3_mars* mar_u,
+     }
+
+     mar_u->dun_d = mar_u->sen_d;
++    if (stage == 1 && cold_now >= epoch + 86400) cold_pack(mar_u->dun_d);
++    if (stage == 2 && cold_now >= epoch + 172800) cold_end(mar_u->dun_d);
+   }
+
+   u3_disk_walk_done(wok_u);

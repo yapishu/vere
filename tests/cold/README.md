@@ -1,5 +1,9 @@
 # Packing cold Arvo cells
 
+See [resident memory and replay time](resident.md) for the runtime
+experiment, including cold atoms. The estimates below describe the
+standalone cell layout solvers.
+
 On one used pier, **437.53 MB of 668.28 MB** of allocated heap
 (65.5%) sits on 4 KiB pages with no access over 24 hours of replay.
 The first window covers 18,296 events. The next 17,882 events test
@@ -78,9 +82,12 @@ rollover with -y and retains event mug checks.
 ```sh
 set -e
 git apply tests/cold/replay.patch
+cp tests/cold/atoms.h pkg/vere/pack-atoms.h
 zig build -Doptimize=ReleaseFast -Dno-lto=true -p "$OUT/build"
 git apply -R tests/cold/replay.patch
-PACK_TRACE="$OUT/graph" "$OUT/build/x86_64-linux-musl/urbit" play -fy --no-demand --loom 32 "$COPY"
+unlink pkg/vere/pack-atoms.h
+PACK_ATOMS="$OUT/atoms" PACK_TRACE="$OUT/graph" "$OUT/build/x86_64-linux-musl/urbit" play -fy --no-demand --loom 32 "$COPY"
+python3 tests/cold/atoms.py "$OUT/atoms"
 g++ -std=c++17 -O3 tests/cold/blocks.cpp -o "$OUT/blocks"
 python3 tests/cold/check.py "$OUT/blocks"
 "$OUT/blocks" "$OUT/graph" 3 1 1

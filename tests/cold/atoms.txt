@@ -1,0 +1,15 @@
+min=1024 mask=0 count=4737 raw=220547712 allocated=241772544 duplicates=87 dedup_saving=598016 smaller=4676 packed=88227840 saved=153544704 combined_saving=153754112 warm=16 expansion=115712 page_expansion=232448
+min=1024 mask=1 count=4695 raw=219941324 allocated=241059840 duplicates=83 dedup_saving=567296 smaller=4636 packed=87990272 saved=153069568 combined_saving=153263616 warm=5 expansion=97280 page_expansion=212480
+min=1024 mask=3 count=4571 raw=219764112 allocated=240805888 duplicates=67 dedup_saving=534528 smaller=4516 packed=87868928 saved=152936960 combined_saving=153115136 warm=5 expansion=97280 page_expansion=98304
+min=4096 mask=0 count=3224 raw=217263648 allocated=237142016 duplicates=29 dedup_saving=417792 smaller=3194 packed=86187520 saved=150954496 combined_saving=151091712 warm=5 expansion=102400 page_expansion=102400
+min=4096 mask=1 count=3205 raw=216697608 allocated=236486656 duplicates=27 dedup_saving=393216 smaller=3175 packed=85976576 saved=150510080 combined_saving=150635008 warm=3 expansion=94208 page_expansion=94208
+min=4096 mask=3 count=3205 raw=216697608 allocated=236486656 duplicates=27 dedup_saving=393216 smaller=3175 packed=85976576 saved=150510080 combined_saving=150635008 warm=3 expansion=94208 page_expansion=94208
+min=16384 mask=0 count=1600 raw=203130456 allocated=217153536 duplicates=3 dedup_saving=98304 smaller=1575 packed=79228928 saved=137924608 combined_saving=137957376 warm=2 expansion=81920 page_expansion=81920
+min=16384 mask=1 count=1594 raw=202675632 allocated=216662016 duplicates=3 dedup_saving=98304 smaller=1569 packed=79079424 saved=137582592 combined_saving=137615360 warm=2 expansion=81920 page_expansion=81920
+min=16384 mask=3 count=1594 raw=202675632 allocated=216662016 duplicates=3 dedup_saving=98304 smaller=1569 packed=79079424 saved=137582592 combined_saving=137615360 warm=2 expansion=81920 page_expansion=81920
+min=65536 mask=0 count=686 raw=171606952 allocated=177111040 duplicates=0 dedup_saving=0 smaller=664 packed=65748992 saved=111362048 combined_saving=111362048 warm=1 expansion=49152 page_expansion=49152
+min=65536 mask=1 count=684 raw=171282824 allocated=176783360 duplicates=0 dedup_saving=0 smaller=662 packed=65634304 saved=111149056 combined_saving=111149056 warm=1 expansion=49152 page_expansion=49152
+min=65536 mask=3 count=684 raw=171282824 allocated=176783360 duplicates=0 dedup_saving=0 smaller=662 packed=65634304 saved=111149056 combined_saving=111149056 warm=1 expansion=49152 page_expansion=49152
+min=1048576 mask=0 count=10 raw=27661000 allocated=27738112 duplicates=0 dedup_saving=0 smaller=9 packed=13139968 saved=14598144 combined_saving=14598144 warm=0 expansion=0 page_expansion=0
+min=1048576 mask=1 count=10 raw=27661000 allocated=27738112 duplicates=0 dedup_saving=0 smaller=9 packed=13139968 saved=14598144 combined_saving=14598144 warm=0 expansion=0 page_expansion=0
+min=1048576 mask=3 count=10 raw=27661000 allocated=27738112 duplicates=0 dedup_saving=0 smaller=9 packed=13139968 saved=14598144 combined_saving=14598144 warm=0 expansion=0 page_expansion=0
