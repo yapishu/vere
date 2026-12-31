@@ -2219,6 +2219,10 @@ _n_hint_hind(u3_noun tok, u3_noun pro)
   u3z(tok);
 }
 
+#if defined(U3_SIDEWAYS_FOLD) && !defined(U3_MEMORY_DEBUG) && !defined(U3_CPU_DEBUG)
+#include "nock_sideways.c"
+#endif
+
 /* _n_kick(): stop tracing noc and kick a u3j_site.
  */
 static u3_weak
@@ -2227,6 +2231,15 @@ _n_kick(u3_noun cor, u3j_site* sit_u)
   u3_weak pro;
   u3t_off(noc_o);
   pro = u3j_site_kick(cor, sit_u);
+#if defined(U3_SIDEWAYS_FOLD) && !defined(U3_MEMORY_DEBUG) && !defined(U3_CPU_DEBUG)
+  if ( u3_none == pro && sit_u->axe == 2 ) {
+    const u3n_prog* p = u3to(u3n_prog, sit_u->pog_p);
+    if ( 78 == p->byc_u.len_w ) {
+      pro = _batch_try(cor, p);
+      if ( u3_none != pro ) u3z(cor);
+    }
+  }
+#endif
   u3t_on(noc_o);
   return pro;
 }

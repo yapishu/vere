@@ -483,6 +483,22 @@ _cj_find_cold(u3_noun bat)
   }
 }
 
+#ifdef U3_SIDEWAYS_FOLD
+//  Valid only for this probe, while the registry cannot change.
+c3_o
+u3j_site_unregistered(const u3j_site* site)
+{
+  if ( site->loc != u3_none || site->bas == u3_none || site->bat == u3_none )
+    return c3n;
+  if ( !(u3C.wag_h & u3o_hashless) &&
+       u3_none != u3h_git(u3H->rod_u.jed.hot_p, site->bas) ) return c3n;
+  u3_weak reg = _cj_find_cold(site->bat);
+  if ( reg == u3_none ) return c3y;
+  u3z(reg);
+  return c3n;
+}
+#endif
+
 /* _cj_find_warm(): search warm state for `loc`s activation.
  *                  RETAIN.
  */
