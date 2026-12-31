@@ -1,11 +1,18 @@
 # Reusing block sets in +squash:musk
 
+Use [squash-pure-arm.patch](squash-pure-arm.patch) for source builds.
+The [integration tests](integration.md) cover boot, upgrade, replay,
+resolver effects, upstream tests and reuse across roots. The benefit
+depends on the desks installed. The standard brass boot shows little
+difference.
+
+## Isolated body experiment
+
 [shared-probe.patch](shared-probe.patch) reduces median wall time on
-the event-16 desk rebuild from 271.88 s to 177.80 s (34.6%). It changes
-one Hoon arm and uses the existing `~+` memo hint. The gain is specific
-to this rebuild. The measurement swaps compiled arm bodies in a copy
-of a real replay. A kernel built and booted with the change still needs
-an end-to-end test.
+one frozen event-16 desk rebuild from 271.88 s to 177.80 s (34.6%).
+The experiment swaps one compiled arm body in a copy of the replay.
+The separate-arm candidate changes the shape of `musk` and requires a
+source build. The isolated timing applies only to the shared probe.
 
 ## Why this can save a minute and a half
 
@@ -34,10 +41,9 @@ is needed. It never executes a resolver itself.
 This keeps the gate's sample and product types intact. It needs no new
 Vere feature, jet or persisted field. A cache miss can add a second
 walk and retains nouns for memo keys. The gate context can include the
-root. Test large unshared stencils, memory pressure, lazy-heavy inputs
-and ordinary workloads before proposing a merge. Check a boot and a
-kernel upgrade from source, including traces on failure. A draft PR in
-urbit/urbit should carry just the Hoon change and regression cases.
+root. This prevents reuse across different roots. The separate
+`+squash-pure:musk` arm keeps the same probe logic under a stable core
+context. Both leave resolution to the ordinary walk.
 
 ## Measurements
 
@@ -58,8 +64,8 @@ concurrently on separate physical cores. With the same harness the
 shared probe uses 37.3% less median CPU than the original arm. Its
 peak RSS is 3,508 KiB above stock and 172 KiB above the harness control.
 
-The optimized ranges overlap. Prefer the shared probe on semantics and
-deep-tree behavior. The [C fold](https://github.com/yapishu/vere/blob/research/nock-sideways-fold/tests/sideways-fold.md)
+The optimized ranges overlap. Of the isolated variants, the shared probe
+preserves the tested effects and handles deep trees well. The [C fold](https://github.com/yapishu/vere/blob/research/nock-sideways-fold/tests/sideways-fold.md)
 clocks 184.00 s on this fixture in a separate series. The Hoon change
 captures a similar gain without a runtime specialization.
 

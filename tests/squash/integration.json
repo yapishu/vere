@@ -1,0 +1,412 @@
+{
+  "times": {
+    "standard_group_1": {
+      "stock": {
+        "wall_s": 167.49,
+        "user_s": 166.9,
+        "system_s": 0.42,
+        "max_rss_kib": 524116
+      },
+      "shared": {
+        "wall_s": 164.98,
+        "user_s": 164.57,
+        "system_s": 0.39,
+        "max_rss_kib": 523960
+      }
+    },
+    "standard_group_2": {
+      "stock": {
+        "wall_s": 169.34,
+        "user_s": 168.66,
+        "system_s": 0.38,
+        "max_rss_kib": 523956
+      },
+      "shared": {
+        "wall_s": 169.46,
+        "user_s": 168.55,
+        "system_s": 0.44,
+        "max_rss_kib": 523952
+      }
+    },
+    "standard_group_3": {
+      "stock": {
+        "wall_s": 172.65,
+        "user_s": 172.15,
+        "system_s": 0.45,
+        "max_rss_kib": 524112
+      },
+      "shared": {
+        "wall_s": 171.55,
+        "user_s": 170.9,
+        "system_s": 0.6,
+        "max_rss_kib": 523956
+      },
+      "arm": {
+        "wall_s": 172.96,
+        "user_s": 172.38,
+        "system_s": 0.49,
+        "max_rss_kib": 524276
+      }
+    },
+    "test_boot_first_pair": {
+      "stock": {
+        "wall_s": 166.41,
+        "user_s": 165.94,
+        "system_s": 0.45,
+        "max_rss_kib": 503280
+      },
+      "shared": {
+        "wall_s": 164.61,
+        "user_s": 164.16,
+        "system_s": 0.43,
+        "max_rss_kib": 503132
+      }
+    },
+    "test_boot_arm": {
+      "arm": {
+        "wall_s": 172.08,
+        "user_s": 171.59,
+        "system_s": 0.47,
+        "max_rss_kib": 503604
+      }
+    },
+    "replay_16_first_pair": {
+      "stock": {
+        "wall_s": 165.24,
+        "user_s": 164.87,
+        "system_s": 0.21,
+        "max_rss_kib": 363736
+      },
+      "shared": {
+        "wall_s": 163.84,
+        "user_s": 163.51,
+        "system_s": 0.29,
+        "max_rss_kib": 363676
+      }
+    },
+    "replay_16_second_pair": {
+      "stock": {
+        "wall_s": 169.72,
+        "user_s": 169.49,
+        "system_s": 0.21,
+        "max_rss_kib": 363732
+      },
+      "arm": {
+        "wall_s": 169.65,
+        "user_s": 169.23,
+        "system_s": 0.37,
+        "max_rss_kib": 363032
+      }
+    },
+    "uncached_first_pair": {
+      "stock": {
+        "wall_s": 85.07,
+        "user_s": 84.86,
+        "system_s": 0.19,
+        "max_rss_kib": 178392
+      },
+      "shared": {
+        "wall_s": 88.59,
+        "user_s": 88.4,
+        "system_s": 0.18,
+        "max_rss_kib": 178372
+      }
+    },
+    "uncached_arm": {
+      "arm": {
+        "wall_s": 95.01,
+        "user_s": 94.51,
+        "system_s": 0.24,
+        "max_rss_kib": 178696
+      }
+    },
+    "uncached_group": {
+      "stock": {
+        "wall_s": 84.69,
+        "user_s": 84.49,
+        "system_s": 0.19,
+        "max_rss_kib": 178456
+      },
+      "shared": {
+        "wall_s": 85.11,
+        "user_s": 84.88,
+        "system_s": 0.22,
+        "max_rss_kib": 178372
+      },
+      "arm": {
+        "wall_s": 86.14,
+        "user_s": 85.92,
+        "system_s": 0.19,
+        "max_rss_kib": 178628
+      }
+    },
+    "reverse_d19f1dd460_unpaired": {
+      "stock": {
+        "wall_s": 174.29,
+        "user_s": 173.25,
+        "system_s": 0.39,
+        "max_rss_kib": 522836
+      },
+      "shared": {
+        "wall_s": 165.24,
+        "user_s": 164.85,
+        "system_s": 0.37,
+        "max_rss_kib": 524176
+      }
+    },
+    "release_efficiency_cores": {
+      "stock": {
+        "wall_s": 540.55,
+        "user_s": 538.35,
+        "system_s": 1.97,
+        "max_rss_kib": 1984204
+      },
+      "arm": {
+        "wall_s": 381.07,
+        "user_s": 379.04,
+        "system_s": 1.95,
+        "max_rss_kib": 1984144
+      }
+    },
+    "release_performance_cores": {
+      "stock": {
+        "wall_s": 322.08,
+        "user_s": 320.49,
+        "system_s": 1.54,
+        "max_rss_kib": 1984208
+      },
+      "shared": {
+        "wall_s": 229.12,
+        "user_s": 227.54,
+        "system_s": 1.55,
+        "max_rss_kib": 1984204
+      },
+      "arm": {
+        "wall_s": 232.67,
+        "user_s": 227.52,
+        "system_s": 1.59,
+        "max_rss_kib": 1984208
+      }
+    }
+  },
+  "control_profile_event16": {
+    "ops": 27371925940,
+    "squash_calls": 12614262,
+    "squash_hits": 12086672,
+    "squash_repeat_ops": 372567509
+  },
+  "arvo_state_checks": {
+    "orig": {
+      "event": 34,
+      "arvo_mug": 2091487881,
+      "equal_state": true,
+      "boot_rock_sha256": "9f29bdbfab6b0e40fd7d5ed6ea15012019c839a57a4036af02e4511ccf415b81",
+      "replay_rock_sha256": "329f70876bce8b20371aaa539edd143c691a740a76e379d2065463c33f1a3fa2"
+    },
+    "mod": {
+      "event": 34,
+      "arvo_mug": 1446207627,
+      "equal_state": true,
+      "boot_rock_sha256": "84e2c95473fe9d905859b94d482e06656dd90909224c0c91257a92a19ea7bb9e",
+      "replay_rock_sha256": "46737364c38f19155e1bc19997d3ade148b9f3d44a9ca9350c3a44c3bd78c471"
+    },
+    "arm": {
+      "event": 34,
+      "arvo_mug": 1369118994,
+      "equal_state": true,
+      "boot_rock_sha256": "a1d52de0a8afaeb831cde0918f6ac5f11de3885dbbd4300ce9c998727da33ea5",
+      "replay_rock_sha256": "caf517397a432eb37baa20c79c1795c9937e7f38cf35895582b2a2a2d2a5b1c6"
+    },
+    "stock2": {
+      "event": 34,
+      "arvo_mug": 212941159,
+      "equal_state": true,
+      "boot_rock_sha256": "175e0f1fbccfccd8e0c96c90f0d7ad8d74a2e8359616b112b78a40278119fa3b",
+      "replay_rock_sha256": "3030b4664bd414d2998cc8fe8b69eca212e543bc85734dfd1ec5a6c1a03fe4d4"
+    }
+  },
+  "grab_marked_bytes": {
+    "standard": {
+      "stock": 95610176,
+      "arm": 95819568
+    },
+    "release": {
+      "stock": 382841312,
+      "arm": 383054880
+    }
+  },
+  "suite": {
+    "stock": {
+      "tests": 608,
+      "builds": {
+        "tests": 80,
+        "app": 23,
+        "gen": 202,
+        "mar": 91,
+        "ted": 84
+      },
+      "marked_bytes": [
+        147452208,
+        221244736,
+        205847136,
+        204710032
+      ],
+      "self_built_pill_sha256": "ffe4ef11cc3c330f7e794f592d698083cb759b17dd726c04f918997fdc3b32d6"
+    },
+    "shared": {
+      "tests": 608,
+      "builds": {
+        "tests": 80,
+        "app": 23,
+        "gen": 202,
+        "mar": 91,
+        "ted": 84
+      },
+      "marked_bytes": [
+        147661760,
+        221453984,
+        206203728,
+        204917200
+      ],
+      "self_built_pill_sha256": "1ceac0c466a479eb65a0cd2267c1e5efaa1310d8e1fb7e6ccb10a4efc4aadbe8"
+    },
+    "arm": {
+      "tests": 608,
+      "builds": {
+        "tests": 80,
+        "app": 23,
+        "gen": 202,
+        "mar": 91,
+        "ted": 84
+      },
+      "marked_bytes": [
+        147655120,
+        221461120,
+        206056896,
+        204918704
+      ],
+      "self_built_pill_sha256": "e741c7ad1da0148d54e53399924afaa1a4d199365d84697f51bff59f75fe7283"
+    }
+  },
+  "synthetic_roots_leaves_kinds": {
+    "1-2048-2048": {
+      "outputs": {
+        "1": "0x23a184a8",
+        "2": "0x53e6d304",
+        "3": "0x4039247"
+      },
+      "ms": {
+        "stock": [
+          10.565,
+          5.215,
+          6.639
+        ],
+        "shared": [
+          9.053,
+          5.413,
+          7.11
+        ],
+        "arm": [
+          8.487,
+          5.694,
+          6.275
+        ]
+      }
+    },
+    "40-2048-2048": {
+      "outputs": {
+        "1": "0xaf96e5e95",
+        "2": "0x98db6c192",
+        "3": "0x9d8e42390"
+      },
+      "ms": {
+        "stock": [
+          231.721,
+          235.278,
+          212.725
+        ],
+        "shared": [
+          334.972,
+          319.752,
+          288.107
+        ],
+        "arm": [
+          5.957,
+          7.775,
+          6.406
+        ]
+      }
+    },
+    "40-8192-8192": {
+      "outputs": {
+        "1": "0xbc605bf59",
+        "2": "0xadf758d22",
+        "3": "0x9f0ed54d7"
+      },
+      "ms": {
+        "stock": [
+          1491.151,
+          1435.364,
+          1334.12
+        ],
+        "shared": [
+          2534.69,
+          2296.698,
+          2231.19
+        ],
+        "arm": [
+          56.28,
+          36.101,
+          34.106
+        ]
+      }
+    },
+    "40-8192-4": {
+      "outputs": {
+        "1": "0xa1bd9c48b",
+        "2": "0xab96cd65a",
+        "3": "0x856d741da"
+      },
+      "ms": {
+        "stock": [
+          199.248,
+          194.343,
+          180.359
+        ],
+        "shared": [
+          4.801,
+          3.08,
+          4.561
+        ],
+        "arm": [
+          3.482,
+          2.927,
+          4.144
+        ]
+      }
+    }
+  },
+  "release_stages_s": {
+    "stock": {
+      "arvo: compiling hoon": 15.401,
+      "arvo: +load next": 29.377,
+      "clay: kernel updated": 67.888,
+      "clay: rebuilding %base": 67.889,
+      "gall: installing %acme": 96.811
+    },
+    "shared": {
+      "arvo: compiling hoon": 15.444,
+      "arvo: +load next": 29.43,
+      "clay: kernel updated": 68.124,
+      "clay: rebuilding %base": 68.125,
+      "gall: installing %acme": 97.642
+    },
+    "arm": {
+      "arvo: compiling hoon": 15.705,
+      "arvo: +load next": 29.836,
+      "clay: kernel updated": 69.144,
+      "clay: rebuilding %base": 69.144,
+      "gall: installing %acme": 98.594
+    }
+  }
+}
