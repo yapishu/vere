@@ -2381,12 +2381,76 @@ _test_jets(void)
   return ret_i;
 }
 
+//  Check the carry chain, the copied suffix and the optional top word
+//  independently of the contents of recycled loom memory.
+static void
+_test_add(void)
+{
+  c3_w buf_w[65];
+  c3_d seed_d = 41;
+  for ( c3_w i_w = 1; i_w <= 65; i_w++ ) {
+    for ( c3_w j_w = 0; j_w <= i_w; j_w++ ) {
+      for ( c3_w k_w = 0; k_w < i_w; k_w++ ) {
+        seed_d = seed_d * 6364136223846793005ULL + 1;
+        buf_w[k_w] = (c3_w)(seed_d >> (64 - u3a_word_bits));
+      }
+      for ( c3_w mode_w = 0; mode_w < 3; mode_w++ ) {
+        if ( mode_w == 1 ) buf_w[i_w - 1] = 1;
+        if ( mode_w == 2 ) memset(buf_w, 0xff, i_w * sizeof(c3_w));
+        u3_atom a = u3i_words(i_w, buf_w);
+        u3_atom b = u3i_words(j_w, buf_w);
+        mpz_t x_mp, y_mp;
+        u3r_mp(x_mp, a);
+        u3r_mp(y_mp, b);
+        mpz_add(x_mp, x_mp, y_mp);
+        u3_atom exp = u3i_mp(x_mp);
+        mpz_clear(y_mp);
+        u3_atom ab = u3qa_add(a, b);
+        u3_atom ba = u3qa_add(b, a);
+        u3_assert( c3y == u3r_sing(ab, exp) );
+        u3_assert( c3y == u3r_sing(ba, exp) );
+        u3z(ab); u3z(ba); u3z(exp); u3z(a); u3z(b);
+      }
+    }
+  }
+}
+
+#ifdef U3_ADD_BENCH
+#include <time.h>
+static void
+_bench_add(void)
+{
+  for ( c3_w len_w = 4; len_w <= 16384; len_w *= 8 ) {
+    c3_w* buf_w = c3_malloc(len_w * sizeof(c3_w));
+    memset(buf_w, 0x55, len_w * sizeof(c3_w));
+    u3_atom a = u3i_words(len_w, buf_w);
+    c3_free(buf_w);
+    for ( c3_w i_w = 0; i_w < 2; i_w++ ) {
+      u3_atom b = i_w ? 1 : a;
+      c3_w rep_w = c3_min(1000000, 33554432 / len_w);
+      clock_t beg = clock();
+      for ( c3_w j_w = 0; j_w < rep_w; j_w++ ) {
+        u3_atom pro = u3qa_add(a, b);
+        u3z(pro);
+      }
+      double ns = 1e9 * (clock() - beg) / CLOCKS_PER_SEC / rep_w;
+      fprintf(stderr, "addition %u %u %.3f\n", (unsigned)len_w, (unsigned)i_w, ns);
+    }
+    u3z(a);
+  }
+}
+#endif
+
 /* main(): run all test cases.
 */
 int
 main(int argc, char* argv[])
 {
   _setup();
+  _test_add();
+#ifdef U3_ADD_BENCH
+  _bench_add();
+#endif
 
   if ( !_test_jets() ) {
     fprintf(stderr, "test jets: failed\r\n");

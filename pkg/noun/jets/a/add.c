@@ -94,14 +94,16 @@ u3qa_add(u3_atom a,
 
     a_buf_w = u3r_word_buffer(&a, &a_len_w);
     b_buf_w = u3r_word_buffer(&b, &b_len_w);
-    //  u3i_slab_init(&sab_u, 5, c3_max(a_len_w, b_len_w) + 1);
-    //  we have to do more measuring to avoid growing atom buffers on each
-    //  addition as u3a_wtrim noops as of 3e8473d
-    //
-    c3_w a_met0_w = u3r_met(0, a),
-         b_met0_w = u3r_met(0, b);
-    u3i_slab_init(&sab_u, 0, c3_max(a_met0_w, b_met0_w) + 1);
-    
+
+    //  A final carry requires the high bit of at least one top word.
+    //  _add_words writes or copies every lower word. The bare slab
+    //  supplies zero in the optional last word when there is no carry.
+    c3_w len_w = c3_max(a_len_w, b_len_w);
+    c3_w top_w = (a_len_w == len_w ? a_buf_w[len_w - 1] : 0)
+               | (b_len_w == len_w ? b_buf_w[len_w - 1] : 0);
+    c3_d ext_d = top_w >> (u3a_word_bits - 1);
+    u3i_slab_bare(&sab_u, u3a_word_bits_log, len_w + ext_d);
+
     c_buf_w = sab_u.buf_w;
 
     _add_words(a_buf_w, a_len_w, b_buf_w, b_len_w, c_buf_w);
