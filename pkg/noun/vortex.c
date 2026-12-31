@@ -20,6 +20,9 @@
 #define _CVX_WISH 10
 
 u3v_home* u3v_Home;
+#ifdef U3_STATE_DIGEST
+#include "state_digest.c"
+#endif
 
 /* u3v_life(): execute initial lifecycle, producing Arvo core.
 */

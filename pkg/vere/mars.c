@@ -1225,6 +1225,9 @@ _mars_poke_play(u3_mars* mar_u, const u3_fact* tac_u)
   u3e_Phase = pha_y;
   u3e_measure_work(u3e_wok_poke, (uv_hrtime() - bef_d) / 1000);
   u3e_measure_event(u3A->eve_d, "poke");
+#ifdef U3_STATE_DIGEST
+  u3v_digest();
+#endif
   return u3_none;
 }
 
@@ -1664,6 +1667,9 @@ u3_mars_play(u3_mars* mar_u, c3_d eve_d, c3_d sap_d)
   }
 
   u3l_log("---------------- playback starting ----------------");
+#ifdef U3_STATE_DIGEST
+  u3v_digest();
+#endif
 
   if ( (1ULL + eve_d) == log_u->dun_d ) {
     u3l_log("play: event %" PRIu64 "", log_u->dun_d);
@@ -1779,6 +1785,9 @@ u3_mars_play(u3_mars* mar_u, c3_d eve_d, c3_d sap_d)
   }
 
   u3l_log("---------------- playback complete ----------------");
+#ifdef U3_STATE_DIGEST
+  u3v_digest_clear();
+#endif
   u3m_save();
 
   if (  (mar_u->dun_d == log_u->dun_d)

@@ -7,6 +7,11 @@
 #include "c3/c3.h"
 #include "imprison.h"
 #include "version.h"
+#ifdef U3_STATE_DIGEST
+  void u3v_digest(void);
+  void u3v_digest_forget(u3_noun som);
+  void u3v_digest_clear(void);
+#endif
 
   /**  Data structures.
   **/
