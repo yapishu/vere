@@ -7,6 +7,9 @@
 #include "imprison.h"
 #include "jets/k.h"
 #include "jets/q.h"
+#ifdef U3_BRANCH_MEMO
+#include "jets/w.h"
+#endif
 #include "log.h"
 #include "manage.h"
 #include "nock.h"
@@ -885,6 +888,13 @@ _cj_kick_z(u3_noun cor, u3j_core* cop_u, u3j_harm* ham_u, u3_atom axe)
     }
 #endif
 
+#ifdef U3_BRANCH_MEMO
+    //  A jet can run arbitrary Nock. Only the trusted native set
+    //  union used by +squash is known here to have no effects.
+    if ( ham_u->fun_f != u3wdi_uni || !_(ham_u->ice) ) {
+      u3n_Effect_d++;
+    }
+#endif
     if ( _(ham_u->ice) ) {
       u3_weak pro = ham_u->fun_f(cor);
 
@@ -2058,6 +2068,9 @@ _cj_audit(u3_noun loc, u3_noun cey, u3_noun cor)
 static u3_weak
 _cj_mile(u3_noun clu, u3_noun cor)
 {
+#ifdef U3_BRANCH_MEMO
+  u3n_Effect_d++;
+#endif
   u3_weak loc = u3_none;
   if ( c3n == u3du(cor) ) {
     u3z(clu);

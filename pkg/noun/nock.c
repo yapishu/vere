@@ -2247,6 +2247,136 @@ typedef struct __attribute__((__packed__)) {
   c3_w     ip_w;
 } burnframe;
 
+#ifdef U3_BRANCH_MEMO
+c3_d u3n_Effect_d;
+
+//  A bounded table for branching recursion in one bytecode evaluation.
+//  A gate is [battery sample context]. Only the sample moves in the
+//  common tree walk, but all three fields must match, even on a self-call.
+//  Retaining the whole core keeps its fields live. Re-read the fields on
+//  a hit since unification can replace one with an equal noun.
+//
+typedef struct {
+  u3_noun cor;
+  u3_noun pro;
+  c3_d    gen_d;
+} _n_answer;
+
+typedef struct {
+  burnframe* fam_u;
+  u3_noun    cor;
+  c3_d       gen_d;
+} _n_call;
+
+enum { _n_depth = 128, _n_slots = 1024 };
+
+typedef struct {
+  c3_w      dep_w;
+  _n_call   pen_u[_n_depth];
+  _n_answer tab_u[_n_slots];
+#ifdef U3_BRANCH_STATS
+  c3_d      hit_d, mis_d, sav_d, haf_d, ful_d;
+#endif
+} _n_branch;
+
+static inline _n_answer*
+_n_branch_slot(_n_branch* bra_u, u3_noun sam)
+{
+  return &bra_u->tab_u[vt_hash_integer(sam) & (_n_slots - 1)];
+}
+
+//  Probe after dispatch, before pushing the callee. The instruction
+//  pattern is only a cost filter: a short slot into the sample followed
+//  by an edit at axis 6. A false positive still checks the entire key.
+//
+static u3_weak
+_n_branch_find(_n_branch** ptr_u, c3_w* skip_w, burnframe* fam_u, u3_noun cor,
+               const c3_y* pog_y, c3_w ip_w)
+{
+  u3_noun bat, sam, con;
+
+  if (  ip_w < 5 || pog_y[ip_w - 2] != KICB
+     || (pog_y[ip_w - 3] != MUSM && pog_y[ip_w - 3] != KUSM)
+     || (pog_y[ip_w - 5] != FABL && pog_y[ip_w - 5] != FABK)
+     || ((pog_y[ip_w - 4] >> 1) != 6 && (pog_y[ip_w - 4] >> 1) != 13)
+     || !u3R->par_p
+     || (u3C.wag_h & (u3o_debug_cpu | u3o_trace | u3o_debug_ram))
+     || c3n == u3r_trel(cor, &bat, &sam, &con)
+     || c3n == u3du(sam) || c3n == u3du(u3t(sam)) )
+  {
+    return u3_none;
+  }
+
+  _n_branch* bra_u = *ptr_u;
+  if ( !bra_u ) {
+    //  Small walks rarely repay the table. Start recording partway
+    //  through a walk, after 16 eligible calls in this evaluation.
+    if ( *skip_w ) {
+      (*skip_w)--;
+      return u3_none;
+    }
+    bra_u = *ptr_u = u3a_calloc(1, sizeof(*bra_u));
+  }
+
+  _n_answer* ans_u = _n_branch_slot(bra_u, sam);
+  u3_noun    old = ans_u->cor;
+  if (  old && ans_u->gen_d == u3n_Effect_d
+     && sam == u3h(u3t(old)) && bat == u3h(old) && con == u3t(u3t(old)) )
+  {
+#ifdef U3_BRANCH_STATS
+    bra_u->hit_d++;
+    if ( c3_s4('h','a','l','f') == u3h(sam) ) bra_u->haf_d++;
+    if ( c3_s4('f','u','l','l') == u3h(sam) ) bra_u->ful_d++;
+#endif
+    return u3k(ans_u->pro);
+  }
+
+  //  Leave deeper calls to the ordinary evaluator. Only a successful
+  //  return to this exact frame can publish a product.
+  //
+  if ( bra_u->dep_w < _n_depth ) {
+#ifdef U3_BRANCH_STATS
+    bra_u->mis_d++;
+#endif
+    bra_u->pen_u[bra_u->dep_w++] = (_n_call){fam_u, u3k(cor), u3n_Effect_d};
+  }
+  return u3_none;
+}
+
+static void
+_n_branch_save(_n_branch* bra_u, u3_noun pro)
+{
+  _n_call cal_u = bra_u->pen_u[--bra_u->dep_w];
+
+  if ( cal_u.gen_d != u3n_Effect_d ) {
+    u3z(cal_u.cor);
+    return;
+  }
+#ifdef U3_BRANCH_STATS
+  bra_u->sav_d++;
+#endif
+  _n_answer* ans_u = _n_branch_slot(bra_u, u3h(u3t(cal_u.cor)));
+  u3z(ans_u->cor);
+  u3z(ans_u->pro);
+  *ans_u = (_n_answer){cal_u.cor, u3k(pro), cal_u.gen_d};
+}
+
+static void
+_n_branch_free(_n_branch* bra_u)
+{
+#ifdef U3_BRANCH_STATS
+  fprintf(stderr, "branch hits=%" PRIc3_d " misses=%" PRIc3_d
+                  " saves=%" PRIc3_d " half=%" PRIc3_d " full=%" PRIc3_d "\n",
+          bra_u->hit_d, bra_u->mis_d, bra_u->sav_d, bra_u->haf_d, bra_u->ful_d);
+#endif
+  for ( c3_w i_w = 0; i_w < _n_slots; i_w++ ) {
+    u3z(bra_u->tab_u[i_w].cor);
+    u3z(bra_u->tab_u[i_w].pro);
+  }
+  u3a_free(bra_u);
+}
+#endif
+
 /* _n_burn(): pog: program
  *            bus: subject (TRANSFER)
  *            mov: -1 north, 1 south
@@ -2271,6 +2401,10 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
   u3_noun x, o;
   u3p(void) empty;
   burnframe* fam;
+#ifdef U3_BRANCH_MEMO
+  _n_branch* bra_u = 0;
+  c3_w skip_w = 16;
+#endif
 
   empty = u3R->cap_p;
   _n_push(mov, off, bus);
@@ -2291,10 +2425,18 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
       fprintf(stderr, "return\r\n");
 #endif
       if ( empty == u3R->cap_p ) {
+#ifdef U3_BRANCH_MEMO
+        if ( bra_u ) _n_branch_free(bra_u);
+#endif
         return x;
       }
       else {
         fam   = u3to(burnframe, u3R->cap_p) + off;
+#ifdef U3_BRANCH_MEMO
+        if ( bra_u && bra_u->dep_w && bra_u->pen_u[bra_u->dep_w - 1].fam_u == fam ) {
+          _n_branch_save(bra_u, x);
+        }
+#endif
         pog_u = fam->pog_u;
         pog   = pog_u->byc_u.ops_y;
         ip_w  = fam->ip_w;
@@ -2640,6 +2782,19 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
 
         fam         = u3to(burnframe, u3R->cap_p) + off + mov;
         u3a_tell(u3of(burnframe, fam - off));
+#ifdef U3_BRANCH_MEMO
+        if (  sit_u->pog_p == u3of(u3n_prog, pog_u)
+           && 2 == sit_u->axe && pog_u->cal_u.len_w >= 2 )
+        {
+          x = _n_branch_find(&bra_u, &skip_w, fam, o, pog, ip_w);
+          if ( u3_none != x ) {
+            u3R->cap_p = u3of(burnframe, fam - (mov+off));
+            _n_push(mov, off, x);
+            u3z(o);
+            BURN();
+          }
+        }
+#endif
         fam->ip_w   = ip_w;
         fam->pog_u  = pog_u;
 
@@ -2702,6 +2857,9 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
       o = _n_pep(mov,off);     // [bus ref]
       top = _n_swap(mov, off); // [ref bus]
     wish_in:
+#ifdef U3_BRANCH_MEMO
+      u3n_Effect_d++;
+#endif
       u3t_off(noc_o);
       x   = u3m_soft_esc(u3k(*top), u3k(o));
       u3t_on(noc_o);
@@ -2740,6 +2898,9 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
       BURN();
 
     do_heck:
+#ifdef U3_BRANCH_MEMO
+      u3n_Effect_d++;
+#endif
       x = _n_pep(mov, off);
       if ( c3y == u3ud(x) ) {
         u3t_off(noc_o);
@@ -2752,6 +2913,9 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
       BURN();
 
     do_slog:
+#ifdef U3_BRANCH_MEMO
+      u3n_Effect_d++;
+#endif
       x = _n_pep(mov, off);
       if ( !(u3C.wag_h & u3o_quiet) ) {
         u3t_off(noc_o);
@@ -2815,6 +2979,9 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
       mem_u = &(pog_u->mem_u.sot_u[x]);
       x     = _n_pep(mov, off);
     skim_out:
+#ifdef U3_BRANCH_MEMO
+      u3n_Effect_d++;
+#endif
       o     = u3k(mem_u->key);
       x     = u3nc(x, o);
       switch ( mem_u->cid ) {
@@ -2863,6 +3030,9 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
     do_hils:
       x = _n_resh(pog, &ip_w);
     hilt_fore_in:
+#ifdef U3_BRANCH_MEMO
+      u3n_Effect_d++;
+#endif
       x   = u3k(pog_u->lit_u.non[x]);
       top = _n_peek(off);   // bus
       x   = _n_hilt_fore(x, *top, &o);
@@ -2878,6 +3048,9 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
     do_hins:
       x = _n_resh(pog, &ip_w);
     hint_fore_in:               //  [clu bus]
+#ifdef U3_BRANCH_MEMO
+      u3n_Effect_d++;
+#endif
       x   = u3k(pog_u->lit_u.non[x]);
       o   = _n_pep(mov, off);   //  [bus]
       top = _n_peek(off);

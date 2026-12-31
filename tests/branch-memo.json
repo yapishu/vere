@@ -1,0 +1,47 @@
+{
+  "rebuild": [
+    {"base": {"cpu": 252.51, "wall": 252.55, "rss_kib": 362584, "core": 14}, "candidate": {"cpu": 199.59, "wall": 199.62, "rss_kib": 363072, "core": 12}},
+    {"base": {"cpu": 253.09, "wall": 260.42, "rss_kib": 362580, "core": 8}, "candidate": {"cpu": 194.29, "wall": 194.33, "rss_kib": 363072, "core": 8}}
+  ],
+  "boot": [
+    {"base": {"cpu": 294.92, "wall": 294.98, "rss_kib": 373148, "core": 4}, "candidate": {"cpu": 245.67, "wall": 245.71, "rss_kib": 373624, "core": 4}}
+  ],
+  "following": [
+    {"base": {"cpu": 7.49, "wall": 7.49, "rss_kib": 1028444, "core": 0}, "candidate": {"cpu": 6.97, "wall": 6.98, "rss_kib": 1028356, "core": 0}},
+    {"base": {"cpu": 7.36, "wall": 7.36, "rss_kib": 1028332, "core": 0}, "candidate": {"cpu": 7.04, "wall": 7.04, "rss_kib": 1028328, "core": 0}},
+    {"base": {"cpu": 6.77, "wall": 6.77, "rss_kib": 1028420, "core": 0}, "candidate": {"cpu": 7.37, "wall": 7.38, "rss_kib": 1028332, "core": 0}},
+    {"base": {"cpu": 6.94, "wall": 6.94, "rss_kib": 1028456, "core": 0}, "candidate": {"cpu": 7.34, "wall": 7.35, "rss_kib": 1028328, "core": 0}},
+    {"base": {"cpu": 7.23, "wall": 7.23, "rss_kib": 1028428, "core": 0}, "candidate": {"cpu": 7.43, "wall": 7.44, "rss_kib": 1028292, "core": 0}},
+    {"base": {"cpu": 6.79, "wall": 6.8, "rss_kib": 1028448, "core": 0}, "candidate": {"cpu": 6.78, "wall": 6.78, "rss_kib": 1028336, "core": 0}}
+  ],
+  "shared": [
+    {"base": {"cpu": 1.721808, "wall": 1.723342, "core": 2}, "candidate": {"cpu": 0.30458, "wall": 0.306063, "core": 2}},
+    {"candidate": {"cpu": 0.287788, "wall": 0.289241, "core": 2}, "base": {"cpu": 1.618172, "wall": 1.619712, "core": 2}},
+    {"base": {"cpu": 1.637969, "wall": 1.639531, "core": 2}, "candidate": {"cpu": 0.291596, "wall": 0.293123, "core": 2}},
+    {"candidate": {"cpu": 0.293554, "wall": 0.295082, "core": 2}, "base": {"cpu": 1.663507, "wall": 1.665062, "core": 2}},
+    {"base": {"cpu": 1.6557, "wall": 1.657263, "core": 2}, "candidate": {"cpu": 0.291844, "wall": 0.293296, "core": 2}},
+    {"candidate": {"cpu": 0.288675, "wall": 0.290137, "core": 2}, "base": {"cpu": 1.63651, "wall": 1.638102, "core": 2}},
+    {"base": {"cpu": 1.648994, "wall": 1.650555, "core": 2}, "candidate": {"cpu": 0.294514, "wall": 0.295977, "core": 2}},
+    {"candidate": {"cpu": 0.300754, "wall": 0.302223, "core": 2}, "base": {"cpu": 1.647301, "wall": 1.648842, "core": 2}}
+  ],
+  "tree": [
+    {"base": {"cpu": 0.418326, "wall": 0.419789, "core": 2}, "candidate": {"cpu": 0.422533, "wall": 0.423989, "core": 2}},
+    {"candidate": {"cpu": 0.423221, "wall": 0.425158, "core": 2}, "base": {"cpu": 0.418414, "wall": 0.419867, "core": 2}},
+    {"base": {"cpu": 0.421015, "wall": 0.422482, "core": 2}, "candidate": {"cpu": 0.423211, "wall": 0.42467, "core": 2}},
+    {"candidate": {"cpu": 0.424888, "wall": 0.426364, "core": 2}, "base": {"cpu": 0.418498, "wall": 0.419972, "core": 2}},
+    {"base": {"cpu": 0.415769, "wall": 0.417219, "core": 2}, "candidate": {"cpu": 0.426047, "wall": 0.427555, "core": 2}},
+    {"candidate": {"cpu": 0.419637, "wall": 0.42111, "core": 2}, "base": {"cpu": 0.418569, "wall": 0.420023, "core": 2}},
+    {"base": {"cpu": 0.415908, "wall": 0.417367, "core": 2}, "candidate": {"cpu": 0.422353, "wall": 0.423798, "core": 2}},
+    {"candidate": {"cpu": 0.423396, "wall": 0.424907, "core": 2}, "base": {"cpu": 0.417109, "wall": 0.418617, "core": 2}}
+  ],
+  "list": [
+    {"base": {"cpu": 0.324937, "wall": 0.326417, "core": 2}, "candidate": {"cpu": 0.33298, "wall": 0.334518, "core": 2}},
+    {"candidate": {"cpu": 0.328725, "wall": 0.330222, "core": 2}, "base": {"cpu": 0.32114, "wall": 0.322611, "core": 2}},
+    {"base": {"cpu": 0.323685, "wall": 0.325212, "core": 2}, "candidate": {"cpu": 0.324322, "wall": 0.325859, "core": 2}},
+    {"candidate": {"cpu": 0.325769, "wall": 0.327284, "core": 2}, "base": {"cpu": 0.322424, "wall": 0.32396, "core": 2}},
+    {"base": {"cpu": 0.324888, "wall": 0.32634, "core": 2}, "candidate": {"cpu": 0.321233, "wall": 0.32269, "core": 2}},
+    {"candidate": {"cpu": 0.32929, "wall": 0.33081, "core": 2}, "base": {"cpu": 0.324235, "wall": 0.325705, "core": 2}},
+    {"base": {"cpu": 0.323473, "wall": 0.324931, "core": 2}, "candidate": {"cpu": 0.322605, "wall": 0.324084, "core": 2}},
+    {"candidate": {"cpu": 0.324134, "wall": 0.325587, "core": 2}, "base": {"cpu": 0.320753, "wall": 0.322213, "core": 2}}
+  ]
+}

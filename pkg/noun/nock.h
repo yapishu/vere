@@ -10,6 +10,11 @@
 #include "types.h"
 #include "zave.h"
 
+#ifdef U3_BRANCH_MEMO
+  //  Invalidate pending and completed answers on effects and jet registration.
+  extern c3_d u3n_Effect_d;
+#endif
+
   /** Data structures.
   ***
   **/
