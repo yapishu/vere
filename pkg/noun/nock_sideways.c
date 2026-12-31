@@ -180,9 +180,22 @@ _batch_expand(_batch_work* w, u3_noun tree)
   _batch_lane* v = w->lane;
   u3_noun witness = 0;
   int multiple = 0, simple = 1;
+#ifdef U3_SIDEWAYS_SCALAR
+  c3_h last = 0;
+#endif
   for ( c3_h lo = 1, hi; lo <= w->used; lo = hi + 1 ) {
+#ifdef U3_SIDEWAYS_SCALAR
+    //  Control for projection order. Preserve the frontier limit, but
+    //  complete both child projections of one item before the next.
+    if ( lo > last ) {
+      last = w->used;
+      if ( last - lo >= batch_width ) return 0;
+    }
+    hi = lo;
+#else
     hi = w->used;
     if ( hi - lo >= batch_width ) return 0;
+#endif
 #ifdef U3_SIDEWAYS_STATS
     w->width = c3_max(w->width, hi - lo + 1);
 #endif

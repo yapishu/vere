@@ -80,7 +80,7 @@ def evaluate(binary, source):
         return (run.stdout, run.stderr), dict(wall=elapsed, cpu=cpu, rss_kib=int(timing.read()))
 
 
-def compare(binaries, name, source, runs):
+def compare(binaries, name, source, runs, counters):
     samples = []
     reference = None
     orders = list(itertools.permutations(binaries))
@@ -106,6 +106,18 @@ def compare(binaries, name, source, runs):
         raise ValueError("expected one hint per leaf")
     if name == "shared" and not all(word in out for word in (b"one", b"two", b"three")):
         raise ValueError("expected all three blocks")
+    if counters:
+        (test_out, test_err), _ = evaluate(counters, source)
+        lines = test_err.splitlines(keepends=True)
+        stats = [line for line in lines if line.startswith(b"fold batches=")]
+        if (test_out, b"".join(line for line in lines if line not in stats)) != reference:
+            raise ValueError(f"{name} changed output under counters")
+        if bool(stats) != (name in ("shared", "tree", "uneven")):
+            raise ValueError(f"{name} unexpected batch eligibility")
+        if name == "shared" and b"duplicates=0 " in stats[-1]:
+            raise ValueError("expected duplicate addresses")
+        if name == "tree" and not any(b"last-width=1024" in row for row in stats):
+            raise ValueError("expected a full frontier")
     median = {b: {key: statistics.median(row[b][key] for row in samples)
                   for key in ("wall", "cpu", "rss_kib")} for b in binaries}
     print(json.dumps(dict(case=name, median=median, runs=samples)), flush=True)
@@ -116,7 +128,9 @@ def main():
     for name in ("stock", "memo", "batch"):
         parser.add_argument(name, type=Path)
     parser.add_argument("--runs", type=int, default=6)
+    parser.add_argument("--counters", type=Path, help="extra binary with U3_SIDEWAYS_STATS")
     args = vars(parser.parse_args())
+    counters = args.pop("counters")
     runs = args.pop("runs")
     if runs < 1:
         parser.error("need at least one run")
@@ -124,14 +138,14 @@ def main():
         ("hints", LAZY),
         ("bail", LAZY.replace("[~ x]", "!!")),
         ("context", CONTEXT),
-        ("uneven", SHARED.replace("[%half b c]", "[%half b a]").replace(
-            "[%half c a]", "[%half c [%full ~]]").replace("22", "12")),
+        ("uneven", SHARED.replace("[%half c a]", "[%half b [%half a [%full ~]]]").replace("22", "13")),
         ("large-sets", SHARED.replace("~[/one]", "~[/one /four]").replace("22", "11")),
         ("shared", SHARED),
         ("tree", TREE),
         ("list", "(roll (gulf 1 500.000) add)\n"),
     ]:
-        compare(args, name, source, runs if name in ("shared", "tree", "list") else 1)
+        count = runs if name in ("shared", "tree", "list") else 1
+        compare(args, name, source, count, counters)
 
 
 if __name__ == "__main__":
