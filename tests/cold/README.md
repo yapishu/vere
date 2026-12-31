@@ -35,8 +35,26 @@ For the slot selection, rounding to 16 bytes gives 102.37 MB.
 Optimizing only bytes with palloc gives 99.11 MB. The balanced
 palloc run takes 1.72 s and peaks at 1,002,232 KiB including graph
 and scratch on an i7-12700K. This peak alone exceeds the live heap.
-Streaming smaller components or moving the solver out of process
-matters for memory-constrained machines.
+The streaming model emits each completed component and recycles the
+decision buffer. It uses 4,046,848 bytes of vector capacity plus
+2,050,752 bytes of marks on this graph. The mapped input is 250.3
+MiB. These solver runs discard output after checking each block.
+
+| Selection | Solver | Peak KiB | Seconds | Packed MB | Forced cuts |
+|---|---|---:|---:|---:|---:|
+| Untouched slots | Full | 1,001,912 | 1.76 | 108.95 | 0 |
+| Untouched slots | Stream | 266,420 | 1.79 | 105.21 | 10,213 |
+| Untouched pages and slots | Full | 1,000,092 | 1.08 | 57.83 | 0 |
+| Untouched pages and slots | Stream | 266,656 | 0.93 | 54.19 | 7,852 |
+
+The full solver optimizes a weighted objective. Forced cuts reset
+the lookup origin for each new component, so smaller output does
+not establish a better optimum. The mean hop counts across these
+components are not comparable. Each time is one observation.
+The default emission target is 16,384 decisions with 4,096 frames.
+Small pending subtrees can accumulate below the 256-cell emission
+threshold. A separate hard bound on frames plus decisions is the
+larger of four times the target and the maximum stack depth.
 
 This is a capacity estimate. It excludes allocator page metadata,
 fragmentation, side tables, lookup overhead and conversion costs.
@@ -67,6 +85,11 @@ g++ -std=c++17 -O3 tests/cold/blocks.cpp -o "$OUT/blocks"
 python3 tests/cold/check.py "$OUT/blocks"
 "$OUT/blocks" "$OUT/graph" 3 1 1
 "$OUT/blocks" "$OUT/graph" 1 1 1
+g++ -std=c++17 -O3 tests/cold/stream.cpp -o "$OUT/stream"
+python3 tests/cold/check.py "$OUT/stream" 2>"$OUT/check.log"
+python3 tests/cold/limits.py "$OUT/stream"
+/usr/bin/time -f '%e s %M KiB' "$OUT/stream" "$OUT/graph" 3 1 1
+/usr/bin/time -f '%e s %M KiB' "$OUT/stream" "$OUT/graph" 1 1 1
 ```
 
 The graph consists of four native 32-bit words per node, in postorder.
