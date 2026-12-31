@@ -6,6 +6,11 @@ resolver effects, upstream tests and reuse across roots. The benefit
 depends on the desks installed. The standard brass boot shows little
 difference.
 
+The [Groups benchmark](groups.md) measures the current Tlon desk on
+running fake ships. Across two performance-core pairs, the separate
+arm cuts mean first-install time by 42.7% and mean time to update the
+bundled desk by 47.5%. All 25 agents start in every timed run.
+
 ## Isolated body experiment
 
 [shared-probe.patch](shared-probe.patch) reduces median wall time on

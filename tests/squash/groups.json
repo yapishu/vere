@@ -1,0 +1,152 @@
+{
+  "ia": {
+    "core": "performance",
+    "stock": {
+      "mode": "install",
+      "cpu": 10,
+      "agents": 25,
+      "init": "[0 %avow 0 %noun 0 0]",
+      "commit_s": 1.011519922874868,
+      "activation_s": 255.64597135502845,
+      "wall_s": 256.6574912779033,
+      "worker_cpu_s": 255.91000000000003,
+      "worker_peak_kib": 335484
+    },
+    "arm": {
+      "mode": "install",
+      "cpu": 8,
+      "agents": 25,
+      "init": "[0 %avow 0 %noun 0 0]",
+      "commit_s": 0.9501069625839591,
+      "activation_s": 145.69158935081214,
+      "wall_s": 146.6416963133961,
+      "worker_cpu_s": 145.91,
+      "worker_peak_kib": 334896
+    }
+  },
+  "ib": {
+    "core": "performance",
+    "stock": {
+      "mode": "install",
+      "cpu": 6,
+      "agents": 25,
+      "init": "[0 %avow 0 %noun 0 0]",
+      "commit_s": 1.0021679932251573,
+      "activation_s": 250.86383398342878,
+      "wall_s": 251.86600197665393,
+      "worker_cpu_s": 251.18,
+      "worker_peak_kib": 335484
+    },
+    "arm": {
+      "mode": "install",
+      "cpu": 4,
+      "agents": 25,
+      "init": "[0 %avow 0 %noun 0 0]",
+      "commit_s": 0.9447472440078855,
+      "activation_s": 143.79998122155666,
+      "wall_s": 144.74472846556455,
+      "worker_cpu_s": 144.06,
+      "worker_peak_kib": 334904
+    }
+  },
+  "ie": {
+    "core": "efficiency",
+    "stock": {
+      "mode": "install",
+      "cpu": 16,
+      "agents": 25,
+      "init": "[0 %avow 0 %noun 0 0]",
+      "commit_s": 1.531170079484582,
+      "activation_s": 411.02297404780984,
+      "wall_s": 412.5541441272944,
+      "worker_cpu_s": 411.78,
+      "worker_peak_kib": 336164
+    },
+    "arm": {
+      "mode": "install",
+      "cpu": 18,
+      "agents": 25,
+      "init": "[0 %avow 0 %noun 0 0]",
+      "commit_s": 1.5399044826626778,
+      "activation_s": 230.15228179842234,
+      "wall_s": 231.69218628108501,
+      "worker_cpu_s": 230.81,
+      "worker_peak_kib": 335752
+    }
+  },
+  "ua": {
+    "core": "performance",
+    "stock": {
+      "mode": "update",
+      "cpu": 0,
+      "agents": 25,
+      "init": "[0 %avow 0 %noun 0 0]",
+      "commit_s": 235.7060012118891,
+      "activation_s": 0.24577177315950394,
+      "wall_s": 235.9517729850486,
+      "worker_cpu_s": 235.54999999999998,
+      "worker_peak_kib": 436620
+    },
+    "arm": {
+      "mode": "update",
+      "cpu": 2,
+      "agents": 25,
+      "init": "[0 %avow 0 %noun 0 0]",
+      "commit_s": 121.78950341790915,
+      "activation_s": 0.3525596531108022,
+      "wall_s": 122.14206307101995,
+      "worker_cpu_s": 121.45,
+      "worker_peak_kib": 436912
+    }
+  },
+  "ub": {
+    "core": "performance",
+    "stock": {
+      "mode": "update",
+      "cpu": 12,
+      "agents": 25,
+      "init": "[0 %avow 0 %noun 0 0]",
+      "commit_s": 223.22438125498593,
+      "activation_s": 0.24344568233937025,
+      "wall_s": 223.4678269373253,
+      "worker_cpu_s": 223.06,
+      "worker_peak_kib": 436156
+    },
+    "arm": {
+      "mode": "update",
+      "cpu": 14,
+      "agents": 25,
+      "init": "[0 %avow 0 %noun 0 0]",
+      "commit_s": 118.5920610576868,
+      "activation_s": 0.23656150605529547,
+      "wall_s": 118.8286225637421,
+      "worker_cpu_s": 118.3,
+      "worker_peak_kib": 436580
+    }
+  },
+  "ue2": {
+    "core": "efficiency",
+    "stock": {
+      "mode": "update",
+      "cpu": 17,
+      "agents": 25,
+      "init": "[0 %avow 0 %noun 0 0]",
+      "commit_s": 380.1402967115864,
+      "activation_s": 0.30517696775496006,
+      "wall_s": 380.4454736793414,
+      "worker_cpu_s": 380.0,
+      "worker_peak_kib": 436460
+    },
+    "arm": {
+      "mode": "update",
+      "cpu": 19,
+      "agents": 25,
+      "init": "[0 %avow 0 %noun 0 0]",
+      "commit_s": 192.5159501498565,
+      "activation_s": 0.28169811610132456,
+      "wall_s": 192.79764826595783,
+      "worker_cpu_s": 192.35999999999999,
+      "worker_peak_kib": 436696
+    }
+  }
+}
