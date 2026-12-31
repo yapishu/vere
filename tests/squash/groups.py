@@ -30,7 +30,7 @@ def main():
     cli.add_argument("desk", type=Path, help="assembled desk-out")
     cli.add_argument("out", type=Path, help="new trial directory")
     cli.add_argument("cpu", type=int)
-    cli.add_argument("mode", choices=["prepare", "install", "update"])
+    cli.add_argument("mode", choices=["prepare", "stage", "install", "update"])
     args = cli.parse_args()
     vere = args.vere.resolve()
     agents = re.findall(r"%([a-z-]+)", (args.desk / "desk.bill").read_text())
@@ -72,7 +72,7 @@ def main():
         raise TimeoutError("missing uncached pill")
 
     def measure():
-        fresh = args.mode == "install"
+        fresh = args.mode in ("install", "stage")
         if (query(APPS) == ZERO) != fresh:
             raise ValueError("unexpected initial Groups agents")
         if fresh:
@@ -102,6 +102,8 @@ def main():
         if click(COMMIT) != "[0 %avow 0 %noun %desk-committed]":
             raise ValueError("commit")
         committed = time.monotonic()
+        if args.mode == "stage":
+            return dict(mode=args.mode, commit_s=committed-start)
         if fresh:
             poke("hood", "kiln-install", "[%groups our.bowl %groups]")
         # Channels starts Notes outside desk.bill. Gall retains stopped agents.

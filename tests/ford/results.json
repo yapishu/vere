@@ -1,0 +1,662 @@
+{
+  "sha256": {
+    "logs": "2b2983532103a6f5c406ffa2ffe848e8971ecb2ad83c87a564df62fe78897bb4",
+    "groups": "d2ccfe421f2ba9722dfe29b1f611c40a9ea7b4b06b94436e60ad896912a63c84",
+    "chat": "580e9dab120cc6dfeb3f636cee03c1b5f7df7eb11ea8b867fcbf49a5379770a8",
+    "notify": "5e1a974018be25f99af7a16c0d25283a57654f132bc0315f040fe8eff171193f",
+    "grouper": "05bda9346d6dfae20759530b2fbebd4cb441cefbd3c3e5829b45a78c79ed5bab",
+    "groups-ui": "21537d2fe65843586aaf1bbd989770d356dc1eecfe0a0e0d7b5a792b3cc30c29",
+    "channels": "9cac1c2a2917fd756e92775d211759e7c5efe156e4e224e7e27e319327ab7719",
+    "channels-server": "840e4bef72903f87534d216b17428c43b504a28e0d5c3c474b547a5acd4b9152",
+    "profile": "9fa9e88511532d6369088bf20035dba0dfd848bf385a1483467458836b678082",
+    "activity": "065659c83fc1404691b301c9e597dda532ea39588bbc584801b4b96dfa779c78",
+    "contacts": "965c1830f7d5582644123aa6893d0a6485441a859a9a8650a6027aef0f78b166",
+    "reel": "7b3f5ce9e80b68cd8c1145d4d100d4f0caa09ac7127f2888036f410f0d3a88e9",
+    "bait": "d478114e052cd8501307e1f7f3148e4a462a103e4d292f426e23b420bafb699c",
+    "growl": "81d57a3c44d2a22d08bf5ea9c20f8cf7935e04f9e4d2185e686ce9918828c16b",
+    "bark": "6f5caf9f62fa503fed6450c8b630b795f19d340d6a8359eeab5d22e19701d10b",
+    "genuine": "3a20abacfa973b5182788defa078570ac0617a1d835927ddc709d91a793eb70f",
+    "lanyard": "27a540e5f092b316926008e8a970181f059857ce7f6890b8143ef9b30dcf9f19",
+    "dumb-proxy": "9616e74230bc6398fb7b966cd459f41e2cf3f9f5d0d6e7bb85707bfb0d4532ad",
+    "expose": "7efe168bcb8dd1bd6942d7ae321f8f4ad66fe97b8b120f79619dee9a551f93cf",
+    "metagrab": "50cbbd7934cbe231751a34d43592dfe71207a9720d036bcdfbeedc5637dcdb43",
+    "presence": "edad80f6fd329c057d22cc7604bc83d0ffad4bf425e81f57cf65b8a82401f904",
+    "steward": "0541b42b44d66dc02f2e6e28f749429d33224b612286f9819d0421cd33037f49",
+    "buckets": "8890ba3f8de31873d156884866ecbb18c880bbec9e60cc8a26e35946d3e37ab1",
+    "search": "0690a950e5521ea69a120c6a0326ee7729aabaaa904a063f339d764e16b0581f"
+  },
+  "s1": {
+    "mode": "serial",
+    "cores": [
+      4
+    ],
+    "batches": [
+      [
+        "logs",
+        "groups",
+        "chat",
+        "notify",
+        "grouper",
+        "groups-ui",
+        "channels",
+        "channels-server",
+        "profile",
+        "activity",
+        "contacts",
+        "reel",
+        "bait",
+        "growl",
+        "bark",
+        "genuine",
+        "lanyard",
+        "dumb-proxy",
+        "expose",
+        "metagrab",
+        "presence",
+        "steward",
+        "buckets",
+        "search"
+      ]
+    ],
+    "wall_s": 143.374738,
+    "cpu_s": 143.337349,
+    "peak_pss_kib": 226035,
+    "peak_rss_sum_kib": 227892,
+    "finish_s": [
+      143.374738
+    ],
+    "agent_s": {
+      "logs": 2.515134,
+      "groups": 64.208328,
+      "chat": 12.212523,
+      "notify": 1.216046,
+      "grouper": 0.261607,
+      "groups-ui": 0.449522,
+      "channels": 13.513902,
+      "channels-server": 14.245529,
+      "profile": 0.635102,
+      "activity": 1.390636,
+      "contacts": 4.261432,
+      "reel": 0.510031,
+      "bait": 0.552939,
+      "growl": 0.272118,
+      "bark": 0.130415,
+      "genuine": 0.098985,
+      "lanyard": 0.675418,
+      "dumb-proxy": 0.128535,
+      "expose": 0.41765,
+      "metagrab": 19.916864,
+      "presence": 0.552223,
+      "steward": 3.041447,
+      "buckets": 1.367885,
+      "search": 0.800149
+    }
+  },
+  "s2": {
+    "mode": "serial",
+    "cores": [
+      6
+    ],
+    "batches": [
+      [
+        "logs",
+        "groups",
+        "chat",
+        "notify",
+        "grouper",
+        "groups-ui",
+        "channels",
+        "channels-server",
+        "profile",
+        "activity",
+        "contacts",
+        "reel",
+        "bait",
+        "growl",
+        "bark",
+        "genuine",
+        "lanyard",
+        "dumb-proxy",
+        "expose",
+        "metagrab",
+        "presence",
+        "steward",
+        "buckets",
+        "search"
+      ]
+    ],
+    "wall_s": 145.888398,
+    "cpu_s": 145.308945,
+    "peak_pss_kib": 226252,
+    "peak_rss_sum_kib": 227900,
+    "finish_s": [
+      145.888398
+    ],
+    "agent_s": {
+      "logs": 2.502124,
+      "groups": 64.709936,
+      "chat": 13.634402,
+      "notify": 1.795979,
+      "grouper": 0.26907,
+      "groups-ui": 0.472087,
+      "channels": 13.977407,
+      "channels-server": 13.137885,
+      "profile": 0.617136,
+      "activity": 1.369613,
+      "contacts": 4.247825,
+      "reel": 0.511271,
+      "bait": 0.546734,
+      "growl": 0.265497,
+      "bark": 0.126028,
+      "genuine": 0.098636,
+      "lanyard": 0.672209,
+      "dumb-proxy": 0.123821,
+      "expose": 0.415922,
+      "metagrab": 20.887368,
+      "presence": 0.539608,
+      "steward": 2.898803,
+      "buckets": 1.30836,
+      "search": 0.760348
+    }
+  },
+  "z1": {
+    "mode": "size",
+    "cores": [
+      6,
+      8,
+      10,
+      12
+    ],
+    "batches": [
+      [
+        "groups",
+        "presence",
+        "lanyard",
+        "metagrab",
+        "bait",
+        "growl"
+      ],
+      [
+        "steward",
+        "activity",
+        "contacts",
+        "expose",
+        "logs",
+        "bark"
+      ],
+      [
+        "channels",
+        "channels-server",
+        "notify",
+        "reel",
+        "search",
+        "grouper",
+        "genuine"
+      ],
+      [
+        "buckets",
+        "chat",
+        "groups-ui",
+        "profile",
+        "dumb-proxy"
+      ]
+    ],
+    "wall_s": 89.621167,
+    "cpu_s": 278.37803399999996,
+    "peak_pss_kib": 489440,
+    "peak_rss_sum_kib": 879952,
+    "finish_s": [
+      89.621167,
+      55.405461,
+      73.645781,
+      59.754648
+    ],
+    "agent_s": {
+      "buckets": 3.746404,
+      "steward": 18.30475,
+      "activity": 11.519448,
+      "contacts": 22.501821,
+      "expose": 0.633256,
+      "logs": 2.312756,
+      "bark": 0.128056,
+      "channels": 57.074674,
+      "chat": 54.755991,
+      "groups-ui": 0.478062,
+      "profile": 0.639048,
+      "dumb-proxy": 0.127666,
+      "groups": 67.686216,
+      "presence": 0.573278,
+      "lanyard": 0.678559,
+      "channels-server": 13.65558,
+      "notify": 1.253471,
+      "reel": 0.513205,
+      "search": 0.773759,
+      "grouper": 0.266398,
+      "genuine": 0.101181,
+      "metagrab": 19.879969,
+      "bait": 0.530251,
+      "growl": 0.270778
+    }
+  },
+  "z2": {
+    "mode": "size",
+    "cores": [
+      12,
+      10,
+      8,
+      4
+    ],
+    "batches": [
+      [
+        "groups",
+        "presence",
+        "lanyard",
+        "metagrab",
+        "bait",
+        "growl"
+      ],
+      [
+        "steward",
+        "activity",
+        "contacts",
+        "expose",
+        "logs",
+        "bark"
+      ],
+      [
+        "channels",
+        "channels-server",
+        "notify",
+        "reel",
+        "search",
+        "grouper",
+        "genuine"
+      ],
+      [
+        "buckets",
+        "chat",
+        "groups-ui",
+        "profile",
+        "dumb-proxy"
+      ]
+    ],
+    "wall_s": 93.394144,
+    "cpu_s": 289.447584,
+    "peak_pss_kib": 490645,
+    "peak_rss_sum_kib": 879884,
+    "finish_s": [
+      93.394144,
+      58.761397,
+      77.26219,
+      63.705736
+    ],
+    "agent_s": {
+      "buckets": 6.327548,
+      "steward": 21.394373,
+      "activity": 11.728611,
+      "contacts": 22.631456,
+      "expose": 0.596454,
+      "logs": 2.278162,
+      "bark": 0.124576,
+      "channels": 61.217915,
+      "chat": 56.138549,
+      "groups-ui": 0.473692,
+      "profile": 0.625281,
+      "dumb-proxy": 0.127991,
+      "groups": 71.310544,
+      "presence": 0.533275,
+      "lanyard": 0.664549,
+      "channels-server": 13.172092,
+      "notify": 1.2011,
+      "reel": 0.497585,
+      "search": 0.788584,
+      "grouper": 0.277506,
+      "genuine": 0.099593,
+      "metagrab": 20.078824,
+      "bait": 0.539571,
+      "growl": 0.263568
+    }
+  },
+  "dep1": {
+    "mode": "imports",
+    "cores": [
+      16,
+      17,
+      18,
+      19
+    ],
+    "batches": [
+      [
+        "groups",
+        "growl",
+        "lanyard",
+        "bait"
+      ],
+      [
+        "chat",
+        "contacts",
+        "expose",
+        "presence",
+        "profile",
+        "genuine",
+        "dumb-proxy",
+        "bark"
+      ],
+      [
+        "channels",
+        "channels-server",
+        "grouper",
+        "reel",
+        "search",
+        "logs"
+      ],
+      [
+        "activity",
+        "notify",
+        "steward",
+        "groups-ui",
+        "metagrab",
+        "buckets"
+      ]
+    ],
+    "wall_s": 118.802048,
+    "cpu_s": 420.99334,
+    "peak_pss_kib": 479606,
+    "peak_rss_sum_kib": 869972,
+    "finish_s": [
+      110.333905,
+      106.812943,
+      118.802048,
+      85.131714
+    ],
+    "agent_s": {
+      "activity": 44.971269,
+      "notify": 1.301106,
+      "steward": 4.844861,
+      "groups-ui": 0.745357,
+      "metagrab": 31.155534,
+      "buckets": 2.102771,
+      "channels": 92.213284,
+      "chat": 96.788545,
+      "contacts": 6.810292,
+      "expose": 0.994016,
+      "presence": 0.900549,
+      "profile": 0.720727,
+      "genuine": 0.169039,
+      "dumb-proxy": 0.209451,
+      "bark": 0.212906,
+      "groups": 107.927837,
+      "growl": 0.433156,
+      "lanyard": 1.09429,
+      "bait": 0.874923,
+      "channels-server": 20.429549,
+      "grouper": 0.427277,
+      "reel": 0.81969,
+      "search": 1.232436,
+      "logs": 3.669047
+    }
+  },
+  "dep2": {
+    "mode": "imports",
+    "cores": [
+      10,
+      12,
+      4,
+      8
+    ],
+    "batches": [
+      [
+        "groups",
+        "growl",
+        "lanyard",
+        "bait"
+      ],
+      [
+        "chat",
+        "contacts",
+        "expose",
+        "presence",
+        "profile",
+        "genuine",
+        "dumb-proxy",
+        "bark"
+      ],
+      [
+        "channels",
+        "channels-server",
+        "grouper",
+        "reel",
+        "search",
+        "logs"
+      ],
+      [
+        "activity",
+        "notify",
+        "steward",
+        "groups-ui",
+        "metagrab",
+        "buckets"
+      ]
+    ],
+    "wall_s": 75.950778,
+    "cpu_s": 265.524709,
+    "peak_pss_kib": 480182,
+    "peak_rss_sum_kib": 869988,
+    "finish_s": [
+      70.476039,
+      66.005047,
+      75.950778,
+      53.174006
+    ],
+    "agent_s": {
+      "activity": 27.488291,
+      "notify": 0.794684,
+      "steward": 2.916032,
+      "groups-ui": 0.450863,
+      "metagrab": 20.11567,
+      "buckets": 1.399894,
+      "channels": 58.469977,
+      "chat": 59.684016,
+      "contacts": 4.404003,
+      "expose": 0.581295,
+      "presence": 0.53901,
+      "profile": 0.438897,
+      "genuine": 0.09854,
+      "dumb-proxy": 0.12524,
+      "bark": 0.128062,
+      "groups": 68.999195,
+      "growl": 0.273179,
+      "lanyard": 0.666778,
+      "bait": 0.532995,
+      "channels-server": 13.671588,
+      "grouper": 0.264054,
+      "reel": 0.51051,
+      "search": 0.7559,
+      "logs": 2.269828
+    }
+  },
+  "w1": {
+    "mode": "warm",
+    "cores": [
+      8,
+      10,
+      12,
+      6
+    ],
+    "batches": [
+      [
+        "groups",
+        "growl",
+        "lanyard",
+        "bait"
+      ],
+      [
+        "chat",
+        "contacts",
+        "expose",
+        "presence",
+        "profile",
+        "genuine",
+        "dumb-proxy",
+        "bark"
+      ],
+      [
+        "channels",
+        "channels-server",
+        "grouper",
+        "reel",
+        "search",
+        "logs"
+      ],
+      [
+        "activity",
+        "notify",
+        "steward",
+        "groups-ui",
+        "metagrab",
+        "buckets"
+      ]
+    ],
+    "wall_s": 77.262574,
+    "cpu_s": 163.08452300000002,
+    "peak_pss_kib": 428554,
+    "peak_rss_sum_kib": 910708,
+    "finish_s": [
+      69.51347,
+      65.203271,
+      77.262574,
+      70.206879
+    ],
+    "agent_s": {
+      "activity": 3.995089,
+      "notify": 0.787098,
+      "steward": 3.144908,
+      "groups-ui": 0.473279,
+      "chat": 19.32334,
+      "channels": 20.792969,
+      "contacts": 4.197457,
+      "expose": 0.633062,
+      "presence": 0.570096,
+      "profile": 0.440103,
+      "genuine": 0.099876,
+      "dumb-proxy": 0.126517,
+      "bark": 0.128747,
+      "groups": 28.360637,
+      "growl": 0.277977,
+      "metagrab": 20.773718,
+      "lanyard": 0.663023,
+      "bait": 0.531461,
+      "buckets": 1.335016,
+      "channels-server": 13.064786,
+      "grouper": 0.257843,
+      "reel": 0.493263,
+      "search": 0.738355,
+      "logs": 2.224552
+    },
+    "prebuild_s": 39.675409
+  },
+  "w2": {
+    "mode": "warm",
+    "cores": [
+      4,
+      6,
+      8,
+      10
+    ],
+    "batches": [
+      [
+        "groups",
+        "growl",
+        "lanyard",
+        "bait"
+      ],
+      [
+        "chat",
+        "contacts",
+        "expose",
+        "presence",
+        "profile",
+        "genuine",
+        "dumb-proxy",
+        "bark"
+      ],
+      [
+        "channels",
+        "channels-server",
+        "grouper",
+        "reel",
+        "search",
+        "logs"
+      ],
+      [
+        "activity",
+        "notify",
+        "steward",
+        "groups-ui",
+        "metagrab",
+        "buckets"
+      ]
+    ],
+    "wall_s": 74.525883,
+    "cpu_s": 157.875235,
+    "peak_pss_kib": 428541,
+    "peak_rss_sum_kib": 910672,
+    "finish_s": [
+      66.909265,
+      62.473278,
+      74.525883,
+      67.131871
+    ],
+    "agent_s": {
+      "activity": 3.808933,
+      "notify": 0.778467,
+      "steward": 2.88993,
+      "groups-ui": 0.45318,
+      "chat": 18.12224,
+      "channels": 19.594182,
+      "contacts": 4.681108,
+      "expose": 0.624346,
+      "presence": 0.546538,
+      "profile": 0.437771,
+      "genuine": 0.101468,
+      "dumb-proxy": 0.126614,
+      "bark": 0.128757,
+      "groups": 27.679423,
+      "growl": 0.275555,
+      "metagrab": 20.140199,
+      "lanyard": 0.686101,
+      "bait": 0.567664,
+      "buckets": 1.345,
+      "channels-server": 13.507157,
+      "grouper": 0.259739,
+      "reel": 0.497131,
+      "search": 0.739169,
+      "logs": 2.218114
+    },
+    "prebuild_s": 37.695969
+  },
+  "historical": {
+    "72ebb51068d6^1": {
+      "lrail": "490d2fbd3bf8ebfc4d6b03f327a0cdfffcf2cf76e31a38b926c36fd38822a4bb",
+      "ssearch": "a967d4845dc17d501e16750a318df4dd4e1e471b73af25c376e82e8f707aeb33",
+      "lsearch": "4151612b9e24379347ebd4c4c94fe332f6083d9931856eec85b2225ae83a1df6",
+      "lmodels-json": "97b1a43fb08d5fc1e6acecb0b164a1c961be90cc01b2f7d75b81710669c8da9c",
+      "smodels": "584f2da79c71ae73f3ae3633fcf315cbe7a693755fbfbd9c810ad1bd111f0682"
+    },
+    "72ebb51068d6": {
+      "lrail": "04d1bc398dd8dbbdf878f10ca0c3d35764b058350b27741f3acbe95be8b125c4",
+      "ssearch": "a967d4845dc17d501e16750a318df4dd4e1e471b73af25c376e82e8f707aeb33",
+      "lsearch": "4151612b9e24379347ebd4c4c94fe332f6083d9931856eec85b2225ae83a1df6",
+      "lmodels-json": "c3fd0b98b62937760050f500ed29687835b58eed1a932c65eae6529869ab12a7",
+      "smodels": "17a7b502ace183c0dc0fcf9432f7e424ae649cef4fcae15ceea98ec0613ab392"
+    },
+    "a170c018e8b7": {
+      "ssearch": "d7c26366bab6039c14fdad2761641161cef8d094326b81ecdbeac6c4388a1a8e",
+      "lsearch": "64aa5f7fb91d6c0e0e444a1f5cafd78966b9581c96f047968dbcf3a6894ef996"
+    },
+    "50b6230d8b32": {
+      "ssearch": "d7c26366bab6039c14fdad2761641161cef8d094326b81ecdbeac6c4388a1a8e",
+      "lsearch": "48f6800ca13fabd89df160621329753a1113c6d8bcd75809b58dcdea7a3d6a39"
+    }
+  }
+}
