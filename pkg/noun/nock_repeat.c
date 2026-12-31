@@ -145,6 +145,17 @@ _rr_seen(_rr_scope* s, u3p(u3n_prog) prog, u3_noun cor, c3_h axis,
   return 0;
 }
 
+// Bytecode length does not bound the size of a literal. Bound the
+// expanded tree before invoking the recursive pretty printer.
+static int
+_rr_small(u3_noun noun, c3_h* left)
+{
+  if ( !*left ) return 0;
+  --*left;
+  if ( c3n == u3du(noun) ) return u3r_met(3, noun) <= 32;
+  return _rr_small(u3h(noun), left) && _rr_small(u3t(noun), left);
+}
+
 static void
 _rr_enter(_rr_scope* s, int tail, u3j_site* site, u3_noun core)
 {
@@ -192,7 +203,7 @@ _rr_enter(_rr_scope* s, int tail, u3j_site* site, u3_noun core)
         f->repeat = 1;
         _rr.hits++;
         if ( !f->root ) { f->root = r; r->roots++; }
-        if ( ++r->hits == 4096 && _rr.show && r->bytes <= 256 ) {
+        if ( ++r->hits == 4096 && _rr.show && _rr_small(fol, &(c3_h){512}) ) {
           fprintf(stderr, "repeat-example %u %u ", id, axis);
           u3m_p("formula", fol);
         }
