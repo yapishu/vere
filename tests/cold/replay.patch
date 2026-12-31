@@ -1,0 +1,274 @@
+diff --git a/pkg/noun/allocate.c b/pkg/noun/allocate.c
+index e76ef0d240..983c75fd51 100644
+--- a/pkg/noun/allocate.c
++++ b/pkg/noun/allocate.c
+@@ -15,6 +15,32 @@
+
+ #include "palloc.c"
+
++unsigned char *pp_marks;
++unsigned int pp_limit, pp_flag = 1;
++// Per-page occupancy of the north heap, in bytes.
++void pp_live(uint32_t *live) {
++  for (uint32_t i = u3R->rut_p; i < u3R->hat_p; i += 4)
++    live[i / 1024] += 16;
++  for (u3a_dell *d = u3tn(u3a_dell, HEAP.fre_p); d;
++       d = u3tn(u3a_dell, d->nex_p)) {
++    uint32_t start = page_to_post(d->pag_w);
++    for (size_t j = 0; j < 4ULL * d->siz_w; j++)
++      live[start / 1024 + j] -= 4096;
++  }
++  for (unsigned i = 0; i < u3a_crag_no; i++) {
++    const u3a_hunk_dose *h = &u3a_Hunk[i];
++    for (u3a_crag *p = u3tn(u3a_crag, HEAP.wee_p[i]); p;
++         p = u3tn(u3a_crag, p->nex_p)) {
++      uint32_t start = page_to_post(p->pag_w);
++      for (unsigned j = 0; j < h->tot_s; j++) {
++        if (p->map_h[j / 32] & (1u << (j % 32))) {
++          for (unsigned k = 0; k < h->len_s; k += 4)
++            live[(start + j * h->len_s + k) / 1024] -= 16;
++        }
++      }
++    }
++  }
++}
+ u3_road* u3a_Road;
+ u3a_mark u3a_Mark;
+
+diff --git a/pkg/noun/allocate.h b/pkg/noun/allocate.h
+index 09844eb10b..957c13ff85 100644
+--- a/pkg/noun/allocate.h
++++ b/pkg/noun/allocate.h
+@@ -617,7 +617,14 @@ typedef struct {
+
+   /* u3a_{32,64}_into(): convert loom offset [x] into generic pointer.
+    */
+-#   define u3a_into_h(x)  ((void *)(u3_Loom_h + (x)))
++extern unsigned char *pp_marks;
++extern unsigned int pp_limit, pp_flag;
++static inline void *pp_track(c3_h x) {
++  if ((x >> 2) < pp_limit)
++    pp_marks[x >> 2] |= pp_flag;
++  return (void *)(u3_Loom_h + x);
++}
++#   define u3a_into_h(x)  pp_track(x)
+ #   define u3a_into_d(x)  ((void *)(u3_Loom_d + (x)))
+
+   /* u3a_{32,64}_outa(): convert pointer [p] into word offset into loom.
+diff --git a/pkg/noun/manage.c b/pkg/noun/manage.c
+index bfdffe4e9f..cfcaa4b737 100644
+--- a/pkg/noun/manage.c
++++ b/pkg/noun/manage.c
+@@ -1,3 +1,4 @@
++#include <sys/mman.h>
+ /// @file
+
+ #include "manage.h"
+@@ -2997,6 +2998,13 @@ _cm_limits(void)
+ c3_i
+ u3m_fault(void* adr_v, c3_i ser_i)
+ {
++  extern unsigned char *pp_pages;
++  extern size_t pp_count;
++  size_t page = ((uintptr_t)adr_v - (uintptr_t)u3_Loom) / 4096;
++  if (page < pp_count && !(pp_pages[page] & pp_flag)) {
++    pp_pages[page] |= pp_flag;
++    return !mprotect((char *)u3_Loom + 4096 * page, 4096, PROT_READ | PROT_WRITE);
++  }
+   c3_w*   adr_w = (c3_w*)adr_v;
+   u3_post low_p, hig_p;
+
+diff --git a/pkg/vere/mars.c b/pkg/vere/mars.c
+index 625b1f9c62..3f7bbc0c9d 100644
+--- a/pkg/vere/mars.c
++++ b/pkg/vere/mars.c
+@@ -1319,6 +1319,159 @@ typedef enum {
+   _play_bad_e   //  total failure
+ } _mars_play_e;
+
++#include <sys/mman.h>
++unsigned char *pp_pages;
++size_t pp_count;
++static uint64_t pp_start, pp_first, pp_heap, pp_cells, pp_atoms, pp_len,
++    pp_last;
++static uint32_t *pp_id, *pp_bytes;
++extern void pp_live(uint32_t *);
++static unsigned char *pp_data;
++typedef struct {
++  uint32_t off, use;
++  int h, t;
++} pp_node;
++static pp_node *pp_graph;
++static inline uint32_t pp_pos(u3_noun x) { return x & 0x3fffffff; }
++static int pp_child(u3_noun x) {
++  return (c3y == u3a_is_cell(x)) ? (int)pp_id[pp_pos(x)] - 1 : -1;
++}
++static void pp_init(void) {
++  pp_len = (u3R->hat_p + 3ULL) / 4;
++  pp_heap = 4ULL * (u3a_heap(u3R) - u3a_idle(u3R));
++  pp_data = calloc(pp_len, 1);
++  pp_id = calloc(pp_len, 4);
++  pp_graph = malloc(pp_len * sizeof(*pp_graph));
++  u3_noun *stack = malloc((2 * pp_len + 3) * 4);
++  size_t n = 0;
++  stack[n++] = u3A->roc;
++  while (n) {
++    u3_noun x = stack[n - 1];
++    if (c3y == u3a_is_cat(x)) {
++      n--;
++      continue;
++    }
++    uint32_t off = pp_pos(x);
++    if (off >= pp_len)
++      abort();
++    if (c3y != u3a_is_cell(x)) {
++      if (!pp_id[off]) {
++        u3a_atom *a = u3a_to_ptr(x);
++        pp_id[off] = a->len_w + 3;
++        pp_atoms += 4ULL * pp_id[off];
++        pp_data[off] = 2;
++      }
++      n--;
++      continue;
++    }
++    u3a_cell *a = u3a_to_ptr(x);
++    if (!pp_id[off]) {
++      pp_id[off] = UINT32_MAX;
++      stack[n++] = a->tel;
++      stack[n++] = a->hed;
++      continue;
++    }
++    if (pp_id[off] == UINT32_MAX) {
++      pp_graph[pp_cells++] =
++          (pp_node){off, a->use_w, pp_child(a->hed), pp_child(a->tel)};
++      pp_id[off] = pp_cells;
++    }
++    n--;
++  }
++  free(stack);
++  fprintf(stderr, "HEAP start=%lu live=%lu span=%lu cells=%lu atom_bytes=%lu\n",
++          pp_first, pp_heap, pp_len * 16, pp_cells, pp_atoms);
++  if (pp_len % 256 || u3R->rut_p % 4)
++    abort();
++  pp_count = pp_len / 256;
++  pp_bytes = calloc(pp_count, 4);
++  pp_live(pp_bytes);
++  uint64_t live = 0;
++  for (size_t i = 0; i < pp_count; i++) {
++    if (pp_bytes[i] > 4096)
++      abort();
++    live += pp_bytes[i];
++  }
++  if (live != pp_heap)
++    abort();
++  pp_pages = calloc(pp_count, 1);
++  if (mprotect(u3_Loom, pp_count * 4096, PROT_NONE))
++    abort();
++  pp_marks = pp_data;
++  pp_limit = pp_len;
++}
++static void pp_report(uint64_t end, uint64_t time, int done) {
++  pp_limit = 0;
++  uint64_t cells = 0, bytes = 0, cold = 0, shared = 0, atom = 0;
++  for (size_t j = 0; j < pp_len; j++) {
++    if (!(pp_data[j] & 1))
++      cold++;
++    if ((pp_data[j] & 2)) {
++      if (!(pp_data[j] & 1))
++        bytes += 4ULL * pp_id[j];
++      atom++;
++    }
++  }
++  for (size_t j = 0; j < pp_cells; j++) {
++    pp_node v = pp_graph[j];
++    if (!(pp_data[v.off] & 1)) {
++      cells++;
++      if (v.use != 1)
++        shared++;
++    }
++  }
++  fprintf(stderr,
++          "COLD end=%lu seconds=%lu events=%lu cells=%lu shared=%lu atoms=%lu "
++          "atom_bytes=%lu corecold=%lu coldslots=%lu\n",
++          end, time - pp_start, end - pp_first + 1, cells, shared, atom, bytes,
++          cells * 16 + bytes, cold * 16);
++  uint64_t pages = 0, hot = 0, any = 0, untouched = 0;
++  uint64_t cold_live = 0;
++  for (size_t j = 0; j < pp_count; j++) {
++    if (pp_pages[j])
++      pages++;
++    else
++      cold_live += pp_bytes[j];
++  }
++  fprintf(stderr, "COLD_LIVE seconds=%lu bytes=%lu\n", time - pp_start,
++          cold_live);
++  for (size_t i = 0; i < pp_cells; i++) {
++    uint32_t off = pp_graph[i].off;
++    if (pp_data[off] & 1)
++      continue;
++    if (pp_data[off] & 4)
++      hot++;
++    if (pp_pages[off / 256] & 4)
++      any++;
++    if (!(pp_pages[off / 256] & 1))
++      untouched++;
++  }
++  fprintf(
++      stderr,
++      "PAGES seconds=%lu touched=%lu bytes=%lu "
++      "cold_day1_cells_in_untouched_pages=%lu new_hot=%lu on_day2_pages=%lu\n",
++      time - pp_start, pages, pages * 4096, untouched, hot, any);
++  if (done && pp_flag == 1) {
++    pp_flag = 4;
++    if (mprotect(u3_Loom, pp_count * 4096, PROT_NONE))
++      abort();
++    done = 0;
++  }
++  if (done) {
++    FILE *f = fopen(getenv("PACK_TRACE"), "wbx");
++    if (!f)
++      abort();
++    for (size_t i = 0; i < pp_cells; i++) {
++      pp_node *v = pp_graph + i;
++      v->off = (pp_data[v->off] & 5) | ((pp_pages[v->off / 256] & 5) << 1);
++    }
++    if (fwrite(pp_graph, sizeof(*pp_graph), pp_cells, f) != pp_cells ||
++        fclose(f))
++      abort();
++    _exit(0);
++  }
++  pp_limit = pp_len;
++}
+ /* _mars_play_batch(): replay a batch of events, return status and batch date.
+ */
+ static _mars_play_e
+@@ -1349,6 +1502,11 @@ _mars_play_batch(u3_mars* mar_u,
+
+     u3_assert( ++mar_u->sen_d == tac_u.eve_d );
+
++    uint64_t pp_now=u3r_chub(1,u3h(tac_u.job));
++    if(!pp_start && getenv("PACK_TRACE")){
++      if(!getenv("PACK_SEC") && log_u->dun_d==tac_u.eve_d)abort();
++      pp_start=pp_now;pp_first=tac_u.eve_d;pp_init();
++    }
+     if ( c3n == wen_o ) {
+       _mars_show_date(u3h(tac_u.job), wen_c, len_i);
+       wen_o = c3y;
+@@ -1392,6 +1550,17 @@ _mars_play_batch(u3_mars* mar_u,
+     }
+
+     mar_u->dun_d = mar_u->sen_d;
++    if(pp_start) {
++      if(pp_now<pp_start)abort();
++      uint64_t delta=pp_now-pp_start;
++      uint64_t goal=getenv("PACK_SEC")?atoll(getenv("PACK_SEC")):86400;
++      if(pp_flag==4)goal*=2;
++      if(delta<goal && mar_u->dun_d==log_u->dun_d) _exit(2);
++      if(delta>=goal || delta/3600>pp_last) {
++        pp_report(mar_u->dun_d,pp_now,delta>=goal);
++        pp_last=delta/3600;
++      }
++    }
+   }
+
+   u3_disk_walk_done(wok_u);
