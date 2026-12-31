@@ -1212,6 +1212,10 @@ _mars_poke_play(u3_mars* mar_u, const u3_fact* tac_u)
       }
     }
 
+#ifdef U3_LINEAR_REPLAY
+    //  Both home roots remain live until the release below.
+    u3v_linear_event(u3A->eve_d + 1, u3A->roc, cor);
+#endif
     u3e_Phase = u3e_pha_roc_lose;
     u3z(u3A->roc);
     u3e_Phase = u3e_pha_roc_misc;
@@ -1664,6 +1668,9 @@ u3_mars_play(u3_mars* mar_u, c3_d eve_d, c3_d sap_d)
   }
 
   u3l_log("---------------- playback starting ----------------");
+#ifdef U3_LINEAR_REPLAY
+  u3v_linear_start();
+#endif
 
   if ( (1ULL + eve_d) == log_u->dun_d ) {
     u3l_log("play: event %" PRIu64 "", log_u->dun_d);
@@ -1708,6 +1715,9 @@ u3_mars_play(u3_mars* mar_u, c3_d eve_d, c3_d sap_d)
 
           if ( sap_d && ((mar_u->dun_d - pas_d) >= sap_d) ) {
             u3m_save();
+#ifdef U3_LINEAR_REPLAY
+            u3v_linear_snapshot();
+#endif
             pas_d = mar_u->dun_d;
             u3l_log("play (%" PRIu64 "): save (%s, now=%s)",
                     mar_u->dun_d, wen_c, now_c);
@@ -1780,6 +1790,10 @@ u3_mars_play(u3_mars* mar_u, c3_d eve_d, c3_d sap_d)
 
   u3l_log("---------------- playback complete ----------------");
   u3m_save();
+#ifdef U3_LINEAR_REPLAY
+  u3v_linear_snapshot();
+  u3v_linear_clear();
+#endif
 
   if (  (mar_u->dun_d == log_u->dun_d)
      && !log_u->epo_d

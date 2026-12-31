@@ -8,6 +8,15 @@
 #include "imprison.h"
 #include "version.h"
 
+#ifdef U3_LINEAR_REPLAY
+  void u3v_linear_start(void);
+  void u3v_linear_event(c3_d eve_d, u3_noun old, u3_noun now);
+  void u3v_linear_snapshot(void);
+  void u3v_linear_clear(void);
+  void u3v_linear_forget(u3_noun som);
+  void u3v_linear_test(void);
+#endif
+
   /**  Data structures.
   **/
     /* u3v_arvo_{h,d}, u3v_home_{h,d}: 32- and 64-bit image-state

@@ -1696,6 +1696,9 @@ _me_free_home(u3_noun dog, const c3_t nor_t)
       //
       c3_dessert( !u3a_Take_open_t );
 
+#ifdef U3_LINEAR_REPLAY
+      if ( &(u3H->rod_u) == rod_u ) u3v_linear_forget(dog);
+#endif
       if ( c3_unlikely(&(u3H->rod_u) == rod_u) && u3a_sole_has(dog) ) {
         u3m_sole_lose(dog);
       }
@@ -3476,6 +3479,9 @@ u3a_idle(u3a_road* rod_u)
 void
 u3a_ream(void)
 {
+#ifdef U3_LINEAR_REPLAY
+  u3v_linear_clear();
+#endif
   _poison_pages();
   _poison_words();
 
@@ -3500,6 +3506,9 @@ u3a_dash(void)
 c3_w
 u3a_sweep(void)
 {
+#ifdef U3_LINEAR_REPLAY
+  u3v_linear_clear();
+#endif
   c3_w siz_w = !(u3C.wag_h & u3o_debug_ram)
                ? _sweep_directory()
                : _sweep_counts();
@@ -3542,6 +3551,9 @@ u3a_sweep_leaked(void)
 void
 u3a_pack_seek(u3a_road* rod_u)
 {
+#ifdef U3_LINEAR_REPLAY
+  u3v_linear_clear();
+#endif
   u3a_pack_init();
 
   //  XX clear cell pool on inner roads?

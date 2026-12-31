@@ -1617,6 +1617,11 @@ main(int argc, char* argv[])
 {
   _setup();
 
+#ifdef U3_LINEAR_REPLAY
+  u3v_linear_test();
+  fprintf(stderr, "test linear replay: ok\r\n");
+#endif
+
   if ( !_test_meme() ) {
     fprintf(stderr, "test meme: failed\r\n");
     exit(1);
