@@ -2702,6 +2702,9 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
       o = _n_pep(mov,off);     // [bus ref]
       top = _n_swap(mov, off); // [ref bus]
     wish_in:
+#ifdef U3_MINT_REUSE
+      u3z_Mint_effect_d++;
+#endif
       u3t_off(noc_o);
       x   = u3m_soft_esc(u3k(*top), u3k(o));
       u3t_on(noc_o);
@@ -2740,6 +2743,9 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
       BURN();
 
     do_heck:
+#ifdef U3_MINT_REUSE
+      u3z_Mint_effect_d++;
+#endif
       x = _n_pep(mov, off);
       if ( c3y == u3ud(x) ) {
         u3t_off(noc_o);
@@ -2752,6 +2758,9 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
       BURN();
 
     do_slog:
+#ifdef U3_MINT_REUSE
+      u3z_Mint_effect_d++;
+#endif
       x = _n_pep(mov, off);
       if ( !(u3C.wag_h & u3o_quiet) ) {
         u3t_off(noc_o);
@@ -2863,6 +2872,9 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
     do_hils:
       x = _n_resh(pog, &ip_w);
     hilt_fore_in:
+#ifdef U3_MINT_REUSE
+      u3z_Mint_effect_d++;
+#endif
       x   = u3k(pog_u->lit_u.non[x]);
       top = _n_peek(off);   // bus
       x   = _n_hilt_fore(x, *top, &o);
@@ -2878,6 +2890,9 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
     do_hins:
       x = _n_resh(pog, &ip_w);
     hint_fore_in:               //  [clu bus]
+#ifdef U3_MINT_REUSE
+      u3z_Mint_effect_d++;
+#endif
       x   = u3k(pog_u->lit_u.non[x]);
       o   = _n_pep(mov, off);   //  [bus]
       top = _n_peek(off);

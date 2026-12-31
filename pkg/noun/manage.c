@@ -2395,7 +2395,21 @@ u3m_soft_run(u3_noun gul,
 
     /* Produce success, on the old road.
     */
-    pro = u3nc(0, u3m_love(pro));
+#ifdef U3_MINT_REUSE
+    //  Only ordinary successes leave compiler results for siblings.
+    //  Take them together with the product so shared nouns move once.
+    u3_weak out = u3h_git(u3R->cax.har_p, u3z_mint_out);
+    if ( u3_none != out ) {
+      u3_noun pair = u3m_love(u3nc(pro, u3k(out)));
+      pro = u3nc(0, u3k(u3h(pair)));
+      u3z_save(u3z_memo_toss, u3z_mint_in, u3t(pair));
+      u3z(pair);
+    }
+    else
+#endif
+    {
+      pro = u3nc(0, u3m_love(pro));
+    }
   }
   else {
     u3t_init();

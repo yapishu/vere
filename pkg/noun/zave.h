@@ -32,6 +32,14 @@
       u3_noun u3z_key_4(c3_m, u3_noun, u3_noun, u3_noun, u3_noun);
       u3_noun u3z_key_5(c3_m, u3_noun, u3_noun, u3_noun, u3_noun, u3_noun);
 
+#ifdef U3_MINT_REUSE
+    //  Private atom keys in the transient cache. Ordinary memo keys
+    //  are cells. A child exports its last successful prefix.
+#     define u3z_mint_out c3_s4('m','o','u','t')
+#     define u3z_mint_in  c3_s4('m','i','n','p')
+      extern c3_d u3z_Mint_effect_d;
+#endif
+
     /* u3z_find*(): find in memo cache. Arguments retained
     */
       u3_weak u3z_find(u3z_cid cid, u3_noun key);
