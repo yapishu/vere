@@ -1,0 +1,161 @@
+{
+  "desk-16": {
+    "samples": 1,
+    "max_width": 117912,
+    "elapsed_ns": 641129740085,
+    "splits": 5,
+    "instructions": 47457130672,
+    "wide_calls": 1431738430,
+    "wide_pct": 36.1791,
+    "plain_pct": 27.582,
+    "native_pct": 10.1939,
+    "wide_accounted_pct": 42.9949,
+    "wide_ops_pct": 46.7948,
+    "coverage_pct": 100.0,
+    "unrecorded_ops": 0
+  },
+  "events-17-143": {
+    "samples": 127,
+    "max_width": 1042,
+    "elapsed_ns": 738656524,
+    "splits": 0,
+    "instructions": 52612459,
+    "wide_calls": 234946,
+    "wide_pct": 4.6651,
+    "plain_pct": 3.055,
+    "native_pct": 18.3383,
+    "wide_accounted_pct": 5.5238,
+    "wide_ops_pct": 6.1768,
+    "coverage_pct": 100.0,
+    "usable_events": 102,
+    "median_ops_per_cell": 227.87268085106382,
+    "outliers": [
+      {
+        "event": 21,
+        "card": "esse",
+        "cells": 11,
+        "ops": 673857,
+        "ratio": 61259.72727272727
+      },
+      {
+        "event": 51,
+        "card": "wake",
+        "cells": 490,
+        "ops": 4069372,
+        "ratio": 8304.84081632653
+      },
+      {
+        "event": 26,
+        "card": "blew",
+        "cells": 94,
+        "ops": 503417,
+        "ratio": 5355.5
+      },
+      {
+        "event": 27,
+        "card": "hail",
+        "cells": 115,
+        "ops": 513844,
+        "ratio": 4468.208695652174
+      },
+      {
+        "event": 131,
+        "card": "wake",
+        "cells": 91,
+        "ops": 95583,
+        "ratio": 1050.3626373626373
+      }
+    ],
+    "unrecorded_ops": 0
+  },
+  "five-clay-reads": {
+    "samples": 5,
+    "max_width": 4,
+    "elapsed_ns": 26706380,
+    "splits": 0,
+    "instructions": 845712,
+    "wide_calls": 0,
+    "wide_pct": 0.0,
+    "plain_pct": 0.0,
+    "native_pct": 44.7706,
+    "wide_accounted_pct": 0.0,
+    "wide_ops_pct": 0.0,
+    "coverage_pct": 100.0,
+    "unrecorded_ops": 0
+  },
+  "shared-20": {
+    "samples": 1,
+    "max_width": 1048576,
+    "elapsed_ns": 972610269,
+    "splits": 0,
+    "instructions": 67915757,
+    "wide_calls": 4228550,
+    "wide_pct": 64.5752,
+    "plain_pct": 50.5713,
+    "native_pct": 15.7063,
+    "wide_accounted_pct": 77.0617,
+    "wide_ops_pct": 94.7819,
+    "coverage_pct": 100.0,
+    "unrecorded_ops": 0
+  },
+  "bits": {
+    "samples": 1,
+    "max_width": 757,
+    "elapsed_ns": 95246672,
+    "splits": 0,
+    "instructions": 8024691,
+    "wide_calls": 63964,
+    "wide_pct": 7.566,
+    "plain_pct": 5.2352,
+    "native_pct": 9.8695,
+    "wide_accounted_pct": 9.0863,
+    "wide_ops_pct": 9.8335,
+    "coverage_pct": 100.0,
+    "unrecorded_ops": 0
+  },
+  "list": {
+    "samples": 1,
+    "max_width": 757,
+    "elapsed_ns": 123620342,
+    "splits": 0,
+    "instructions": 10172174,
+    "wide_calls": 63964,
+    "wide_pct": 5.7057,
+    "plain_pct": 3.9463,
+    "native_pct": 11.7631,
+    "wide_accounted_pct": 6.7504,
+    "wide_ops_pct": 7.7575,
+    "coverage_pct": 100.0,
+    "unrecorded_ops": 0
+  },
+  "csv": {
+    "samples": 1,
+    "max_width": 757,
+    "elapsed_ns": 5986726918,
+    "splits": 0,
+    "instructions": 566306478,
+    "wide_calls": 78074,
+    "wide_pct": 0.2356,
+    "plain_pct": 0.1947,
+    "native_pct": 6.4988,
+    "wide_accounted_pct": 0.2756,
+    "wide_ops_pct": 0.3499,
+    "coverage_pct": 100.0,
+    "unrecorded_ops": 0
+  },
+  "number-to-words": {
+    "samples": 1,
+    "max_width": 757,
+    "elapsed_ns": 3123199315,
+    "splits": 0,
+    "instructions": 245469152,
+    "wide_calls": 79750,
+    "wide_pct": 0.383,
+    "plain_pct": 0.297,
+    "native_pct": 10.9573,
+    "wide_accounted_pct": 0.4506,
+    "wide_ops_pct": 0.4969,
+    "coverage_pct": 100.0,
+    "unrecorded_ops": 0
+  }
+}
