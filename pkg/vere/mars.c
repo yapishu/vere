@@ -16,6 +16,88 @@
 #include <mars.h>
 #include <stdio.h>
 
+#ifdef U3_LIST_CENSUS
+//  Measure physically distinct cells on proper list spines of at least
+//  32 elements. A suffix can be shared by many qualifying lists.
+typedef struct {
+  c3_y len_y[2];  // saturated lengths for bytes and direct atoms
+  c3_y seen_y;
+  c3_y cov_y;
+} _mars_spine;
+
+static inline _mars_spine*
+_mars_info(_mars_spine* map_u, u3_noun cel)
+{
+  u3_post pos_p = u3a_to_off(cel);
+  u3_assert( pos_p < u3R->hat_p );
+  return map_u + (pos_p >> u3a_min_log);
+}
+
+static void
+_mars_lists(u3_noun root)
+{
+  size_t cap_i = 1024, dep_i = 0;
+  c3_d all_d = 0, cov_d[2] = {0}, max_d[2] = {0};
+  u3_noun* stk = c3_malloc(cap_i * sizeof(*stk));
+  _mars_spine* map_u = c3_calloc((1 + (u3R->hat_p >> u3a_min_log)) * sizeof(*map_u));
+
+  stk[dep_i++] = root;
+  while ( dep_i ) {
+    u3_noun cel = stk[--dep_i];
+    if ( u3_none != cel ) {
+      if ( c3n == u3du(cel) ) continue;
+      _mars_spine* now_u = _mars_info(map_u, cel);
+      if ( now_u->seen_y ) continue;
+      now_u->seen_y = 1;
+      all_d++;
+      if ( dep_i + 4 > cap_i ) {
+        cap_i *= 2;
+        stk = c3_realloc(stk, cap_i * sizeof(*stk));
+      }
+      stk[dep_i++] = cel;
+      stk[dep_i++] = u3_none;
+      stk[dep_i++] = u3h(cel);
+      stk[dep_i++] = u3t(cel);
+      continue;
+    }
+
+    //  Both children are complete. A nonzero length certifies that
+    //  every remaining head fits and that the final tail is zero.
+    cel = stk[--dep_i];
+    u3_noun hed = u3h(cel), tel = u3t(cel);
+    if ( c3n == u3a_is_cat(hed) ) continue;
+    _mars_spine* now_u = _mars_info(map_u, cel);
+
+    for ( c3_w i_w = (hed > 255); i_w < 2; i_w++ ) {
+      c3_w len_w = 1;
+      if ( u3_nul != tel ) {
+        if ( c3n == u3du(tel) ) continue;
+        c3_y suf_y = _mars_info(map_u, tel)->len_y[i_w];
+        if ( !suf_y ) continue;
+        len_w += suf_y;
+      }
+      now_u->len_y[i_w] = c3_min(255, len_w);
+      max_d[i_w] = c3_max(max_d[i_w], now_u->len_y[i_w]);
+      if ( len_w >= 32 ) {
+        for ( u3_noun cur = cel; cur != u3_nul; cur = u3t(cur) ) {
+          _mars_spine* sub_u = _mars_info(map_u, cur);
+          if ( sub_u->cov_y & (1 << i_w) ) break;
+          sub_u->cov_y |= 1 << i_w;
+          cov_d[i_w]++;
+        }
+      }
+    }
+  }
+
+  fprintf(stderr, "lists event=%" PRIc3_d " cells=%" PRIc3_d
+                  " bytes32=%" PRIc3_d " direct32=%" PRIc3_d
+                  " max_bytes=%" PRIc3_d " max_direct=%" PRIc3_d "\n",
+          u3A->eve_d, all_d, cov_d[0], cov_d[1], max_d[0], max_d[1]);
+  c3_free(map_u);
+  c3_free(stk);
+}
+#endif
+
 c3_c tac_c[256];  //  tracing label
 
 /*
@@ -1663,6 +1745,9 @@ u3_mars_play(u3_mars* mar_u, c3_d eve_d, c3_d sap_d)
     u3m_save();
   }
 
+#ifdef U3_LIST_CENSUS
+  _mars_lists(u3A->roc);
+#endif
   u3l_log("---------------- playback starting ----------------");
 
   if ( (1ULL + eve_d) == log_u->dun_d ) {
@@ -1778,6 +1863,9 @@ u3_mars_play(u3_mars* mar_u, c3_d eve_d, c3_d sap_d)
     }
   }
 
+#ifdef U3_LIST_CENSUS
+  _mars_lists(u3A->roc);
+#endif
   u3l_log("---------------- playback complete ----------------");
   u3m_save();
 
