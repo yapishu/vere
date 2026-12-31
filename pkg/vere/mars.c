@@ -1168,6 +1168,29 @@ _mars_disk_cb(void* ptr_v, c3_d eve_d, c3_o ret_o)
   _mars_flush(mar_u);
 }
 
+#ifdef U3_STATE_FOOTPRINT
+//  Observe ordinary head and tail accesses by physical address. Only
+//  the old state is indexed. Shared cells can appear under many axes.
+//  Report changed subtrees and observed edges through depth 16.
+static size_t _mars_touch_len_i;
+
+static void
+_mars_paths(u3_noun old, u3_noun now, c3_w axe_w, c3_t red_t)
+{
+  c3_t dif_t = (c3n == u3r_sing(old, now));
+  if ( dif_t || red_t ) {
+    fprintf(stderr, " %u%c", (unsigned)axe_w,
+            dif_t ? (red_t ? 'b' : 'w') : 'r');
+  }
+  if ( axe_w < 65536 && c3y == u3du(old) && c3y == u3du(now) ) {
+    size_t pos_i = u3a_to_off(old) >> u3a_min_log;
+    c3_y hit_y = pos_i < _mars_touch_len_i ? u3a_Touch_y[pos_i] : 0;
+    _mars_paths(u3h(old), u3h(now), axe_w * 2, hit_y & 1);
+    _mars_paths(u3t(old), u3t(now), axe_w * 2 + 1, hit_y & 2);
+  }
+}
+#endif
+
 /* _mars_poke_play(): replay an event.
 */
 static u3_weak
@@ -1180,7 +1203,22 @@ _mars_poke_play(u3_mars* mar_u, const u3_fact* tac_u)
   //  measurement: tagged as in u3v_poke_sure()
   //
   u3e_Phase = u3e_pha_poke;
+#ifdef U3_STATE_FOOTPRINT
+  u3a_Touch_i = 1 + (u3R->hat_p >> u3a_min_log);
+  u3a_Touch_y = c3_calloc(u3a_Touch_i);
+#endif
   gon = u3m_soft_with(0, u3v_poke, tac_u->job, u3a_defer_open);  //  see u3v_poke_sure()
+#ifdef U3_STATE_FOOTPRINT
+  _mars_touch_len_i = u3a_Touch_i;
+  u3a_Touch_i = 0;
+  if ( u3_blip == u3h(gon) ) {
+    fprintf(stderr, "footprint %" PRIc3_d, tac_u->eve_d);
+    _mars_paths(u3A->roc, u3t(u3t(gon)), 1, 0);
+    fprintf(stderr, "\n");
+  }
+  c3_free(u3a_Touch_y);
+  u3a_Touch_y = 0;
+#endif
   u3x_cell(gon, &tag, &dat);
 
   //  event failed, produce trace

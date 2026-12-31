@@ -418,11 +418,24 @@ STATIC_ASSERT( u3a_vits <= u3a_min_log,
 #     define u3a_is_cell(som)    u3a_is_pom(som)
 #     define u3du(som)           u3a_is_cell(som)
 
+#ifdef U3_STATE_FOOTPRINT
+    extern c3_y* u3a_Touch_y;
+    extern size_t u3a_Touch_i;
+#   define u3a_read_cell(som, side) ({                                    \
+      u3_noun _rc_som = (som);                                            \
+      size_t _rc_pos = u3a_to_off(_rc_som) >> u3a_min_log;                \
+      if ( _rc_pos < u3a_Touch_i ) u3a_Touch_y[_rc_pos] |= (side);        \
+      (u3a_cell*)u3a_to_ptr(_rc_som);                                     \
+    })
+#else
+#   define u3a_read_cell(som, side) ((u3a_cell*)u3a_to_ptr(som))
+#endif
+
     /* u3a_h(): get head of cell [som]. Bail if [som] is not cell.
     */
 #     define u3a_h(som) \
         ( _(u3a_is_cell(som)) \
-           ? ( ((u3a_cell *)u3a_to_ptr(som))->hed )\
+           ? u3a_read_cell(som, 1)->hed\
            : u3m_bail(c3__exit) )
 #     define u3h(som) u3a_h(som)
 
@@ -430,7 +443,7 @@ STATIC_ASSERT( u3a_vits <= u3a_min_log,
     */
 #     define u3a_t(som) \
         ( _(u3a_is_cell(som)) \
-           ? ( ((u3a_cell *)u3a_to_ptr(som))->tel )\
+           ? u3a_read_cell(som, 2)->tel\
            : u3m_bail(c3__exit) )
 #     define u3t(som) u3a_t(som)
 

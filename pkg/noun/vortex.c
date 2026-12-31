@@ -21,6 +21,11 @@
 
 u3v_home* u3v_Home;
 
+#ifdef U3_STATE_FOOTPRINT
+c3_y* u3a_Touch_y;
+size_t u3a_Touch_i;
+#endif
+
 /* u3v_life(): execute initial lifecycle, producing Arvo core.
 */
 u3_noun
