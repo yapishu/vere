@@ -318,7 +318,8 @@ u3v_linear_event(c3_d eve_d, u3_noun old, u3_noun now)
   _linear_stats dif_u = {0}, ful_u = {0};
   _linear_vec del_u;
   const char* how_c;
-  if ( u3_none != old && _linear_walk(old, now, _linear_limit, &del_u, &dif_u) ) {
+  if (  _linear_limit && u3_none != old
+     && _linear_walk(old, now, _linear_limit, &del_u, &dif_u) ) {
     _linear_state = _linear_add(_linear_state, del_u);
     how_c = "delta";
   }
