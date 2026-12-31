@@ -1,0 +1,28 @@
+--- a/pkg/arvo/sys/hoon.hoon
++++ b/pkg/arvo/sys/hoon.hoon
+@@ -7210,7 +7210,24 @@
+     ?-  -.tyn
+       %lazy  $(tyn -:(complete tyn ~))
+       %full  blocks.tyn
+-      %half  (~(uni in $(tyn left.tyn)) $(tyn rite.tyn))
++      %half
++        =/  got
++          =/  sub=stencil  tyn
++          |-
++          ^-  (unit (set block))
++          ?-  -.sub
++            %lazy  ~
++            %full  [~ blocks.sub]
++            %half
++              ~+
++              =/  a  $(sub left.sub)
++              ?~  a  ~
++              =/  b  $(sub rite.sub)
++              ?~  b  ~
++              [~ (~(uni in u.a) u.b)]
++          ==
++        ?^  got  u.got
++        (~(uni in $(tyn left.tyn)) $(tyn rite.tyn))
+     ==
+   --
+ ::

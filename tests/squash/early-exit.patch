@@ -1,0 +1,13 @@
+--- a/pkg/arvo/sys/hoon.hoon
++++ b/pkg/arvo/sys/hoon.hoon
+@@ -7210,7 +7210,9 @@
+     ?-  -.tyn
+       %lazy  $(tyn -:(complete tyn ~))
+       %full  blocks.tyn
+-      %half  (~(uni in $(tyn left.tyn)) $(tyn rite.tyn))
++      %half  =/  lef=(set block)  $(tyn left.tyn)
++             ?^  lef  lef
++             $(tyn rite.tyn)
+     ==
+   --
+ ::

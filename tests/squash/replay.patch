@@ -1,0 +1,62 @@
+diff --git a/pkg/noun/nock.c b/pkg/noun/nock.c
+index cbf5b5ca13..eb6fd85018 100644
+--- a/pkg/noun/nock.c
++++ b/pkg/noun/nock.c
+@@ -1,6 +1,9 @@
+ /// @file
+
+ #include "nock.h"
++#ifdef U3_SQUASH_TEST
++#include "serial.h"
++#endif
+
+ #include "allocate.h"
+ #include "hashtable.h"
+@@ -1698,6 +1701,34 @@ _n_print_byc(c3_y* pog, c3_w her_w)
+ static inline u3n_prog*
+ _n_bite(u3_noun fol) {
+   u3_noun ops  = u3_nul;
++#ifdef U3_SQUASH_TEST
++  // Disposable tests only. Keep the original core, but compile a different
++  // body at exactly this battery. The mug only filters candidate formulas.
++  if ( u3r_mug(fol) == 414281671u ) {
++#include "squash_arms.h"
++    u3_noun check = u3s_cue_bytes(sizeof(base) - 1, base);
++    int same = c3y == u3r_sing(fol, check);
++    u3z(check);
++    if ( same ) {
++      const char* mode = getenv("U3_SQUASH");
++      u3_weak repl = u3_none;
++      if ( mode && !strcmp(mode, "base") ) repl = u3s_cue_bytes(sizeof(base) - 1, base);
++      if ( mode && !strcmp(mode, "first") ) repl = u3s_cue_bytes(sizeof(first) - 1, first);
++      if ( mode && !strcmp(mode, "pure") ) repl = u3s_cue_bytes(sizeof(pure) - 1, pure);
++      if ( mode && !strcmp(mode, "shared") ) repl = u3s_cue_bytes(sizeof(shared) - 1, shared);
++      if ( repl != u3_none ) {
++        static int printed;
++        if ( !printed ) {
++          fprintf(stderr, "squash: compiling %s %u\n", mode, u3r_mug(repl));
++          printed = 1;
++        }
++        _n_comp(&ops, repl, c3y, c3y);
++        u3z(repl);
++        return _n_prog_from_ops(ops);
++      }
++    }
++  }
++#endif
+   _n_comp(&ops, fol, c3y, c3y);
+   return _n_prog_from_ops(ops);
+ }
+diff --git a/pkg/vere/mars.c b/pkg/vere/mars.c
+index 625b1f9c62..3683a42f69 100644
+--- a/pkg/vere/mars.c
++++ b/pkg/vere/mars.c
+@@ -1180,5 +1180,8 @@ _mars_poke_play(u3_mars* mar_u, const u3_fact* tac_u)
+   //  measurement: tagged as in u3v_poke_sure()
+   //
+   u3e_Phase = u3e_pha_poke;
++#ifdef U3_SQUASH_TEST
++  if ( getenv("U3_FRESH") ) u3m_reclaim();
++#endif
+   gon = u3m_soft_with(0, u3v_poke, tac_u->job, u3a_defer_open);  //  see u3v_poke_sure()
+   u3x_cell(gon, &tag, &dat);

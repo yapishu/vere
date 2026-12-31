@@ -1,0 +1,230 @@
+{
+  "event": 16,
+  "stock_cram_sha256": "ff875249d4d155c3aea0881767c056f119c1fc9ce440af1bba69646759361645",
+  "hoon_sha256": {
+    "base": "68f2a1cc76bfbf58ef8c513081cc114aaadd601c1c0d01ef04c7065e3e0057b3",
+    "first": "7fcbf16fddea7af0704fde58977b55db126aa0b53887f9f598801c6db30c4089",
+    "pure": "39cfde85b7006645b4c554a8a63f050b4d1b81d02e0f603e545e5fbe86c5efc7",
+    "shared": "fd49ff444ca436a31064436f2e20261cf284315ed66fca0edc0c93bad17d46c7"
+  },
+  "runs": {
+    "stock": {
+      "arm_mug": null,
+      "samples": [
+        {
+          "id": "stock16",
+          "wall_s": 270.33,
+          "user_s": 269.72,
+          "system_s": 0.19,
+          "max_rss_kib": 359036,
+          "cram_matches": true
+        },
+        {
+          "id": "ref-a",
+          "wall_s": 274.03,
+          "user_s": 273.75,
+          "system_s": 0.18,
+          "max_rss_kib": 358908,
+          "cram_matches": true
+        },
+        {
+          "id": "ref-b",
+          "wall_s": 271.88,
+          "user_s": 271.69,
+          "system_s": 0.17,
+          "max_rss_kib": 359040,
+          "cram_matches": true
+        }
+      ]
+    },
+    "base": {
+      "arm_mug": 414281671,
+      "samples": [
+        {
+          "id": "clean-base",
+          "wall_s": 324.83,
+          "user_s": 278.35,
+          "system_s": 0.18,
+          "max_rss_kib": 362372,
+          "cram_matches": true
+        },
+        {
+          "id": "pair-base",
+          "wall_s": 284.25,
+          "user_s": 283.5,
+          "system_s": 0.21,
+          "max_rss_kib": 362212,
+          "cram_matches": true
+        },
+        {
+          "id": "confirm-base",
+          "wall_s": 288.95,
+          "user_s": 286.95,
+          "system_s": 0.28,
+          "max_rss_kib": 362372,
+          "cram_matches": true
+        }
+      ]
+    },
+    "first": {
+      "arm_mug": 66585633,
+      "samples": [
+        {
+          "id": "clean-first",
+          "wall_s": 186.01,
+          "user_s": 185.76,
+          "system_s": 0.2,
+          "max_rss_kib": 362496,
+          "cram_matches": true
+        },
+        {
+          "id": "confirm-first",
+          "wall_s": 183.75,
+          "user_s": 182.91,
+          "system_s": 0.17,
+          "max_rss_kib": 362652,
+          "cram_matches": true
+        },
+        {
+          "id": "ref-first",
+          "wall_s": 175.85,
+          "user_s": 175.67,
+          "system_s": 0.16,
+          "max_rss_kib": 362496,
+          "cram_matches": true
+        }
+      ]
+    },
+    "pure": {
+      "arm_mug": 1701224301,
+      "samples": [
+        {
+          "id": "clean-pure",
+          "wall_s": 174.8,
+          "user_s": 174.25,
+          "system_s": 0.17,
+          "max_rss_kib": 362556,
+          "cram_matches": true
+        },
+        {
+          "id": "pair-pure",
+          "wall_s": 180.24,
+          "user_s": 180.01,
+          "system_s": 0.21,
+          "max_rss_kib": 362392,
+          "cram_matches": true
+        },
+        {
+          "id": "confirm-pure",
+          "wall_s": 185.59,
+          "user_s": 184.42,
+          "system_s": 0.31,
+          "max_rss_kib": 362552,
+          "cram_matches": true
+        }
+      ]
+    },
+    "shared": {
+      "arm_mug": 959216397,
+      "samples": [
+        {
+          "id": "paired-shared",
+          "wall_s": 183.86,
+          "user_s": 183.29,
+          "system_s": 0.35,
+          "max_rss_kib": 362544,
+          "cram_matches": true
+        },
+        {
+          "id": "check-shared",
+          "wall_s": 177.66,
+          "user_s": 177.46,
+          "system_s": 0.18,
+          "max_rss_kib": 362384,
+          "cram_matches": true
+        },
+        {
+          "id": "ref-shared",
+          "wall_s": 177.8,
+          "user_s": 177.6,
+          "system_s": 0.18,
+          "max_rss_kib": 362548,
+          "cram_matches": true
+        }
+      ]
+    },
+    "memo": {
+      "arm_mug": 1471554986,
+      "samples": [
+        {
+          "id": "clean-memo",
+          "wall_s": 172.8,
+          "user_s": 172.59,
+          "system_s": 0.18,
+          "max_rss_kib": 362596,
+          "cram_matches": true
+        }
+      ]
+    },
+    "half": {
+      "arm_mug": 1371236675,
+      "samples": [
+        {
+          "id": "clean-half",
+          "wall_s": 172.56,
+          "user_s": 172.38,
+          "system_s": 0.16,
+          "max_rss_kib": 362292,
+          "cram_matches": true
+        }
+      ]
+    },
+    "equal": {
+      "arm_mug": 1331260440,
+      "samples": [
+        {
+          "id": "clean-equal",
+          "wall_s": 287.85,
+          "user_s": 287.38,
+          "system_s": 0.28,
+          "max_rss_kib": 362624,
+          "cram_matches": true
+        }
+      ]
+    },
+    "leaf": {
+      "arm_mug": 1794628845,
+      "samples": [
+        {
+          "id": "clean-leaf",
+          "wall_s": 294.82,
+          "user_s": 279.48,
+          "system_s": 0.3,
+          "max_rss_kib": 362444,
+          "cram_matches": true
+        }
+      ]
+    },
+    "guard": {
+      "arm_mug": 998814299,
+      "samples": [
+        {
+          "id": "clean-guard",
+          "wall_s": 301.32,
+          "user_s": 300.88,
+          "system_s": 0.34,
+          "max_rss_kib": 362556,
+          "cram_matches": true
+        },
+        {
+          "id": "pair-guard",
+          "wall_s": 301.71,
+          "user_s": 301.49,
+          "system_s": 0.19,
+          "max_rss_kib": 362560,
+          "cram_matches": true
+        }
+      ]
+    }
+  }
+}
