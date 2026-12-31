@@ -2247,6 +2247,10 @@ typedef struct __attribute__((__packed__)) {
   c3_w     ip_w;
 } burnframe;
 
+#ifdef U3_SIDEWAYS
+#include "nock_width.c"
+#endif
+
 /* _n_burn(): pog: program
  *            bus: subject (TRANSFER)
  *            mov: -1 north, 1 south
@@ -2278,7 +2282,20 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
 #ifdef U3_CPU_DEBUG
   u3R->pro.nox_d += 1;
 #endif
-#ifdef VERBOSE_BYTECODE
+#ifdef U3_SIDEWAYS
+  _sw_eval sw;
+  c3_d mark = 0;
+  int tail = 0;
+  if ( _sw.active ) _sw_open(&sw, pog_u);
+# define BURN() do {                                                       \
+    if ( _sw.active ) {                                                    \
+      u3_assert(sw.top + sw.depth * c3_wiseof(burnframe) ==                \
+                (mov > 0 ? u3R->cap_p - empty : empty - u3R->cap_p));      \
+      _sw_step(&sw, pog[ip_w]);                                            \
+    }                                                                      \
+    goto *lab[pog[ip_w++]];                                                \
+  } while (0)
+#elif defined(VERBOSE_BYTECODE)
   #define BURN() fprintf(stderr, "%s ", opcode_names[pog[ip_w]]); goto *lab[pog[ip_w++]]
 #else
   #define BURN() goto *lab[pog[ip_w++]]
@@ -2286,6 +2303,9 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
   BURN();
   {
     do_halt: // [product ...burnframes...]
+#ifdef U3_SIDEWAYS
+      if ( _sw.active ) _sw_return(&sw);
+#endif
       x = _n_pep(mov, off);
 #ifdef VERBOSE_BYTECODE
       fprintf(stderr, "return\r\n");
@@ -2387,6 +2407,9 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
     do_fabk:
       x = pog[ip_w++];
     frag_in:
+#ifdef U3_SIDEWAYS
+      if ( _sw.active ) _sw_frag(&sw, x);
+#endif
       top = _n_peek(off);
       _n_push(mov, off, u3k(u3x_at(x, *top)));
       BURN();
@@ -2406,6 +2429,9 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
     do_fabl:
       x = pog[ip_w++];
     flag_in:
+#ifdef U3_SIDEWAYS
+      if ( _sw.active ) _sw_frag(&sw, x);
+#endif
       top  = _n_peek(off);
       o    = *top;
       *top = u3k(u3x_at(x, o));
@@ -2466,6 +2492,9 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
 
     do_noct:                // [fol bus]
       o = _n_pep(mov, off); // [bus]
+#ifdef U3_SIDEWAYS
+      tail = 1;
+#endif
       goto nock_out;
 
     do_nolk:                // [fol bus]
@@ -2476,6 +2505,9 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
       o = _n_pep(mov, off); // [old bus]
       _n_swap(mov, off);    // [bus old]
     nock_in:
+#ifdef U3_SIDEWAYS
+      tail = 0;
+#endif
       x          = _n_pep(mov, off);
       fam        = u3to(burnframe, u3R->cap_p) + off + mov;
       u3a_tell(u3of(burnframe, fam - off));
@@ -2494,6 +2526,12 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
       _n_print_byc(pog, ip_w);
 #endif
       u3z(o);
+#ifdef U3_SIDEWAYS
+      if ( _sw.active ) {
+        _sw_pause(&sw);
+        _sw_call(&sw, pog_u, tail);
+      }
+#endif
       BURN();
 
     do_deep:
@@ -2634,7 +2672,13 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
       sit_u = &(pog_u->cal_u.sit_u[x]);
       top   = _n_peek(off);
       o     = *top;
+#ifdef U3_SIDEWAYS
+      if ( _sw.active ) mark = _sw_pause(&sw);
+#endif
       *top = _n_kick(o, sit_u);
+#ifdef U3_SIDEWAYS
+      if ( _sw.active ) _sw_jet(&sw, mark, u3_none != *top);
+#endif
       if ( u3_none == *top ) {
         _n_pop(mov);
 
@@ -2644,6 +2688,9 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
         fam->pog_u  = pog_u;
 
         pog_u = u3to(u3n_prog, sit_u->pog_p);
+#ifdef U3_SIDEWAYS
+        if ( _sw.active ) _sw_call(&sw, pog_u, 0);
+#endif
         pog   = pog_u->byc_u.ops_y;
         ip_w  = 0;
 #ifdef U3_CPU_DEBUG
@@ -2672,10 +2719,19 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
       sit_u = &(pog_u->cal_u.sit_u[x]);
       top   = _n_peek(off);
       o     = *top;
+#ifdef U3_SIDEWAYS
+      if ( _sw.active ) mark = _sw_pause(&sw);
+#endif
       *top = _n_kick(o, sit_u);
+#ifdef U3_SIDEWAYS
+      if ( _sw.active ) _sw_jet(&sw, mark, u3_none != *top);
+#endif
       if ( u3_none == *top ) {
         *top  = o;
         pog_u = u3to(u3n_prog, sit_u->pog_p);
+#ifdef U3_SIDEWAYS
+        if ( _sw.active ) _sw_call(&sw, pog_u, 1);
+#endif
         pog   = pog_u->byc_u.ops_y;
         ip_w  = 0;
 #ifdef U3_CPU_DEBUG
@@ -2826,6 +2882,12 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
         }
       }
       if ( u3_none == o ) {
+#ifdef U3_SIDEWAYS
+        if ( _sw.active ) {
+          sw.values[sw.top + 1] = sw.values[sw.top];
+          sw.top++;
+        }
+#endif
         _n_push(mov, off, u3nc(mem_u->cid, x));
         _n_push(mov, off, u3k(u3h(x)));
       }

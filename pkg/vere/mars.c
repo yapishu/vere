@@ -517,7 +517,13 @@ _mars_peek(c3_w mil_w, u3_noun sam)
     u3t_event_trace(lab_c, 'B');
   }
 
+#ifdef U3_SIDEWAYS
+  u3n_width_begin();
+#endif
   u3_noun pro = u3v_soft_peek(mil_w, sam);
+#ifdef U3_SIDEWAYS
+  u3n_width_end("peek", u3A->eve_d);
+#endif
 
   if ( tac_t ) {
     u3t_event_trace(lab_c, 'E');
@@ -1168,6 +1174,36 @@ _mars_disk_cb(void* ptr_v, c3_d eve_d, c3_o ret_o)
   _mars_flush(mar_u);
 }
 
+#ifdef U3_SIDEWAYS
+//  Bound this diagnostic separately from the timed event. Count unequal
+//  handle pairs at corresponding positions, including atoms and repeats.
+//  A subtree absent on one side is compared with u3_none throughout.
+static void
+_mars_width_change(u3_noun old, u3_noun now, c3_d event, c3_h tag)
+{
+  enum { limit = 65536 };
+  typedef struct { u3_noun a, b; } pair;
+  pair* stack = c3_malloc((limit + 1) * sizeof(*stack));
+  c3_h depth = 0, seen = 0, cells = 0;
+  stack[depth++] = (pair){old, now};
+  while ( depth && seen < limit ) {
+    pair p = stack[--depth];
+    if ( p.a == p.b ) continue;
+    seen++;
+    int a = p.a != u3_none && c3y == u3du(p.a);
+    int b = p.b != u3_none && c3y == u3du(p.b);
+    if ( a || b ) {
+      cells++;
+      stack[depth++] = (pair){a ? u3t(p.a) : u3_none, b ? u3t(p.b) : u3_none};
+      stack[depth++] = (pair){a ? u3h(p.a) : u3_none, b ? u3h(p.b) : u3_none};
+    }
+  }
+  c3_free(stack);
+  fprintf(stderr, "width-change event=%" PRIc3_d " tag=%x pairs=%u cells=%u capped=%d\n",
+          event, tag, seen, cells, !!depth);
+}
+#endif
+
 /* _mars_poke_play(): replay an event.
 */
 static u3_weak
@@ -1180,7 +1216,15 @@ _mars_poke_play(u3_mars* mar_u, const u3_fact* tac_u)
   //  measurement: tagged as in u3v_poke_sure()
   //
   u3e_Phase = u3e_pha_poke;
+#ifdef U3_SIDEWAYS
+  u3_weak card = u3r_at(14, tac_u->job);
+  c3_h kind = c3y == u3a_is_cat(card) ? (c3_h)card : 0;
+  u3n_width_begin();
+#endif
   gon = u3m_soft_with(0, u3v_poke, tac_u->job, u3a_defer_open);  //  see u3v_poke_sure()
+#ifdef U3_SIDEWAYS
+  u3n_width_end("play", tac_u->eve_d);
+#endif
   u3x_cell(gon, &tag, &dat);
 
   //  event failed, produce trace
@@ -1212,6 +1256,9 @@ _mars_poke_play(u3_mars* mar_u, const u3_fact* tac_u)
       }
     }
 
+#ifdef U3_SIDEWAYS
+    _mars_width_change(u3A->roc, cor, tac_u->eve_d, kind);
+#endif
     u3e_Phase = u3e_pha_roc_lose;
     u3z(u3A->roc);
     u3e_Phase = u3e_pha_roc_misc;

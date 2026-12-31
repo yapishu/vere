@@ -10,6 +10,11 @@
 #include "types.h"
 #include "zave.h"
 
+#ifdef U3_SIDEWAYS
+  void u3n_width_begin(void);
+  void u3n_width_end(const char* name, c3_d event);
+#endif
+
   /** Data structures.
   ***
   **/
