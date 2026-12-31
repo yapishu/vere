@@ -48,6 +48,11 @@
     } reg_u;                          // registration site data
   } u3n_prog;
 
+#ifdef U3_REPEAT_PROFILE
+  void u3n_repeat_begin(void);
+  void u3n_repeat_end(const char*, c3_d);
+#endif
+
   /**  Functions.
   **/
     /* u3n_meas(): the home road's programs: count, bytes, those whose

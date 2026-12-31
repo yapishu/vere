@@ -1595,7 +1595,13 @@ _cw_eval(c3_i argc, c3_c* argv[])
     {
       u3_noun sam = u3i_string(evl_c);
       u3_noun cor = u3nc(u3k(u3h(gat)), u3nc(sam, u3k(u3t(u3t(gat)))));
+#ifdef U3_REPEAT_PROFILE
+      u3n_repeat_begin();
+#endif
       res = u3m_soft(0, u3n_kick_on, cor);
+#ifdef U3_REPEAT_PROFILE
+      u3n_repeat_end("eval", 0);
+#endif
     }
     if ( 0 == u3h(res) ) {                //  successful execution, print output
       u3_pier_tank(0, 0, u3k(u3t(res)));

@@ -517,7 +517,13 @@ _mars_peek(c3_w mil_w, u3_noun sam)
     u3t_event_trace(lab_c, 'B');
   }
 
+#ifdef U3_REPEAT_PROFILE
+  u3n_repeat_begin();
+#endif
   u3_noun pro = u3v_soft_peek(mil_w, sam);
+#ifdef U3_REPEAT_PROFILE
+  u3n_repeat_end("peek", u3A->eve_d);
+#endif
 
   if ( tac_t ) {
     u3t_event_trace(lab_c, 'E');
@@ -1180,7 +1186,13 @@ _mars_poke_play(u3_mars* mar_u, const u3_fact* tac_u)
   //  measurement: tagged as in u3v_poke_sure()
   //
   u3e_Phase = u3e_pha_poke;
+#ifdef U3_REPEAT_PROFILE
+  u3n_repeat_begin();
+#endif
   gon = u3m_soft_with(0, u3v_poke, tac_u->job, u3a_defer_open);  //  see u3v_poke_sure()
+#ifdef U3_REPEAT_PROFILE
+  u3n_repeat_end("play", tac_u->eve_d);
+#endif
   u3x_cell(gon, &tag, &dat);
 
   //  event failed, produce trace

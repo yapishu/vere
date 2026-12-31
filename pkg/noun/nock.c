@@ -2247,6 +2247,10 @@ typedef struct __attribute__((__packed__)) {
   c3_w     ip_w;
 } burnframe;
 
+#ifdef U3_REPEAT_PROFILE
+#include "nock_repeat.c"
+#endif
+
 /* _n_burn(): pog: program
  *            bus: subject (TRANSFER)
  *            mov: -1 north, 1 south
@@ -2278,7 +2282,14 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
 #ifdef U3_CPU_DEBUG
   u3R->pro.nox_d += 1;
 #endif
-#ifdef VERBOSE_BYTECODE
+#ifdef U3_REPEAT_PROFILE
+  _rr_scope rr;
+  if ( _rr.active ) _rr_start(&rr);
+# define BURN() do {                                             \
+    if ( _rr.active ) rr.ops++;                                  \
+    goto *lab[pog[ip_w++]];                                      \
+  } while (0)
+#elif defined(VERBOSE_BYTECODE)
   #define BURN() fprintf(stderr, "%s ", opcode_names[pog[ip_w]]); goto *lab[pog[ip_w++]]
 #else
   #define BURN() goto *lab[pog[ip_w++]]
@@ -2286,6 +2297,9 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
   BURN();
   {
     do_halt: // [product ...burnframes...]
+#ifdef U3_REPEAT_PROFILE
+      if ( _rr.active ) _rr_return(&rr);
+#endif
       x = _n_pep(mov, off);
 #ifdef VERBOSE_BYTECODE
       fprintf(stderr, "return\r\n");
@@ -2465,6 +2479,9 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
       BURN();
 
     do_noct:                // [fol bus]
+#ifdef U3_REPEAT_PROFILE
+      if ( _rr.active ) _rr_enter(&rr, 1, 0, 0);
+#endif
       o = _n_pep(mov, off); // [bus]
       goto nock_out;
 
@@ -2476,6 +2493,9 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
       o = _n_pep(mov, off); // [old bus]
       _n_swap(mov, off);    // [bus old]
     nock_in:
+#ifdef U3_REPEAT_PROFILE
+      if ( _rr.active ) _rr_enter(&rr, 0, 0, 0);
+#endif
       x          = _n_pep(mov, off);
       fam        = u3to(burnframe, u3R->cap_p) + off + mov;
       u3a_tell(u3of(burnframe, fam - off));
@@ -2635,6 +2655,15 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
       top   = _n_peek(off);
       o     = *top;
       *top = _n_kick(o, sit_u);
+#ifdef U3_REPEAT_PROFILE
+      if ( _rr.active ) {
+        if ( *top == u3_none ) _rr_enter(&rr, 0, sit_u, o);
+        else {
+          _rr.jets++;
+          if ( rr.stack[rr.depth].root ) rr.stack[rr.depth].root->native++;
+        }
+      }
+#endif
       if ( u3_none == *top ) {
         _n_pop(mov);
 
@@ -2673,6 +2702,15 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
       top   = _n_peek(off);
       o     = *top;
       *top = _n_kick(o, sit_u);
+#ifdef U3_REPEAT_PROFILE
+      if ( _rr.active ) {
+        if ( *top == u3_none ) _rr_enter(&rr, 1, sit_u, o);
+        else {
+          _rr.jets++;
+          if ( rr.stack[rr.depth].root ) rr.stack[rr.depth].root->native++;
+        }
+      }
+#endif
       if ( u3_none == *top ) {
         *top  = o;
         pog_u = u3to(u3n_prog, sit_u->pog_p);
@@ -2702,6 +2740,9 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
       o = _n_pep(mov,off);     // [bus ref]
       top = _n_swap(mov, off); // [ref bus]
     wish_in:
+#ifdef U3_REPEAT_PROFILE
+      if ( _rr.active && rr.stack[rr.depth].root ) rr.stack[rr.depth].root->hints++;
+#endif
       u3t_off(noc_o);
       x   = u3m_soft_esc(u3k(*top), u3k(o));
       u3t_on(noc_o);
@@ -2740,6 +2781,9 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
       BURN();
 
     do_heck:
+#ifdef U3_REPEAT_PROFILE
+      if ( _rr.active && rr.stack[rr.depth].root ) rr.stack[rr.depth].root->hints++;
+#endif
       x = _n_pep(mov, off);
       if ( c3y == u3ud(x) ) {
         u3t_off(noc_o);
@@ -2752,6 +2796,9 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
       BURN();
 
     do_slog:
+#ifdef U3_REPEAT_PROFILE
+      if ( _rr.active && rr.stack[rr.depth].root ) rr.stack[rr.depth].root->hints++;
+#endif
       x = _n_pep(mov, off);
       if ( !(u3C.wag_h & u3o_quiet) ) {
         u3t_off(noc_o);
