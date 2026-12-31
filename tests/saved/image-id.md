@@ -1,73 +1,44 @@
-# Faster Urbit restarts on machines with limited RAM
+# Skipping the home-road hashcons rebuild on cold boot
 
-Vere is the program that runs an Urbit ship. On the ship we tested,
-Vere spends nearly 30 seconds at startup rebuilding a lookup table
-it already had at shutdown. What if we save that table alongside the
-ship's state and load it on restart?
+Upstream `develop` keeps the home-road hashcons set off the loom
+([#1133](https://github.com/urbit/vere/pull/1133)) in compact atom and
+cell tables ([#1167](https://github.com/urbit/vere/pull/1167)). That
+keeps the tables out of snapshot patches, but leaves Vere rebuilding
+them at boot. Vere 4.6 has no such boot-time rebuild.
 
-**Cold startup falls from 30.09 seconds to 1.87 seconds** on a 1 GB
-snapshot with Linux set to start reclaiming memory at 512 MiB.
+On the test pier at `memory.high=512M`,
+[`u3m_sole_ream`](../../pkg/noun/manage.c#L4699) takes **29.77 of 30.09 s**
+on cold boot. As Vere walks jet state, bytecode keys and memo caches,
+it repeatedly faults the same pages back in. The process reads 7.32 GB to open
+a 1.05 GB image.
 
-The benefit is in reopening a ship. The test stops at the saved event,
-before the ship catches up on newer events or starts serving requests.
-The [replay test](#startup-4096-events-save-and-exit) measures how much
-time that saves when there's also work to do.
+The prototype saves both tables at graceful shutdown. On a hit, Vere
+reads the 91 MB index sequentially, reconstructs the membership bitmap
+and skips `u3m_sole_ream`. **Cold boot takes 1.87 s** and reads 487 MB.
+The baseline here is the ordinary rebuild on the same branch.
 
-## Why does opening a 1 GB snapshot read 7.3 GB?
+## Why the index needs a checkpoint ID
 
-Urbit represents data as *nouns*. A noun is either a number (an atom)
-or a pair of nouns (a cell). When the same value appears in many places,
-Vere can save memory by letting them share one copy. It keeps an index
-so it can quickly find a copy to reuse.
+The tables store loom offsets. Both `pack` and `meld` can invalidate
+those offsets without advancing the event number. Checking
+[file identity and timestamps](README.md) also rules out reuse after
+copying a matching image and index to another machine.
 
-Vere periodically saves the ship's memory to disk. This snapshot is
-called a *checkpoint* or *image*. The index lives outside the part of
-memory that gets saved, so on restart Vere follows references through
-the image to rebuild it. This is the **walk** in the tables below
-([`u3m_sole_ream`](../../pkg/noun/manage.c#L4699)).
+The patch gives each eligible `u3m_save` a fresh 128-bit random ID
+in the home road. The index carries the same ID. Boot checks it on a
+page Vere already reads and falls back to the ordinary walk on a miss.
 
-Those references jump between distant parts of the file. When RAM is
-tight, Linux can evict a page before Vere needs it again. Reading the
-same pages over and over accounts for the [extra disk traffic](../cold/demand.md).
-On this ship, rebuilding the index alone takes 29.77 of the 30.09 seconds.
-
-## What the image ID does
-
-On a clean shutdown, the prototype writes the index to a separate
-91 MB file. On restart, Vere can read that file sequentially and skip
-the walk. The catch is that the index records **where values live**
-inside one particular image.
-
-For example, running `pack` can move a noun to a new location without
-advancing the ship's event number. An index from before `pack` would
-still have the right event number, but its offsets could point at
-unrelated data.
-
-Each eligible save puts a fresh 16-byte random ID in the image. The
-index stores the same ID. If the IDs match and the other checks pass,
-Vere reuses the index (a **hit**). If the index is missing, stale or
-damaged, Vere rebuilds it. Copying the image and index together works
-because the ID travels with them.
-
-The [file metadata experiment](README.md) checks the file's identity
-and timestamps instead. A copy can change both. The question here is
-whether checking the ID can stay within 0.20 seconds of that approach.
-
-**Use a disposable, stopped copy.** These patches are opt-in. They leave
-the default build, checkpoint version and bytecode version alone.
-An unpatched build can refuse to open a snapshot containing an ID.
-Keep the ship's original data directory separate.
+**Use disposable pier copies.** The patches leave the checkpoint and
+bytecode versions unchanged. An unpatched build can reject a stamped
+image at the reserved-word downgrade check.
 
 ## Measurements
 
-The test uses copies of one ship's data directory (its *pier*) with
-1,045,610,496-byte checkpoints at event 95,001.
-The 90,710,928-byte index holds 14,421,711 cells and 35,402 atoms.
-Each process starts with the image, event database and index absent
-from the operating system's file cache, checks the checkpoint event
-and exits. The reclaim threshold is where Linux starts trying to free
-memory for this process group (`memory.high`). Usage can temporarily
-exceed it. Swap is disabled for the group.
+The benchmarks start from copies of one pier at event 95,001. The 1,045,610,496-byte
+image has a 90,710,928-byte index covering 14,421,711 cells and 35,402
+atoms. Each startup-only `play` run starts with the image, LMDB and index evicted
+from the page cache and exits at the checkpoint event, before replay.
+The cgroup uses `memory.high` with swap disabled.
 
 | Reclaim threshold | Walk | File metadata | Checkpoint ID | ID minus metadata |
 |---|---:|---:|---:|---:|
@@ -75,9 +46,9 @@ exceed it. Swap is disabled for the group.
 | 768 MiB | 4.22 s | 1.62 s | 1.67 s | +0.05 s |
 
 The two index columns are medians of five alternating trials per mode.
-Both clear the 0.20 s target. At 512 MiB, the ID path reads 487 MB
-against 7,321 MB for the walk. Each walk is a single run on a copy
-of the ID checkpoint. The 512 MiB trials include other disk activity.
+ID validation stays within the 0.20 s target relative to file metadata
+at both thresholds. Each walk is a single run on a copy of the ID
+checkpoint. The 512 MiB trials include other disk activity.
 Individual starts range from 0.82 to 6.76 s across the two modes.
 [Trial data](image-id.csv) include every observation. The [setup](README.md#reproduce)
 uses Linux x86-64, 32-bit nouns and one pinned CPU.
@@ -99,9 +70,8 @@ The ID run saves 6.01 s (19%) against adaptive read-ahead. The
 difference between the two indexed runs is larger than the difference
 in their measured load and write costs. Treat their total times as
 comparable. After reopening and replaying another 100 events, all
-three runs produce byte-for-byte identical serialized Urbit kernel
-state at event 99,197. Vere also checks the expected state hash
-(`mug`) during replay.
+three Arvo core jams match byte for byte at 99,197. Event mug checks
+stay enabled.
 
 ## Behavior
 
