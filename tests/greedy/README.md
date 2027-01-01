@@ -1,5 +1,8 @@
 # Temporary memo cache on Groups and replay
 
+See the [unmodified Hoon comparison](upstream.md) for the standalone
+cache effect and four rounds of replay.
+
 Keep the **30-call cutoff with a packed counter** for further testing.
 It uses 0.24% more instructions than stock on a 512-event sample and
 stays within the 1% replay budget across three timed runs. GreedyDual

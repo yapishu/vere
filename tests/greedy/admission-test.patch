@@ -1,0 +1,59 @@
+diff --git a/pkg/noun/hashtable_tests.c b/pkg/noun/hashtable_tests.c
+index f6c33e41a1..419c17110e 100644
+--- a/pkg/noun/hashtable_tests.c
++++ b/pkg/noun/hashtable_tests.c
+@@ -264,6 +264,46 @@ _test_cache_replace_value(void)
+   return ret_i;
+ }
+
++//  Free slots accept all temporary results. At capacity, the cutoff
++//  includes 30 calls, even across a wrap of the packed timestamp.
++static c3_i
++_test_admission(void)
++{
++  u3p(u3h_root) old_p = u3R->cax.har_p;
++  c3_w old_w = u3z_calls_w;
++  c3_i ok_i = 1;
++
++  u3R->cax.har_p = u3h_new_cache(2);
++  u3z_calls_w = 10;
++  u3z_toss(8, 100, 10);
++  u3z_toss(1, 101, 10);
++  ok_i &= (100 == u3h_git(u3R->cax.har_p, 8));
++  ok_i &= (101 == u3h_git(u3R->cax.har_p, 1));
++
++  u3_noun key = u3nc(42, 43);
++  u3_noun val = u3nc(44, 45);
++  ok_i &= (val == u3z_toss(u3k(key), val, u3z_calls_mask - 18));
++  ok_i &= (u3_none == u3h_git(u3R->cax.har_p, key));
++  ok_i &= (100 == u3h_git(u3R->cax.har_p, 8));
++  ok_i &= (101 == u3h_git(u3R->cax.har_p, 1));
++  ok_i &= (val == u3z_toss(u3k(key), val, u3z_calls_mask - 19));
++  ok_i &= (val == u3h_git(u3R->cax.har_p, key));
++  ok_i &= (2 == u3to(u3h_root, u3R->cax.har_p)->use_w);
++  u3z(key);
++  u3z(val);
++  u3h_free(u3R->cax.har_p);
++
++  u3R->cax.har_p = u3h_new();
++  for ( c3_w i = 0; i < 100; i++ ) {
++    u3z_toss(i, i, 10);
++  }
++  ok_i &= (100 == u3to(u3h_root, u3R->cax.har_p)->use_w);
++  u3h_free(u3R->cax.har_p);
++  u3R->cax.har_p = old_p;
++  u3z_calls_w = old_w;
++  return ok_i;
++}
++
+ static c3_i
+ _test_hashtable(void)
+ {
+@@ -271,6 +311,7 @@ _test_hashtable(void)
+
+   ret_i &= _test_bit_manipulation();
+   ret_i &= _test_no_cache();
++  ret_i &= _test_admission();
+   ret_i &= _test_skip_slot();
+   ret_i &= _test_cache_trimming();
+   ret_i &= _test_cache_replace_value();

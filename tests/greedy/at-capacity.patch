@@ -1,0 +1,243 @@
+diff --git a/pkg/noun/jets/f/ut_crop.c b/pkg/noun/jets/f/ut_crop.c
+index df439aae30..b343679097 100644
+--- a/pkg/noun/jets/f/ut_crop.c
++++ b/pkg/noun/jets/f/ut_crop.c
+@@ -27,8 +27,9 @@ u3wfu_crop(u3_noun cor)
+       return pro;
+     }
+     else {
++      c3_w start_w = u3z_calls_w;
+       pro = u3n_nock_on(u3k(cor), u3k(u3x_at(u3x_bat, cor)));
+-      return u3z_save(u3z_memo_toss, key, pro);
++      return u3z_toss(key, pro, start_w);
+     }
+   }
+ }
+diff --git a/pkg/noun/jets/f/ut_fish.c b/pkg/noun/jets/f/ut_fish.c
+index 53646a5503..2108cd173b 100644
+--- a/pkg/noun/jets/f/ut_fish.c
++++ b/pkg/noun/jets/f/ut_fish.c
+@@ -28,8 +28,9 @@ u3wfu_fish(u3_noun cor)
+       return pro;
+     }
+     else {
++      c3_w start_w = u3z_calls_w;
+       pro = u3n_nock_on(u3k(cor), u3k(u3x_at(u3x_bat, cor)));
+-      return u3z_save(u3z_memo_toss, key, pro);
++      return u3z_toss(key, pro, start_w);
+     }
+   }
+ }
+diff --git a/pkg/noun/jets/f/ut_fuse.c b/pkg/noun/jets/f/ut_fuse.c
+index 849a931dec..f903b2f8b5 100644
+--- a/pkg/noun/jets/f/ut_fuse.c
++++ b/pkg/noun/jets/f/ut_fuse.c
+@@ -27,8 +27,9 @@ u3wfu_fuse(u3_noun cor)
+       return pro;
+     }
+     else {
++      c3_w start_w = u3z_calls_w;
+       pro = u3n_nock_on(u3k(cor), u3k(u3x_at(u3x_bat, cor)));
+-      return u3z_save(u3z_memo_toss, key, pro);
++      return u3z_toss(key, pro, start_w);
+     }
+   }
+ }
+diff --git a/pkg/noun/jets/f/ut_mint.c b/pkg/noun/jets/f/ut_mint.c
+index fa0be5c0fc..dc60e9d6e7 100644
+--- a/pkg/noun/jets/f/ut_mint.c
++++ b/pkg/noun/jets/f/ut_mint.c
+@@ -30,8 +30,9 @@ u3wfu_mint(u3_noun cor)
+       return pro;
+     }
+     else {
++      c3_w start_w = u3z_calls_w;
+       pro = u3n_nock_on(u3k(cor), u3k(u3x_at(u3x_bat, cor)));
+-      return u3z_save(u3z_memo_toss, key, pro);
++      return u3z_toss(key, pro, start_w);
+     }
+   }
+ }
+diff --git a/pkg/noun/jets/f/ut_mull.c b/pkg/noun/jets/f/ut_mull.c
+index da42f4c60c..72eb598112 100644
+--- a/pkg/noun/jets/f/ut_mull.c
++++ b/pkg/noun/jets/f/ut_mull.c
+@@ -30,8 +30,9 @@ u3wfu_mull(u3_noun cor)
+       return pro;
+     }
+     else {
++      c3_w start_w = u3z_calls_w;
+       pro = u3n_nock_on(u3k(cor), u3k(u3x_at(u3x_bat, cor)));
+-      return u3z_save(u3z_memo_toss, key, pro);
++      return u3z_toss(key, pro, start_w);
+     }
+   }
+ }
+diff --git a/pkg/noun/jets/f/ut_nest1.c b/pkg/noun/jets/f/ut_nest1.c
+index 5c5af4a5ad..e3aede6623 100644
+--- a/pkg/noun/jets/f/ut_nest1.c
++++ b/pkg/noun/jets/f/ut_nest1.c
+@@ -38,12 +38,13 @@ u3wfu_nest_dext1(u3_noun dext_core)
+       return pro;
+     }
+     else {
++      c3_w start_w = u3z_calls_w;
+       pro = u3n_nock_on(u3k(dext_core), u3k(u3x_at(u3x_bat, dext_core)));
+
+       if ( ((c3y == pro) && (u3_nul == reg)) ||
+            ((c3n == pro) && (u3_nul == seg)) )
+       {
+-        return u3z_save(u3z_memo_toss, key, pro);
++        return u3z_toss(key, pro, start_w);
+       }
+       else {
+         u3z(key);
+diff --git a/pkg/noun/jets/f/ut_nest2.c b/pkg/noun/jets/f/ut_nest2.c
+index 6754444785..9abac85541 100644
+--- a/pkg/noun/jets/f/ut_nest2.c
++++ b/pkg/noun/jets/f/ut_nest2.c
+@@ -142,6 +142,7 @@ u3wfu_nest_dext2(u3_noun dext_core)
+     u3_noun here_reg, here_gil;
+     c3_t    sav_t;
+
++    c3_w start_w = u3z_calls_w;
+     pro = u3n_nock_on(u3k(dext_core), u3k(u3x_at(u3x_bat, dext_core)));
+
+     //  A frame that could've hit a set records its own hit. Otherwise every hit
+@@ -169,7 +170,7 @@ u3wfu_nest_dext2(u3_noun dext_core)
+     }
+
+     if ( sav_t ) {
+-      u3z_save(u3z_memo_toss, key, pro);
++      u3z_toss(key, pro, start_w);
+     }
+     else {
+       u3z(key);
+diff --git a/pkg/noun/jets/f/ut_redo.c b/pkg/noun/jets/f/ut_redo.c
+index 78647b7802..9295e4b429 100644
+--- a/pkg/noun/jets/f/ut_redo.c
++++ b/pkg/noun/jets/f/ut_redo.c
+@@ -27,8 +27,9 @@ u3wfu_redo(u3_noun cor)
+       return pro;
+     }
+     else {
++      c3_w start_w = u3z_calls_w;
+       pro = u3n_nock_on(u3k(cor), u3k(u3x_at(u3x_bat, cor)));
+-      return u3z_save(u3z_memo_toss, key, pro);
++      return u3z_toss(key, pro, start_w);
+     }
+   }
+ }
+diff --git a/pkg/noun/jets/f/ut_rest.c b/pkg/noun/jets/f/ut_rest.c
+index 6d99655470..22f5086b69 100644
+--- a/pkg/noun/jets/f/ut_rest.c
++++ b/pkg/noun/jets/f/ut_rest.c
+@@ -27,8 +27,9 @@ u3wfu_rest(u3_noun cor)
+       return pro;
+     }
+     else {
++      c3_w start_w = u3z_calls_w;
+       pro = u3n_nock_on(u3k(cor), u3k(u3x_at(u3x_bat, cor)));
+-      return u3z_save(u3z_memo_toss, key, pro);
++      return u3z_toss(key, pro, start_w);
+     }
+   }
+ }
+diff --git a/pkg/noun/nock.c b/pkg/noun/nock.c
+index cbf5b5ca13..0817166f53 100644
+--- a/pkg/noun/nock.c
++++ b/pkg/noun/nock.c
+@@ -2226,6 +2226,7 @@ _n_kick(u3_noun cor, u3j_site* sit_u)
+ {
+   u3_weak pro;
+   u3t_off(noc_o);
++  ++u3z_calls_w;
+   pro = u3j_site_kick(cor, sit_u);
+   u3t_on(noc_o);
+   return pro;
+@@ -2826,7 +2827,14 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+         }
+       }
+       if ( u3_none == o ) {
+-        _n_push(mov, off, u3nc(mem_u->cid, x));
++        //  the cache id in the low 2 bits; for the temporary cache,
++        //  the call count at the miss above it. always a direct atom
++        //
++        c3_w tag_w = mem_u->cid;
++        if ( u3z_memo_toss == mem_u->cid ) {
++          tag_w |= (u3z_calls_w & u3z_calls_mask) << 2;
++        }
++        _n_push(mov, off, u3nc(tag_w, x));
+         _n_push(mov, off, u3k(u3h(x)));
+       }
+       else {
+@@ -2840,12 +2848,15 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+       x   = _n_pep(mov, off);  // product
+       top = _n_peek(off);
+       o   = *top;
+-      if ( u3z_memo_ford == u3h(o) && ( 0 == u3R->ski.gul ) ) {
++      if ( u3z_memo_toss == (u3h(o) & 3) ) {
++        if ( &(u3H->rod_u) != u3R ) {
++          x = u3z_toss(u3nc(144 + c3__nock, u3k(u3t(o))), x, u3h(o) >> 2);
++        }
++      }
++      else if ( u3z_memo_ford == u3h(o) && ( 0 == u3R->ski.gul ) ) {
+         x = u3z_save_m_sole(u3h(o), 136 + c3__ford, u3t(o), x);
+       }
+-      else if ( ( u3z_memo_toss == u3h(o) )
+-         ? ( &(u3H->rod_u) != u3R )
+-         : ( 0 == u3R->ski.gul ) ) {  //  prevents persistent memoization when scrying is avaliable
++      else if ( 0 == u3R->ski.gul ) {  //  prevents persistent memoization when scrying is avaliable
+         x = u3z_save_m_sole(u3h(o), 144 + c3__nock, u3t(o), x);
+       }
+       // XX can we still print?
+diff --git a/pkg/noun/zave.c b/pkg/noun/zave.c
+index 108c21a5d9..7038917802 100644
+--- a/pkg/noun/zave.c
++++ b/pkg/noun/zave.c
+@@ -90,6 +90,23 @@ _find_in_roads(u3z_cid cid, u3_noun key, u3a_road** out_u)
+   }
+ }
+
++c3_w u3z_calls_w;
++
++u3_noun
++u3z_toss(u3_noun key, u3_noun val, c3_w start_w)
++{
++  u3p(u3h_root) har_p = u3R->cax.har_p;
++  if ( har_p ) {
++    u3h_root* har_u = u3to(u3h_root, har_p);
++    if ( har_u->max_w && (har_u->use_w >= har_u->max_w) &&
++         (((u3z_calls_w - start_w) & u3z_calls_mask) < 30) ) {
++      u3z(key);
++      return val;
++    }
++  }
++  return u3z_save(u3z_memo_toss, key, val);
++}
++
+ /* u3z_find(): find in memo cache.  Arguments retained.
+ */
+ u3_weak
+diff --git a/pkg/noun/zave.h b/pkg/noun/zave.h
+index 793e70d4f9..2f219fe1e7 100644
+--- a/pkg/noun/zave.h
++++ b/pkg/noun/zave.h
+@@ -38,6 +38,17 @@
+       u3_weak u3z_find_m(u3z_cid cid, c3_m fun_m, u3_noun one);
+       u3_weak u3z_find_up(u3_noun key);
+
++    /* u3z_toss(): save a temporary result. Transfer key, retain val.
++    */
++      extern c3_w u3z_calls_w;
++
++    /* u3z_calls_mask: the bits of u3z_calls_w that a cost is measured in.
++    **
++    **   29, so that a count and a 2-bit cache id fit in a direct atom.
++    */
++#     define u3z_calls_mask  0x1fffffff
++      u3_noun u3z_toss(u3_noun key, u3_noun val, c3_w start_w);
++
+     /* u3z_save(): save in memo cache. TRANSFER key; RETAIN val;
+     */
+       u3_noun u3z_save(u3z_cid cid, u3_noun key, u3_noun val);

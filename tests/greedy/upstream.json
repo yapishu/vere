@@ -1,0 +1,262 @@
+{
+  "vere": "b1a32152f3b718c5e1d4c5d50304fc2e132e83fd",
+  "kernel": "e1503d28f5d9d0d5622d74eeb96d19e5c1b2ea56",
+  "hoon_sha256": "68f2a1cc76bfbf58ef8c513081cc114aaadd601c1c0d01ef04c7065e3e0057b3",
+  "groups": "808ab970f9c1380f9f811d7a6e5707f4cbd0345b",
+  "temporary_cache_entries": 50000,
+  "update": {
+    "stock": {
+      "mode": "update",
+      "cpu": 0,
+      "agents": 25,
+      "init": "[0 %avow 0 %noun 0 0]",
+      "commit_s": 241.29720952548087,
+      "activation_s": 0.275047704577446,
+      "wall_s": 241.5722572300583,
+      "worker_cpu_s": 240.7,
+      "worker_peak_kib": 436588
+    },
+    "warm": {
+      "mode": "update",
+      "cpu": 2,
+      "agents": 25,
+      "init": "[0 %avow 0 %noun 0 0]",
+      "commit_s": 232.12346617877483,
+      "activation_s": 0.2555702058598399,
+      "wall_s": 232.37903638463467,
+      "worker_cpu_s": 231.59,
+      "worker_peak_kib": 436508
+    },
+    "packed": {
+      "mode": "update",
+      "cpu": 4,
+      "agents": 25,
+      "init": "[0 %avow 0 %noun 0 0]",
+      "commit_s": 203.9241592939943,
+      "activation_s": 0.311443779617548,
+      "wall_s": 204.23560307361186,
+      "worker_cpu_s": 202.65,
+      "worker_peak_kib": 436484
+    },
+    "full": {
+      "mode": "update",
+      "cpu": 12,
+      "agents": 25,
+      "init": "[0 %avow 0 %noun 0 0]",
+      "commit_s": 213.05993879865855,
+      "activation_s": 0.3365760548040271,
+      "wall_s": 213.39651485346258,
+      "worker_cpu_s": 211.7,
+      "worker_peak_kib": 436520
+    }
+  },
+  "install": {
+    "stock": {
+      "mode": "install",
+      "cpu": 6,
+      "agents": 25,
+      "init": "[0 %avow 0 %noun 0 0]",
+      "commit_s": 1.021675237454474,
+      "activation_s": 272.92577682528645,
+      "wall_s": 273.9474520627409,
+      "worker_cpu_s": 272.06,
+      "worker_peak_kib": 336036
+    },
+    "warm": {
+      "mode": "install",
+      "cpu": 8,
+      "agents": 25,
+      "init": "[0 %avow 0 %noun 0 0]",
+      "commit_s": 1.0565339270979166,
+      "activation_s": 266.9646278414875,
+      "wall_s": 268.02116176858544,
+      "worker_cpu_s": 266.53,
+      "worker_peak_kib": 332956
+    },
+    "packed": {
+      "mode": "install",
+      "cpu": 10,
+      "agents": 25,
+      "init": "[0 %avow 0 %noun 0 0]",
+      "commit_s": 1.1353852450847626,
+      "activation_s": 241.37426939420402,
+      "wall_s": 242.50965463928878,
+      "worker_cpu_s": 240.72,
+      "worker_peak_kib": 333396
+    },
+    "full": {
+      "mode": "install",
+      "cpu": 14,
+      "agents": 25,
+      "init": "[0 %avow 0 %noun 0 0]",
+      "commit_s": 0.9714611321687698,
+      "activation_s": 249.94620966818184,
+      "wall_s": 250.9176708003506,
+      "worker_cpu_s": 249.21,
+      "worker_peak_kib": 333460
+    }
+  },
+  "initial_pair": {
+    "warm": [
+      {
+        "cpu": 6,
+        "events": 16384,
+        "wall_s": 59.129650187678635,
+        "cpu_s": 59.1
+      },
+      {
+        "cpu": 8,
+        "events": 16384,
+        "wall_s": 63.33422034885734,
+        "cpu_s": 61.98
+      }
+    ],
+    "full": [
+      {
+        "cpu": 8,
+        "events": 16384,
+        "wall_s": 59.894643743522465,
+        "cpu_s": 59.81
+      },
+      {
+        "cpu": 6,
+        "events": 16384,
+        "wall_s": 65.93383761588484,
+        "cpu_s": 64.37
+      }
+    ]
+  },
+  "replay": {
+    "stock": [
+      {
+        "cpu": 0,
+        "events": 16384,
+        "wall_s": 69.74093257356435,
+        "cpu_s": 69.05
+      },
+      {
+        "cpu": 2,
+        "events": 16384,
+        "wall_s": 64.17303464002907,
+        "cpu_s": 63.98
+      },
+      {
+        "cpu": 4,
+        "events": 16384,
+        "wall_s": 59.565093350596726,
+        "cpu_s": 59.56
+      },
+      {
+        "cpu": 12,
+        "events": 16384,
+        "wall_s": 60.060960764065385,
+        "cpu_s": 60.06
+      }
+    ],
+    "warm": [
+      {
+        "cpu": 2,
+        "events": 16384,
+        "wall_s": 68.16787880379707,
+        "cpu_s": 67.51
+      },
+      {
+        "cpu": 4,
+        "events": 16384,
+        "wall_s": 64.538788032718,
+        "cpu_s": 64.31
+      },
+      {
+        "cpu": 12,
+        "events": 16384,
+        "wall_s": 59.51263219770044,
+        "cpu_s": 59.51
+      },
+      {
+        "cpu": 0,
+        "events": 16384,
+        "wall_s": 61.5894090551883,
+        "cpu_s": 61.57
+      }
+    ],
+    "packed": [
+      {
+        "cpu": 4,
+        "events": 16384,
+        "wall_s": 68.67782962229103,
+        "cpu_s": 67.46
+      },
+      {
+        "cpu": 12,
+        "events": 16384,
+        "wall_s": 63.5083231786266,
+        "cpu_s": 63.13
+      },
+      {
+        "cpu": 0,
+        "events": 16384,
+        "wall_s": 60.762824047356844,
+        "cpu_s": 60.75
+      },
+      {
+        "cpu": 2,
+        "events": 16384,
+        "wall_s": 59.67508312314749,
+        "cpu_s": 59.67
+      }
+    ],
+    "full": [
+      {
+        "cpu": 12,
+        "events": 16384,
+        "wall_s": 68.5005995221436,
+        "cpu_s": 67.37
+      },
+      {
+        "cpu": 0,
+        "events": 16384,
+        "wall_s": 66.6337251374498,
+        "cpu_s": 66.4
+      },
+      {
+        "cpu": 2,
+        "events": 16384,
+        "wall_s": 60.72419012710452,
+        "cpu_s": 60.72
+      },
+      {
+        "cpu": 4,
+        "events": 16384,
+        "wall_s": 61.16832202579826,
+        "cpu_s": 61.17
+      }
+    ]
+  },
+  "agent_jam_sha256": {
+    "logs": "ad39f77521bc5f84d45234916ab8efbdf7fee116fda21af379e25736bd15c77b",
+    "groups": "31a6178ac6dfd4a476c937c43711395d49caddd5f2942586acfb34378be89aaa",
+    "chat": "0443c44ed39389f2c93f0aa648e342b41d2c04557775291078b1c1f2fa908999",
+    "notify": "e61f39bce05687f7dafed0ee3f4e3828166ce84b8aa0ee0a213c130881aae249",
+    "grouper": "ba5360d6b19ad3d70d9df9021a138c478390eed3f3d83fcf24c6e35b506c01ea",
+    "groups-ui": "babdceb3799f978d4c18813883551810f7a734e23ef32e4849ce9ef7c4c294d0",
+    "channels": "efb61fe510be652cac01fb408f9960841a9a76462d655ed6c9607cf06ccd336e",
+    "channels-server": "ea0a00533b34bb034244282be68a11c2fbee7b23d0f7e493140d1925b50a74b3",
+    "profile": "b205c809ebb87dd6f5f3ff5cbdcd752413f2cf6ad4088d258b94075d5e970af8",
+    "activity": "e2d3bfbae4a5181f05f1def5f706f49c494b2323e770547074d6ed47f241d61b",
+    "contacts": "cd915c8d3de43bdbf762946b839a8582723bd4a52ad1fb808f64ca9542eb30eb",
+    "reel": "cd147c9aba1817a3f99326fad6e5400b38b43ef95f5c490f5bb3b87e0c9a73c7",
+    "bait": "aabc27f3467c43501e32e162a545da7739d0dfeb513792c7c1fb90e864a1b506",
+    "growl": "5541597d8262078f54432d7fd3003dfbff79e424ce3f0fff92846ac9f2a27e3a",
+    "bark": "533eba4911185ab2c45bf583a66a15f786bcb00255b8ab9e471a66e4ac611d8d",
+    "genuine": "2d250dc8dce8d69347b709df6bd7f4dc0f1c40b72b2d32f7f599d0e9261a32ab",
+    "lanyard": "8c5afac3f50cc44089d476c86dc4dc6c490da01a84ccfb1c3adb3dd0043e290d",
+    "dumb-proxy": "0a7d2729700a776431375f81873510dc5451a03c7e33cb27072b6f107478962d",
+    "expose": "f10824d83d58fff52ca8123a425018735d03b0ea3ed425daeba957af226f3c3c",
+    "metagrab": "c1f30d9742157f2fd04fccd51bfaa690ac8d4ebd8ff1aa434718f24352f5ed2e",
+    "presence": "d219d1dfb8f517fa083da77b9993d9983cdb276e8ce71056074af644f85d9429",
+    "steward": "a10fa7fe3f605ffa626c7a1be2338fa56733728bec2e66b33ddecb8470073b16",
+    "buckets": "25dd6e40ce080f03c6f39d793bd9a5592d682141565746304d62c6f4342ba0ae",
+    "search": "388cba382df0862b7e5c32785147277803999e3f4e981f6fa250d85762eff166",
+    "notes": "6a0036221a4baaf002a5a91f9b90493f9c27d95ea25f51c646ffa13ffb97d1ee"
+  }
+}

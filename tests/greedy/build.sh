@@ -3,7 +3,7 @@
 set -euo pipefail
 ulimit -c 0
 out=${1:?absolute output directory}
-variant=${2:?stock, packed, or dual}
+variant=${2:?stock, warm, full, packed, or dual}
 mode=${3:-live}
 flags=(-Doptimize=ReleaseFast -Dno-lto=true -j6)
 git diff --exit-code HEAD -- pkg/noun pkg/vere
@@ -26,6 +26,10 @@ cleanup() {
 trap cleanup EXIT
 case "$variant" in
   stock) ;;
+  warm|full)
+    apply_test tests/greedy/warm.patch
+    if [[ $variant == full ]]; then apply_test tests/greedy/at-capacity.patch; fi
+    ;;
   packed|dual)
     for patch in base warm admit; do apply_test "tests/admission/$patch.patch"; done
     apply_test tests/greedy/no-alloc.patch
@@ -56,6 +60,9 @@ case "$mode" in
     ;;
   check)
     if [[ $variant == dual ]]; then apply_test tests/greedy/check.patch; fi
+    if [[ $variant == full || $variant == packed ]]; then
+      apply_test tests/greedy/admission-test.patch
+    fi
     for width in false true; do
       zig build hashtable-test nock-test equality-test -Dvere64="$width" "${flags[@]}"
     done
