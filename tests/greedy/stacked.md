@@ -52,11 +52,14 @@ slowdown for small desks.
 
 ## Replay
 
-**Hold the [draft](submission.md) for replay.** With each build on each
-of three P cores once, Combined takes 3.22% longer than Warm and 3.52%
-longer than Stock. It finishes last in all three rounds. The gap exceeds the
-1% replay budget. The next question is how much of that cost comes
-from counting calls alone.
+The [four-padding comparison](layout/) puts the mean cost inside
+the 1% replay budget. The [plain controls](layout/#plain-builds) show
+a 2.87% cost on the submission build. The [draft](submission.md)
+reports both measurements.
+
+With each build on each of three P cores once, Combined takes 3.22%
+longer than Warm and 3.52% longer than Stock. It finishes last in
+all three rounds. These results use a single layout per version.
 
 | Schedule | Runs per build | Stock s | Warm s | Combined s | Change vs Warm |
 |---|---:|---:|---:|---:|---:|

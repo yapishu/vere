@@ -1,0 +1,152 @@
+diff --git a/pkg/noun/jets.c b/pkg/noun/jets.c
+index 637d321db9..17f457bd89 100644
+--- a/pkg/noun/jets.c
++++ b/pkg/noun/jets.c
+@@ -17,6 +17,7 @@
+ #include "urcrypt.h"
+ #include "vortex.h"
+ #include "xtract.h"
++#include "zave.h"
+
+ //static c3_d _calls_d = 0;
+
+@@ -1767,6 +1768,7 @@ u3j_site_kick(u3_noun cor, u3j_site* sit_u)
+ {
+   u3_weak pro;
+   u3t_on(glu_o);
++  ++u3z_calls_w;
+   pro = _cj_site_kick(cor, sit_u);
+   u3t_off(glu_o);
+   return pro;
+diff --git a/pkg/noun/nock.c b/pkg/noun/nock.c
+index 11ab80eea2..60c5368561 100644
+--- a/pkg/noun/nock.c
++++ b/pkg/noun/nock.c
+@@ -2226,7 +2226,6 @@ _n_kick(u3_noun cor, u3j_site* sit_u)
+ {
+   u3_weak pro;
+   u3t_off(noc_o);
+-  ++u3z_calls_w;
+   pro = u3j_site_kick(cor, sit_u);
+   u3t_on(noc_o);
+   return pro;
+@@ -2827,14 +2826,7 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+         }
+       }
+       if ( u3_none == o ) {
+-        //  Pack the call counter above the two cache id bits. The tag
+-        //  stays a direct atom, so a miss needs no extra cell.
+-        //
+-        c3_w tag_w = mem_u->cid;
+-        if ( u3z_memo_toss == mem_u->cid ) {
+-          tag_w |= (u3z_calls_w & u3z_calls_mask) << 2;
+-        }
+-        _n_push(mov, off, u3nc(tag_w, x));
++        _n_push(mov, off, u3nc(u3z_memo_tag(mem_u->cid), x));
+         _n_push(mov, off, u3k(u3h(x)));
+       }
+       else {
+@@ -2848,21 +2840,7 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+       x   = _n_pep(mov, off);  // product
+       top = _n_peek(off);
+       o   = *top;
+-      if ( u3z_memo_toss == (u3h(o) & 3) ) {
+-        if ( &(u3H->rod_u) != u3R ) {
+-          x = u3z_toss(u3nc(144 + c3__nock, u3k(u3t(o))), x, u3h(o) >> 2);
+-        }
+-      }
+-      else if ( u3z_memo_ford == u3h(o) && ( 0 == u3R->ski.gul ) ) {
+-        x = u3z_save_m_sole(u3h(o), 136 + c3__ford, u3t(o), x);
+-      }
+-      else if ( 0 == u3R->ski.gul ) {  //  no persistent saves while scrying
+-        x = u3z_save_m_sole(u3h(o), 144 + c3__nock, u3t(o), x);
+-      }
+-      // XX can we still print?
+-      // else if ( u3z_memo_keep == u3h(o) ) {
+-      //   fprintf(stderr, "\r\nnock: userspace can't save to persistent cache\r\n");
+-      // }
++      x   = u3z_memo_save(o, x);
+       *top = x;
+       u3z(o);
+       BURN();
+diff --git a/pkg/noun/zave.c b/pkg/noun/zave.c
+index ee324ac879..6538d01d9f 100644
+--- a/pkg/noun/zave.c
++++ b/pkg/noun/zave.c
+@@ -119,6 +119,56 @@ u3z_toss(u3_noun key, u3_noun val, c3_w start_w)
+   return val;
+ }
+
++/* u3z_memo_tag(): what a memo hint leaves on the nock stack at a miss.
++**
++**   The cache id is in the low two bits. For the temporary cache, the call
++**   count is above it. The tag stays a direct atom, so it needs no cell.
++**
++**   This and u3z_memo_save() are out of line to keep _n_burn() small.
++*/
++__attribute__((noinline)) u3_atom
++u3z_memo_tag(u3z_cid cid)
++{
++  return ( u3z_memo_toss == cid )
++       ? ((u3z_calls_w & u3z_calls_mask) << 2) | u3z_memo_toss
++       : cid;
++}
++
++/* u3z_memo_save(): save at the end of a memo hint. RETAIN [tag key];
++**   TRANSFER val, PRODUCE the value to use.
++*/
++__attribute__((noinline)) u3_noun
++u3z_memo_save(u3_noun tok, u3_noun val)
++{
++  u3_atom tag = u3h(tok);
++
++  switch ( tag & 3 ) {
++    case u3z_memo_toss: {
++      if ( &(u3H->rod_u) != u3R ) {
++        return u3z_toss(u3nc(144 + c3__nock, u3k(u3t(tok))), val, tag >> 2);
++      }
++    } break;
++
++    //  no persistent saves while scrying
++    //
++    case u3z_memo_keep: {
++      if ( 0 == u3R->ski.gul ) {
++        return u3z_save_m_sole(u3z_memo_keep, 144 + c3__nock, u3t(tok), val);
++      }
++    } break;
++
++    case u3z_memo_ford: {
++      if ( 0 == u3R->ski.gul ) {
++        return u3z_save_m_sole(u3z_memo_ford, 136 + c3__ford, u3t(tok), val);
++      }
++    } break;
++  }
++
++  // XX can we still print?
++  // fprintf(stderr, "\r\nnock: userspace can't save to persistent cache\r\n");
++  return val;
++}
++
+ /* u3z_find(): find in memo cache.  Arguments retained.
+ */
+ u3_weak
+diff --git a/pkg/noun/zave.h b/pkg/noun/zave.h
+index 41ab8b1908..2c977a8113 100644
+--- a/pkg/noun/zave.h
++++ b/pkg/noun/zave.h
+@@ -44,6 +44,15 @@
+ #     define u3z_calls_mask  0x1fffffff
+       extern c3_w u3z_calls_w;
+
++    /* u3z_memo_tag(): what a memo hint leaves on the nock stack at a miss.
++    */
++      u3_atom u3z_memo_tag(u3z_cid cid);
++
++    /* u3z_memo_save(): save at the end of a memo hint. RETAIN [tag key];
++    ** TRANSFER val, PRODUCE the value to use.
++    */
++      u3_noun u3z_memo_save(u3_noun tok, u3_noun val);
++
+     /* u3z_toss(): save a temporary result. TRANSFER key, RETAIN val.
+     */
+       u3_noun u3z_toss(u3_noun key, u3_noun val, c3_w start_w);

@@ -1,0 +1,26 @@
+diff --git a/pkg/noun/nock.c b/pkg/noun/nock.c
+index 60c5368561..e2cb4cd17c 100644
+--- a/pkg/noun/nock.c
++++ b/pkg/noun/nock.c
+@@ -2247,6 +2247,10 @@ typedef struct __attribute__((__packed__)) {
+   c3_w     ip_w;
+ } burnframe;
+
++#define U3_LAYOUT_PAD 0
++#define U3_PAD_STR_(x) #x
++#define U3_PAD_STR(x)  U3_PAD_STR_(x)
++
+ /* _n_burn(): pog: program
+  *            bus: subject (TRANSFER)
+  *            mov: -1 north, 1 south
+@@ -2286,6 +2290,10 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+   BURN();
+   {
+     do_halt: // [product ...burnframes...]
++      //  layout control: move the code after this by U3_LAYOUT_PAD bytes.
++      //  every build runs the one jump, whatever the padding
++      //
++      __asm__ volatile("jmp 77f\n\t.skip " U3_PAD_STR(U3_LAYOUT_PAD) ", 0x90\n77:");
+       x = _n_pep(mov, off);
+ #ifdef VERBOSE_BYTECODE
+       fprintf(stderr, "return\r\n");

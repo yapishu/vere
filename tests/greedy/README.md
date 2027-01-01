@@ -1,5 +1,9 @@
 # Temporary memo cache on Groups and replay
 
+The [layout test](layout/) compares four code placements and two
+implementations of the counter. The [PR draft](submission.md) covers
+the packed version.
+
 See [the 30-call cutoff on top of warm hits](stacked.md) for Groups, Hits,
 replay and constrained updates on the submission branch.
 
