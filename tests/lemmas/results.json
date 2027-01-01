@@ -1,0 +1,2392 @@
+{
+  "rail": {
+    "before": {
+      "ops": 21570896569,
+      "hits": 204299,
+      "ns": 170060700000,
+      "calls": 381920,
+      "ford_hits": 25840,
+      "ford_lookups": 29503,
+      "unknown": 0,
+      "files": {
+        "app-logs": {
+          "calls": 10668,
+          "vase": "5f332640",
+          "ops": 462714874,
+          "ford_hits": 52,
+          "ford_lookups": 97,
+          "mint_ops": 445676400
+        },
+        "app-groups": {
+          "calls": 227524,
+          "vase": "668d7b99",
+          "ops": 9909162066,
+          "ford_hits": 19485,
+          "ford_lookups": 22773,
+          "mint_ops": 9416098358
+        },
+        "app-chat": {
+          "calls": 26043,
+          "vase": "75b17e27",
+          "ops": 1832000705,
+          "ford_hits": 1282,
+          "ford_lookups": 1313,
+          "mint_ops": 1793065347
+        },
+        "app-notify": {
+          "calls": 3780,
+          "vase": "32ee0dc5",
+          "ops": 217436629,
+          "ford_hits": 130,
+          "ford_lookups": 151,
+          "mint_ops": 205199993
+        },
+        "app-grouper": {
+          "calls": 610,
+          "vase": "30c9f105",
+          "ops": 48370078,
+          "ford_hits": 92,
+          "ford_lookups": 98,
+          "mint_ops": 45656669
+        },
+        "app-groups-ui": {
+          "calls": 1219,
+          "vase": "09b6eaf5",
+          "ops": 79956452,
+          "ford_hits": 87,
+          "ford_lookups": 97,
+          "mint_ops": 73877991
+        },
+        "app-channels": {
+          "calls": 28934,
+          "vase": "5e994769",
+          "ops": 1806575312,
+          "ford_hits": 1268,
+          "ford_lookups": 1286,
+          "mint_ops": 1775591772
+        },
+        "app-channels-server": {
+          "calls": 27127,
+          "vase": "56a9bffa",
+          "ops": 1873859316,
+          "ford_hits": 1241,
+          "ford_lookups": 1247,
+          "mint_ops": 1858612848
+        },
+        "app-profile": {
+          "calls": 1753,
+          "vase": "6aa937ce",
+          "ops": 109529422,
+          "ford_hits": 52,
+          "ford_lookups": 78,
+          "mint_ops": 91439587
+        },
+        "app-activity": {
+          "calls": 3999,
+          "vase": "4d5f8aed",
+          "ops": 234293881,
+          "ford_hits": 125,
+          "ford_lookups": 131,
+          "mint_ops": 223733149
+        },
+        "app-contacts": {
+          "calls": 12024,
+          "vase": "7485bff5",
+          "ops": 705462144,
+          "ford_hits": 1212,
+          "ford_lookups": 1218,
+          "mint_ops": 695979247
+        },
+        "app-reel": {
+          "calls": 1583,
+          "vase": "0e4e2b03",
+          "ops": 88403392,
+          "ford_hits": 62,
+          "ford_lookups": 68,
+          "mint_ops": 83254779
+        },
+        "app-bait": {
+          "calls": 1978,
+          "vase": "0944f3bf",
+          "ops": 98125695,
+          "ford_hits": 67,
+          "ford_lookups": 78,
+          "mint_ops": 92647011
+        },
+        "app-growl": {
+          "calls": 691,
+          "vase": "5f4a86db",
+          "ops": 49015664,
+          "ford_hits": 59,
+          "ford_lookups": 71,
+          "mint_ops": 45767130
+        },
+        "app-bark": {
+          "calls": 269,
+          "vase": "14f18254",
+          "ops": 23865535,
+          "ford_hits": 24,
+          "ford_lookups": 30,
+          "mint_ops": 22330432
+        },
+        "app-genuine": {
+          "calls": 162,
+          "vase": "47093df7",
+          "ops": 19569683,
+          "ford_hits": 28,
+          "ford_lookups": 34,
+          "mint_ops": 18355103
+        },
+        "app-lanyard": {
+          "calls": 2498,
+          "vase": "4a1f2bb7",
+          "ops": 119527800,
+          "ford_hits": 42,
+          "ford_lookups": 48,
+          "mint_ops": 113575503
+        },
+        "app-dumb-proxy": {
+          "calls": 211,
+          "vase": "48da72b2",
+          "ops": 23504495,
+          "ford_hits": 24,
+          "ford_lookups": 30,
+          "mint_ops": 21696639
+        },
+        "app-expose": {
+          "calls": 1147,
+          "vase": "641755d2",
+          "ops": 71499941,
+          "ford_hits": 117,
+          "ford_lookups": 137,
+          "mint_ops": 63487271
+        },
+        "app-metagrab": {
+          "calls": 6889,
+          "vase": "7702237d",
+          "ops": 2608008701,
+          "ford_hits": 28,
+          "ford_lookups": 50,
+          "mint_ops": 2566591561
+        },
+        "app-presence": {
+          "calls": 1516,
+          "vase": "32eff998",
+          "ops": 91227223,
+          "ford_hits": 56,
+          "ford_lookups": 62,
+          "mint_ops": 84963410
+        },
+        "app-steward": {
+          "calls": 9244,
+          "vase": "75bcf281",
+          "ops": 433936749,
+          "ford_hits": 130,
+          "ford_lookups": 180,
+          "mint_ops": 395058714
+        },
+        "app-buckets": {
+          "calls": 4648,
+          "vase": "66399c84",
+          "ops": 208769833,
+          "ford_hits": 53,
+          "ford_lookups": 71,
+          "mint_ops": 184305963
+        },
+        "app-search": {
+          "calls": 1510,
+          "vase": "2db90ee2",
+          "ops": 136450817,
+          "ford_hits": 39,
+          "ford_lookups": 49,
+          "mint_ops": 131621721
+        },
+        "app-notes": {
+          "calls": 5893,
+          "vase": "2eea6185",
+          "ops": 319630162,
+          "ford_hits": 85,
+          "ford_lookups": 106,
+          "mint_ops": 294957618
+        }
+      }
+    },
+    "after": {
+      "ops": 10260551903,
+      "hits": 123308,
+      "ns": 81280400000,
+      "calls": 168166,
+      "ford_hits": 22849,
+      "ford_lookups": 24702,
+      "unknown": 0,
+      "files": {
+        "app-logs": {
+          "calls": 4,
+          "vase": "5f332640",
+          "ops": 268276,
+          "ford_hits": 17,
+          "ford_lookups": 49,
+          "mint_ops": 172981
+        },
+        "app-groups": {
+          "calls": 67605,
+          "vase": "6ae18774",
+          "ops": 3723467564,
+          "ford_hits": 16731,
+          "ford_lookups": 18310,
+          "mint_ops": 3685753178
+        },
+        "app-chat": {
+          "calls": 25109,
+          "vase": "5caa7e16",
+          "ops": 1738769505,
+          "ford_hits": 1303,
+          "ford_lookups": 1328,
+          "mint_ops": 1734181694
+        },
+        "app-notify": {
+          "calls": 3,
+          "vase": "32ee0dc5",
+          "ops": 77583,
+          "ford_hits": 98,
+          "ford_lookups": 108,
+          "mint_ops": 0
+        },
+        "app-grouper": {
+          "calls": 3,
+          "vase": "30c9f105",
+          "ops": 40859,
+          "ford_hits": 72,
+          "ford_lookups": 76,
+          "mint_ops": 0
+        },
+        "app-groups-ui": {
+          "calls": 3,
+          "vase": "09b6eaf5",
+          "ops": 44196,
+          "ford_hits": 65,
+          "ford_lookups": 71,
+          "mint_ops": 0
+        },
+        "app-channels": {
+          "calls": 31181,
+          "vase": "47c60c34",
+          "ops": 1940027727,
+          "ford_hits": 1279,
+          "ford_lookups": 1291,
+          "mint_ops": 1935520469
+        },
+        "app-channels-server": {
+          "calls": 27799,
+          "vase": "6ec4735d",
+          "ops": 1930288526,
+          "ford_hits": 1254,
+          "ford_lookups": 1260,
+          "mint_ops": 1925899227
+        },
+        "app-profile": {
+          "calls": 5,
+          "vase": "6aa937ce",
+          "ops": 9138399,
+          "ford_hits": 52,
+          "ford_lookups": 74,
+          "mint_ops": 2460
+        },
+        "app-activity": {
+          "calls": 3,
+          "vase": "4d5f8aed",
+          "ops": 60767,
+          "ford_hits": 93,
+          "ford_lookups": 97,
+          "mint_ops": 0
+        },
+        "app-contacts": {
+          "calls": 10571,
+          "vase": "65ec064b",
+          "ops": 629054355,
+          "ford_hits": 1225,
+          "ford_lookups": 1231,
+          "mint_ops": 624687784
+        },
+        "app-reel": {
+          "calls": 3,
+          "vase": "0e4e2b03",
+          "ops": 26334,
+          "ford_hits": 46,
+          "ford_lookups": 50,
+          "mint_ops": 0
+        },
+        "app-bait": {
+          "calls": 3,
+          "vase": "0944f3bf",
+          "ops": 31989,
+          "ford_hits": 42,
+          "ford_lookups": 50,
+          "mint_ops": 0
+        },
+        "app-growl": {
+          "calls": 3,
+          "vase": "5f4a86db",
+          "ops": 32887,
+          "ford_hits": 41,
+          "ford_lookups": 51,
+          "mint_ops": 0
+        },
+        "app-bark": {
+          "calls": 3,
+          "vase": "14f18254",
+          "ops": 12440,
+          "ford_hits": 20,
+          "ford_lookups": 24,
+          "mint_ops": 0
+        },
+        "app-genuine": {
+          "calls": 3,
+          "vase": "47093df7",
+          "ops": 14053,
+          "ford_hits": 22,
+          "ford_lookups": 26,
+          "mint_ops": 0
+        },
+        "app-lanyard": {
+          "calls": 3,
+          "vase": "4a1f2bb7",
+          "ops": 18121,
+          "ford_hits": 32,
+          "ford_lookups": 36,
+          "mint_ops": 0
+        },
+        "app-dumb-proxy": {
+          "calls": 3,
+          "vase": "48da72b2",
+          "ops": 13186,
+          "ford_hits": 18,
+          "ford_lookups": 22,
+          "mint_ops": 0
+        },
+        "app-expose": {
+          "calls": 3,
+          "vase": "641755d2",
+          "ops": 62614,
+          "ford_hits": 79,
+          "ford_lookups": 93,
+          "mint_ops": 0
+        },
+        "app-metagrab": {
+          "calls": 3,
+          "vase": "7702237d",
+          "ops": 25595,
+          "ford_hits": 22,
+          "ford_lookups": 34,
+          "mint_ops": 0
+        },
+        "app-presence": {
+          "calls": 3,
+          "vase": "32eff998",
+          "ops": 26860,
+          "ford_hits": 44,
+          "ford_lookups": 48,
+          "mint_ops": 0
+        },
+        "app-steward": {
+          "calls": 5835,
+          "vase": "6adce46c",
+          "ops": 288915147,
+          "ford_hits": 139,
+          "ford_lookups": 165,
+          "mint_ops": 263107602
+        },
+        "app-buckets": {
+          "calls": 3,
+          "vase": "66399c84",
+          "ops": 30812,
+          "ford_hits": 37,
+          "ford_lookups": 47,
+          "mint_ops": 0
+        },
+        "app-search": {
+          "calls": 3,
+          "vase": "2db90ee2",
+          "ops": 22856,
+          "ford_hits": 25,
+          "ford_lookups": 31,
+          "mint_ops": 0
+        },
+        "app-notes": {
+          "calls": 9,
+          "vase": "2eea6185",
+          "ops": 81252,
+          "ford_hits": 93,
+          "ford_lookups": 130,
+          "mint_ops": 6137
+        }
+      }
+    },
+    "mint": {
+      "calls": 1710,
+      "ops": 10169331532,
+      "ns": 80063227386
+    },
+    "screens": {
+      "identity": {
+        "calls": 4387,
+        "ops": 7957223,
+        "ns": 69489564
+      },
+      "gene": {
+        "calls": 3821,
+        "ops": 9248044015,
+        "ns": 72968146095
+      },
+      "erased": {
+        "calls": 4512,
+        "ops": 9689483641,
+        "ns": 76268351879
+      },
+      "trace": {
+        "calls": 21258,
+        "ops": 46944431,
+        "ns": 342018424
+      },
+      "identity_or_trace": {
+        "calls": 21285,
+        "ops": 47708075,
+        "ns": 346700845
+      },
+      "identity_and_trace": {
+        "calls": 4360,
+        "ops": 7193579,
+        "ns": 64807143
+      },
+      "trace_without_vet": {
+        "calls": 21258,
+        "ops": 46944431,
+        "ns": 342018424
+      },
+      "trace_and_product": {
+        "calls": 17970,
+        "ops": 40950194,
+        "ns": 296171506
+      },
+      "changed_product": {
+        "calls": 3288,
+        "ops": 5994237,
+        "ns": 45846918
+      },
+      "same_product": {
+        "calls": 15791,
+        "ops": 2735874237,
+        "ns": 21596962691
+      },
+      "same_formula": {
+        "calls": 5581,
+        "ops": 8470193012,
+        "ns": 66830776953
+      },
+      "no_jet_products": {
+        "calls": 24626,
+        "ops": 716802057,
+        "ns": 4975713682
+      },
+      "omit_mint_products": {
+        "calls": 21258,
+        "ops": 46944431,
+        "ns": 342018424
+      },
+      "omit_nest": {
+        "calls": 21269,
+        "ops": 47134011,
+        "ns": 343183587
+      },
+      "omit_ut": {
+        "calls": 22759,
+        "ops": 82561828,
+        "ns": 582898580
+      },
+      "local": {
+        "calls": 21283,
+        "ops": 50353061,
+        "ns": 366666393
+      },
+      "simple": {
+        "calls": 24626,
+        "ops": 716802057,
+        "ns": 4975713682
+      }
+    }
+  },
+  "types": {
+    "before": {
+      "ops": 11671848328,
+      "hits": 119030,
+      "ns": 89105200000,
+      "calls": 238079,
+      "ford_hits": 20562,
+      "ford_lookups": 24446,
+      "unknown": 0,
+      "files": {
+        "app-chat": {
+          "calls": 201353,
+          "vase": "5caa7e16",
+          "ops": 9379645165,
+          "ford_hits": 19149,
+          "ford_lookups": 22936,
+          "mint_ops": 8880916144
+        },
+        "app-channels": {
+          "calls": 29262,
+          "vase": "47c60c34",
+          "ops": 1833186865,
+          "ford_hits": 1269,
+          "ford_lookups": 1301,
+          "mint_ops": 1800060155
+        },
+        "app-search": {
+          "calls": 1510,
+          "vase": "2db90ee2",
+          "ops": 136451623,
+          "ford_hits": 37,
+          "ford_lookups": 49,
+          "mint_ops": 131621721
+        },
+        "app-notes": {
+          "calls": 5954,
+          "vase": "2eea6185",
+          "ops": 322564675,
+          "ford_hits": 107,
+          "ford_lookups": 160,
+          "mint_ops": 296706756
+        }
+      }
+    },
+    "after": {
+      "ops": 3950670931,
+      "hits": 38565,
+      "ns": 30429800000,
+      "calls": 60772,
+      "ford_hits": 17790,
+      "ford_lookups": 19437,
+      "unknown": 0,
+      "files": {
+        "app-chat": {
+          "calls": 24894,
+          "vase": "2c45454b",
+          "ops": 1733256856,
+          "ford_hits": 16359,
+          "ford_lookups": 17937,
+          "mint_ops": 1715820034
+        },
+        "app-channels": {
+          "calls": 29924,
+          "vase": "24311554",
+          "ops": 1870793578,
+          "ford_hits": 1277,
+          "ford_lookups": 1293,
+          "mint_ops": 1866284918
+        },
+        "app-search": {
+          "calls": 1588,
+          "vase": "7958be3c",
+          "ops": 137881811,
+          "ford_hits": 39,
+          "ford_lookups": 49,
+          "mint_ops": 134437560
+        },
+        "app-notes": {
+          "calls": 4366,
+          "vase": "4ac80090",
+          "ops": 208738686,
+          "ford_hits": 115,
+          "ford_lookups": 158,
+          "mint_ops": 208660207
+        }
+      }
+    },
+    "mint": {
+      "calls": 683,
+      "ops": 3925202719,
+      "ns": 30110344548
+    },
+    "screens": {
+      "identity": {
+        "calls": 1629,
+        "ops": 3211836,
+        "ns": 26928143
+      },
+      "gene": {
+        "calls": 1414,
+        "ops": 3800545306,
+        "ns": 29316452533
+      },
+      "erased": {
+        "calls": 1292,
+        "ops": 3866549304,
+        "ns": 29744327768
+      },
+      "trace": {
+        "calls": 11327,
+        "ops": 27334719,
+        "ns": 209625988
+      },
+      "identity_or_trace": {
+        "calls": 11352,
+        "ops": 27925725,
+        "ns": 213214076
+      },
+      "identity_and_trace": {
+        "calls": 1604,
+        "ops": 2620830,
+        "ns": 23340055
+      },
+      "trace_without_vet": {
+        "calls": 11327,
+        "ops": 27334719,
+        "ns": 209625988
+      },
+      "trace_and_product": {
+        "calls": 9416,
+        "ops": 24179330,
+        "ns": 187106072
+      },
+      "changed_product": {
+        "calls": 1911,
+        "ops": 3155389,
+        "ns": 22519916
+      },
+      "same_product": {
+        "calls": 8620,
+        "ops": 838181158,
+        "ns": 5970344878
+      },
+      "same_formula": {
+        "calls": 2818,
+        "ops": 3384061865,
+        "ns": 26219153345
+      },
+      "no_jet_products": {
+        "calls": 11135,
+        "ops": 1371384909,
+        "ns": 10693658230
+      },
+      "omit_mint_products": {
+        "calls": 11327,
+        "ops": 27334719,
+        "ns": 209625988
+      },
+      "omit_nest": {
+        "calls": 11335,
+        "ops": 27515935,
+        "ns": 210774977
+      },
+      "omit_ut": {
+        "calls": 12313,
+        "ops": 48497945,
+        "ns": 346576006
+      },
+      "local": {
+        "calls": 11353,
+        "ops": 29470998,
+        "ns": 224491425
+      },
+      "simple": {
+        "calls": 11135,
+        "ops": 1371384909,
+        "ns": 10693658230
+      }
+    }
+  },
+  "groups": {
+    "before": {
+      "ops": 10434727718,
+      "hits": 127936,
+      "ns": 80854300000,
+      "calls": 237408,
+      "ford_hits": 19127,
+      "ford_lookups": 22920,
+      "unknown": 0,
+      "files": {
+        "app-groups": {
+          "calls": 237408,
+          "vase": "6ae18774",
+          "ops": 10434727718,
+          "ford_hits": 19127,
+          "ford_lookups": 22920,
+          "mint_ops": 9926355659
+        }
+      }
+    },
+    "after": {
+      "ops": 2562576462,
+      "hits": 41449,
+      "ns": 21993500000,
+      "calls": 50245,
+      "ford_hits": 16343,
+      "ford_lookups": 17917,
+      "unknown": 0,
+      "files": {
+        "app-groups": {
+          "calls": 50245,
+          "vase": "61e4d7cb",
+          "ops": 2562576462,
+          "ford_hits": 16343,
+          "ford_lookups": 17917,
+          "mint_ops": 2523220436
+        }
+      }
+    },
+    "mint": {
+      "calls": 338,
+      "ops": 2523220436,
+      "ns": 21380599921
+    },
+    "screens": {
+      "identity": {
+        "calls": 1222,
+        "ops": 78497102,
+        "ns": 597960480
+      },
+      "gene": {
+        "calls": 1232,
+        "ops": 1921750226,
+        "ns": 16506806788
+      },
+      "erased": {
+        "calls": 502,
+        "ops": 2517153259,
+        "ns": 21338909148
+      },
+      "trace": {
+        "calls": 4571,
+        "ops": 10514222,
+        "ns": 90193726
+      },
+      "identity_or_trace": {
+        "calls": 4525,
+        "ops": 85326617,
+        "ns": 647490094
+      },
+      "identity_and_trace": {
+        "calls": 1268,
+        "ops": 3684707,
+        "ns": 40664112
+      },
+      "trace_without_vet": {
+        "calls": 4571,
+        "ops": 10514222,
+        "ns": 90193726
+      },
+      "trace_and_product": {
+        "calls": 4112,
+        "ops": 9898846,
+        "ns": 85612986
+      },
+      "changed_product": {
+        "calls": 459,
+        "ops": 615376,
+        "ns": 4580740
+      },
+      "same_product": {
+        "calls": 3662,
+        "ops": 856509771,
+        "ns": 7209134752
+      },
+      "same_formula": {
+        "calls": 1937,
+        "ops": 1808692134,
+        "ns": 15713778277
+      },
+      "no_jet_products": {
+        "calls": 4186,
+        "ops": 1752738671,
+        "ns": 15338486406
+      },
+      "omit_mint_products": {
+        "calls": 4571,
+        "ops": 10514222,
+        "ns": 90193726
+      },
+      "omit_nest": {
+        "calls": 4571,
+        "ops": 10514222,
+        "ns": 90193726
+      },
+      "omit_ut": {
+        "calls": 5272,
+        "ops": 119778093,
+        "ns": 945855061
+      },
+      "local": {
+        "calls": 4568,
+        "ops": 11464112,
+        "ns": 97418239
+      },
+      "simple": {
+        "calls": 4186,
+        "ops": 1752738671,
+        "ns": 15338486406
+      }
+    }
+  },
+  "scope": {
+    "before": {
+      "ops": 11594450766,
+      "hits": 118180,
+      "ns": 87728100000,
+      "calls": 237540,
+      "ford_hits": 20556,
+      "ford_lookups": 24446,
+      "unknown": 0,
+      "files": {
+        "app-chat": {
+          "calls": 198903,
+          "vase": "2c45454b",
+          "ops": 9195587281,
+          "ford_hits": 19143,
+          "ford_lookups": 22936,
+          "mint_ops": 8696251672
+        },
+        "app-channels": {
+          "calls": 31101,
+          "vase": "24311554",
+          "ops": 1937278401,
+          "ford_hits": 1269,
+          "ford_lookups": 1301,
+          "mint_ops": 1904151747
+        },
+        "app-search": {
+          "calls": 1588,
+          "vase": "7958be3c",
+          "ops": 139492923,
+          "ford_hits": 37,
+          "ford_lookups": 49,
+          "mint_ops": 134437560
+        },
+        "app-notes": {
+          "calls": 5948,
+          "vase": "4ac80090",
+          "ops": 322092161,
+          "ford_hits": 107,
+          "ford_lookups": 160,
+          "mint_ops": 296234298
+        }
+      }
+    },
+    "after": {
+      "ops": 3817928915,
+      "hits": 37177,
+      "ns": 29284800000,
+      "calls": 58649,
+      "ford_hits": 17792,
+      "ford_lookups": 19437,
+      "unknown": 0,
+      "files": {
+        "app-chat": {
+          "calls": 24082,
+          "vase": "5aa09b8f",
+          "ops": 1685732746,
+          "ford_hits": 16361,
+          "ford_lookups": 17937,
+          "mint_ops": 1669834698
+        },
+        "app-channels": {
+          "calls": 28611,
+          "vase": "3d384313",
+          "ops": 1785276050,
+          "ford_hits": 1277,
+          "ford_lookups": 1293,
+          "mint_ops": 1780767432
+        },
+        "app-search": {
+          "calls": 1588,
+          "vase": "6212ab1c",
+          "ops": 138131538,
+          "ford_hits": 39,
+          "ford_lookups": 49,
+          "mint_ops": 134661458
+        },
+        "app-notes": {
+          "calls": 4368,
+          "vase": "24848ee6",
+          "ops": 208788581,
+          "ford_hits": 115,
+          "ford_lookups": 158,
+          "mint_ops": 208710144
+        }
+      }
+    },
+    "mint": {
+      "calls": 682,
+      "ops": 3793973732,
+      "ns": 28968916788
+    },
+    "screens": {
+      "identity": {
+        "calls": 1609,
+        "ops": 2978728,
+        "ns": 25858074
+      },
+      "gene": {
+        "calls": 1164,
+        "ops": 3713330981,
+        "ns": 28461348764
+      },
+      "erased": {
+        "calls": 854,
+        "ops": 3784391926,
+        "ns": 28908934828
+      },
+      "trace": {
+        "calls": 11204,
+        "ops": 28409108,
+        "ns": 213242439
+      },
+      "identity_or_trace": {
+        "calls": 11228,
+        "ops": 28787643,
+        "ns": 215744273
+      },
+      "identity_and_trace": {
+        "calls": 1585,
+        "ops": 2600193,
+        "ns": 23356240
+      },
+      "trace_without_vet": {
+        "calls": 11204,
+        "ops": 28409108,
+        "ns": 213242439
+      },
+      "trace_and_product": {
+        "calls": 9553,
+        "ops": 25710868,
+        "ns": 194202240
+      },
+      "changed_product": {
+        "calls": 1651,
+        "ops": 2698240,
+        "ns": 19040199
+      },
+      "same_product": {
+        "calls": 7805,
+        "ops": 1574341506,
+        "ns": 11999313425
+      },
+      "same_formula": {
+        "calls": 2464,
+        "ops": 3501743641,
+        "ns": 26815745582
+      },
+      "no_jet_products": {
+        "calls": 10633,
+        "ops": 1439433943,
+        "ns": 11194584784
+      },
+      "omit_mint_products": {
+        "calls": 11204,
+        "ops": 28409108,
+        "ns": 213242439
+      },
+      "omit_nest": {
+        "calls": 11212,
+        "ops": 28594119,
+        "ns": 214378422
+      },
+      "omit_ut": {
+        "calls": 12176,
+        "ops": 48562858,
+        "ns": 341461909
+      },
+      "local": {
+        "calls": 11230,
+        "ops": 30657571,
+        "ns": 228466767
+      },
+      "simple": {
+        "calls": 10633,
+        "ops": 1439433943,
+        "ns": 11194584784
+      }
+    }
+  },
+  "body": {
+    "before": {
+      "ops": 11417773047,
+      "hits": 115159,
+      "ns": 88039100000,
+      "calls": 234278,
+      "ford_hits": 20557,
+      "ford_lookups": 24446,
+      "unknown": 0,
+      "files": {
+        "app-chat": {
+          "calls": 198918,
+          "vase": "154bcf41",
+          "ops": 9195295790,
+          "ford_hits": 19144,
+          "ford_lookups": 22936,
+          "mint_ops": 8695906130
+        },
+        "app-channels": {
+          "calls": 27824,
+          "vase": "303ac19f",
+          "ops": 1760598793,
+          "ford_hits": 1269,
+          "ford_lookups": 1301,
+          "mint_ops": 1727472139
+        },
+        "app-search": {
+          "calls": 1588,
+          "vase": "51e3d62a",
+          "ops": 139633808,
+          "ford_hits": 37,
+          "ford_lookups": 49,
+          "mint_ops": 134552574
+        },
+        "app-notes": {
+          "calls": 5948,
+          "vase": "0ef890aa",
+          "ops": 322244656,
+          "ford_hits": 107,
+          "ford_lookups": 160,
+          "mint_ops": 296386793
+        }
+      }
+    },
+    "after": {
+      "ops": 3799182061,
+      "hits": 37173,
+      "ns": 29189200000,
+      "calls": 58656,
+      "ford_hits": 17792,
+      "ford_lookups": 19437,
+      "unknown": 0,
+      "files": {
+        "app-chat": {
+          "calls": 24094,
+          "vase": "680c6ba7",
+          "ops": 1692355915,
+          "ford_hits": 16361,
+          "ford_lookups": 17937,
+          "mint_ops": 1676457353
+        },
+        "app-channels": {
+          "calls": 28606,
+          "vase": "5704ff8b",
+          "ops": 1763639662,
+          "ford_hits": 1277,
+          "ford_lookups": 1293,
+          "mint_ops": 1759131030
+        },
+        "app-search": {
+          "calls": 1588,
+          "vase": "298ed0da",
+          "ops": 134578298,
+          "ford_hits": 39,
+          "ford_lookups": 49,
+          "mint_ops": 134554200
+        },
+        "app-notes": {
+          "calls": 4368,
+          "vase": "3b3e99fb",
+          "ops": 208608186,
+          "ford_hits": 115,
+          "ford_lookups": 158,
+          "mint_ops": 208529735
+        }
+      }
+    },
+    "mint": {
+      "calls": 682,
+      "ops": 3778672318,
+      "ns": 28932454338
+    },
+    "screens": {
+      "identity": {
+        "calls": 1614,
+        "ops": 2985113,
+        "ns": 25537308
+      },
+      "gene": {
+        "calls": 725,
+        "ops": 3778485108,
+        "ns": 28931008017
+      },
+      "erased": {
+        "calls": 725,
+        "ops": 3778485108,
+        "ns": 28931008017
+      },
+      "trace": {
+        "calls": 11522,
+        "ops": 29818920,
+        "ns": 221782068
+      },
+      "identity_or_trace": {
+        "calls": 11544,
+        "ops": 30193552,
+        "ns": 224335912
+      },
+      "identity_and_trace": {
+        "calls": 1592,
+        "ops": 2610481,
+        "ns": 22983464
+      },
+      "trace_without_vet": {
+        "calls": 11522,
+        "ops": 29818920,
+        "ns": 221782068
+      },
+      "trace_and_product": {
+        "calls": 9887,
+        "ops": 27111796,
+        "ns": 202704155
+      },
+      "changed_product": {
+        "calls": 1635,
+        "ops": 2707124,
+        "ns": 19077913
+      },
+      "same_product": {
+        "calls": 7728,
+        "ops": 1563014178,
+        "ns": 11941878867
+      },
+      "same_formula": {
+        "calls": 2033,
+        "ops": 3530757791,
+        "ns": 27043232427
+      },
+      "no_jet_products": {
+        "calls": 10900,
+        "ops": 1309350306,
+        "ns": 10098768419
+      },
+      "omit_mint_products": {
+        "calls": 11522,
+        "ops": 29818920,
+        "ns": 221782068
+      },
+      "omit_nest": {
+        "calls": 11533,
+        "ops": 30118578,
+        "ns": 223721799
+      },
+      "omit_ut": {
+        "calls": 12506,
+        "ops": 50104367,
+        "ns": 352507506
+      },
+      "local": {
+        "calls": 11546,
+        "ops": 31902737,
+        "ns": 236054129
+      },
+      "simple": {
+        "calls": 10900,
+        "ops": 1309350306,
+        "ns": 10098768419
+      }
+    }
+  },
+  "docket": {
+    "before": {
+      "ops": 11552942720,
+      "hits": 118017,
+      "ns": 88893700000,
+      "calls": 237214,
+      "ford_hits": 20557,
+      "ford_lookups": 24446,
+      "unknown": 0,
+      "files": {
+        "app-chat": {
+          "calls": 198793,
+          "vase": "680c6ba7",
+          "ops": 9183381621,
+          "ford_hits": 19144,
+          "ford_lookups": 22936,
+          "mint_ops": 8683991975
+        },
+        "app-channels": {
+          "calls": 30885,
+          "vase": "5704ff8b",
+          "ops": 1907637176,
+          "ford_hits": 1269,
+          "ford_lookups": 1301,
+          "mint_ops": 1874510536
+        },
+        "app-search": {
+          "calls": 1588,
+          "vase": "298ed0da",
+          "ops": 139635420,
+          "ford_hits": 37,
+          "ford_lookups": 49,
+          "mint_ops": 134554200
+        },
+        "app-notes": {
+          "calls": 5948,
+          "vase": "3b3e99fb",
+          "ops": 322288503,
+          "ford_hits": 107,
+          "ford_lookups": 160,
+          "mint_ops": 296430654
+        }
+      }
+    },
+    "after": {
+      "ops": 16767438,
+      "hits": 64,
+      "ns": 181400000,
+      "calls": 741,
+      "ford_hits": 17644,
+      "ford_lookups": 19278,
+      "unknown": 0,
+      "files": {
+        "app-chat": {
+          "calls": 367,
+          "vase": "680c6ba7",
+          "ops": 11845138,
+          "ford_hits": 16303,
+          "ford_lookups": 17876,
+          "mint_ops": 583593
+        },
+        "app-channels": {
+          "calls": 362,
+          "vase": "5704ff8b",
+          "ops": 4816748,
+          "ford_hits": 1225,
+          "ford_lookups": 1239,
+          "mint_ops": 410612
+        },
+        "app-search": {
+          "calls": 3,
+          "vase": "298ed0da",
+          "ops": 22856,
+          "ford_hits": 25,
+          "ford_lookups": 31,
+          "mint_ops": 0
+        },
+        "app-notes": {
+          "calls": 9,
+          "vase": "3b3e99fb",
+          "ops": 82696,
+          "ford_hits": 91,
+          "ford_lookups": 132,
+          "mint_ops": 6137
+        }
+      }
+    },
+    "mint": {
+      "calls": 676,
+      "ops": 1000342,
+      "ns": 8821513
+    },
+    "screens": {
+      "identity": {
+        "calls": 676,
+        "ops": 1000342,
+        "ns": 8821513
+      },
+      "gene": {
+        "calls": 676,
+        "ops": 1000342,
+        "ns": 8821513
+      },
+      "erased": {
+        "calls": 676,
+        "ops": 1000342,
+        "ns": 8821513
+      },
+      "trace": {
+        "calls": 676,
+        "ops": 1000342,
+        "ns": 8821513
+      },
+      "identity_or_trace": {
+        "calls": 676,
+        "ops": 1000342,
+        "ns": 8821513
+      },
+      "identity_and_trace": {
+        "calls": 676,
+        "ops": 1000342,
+        "ns": 8821513
+      },
+      "trace_without_vet": {
+        "calls": 676,
+        "ops": 1000342,
+        "ns": 8821513
+      },
+      "trace_and_product": {
+        "calls": 676,
+        "ops": 1000342,
+        "ns": 8821513
+      },
+      "changed_product": {
+        "calls": 0,
+        "ops": 0,
+        "ns": 0
+      },
+      "same_product": {
+        "calls": 676,
+        "ops": 1000342,
+        "ns": 8821513
+      },
+      "same_formula": {
+        "calls": 676,
+        "ops": 1000342,
+        "ns": 8821513
+      },
+      "no_jet_products": {
+        "calls": 676,
+        "ops": 1000342,
+        "ns": 8821513
+      },
+      "omit_mint_products": {
+        "calls": 676,
+        "ops": 1000342,
+        "ns": 8821513
+      },
+      "omit_nest": {
+        "calls": 676,
+        "ops": 1000342,
+        "ns": 8821513
+      },
+      "omit_ut": {
+        "calls": 676,
+        "ops": 1000342,
+        "ns": 8821513
+      },
+      "local": {
+        "calls": 676,
+        "ops": 1000342,
+        "ns": 8821513
+      },
+      "simple": {
+        "calls": 676,
+        "ops": 1000342,
+        "ns": 8821513
+      }
+    }
+  },
+  "normshift": {
+    "before": {
+      "ops": 11717287711,
+      "hits": 120359,
+      "ns": 93704300000,
+      "calls": 239691,
+      "ford_hits": 20558,
+      "ford_lookups": 24446,
+      "unknown": 0,
+      "files": {
+        "app-chat": {
+          "calls": 201583,
+          "vase": "5aa09b8f",
+          "ops": 9335762213,
+          "ford_hits": 19144,
+          "ford_lookups": 22936,
+          "mint_ops": 8836373081
+        },
+        "app-channels": {
+          "calls": 30566,
+          "vase": "3d384313",
+          "ops": 1919543522,
+          "ford_hits": 1269,
+          "ford_lookups": 1301,
+          "mint_ops": 1886416896
+        },
+        "app-search": {
+          "calls": 1588,
+          "vase": "6212ab1c",
+          "ops": 139742275,
+          "ford_hits": 38,
+          "ford_lookups": 49,
+          "mint_ops": 134661458
+        },
+        "app-notes": {
+          "calls": 5954,
+          "vase": "24848ee6",
+          "ops": 322239701,
+          "ford_hits": 107,
+          "ford_lookups": 160,
+          "mint_ops": 296381866
+        }
+      }
+    },
+    "after": {
+      "ops": 4120385509,
+      "hits": 41319,
+      "ns": 32763900000,
+      "calls": 62986,
+      "ford_hits": 17792,
+      "ford_lookups": 19437,
+      "unknown": 0,
+      "files": {
+        "app-chat": {
+          "calls": 26907,
+          "vase": "154bcf41",
+          "ops": 1891866288,
+          "ford_hits": 16361,
+          "ford_lookups": 17937,
+          "mint_ops": 1875967712
+        },
+        "app-channels": {
+          "calls": 30118,
+          "vase": "303ac19f",
+          "ops": 1884859318,
+          "ford_hits": 1277,
+          "ford_lookups": 1293,
+          "mint_ops": 1880350672
+        },
+        "app-search": {
+          "calls": 1588,
+          "vase": "51e3d62a",
+          "ops": 134576686,
+          "ford_hits": 39,
+          "ford_lookups": 49,
+          "mint_ops": 134552574
+        },
+        "app-notes": {
+          "calls": 4373,
+          "vase": "0ef890aa",
+          "ops": 209083217,
+          "ford_hits": 115,
+          "ford_lookups": 158,
+          "mint_ops": 209004752
+        }
+      }
+    },
+    "mint": {
+      "calls": 682,
+      "ops": 4099875710,
+      "ns": 32480640130
+    },
+    "screens": {
+      "identity": {
+        "calls": 1698,
+        "ops": 3097988,
+        "ns": 34247118
+      },
+      "gene": {
+        "calls": 1097,
+        "ops": 4025717136,
+        "ns": 31989745822
+      },
+      "erased": {
+        "calls": 682,
+        "ops": 4099875710,
+        "ns": 32480640130
+      },
+      "trace": {
+        "calls": 12016,
+        "ops": 37754377,
+        "ns": 298137594
+      },
+      "identity_or_trace": {
+        "calls": 12037,
+        "ops": 38059207,
+        "ns": 300137027
+      },
+      "identity_and_trace": {
+        "calls": 1677,
+        "ops": 2793158,
+        "ns": 32247685
+      },
+      "trace_without_vet": {
+        "calls": 12016,
+        "ops": 37754377,
+        "ns": 298137594
+      },
+      "trace_and_product": {
+        "calls": 9620,
+        "ops": 27357877,
+        "ns": 223114239
+      },
+      "changed_product": {
+        "calls": 2506,
+        "ops": 11278082,
+        "ns": 80755237
+      },
+      "same_product": {
+        "calls": 7796,
+        "ops": 1869761395,
+        "ns": 15166143821
+      },
+      "same_formula": {
+        "calls": 2439,
+        "ops": 3721925874,
+        "ns": 29544193784
+      },
+      "no_jet_products": {
+        "calls": 10285,
+        "ops": 1729141525,
+        "ns": 13991332446
+      },
+      "omit_mint_products": {
+        "calls": 12016,
+        "ops": 37754377,
+        "ns": 298137594
+      },
+      "omit_nest": {
+        "calls": 12043,
+        "ops": 43391092,
+        "ns": 340496451
+      },
+      "omit_ut": {
+        "calls": 682,
+        "ops": 4099875710,
+        "ns": 32480640130
+      },
+      "local": {
+        "calls": 2961,
+        "ops": 3845742605,
+        "ns": 30734165771
+      },
+      "simple": {
+        "calls": 10285,
+        "ops": 1729141525,
+        "ns": 13991332446
+      }
+    }
+  },
+  "one_literal": {
+    "before": {
+      "ops": 98171718,
+      "hits": 154,
+      "ns": 693800000,
+      "calls": 1837,
+      "ford_hits": 1,
+      "ford_lookups": 13,
+      "unknown": 0,
+      "files": {
+        "lib-search": {
+          "calls": 1837,
+          "vase": "6cad0b33",
+          "ops": 98171718,
+          "ford_hits": 1,
+          "ford_lookups": 13,
+          "mint_ops": 92085520
+        }
+      }
+    },
+    "after": {
+      "ops": 83779961,
+      "hits": 105,
+      "ns": 588200000,
+      "calls": 1330,
+      "ford_hits": 4,
+      "ford_lookups": 13,
+      "unknown": 0,
+      "files": {
+        "lib-search": {
+          "calls": 1330,
+          "vase": "02ebaf5c",
+          "ops": 83779961,
+          "ford_hits": 4,
+          "ford_lookups": 13,
+          "mint_ops": 79286838
+        }
+      }
+    },
+    "mint": {
+      "calls": 4,
+      "ops": 79286838,
+      "ns": 516984180
+    },
+    "screens": {
+      "identity": {
+        "calls": 37,
+        "ops": 250772,
+        "ns": 1642323
+      },
+      "gene": {
+        "calls": 47,
+        "ops": 79099628,
+        "ns": 515534565
+      },
+      "erased": {
+        "calls": 47,
+        "ops": 79099628,
+        "ns": 515534565
+      },
+      "trace": {
+        "calls": 772,
+        "ops": 2429084,
+        "ns": 16011480
+      },
+      "identity_or_trace": {
+        "calls": 772,
+        "ops": 2429084,
+        "ns": 16011480
+      },
+      "identity_and_trace": {
+        "calls": 37,
+        "ops": 250772,
+        "ns": 1642323
+      },
+      "trace_without_vet": {
+        "calls": 772,
+        "ops": 2429084,
+        "ns": 16011480
+      },
+      "trace_and_product": {
+        "calls": 683,
+        "ops": 2288513,
+        "ns": 15064637
+      },
+      "changed_product": {
+        "calls": 89,
+        "ops": 140571,
+        "ns": 946843
+      },
+      "same_product": {
+        "calls": 211,
+        "ops": 57377081,
+        "ns": 379311516
+      },
+      "same_formula": {
+        "calls": 47,
+        "ops": 79099628,
+        "ns": 515534565
+      },
+      "no_jet_products": {
+        "calls": 615,
+        "ops": 27872195,
+        "ns": 179788935
+      },
+      "omit_mint_products": {
+        "calls": 772,
+        "ops": 2429084,
+        "ns": 16011480
+      },
+      "omit_nest": {
+        "calls": 773,
+        "ops": 2438937,
+        "ns": 16082063
+      },
+      "omit_ut": {
+        "calls": 807,
+        "ops": 3870016,
+        "ns": 24182406
+      },
+      "local": {
+        "calls": 772,
+        "ops": 2429084,
+        "ns": 16011480
+      },
+      "simple": {
+        "calls": 615,
+        "ops": 27872195,
+        "ns": 179788935
+      }
+    }
+  },
+  "shift": {
+    "before": {
+      "ops": 11717287711,
+      "hits": 120359,
+      "ns": 88533600000,
+      "calls": 239691,
+      "ford_hits": 20558,
+      "ford_lookups": 24446,
+      "unknown": 0,
+      "files": {
+        "app-chat": {
+          "calls": 201583,
+          "vase": "5aa09b8f",
+          "ops": 9335762213,
+          "ford_hits": 19144,
+          "ford_lookups": 22936,
+          "mint_ops": 8836373081
+        },
+        "app-channels": {
+          "calls": 30566,
+          "vase": "3d384313",
+          "ops": 1919543522,
+          "ford_hits": 1269,
+          "ford_lookups": 1301,
+          "mint_ops": 1886416896
+        },
+        "app-search": {
+          "calls": 1588,
+          "vase": "6212ab1c",
+          "ops": 139742275,
+          "ford_hits": 38,
+          "ford_lookups": 49,
+          "mint_ops": 134661458
+        },
+        "app-notes": {
+          "calls": 5954,
+          "vase": "24848ee6",
+          "ops": 322239701,
+          "ford_hits": 107,
+          "ford_lookups": 160,
+          "mint_ops": 296381866
+        }
+      },
+      "untraced_ns": 74185200000
+    },
+    "after": {
+      "ops": 4120385509,
+      "hits": 41319,
+      "ns": 31841500000,
+      "calls": 62986,
+      "ford_hits": 17792,
+      "ford_lookups": 19437,
+      "unknown": 0,
+      "files": {
+        "app-chat": {
+          "calls": 26907,
+          "vase": "154bcf41",
+          "ops": 1891866288,
+          "ford_hits": 16361,
+          "ford_lookups": 17937,
+          "mint_ops": 1875967712
+        },
+        "app-channels": {
+          "calls": 30118,
+          "vase": "303ac19f",
+          "ops": 1884859318,
+          "ford_hits": 1277,
+          "ford_lookups": 1293,
+          "mint_ops": 1880350672
+        },
+        "app-search": {
+          "calls": 1588,
+          "vase": "51e3d62a",
+          "ops": 134576686,
+          "ford_hits": 39,
+          "ford_lookups": 49,
+          "mint_ops": 134552574
+        },
+        "app-notes": {
+          "calls": 4373,
+          "vase": "0ef890aa",
+          "ops": 209083217,
+          "ford_hits": 115,
+          "ford_lookups": 158,
+          "mint_ops": 209004752
+        }
+      },
+      "untraced_ns": 25721600000
+    },
+    "mint": {
+      "calls": 682,
+      "ops": 4099875710,
+      "ns": 31586135907
+    },
+    "screens": {
+      "identity": {
+        "calls": 1698,
+        "ops": 3097988,
+        "ns": 26761546
+      },
+      "gene": {
+        "calls": 1097,
+        "ops": 4025717136,
+        "ns": 31105673210
+      },
+      "erased": {
+        "calls": 682,
+        "ops": 4099875710,
+        "ns": 31586135907
+      },
+      "trace": {
+        "calls": 11282,
+        "ops": 27789773,
+        "ns": 212477784
+      },
+      "identity_or_trace": {
+        "calls": 11303,
+        "ops": 28094603,
+        "ns": 214398885
+      },
+      "identity_and_trace": {
+        "calls": 1677,
+        "ops": 2793158,
+        "ns": 24840445
+      },
+      "trace_without_vet": {
+        "calls": 11282,
+        "ops": 27789773,
+        "ns": 212477784
+      },
+      "trace_and_product": {
+        "calls": 9599,
+        "ops": 25013776,
+        "ns": 192521526
+      },
+      "changed_product": {
+        "calls": 1683,
+        "ops": 2775997,
+        "ns": 19956258
+      },
+      "same_product": {
+        "calls": 7796,
+        "ops": 1869761395,
+        "ns": 14746156454
+      },
+      "same_formula": {
+        "calls": 2439,
+        "ops": 3721925874,
+        "ns": 28766161955
+      },
+      "no_jet_products": {
+        "calls": 10285,
+        "ops": 1729141525,
+        "ns": 13643324467
+      },
+      "omit_mint_products": {
+        "calls": 11282,
+        "ops": 27789773,
+        "ns": 212477784
+      },
+      "omit_nest": {
+        "calls": 11289,
+        "ops": 27965300,
+        "ns": 213597602
+      },
+      "omit_ut": {
+        "calls": 12268,
+        "ops": 49384216,
+        "ns": 353122610
+      },
+      "local": {
+        "calls": 11305,
+        "ops": 29823243,
+        "ns": 226661980
+      },
+      "simple": {
+        "calls": 10285,
+        "ops": 1729141525,
+        "ns": 13643324467
+      }
+    }
+  },
+  "library": {
+    "before": {
+      "ops": 98196435,
+      "hits": 154,
+      "ns": 740200000,
+      "calls": 1837,
+      "ford_hits": 1,
+      "ford_lookups": 13,
+      "unknown": 0,
+      "files": {
+        "lib-search": {
+          "calls": 1837,
+          "vase": "0f36148d",
+          "ops": 98196435,
+          "ford_hits": 1,
+          "ford_lookups": 13,
+          "mint_ops": 92110765
+        }
+      }
+    },
+    "after": {
+      "ops": 83663141,
+      "hits": 105,
+      "ns": 639400000,
+      "calls": 1330,
+      "ford_hits": 4,
+      "ford_lookups": 13,
+      "unknown": 0,
+      "files": {
+        "lib-search": {
+          "calls": 1330,
+          "vase": "6cad0b33",
+          "ops": 83663141,
+          "ford_hits": 4,
+          "ford_lookups": 13,
+          "mint_ops": 79170004
+        }
+      }
+    },
+    "mint": {
+      "calls": 4,
+      "ops": 79170004,
+      "ns": 554345376
+    },
+    "screens": {
+      "identity": {
+        "calls": 37,
+        "ops": 250772,
+        "ns": 2622940
+      },
+      "gene": {
+        "calls": 419,
+        "ops": 5011430,
+        "ns": 34993428
+      },
+      "erased": {
+        "calls": 4,
+        "ops": 79170004,
+        "ns": 554345376
+      },
+      "trace": {
+        "calls": 415,
+        "ops": 983924,
+        "ns": 8159308
+      },
+      "identity_or_trace": {
+        "calls": 415,
+        "ops": 983924,
+        "ns": 8159308
+      },
+      "identity_and_trace": {
+        "calls": 37,
+        "ops": 250772,
+        "ns": 2622940
+      },
+      "trace_without_vet": {
+        "calls": 415,
+        "ops": 983924,
+        "ns": 8159308
+      },
+      "trace_and_product": {
+        "calls": 288,
+        "ops": 785987,
+        "ns": 6693688
+      },
+      "changed_product": {
+        "calls": 127,
+        "ops": 197937,
+        "ns": 1465620
+      },
+      "same_product": {
+        "calls": 301,
+        "ops": 2906098,
+        "ns": 19432659
+      },
+      "same_formula": {
+        "calls": 419,
+        "ops": 5011430,
+        "ns": 34993428
+      },
+      "no_jet_products": {
+        "calls": 633,
+        "ops": 26065919,
+        "ns": 173875522
+      },
+      "omit_mint_products": {
+        "calls": 415,
+        "ops": 983924,
+        "ns": 8159308
+      },
+      "omit_nest": {
+        "calls": 415,
+        "ops": 983924,
+        "ns": 8159308
+      },
+      "omit_ut": {
+        "calls": 419,
+        "ops": 2048398,
+        "ns": 14015813
+      },
+      "local": {
+        "calls": 415,
+        "ops": 983924,
+        "ns": 8159308
+      },
+      "simple": {
+        "calls": 633,
+        "ops": 26065919,
+        "ns": 173875522
+      }
+    }
+  },
+  "cold": {
+    "before": {
+      "ops": 98196435,
+      "hits": 154,
+      "ns": 1143600000,
+      "calls": 1837,
+      "ford_hits": 1,
+      "ford_lookups": 13,
+      "unknown": 0,
+      "files": {
+        "lib-search": {
+          "calls": 1837,
+          "vase": "0f36148d",
+          "ops": 98196435,
+          "ford_hits": 1,
+          "ford_lookups": 13,
+          "mint_ops": 92110765
+        }
+      }
+    },
+    "after": {
+      "ops": 98171718,
+      "hits": 154,
+      "ns": 1133100000,
+      "calls": 1837,
+      "ford_hits": 1,
+      "ford_lookups": 13,
+      "unknown": 0,
+      "files": {
+        "lib-search": {
+          "calls": 1837,
+          "vase": "6cad0b33",
+          "ops": 98171718,
+          "ford_hits": 1,
+          "ford_lookups": 13,
+          "mint_ops": 92085520
+        }
+      }
+    },
+    "mint": {
+      "calls": 5,
+      "ops": 92085520,
+      "ns": 1043496606
+    },
+    "screens": {
+      "identity": {
+        "calls": 38,
+        "ops": 14907316,
+        "ns": 168861322
+      },
+      "gene": {
+        "calls": 410,
+        "ops": 19646779,
+        "ns": 222731920
+      },
+      "erased": {
+        "calls": 5,
+        "ops": 92085520,
+        "ns": 1043496606
+      },
+      "trace": {
+        "calls": 408,
+        "ops": 15630764,
+        "ns": 177170743
+      },
+      "identity_or_trace": {
+        "calls": 408,
+        "ops": 15630764,
+        "ns": 177170743
+      },
+      "identity_and_trace": {
+        "calls": 38,
+        "ops": 14907316,
+        "ns": 168861322
+      },
+      "trace_without_vet": {
+        "calls": 408,
+        "ops": 15630764,
+        "ns": 177170743
+      },
+      "trace_and_product": {
+        "calls": 279,
+        "ops": 15425432,
+        "ns": 174820210
+      },
+      "changed_product": {
+        "calls": 129,
+        "ops": 205332,
+        "ns": 2350533
+      },
+      "same_product": {
+        "calls": 292,
+        "ops": 17541531,
+        "ns": 198034215
+      },
+      "same_formula": {
+        "calls": 410,
+        "ops": 19646779,
+        "ns": 222731920
+      },
+      "no_jet_products": {
+        "calls": 634,
+        "ops": 39369732,
+        "ns": 444606026
+      },
+      "omit_mint_products": {
+        "calls": 408,
+        "ops": 15630764,
+        "ns": 177170743
+      },
+      "omit_nest": {
+        "calls": 408,
+        "ops": 15630764,
+        "ns": 177170743
+      },
+      "omit_ut": {
+        "calls": 410,
+        "ops": 16683831,
+        "ns": 188644332
+      },
+      "local": {
+        "calls": 408,
+        "ops": 15630764,
+        "ns": 177170743
+      },
+      "simple": {
+        "calls": 634,
+        "ops": 39369732,
+        "ns": 444606026
+      }
+    }
+  },
+  "control": {
+    "before": {
+      "ops": 98196435,
+      "hits": 154,
+      "ns": 1143600000,
+      "calls": 1837,
+      "ford_hits": 1,
+      "ford_lookups": 13,
+      "unknown": 0,
+      "files": {
+        "lib-search": {
+          "calls": 1837,
+          "vase": "0f36148d",
+          "ops": 98196435,
+          "ford_hits": 1,
+          "ford_lookups": 13,
+          "mint_ops": 92110765
+        }
+      }
+    },
+    "after": {
+      "ops": 98196435,
+      "hits": 154,
+      "ns": 1127300000,
+      "calls": 1837,
+      "ford_hits": 1,
+      "ford_lookups": 13,
+      "unknown": 0,
+      "files": {
+        "lib-search": {
+          "calls": 1837,
+          "vase": "0f36148d",
+          "ops": 98196435,
+          "ford_hits": 1,
+          "ford_lookups": 13,
+          "mint_ops": 92110765
+        }
+      }
+    },
+    "mint": {
+      "calls": 5,
+      "ops": 92110765,
+      "ns": 1036944325
+    },
+    "screens": {
+      "identity": {
+        "calls": 5,
+        "ops": 92110765,
+        "ns": 1036944325
+      },
+      "gene": {
+        "calls": 5,
+        "ops": 92110765,
+        "ns": 1036944325
+      },
+      "erased": {
+        "calls": 5,
+        "ops": 92110765,
+        "ns": 1036944325
+      },
+      "trace": {
+        "calls": 5,
+        "ops": 92110765,
+        "ns": 1036944325
+      },
+      "identity_or_trace": {
+        "calls": 5,
+        "ops": 92110765,
+        "ns": 1036944325
+      },
+      "identity_and_trace": {
+        "calls": 5,
+        "ops": 92110765,
+        "ns": 1036944325
+      },
+      "trace_without_vet": {
+        "calls": 5,
+        "ops": 92110765,
+        "ns": 1036944325
+      },
+      "trace_and_product": {
+        "calls": 5,
+        "ops": 92110765,
+        "ns": 1036944325
+      },
+      "changed_product": {
+        "calls": 0,
+        "ops": 0,
+        "ns": 0
+      },
+      "same_product": {
+        "calls": 5,
+        "ops": 92110765,
+        "ns": 1036944325
+      },
+      "same_formula": {
+        "calls": 5,
+        "ops": 92110765,
+        "ns": 1036944325
+      },
+      "no_jet_products": {
+        "calls": 5,
+        "ops": 92110765,
+        "ns": 1036944325
+      },
+      "omit_mint_products": {
+        "calls": 5,
+        "ops": 92110765,
+        "ns": 1036944325
+      },
+      "omit_nest": {
+        "calls": 5,
+        "ops": 92110765,
+        "ns": 1036944325
+      },
+      "omit_ut": {
+        "calls": 5,
+        "ops": 92110765,
+        "ns": 1036944325
+      },
+      "local": {
+        "calls": 5,
+        "ops": 92110765,
+        "ns": 1036944325
+      },
+      "simple": {
+        "calls": 5,
+        "ops": 92110765,
+        "ns": 1036944325
+      }
+    }
+  },
+  "normalized": {
+    "before": {
+      "ops": 98196435,
+      "hits": 154,
+      "ns": 1187300000,
+      "calls": 1837,
+      "ford_hits": 1,
+      "ford_lookups": 13,
+      "unknown": 0,
+      "files": {
+        "lib-search": {
+          "calls": 1837,
+          "vase": "0f36148d",
+          "ops": 98196435,
+          "ford_hits": 1,
+          "ford_lookups": 13,
+          "mint_ops": 92110765
+        }
+      }
+    },
+    "after": {
+      "ops": 98171718,
+      "hits": 154,
+      "ns": 1194800000,
+      "calls": 1837,
+      "ford_hits": 1,
+      "ford_lookups": 13,
+      "unknown": 0,
+      "files": {
+        "lib-search": {
+          "calls": 1837,
+          "vase": "6cad0b33",
+          "ops": 98171718,
+          "ford_hits": 1,
+          "ford_lookups": 13,
+          "mint_ops": 92085520
+        }
+      }
+    },
+    "mint": {
+      "calls": 5,
+      "ops": 92085520,
+      "ns": 1093407488
+    },
+    "screens": {
+      "identity": {
+        "calls": 38,
+        "ops": 14907316,
+        "ns": 199541033
+      },
+      "gene": {
+        "calls": 410,
+        "ops": 19646779,
+        "ns": 254465938
+      },
+      "erased": {
+        "calls": 5,
+        "ops": 92085520,
+        "ns": 1093407488
+      },
+      "trace": {
+        "calls": 763,
+        "ops": 21236539,
+        "ns": 272772506
+      },
+      "identity_or_trace": {
+        "calls": 763,
+        "ops": 21236539,
+        "ns": 272772506
+      },
+      "identity_and_trace": {
+        "calls": 38,
+        "ops": 14907316,
+        "ns": 199541033
+      },
+      "trace_without_vet": {
+        "calls": 763,
+        "ops": 21236539,
+        "ns": 272772506
+      },
+      "trace_and_product": {
+        "calls": 278,
+        "ops": 15673624,
+        "ns": 208305929
+      },
+      "changed_product": {
+        "calls": 511,
+        "ops": 5686980,
+        "ns": 65806834
+      },
+      "same_product": {
+        "calls": 292,
+        "ops": 17541531,
+        "ns": 228835993
+      },
+      "same_formula": {
+        "calls": 410,
+        "ops": 19646779,
+        "ns": 254465938
+      },
+      "no_jet_products": {
+        "calls": 634,
+        "ops": 39369732,
+        "ns": 481033083
+      },
+      "omit_mint_products": {
+        "calls": 763,
+        "ops": 21236539,
+        "ns": 272772506
+      },
+      "omit_nest": {
+        "calls": 719,
+        "ops": 25538291,
+        "ns": 325006818
+      },
+      "omit_ut": {
+        "calls": 5,
+        "ops": 92085520,
+        "ns": 1093407488
+      },
+      "local": {
+        "calls": 5,
+        "ops": 92085520,
+        "ns": 1093407488
+      },
+      "simple": {
+        "calls": 634,
+        "ops": 39369732,
+        "ns": 481033083
+      }
+    }
+  }
+}

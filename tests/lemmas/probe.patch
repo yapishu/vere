@@ -1,0 +1,439 @@
+diff --git a/pkg/noun/jets.c b/pkg/noun/jets.c
+index 637d321db9..1f8a4bd675 100644
+--- a/pkg/noun/jets.c
++++ b/pkg/noun/jets.c
+@@ -1,6 +1,8 @@
+ /// @file
+
+ #include "jets.h"
++#include "lemma.h"
++#include "jets/w.h"
+
+ #include "allocate.h"
+ #include "hashtable.h"
+@@ -855,6 +857,17 @@ _cj_soft(u3_noun cor, u3_noun axe)
+              u3_noun old,
+              u3_noun new);
+
++static int
++_lm_kind(u3j_harm *ham)
++{
++  if (ham->fun_f == u3wfu_mint) return 1;
++  if (ham->fun_f == u3wfu_nest_dext1 || ham->fun_f == u3wfu_nest_dext2) return 2;
++  if (ham->fun_f == u3wfu_crop || ham->fun_f == u3wfu_fuse ||
++      ham->fun_f == u3wfu_fish || ham->fun_f == u3wfu_redo ||
++      ham->fun_f == u3wfu_rest || ham->fun_f == u3wfu_mull) return 3;
++  return 0;
++}
++
+ /* _cj_kick_z(): try to kick by jet.  If no kick, produce u3_none.
+ **
+ ** `cor` is RETAINED iff there is no kick, TRANSFERRED if one.
+@@ -887,6 +900,7 @@ _cj_kick_z(u3_noun cor, u3j_core* cop_u, u3j_harm* ham_u, u3_atom axe)
+
+     if ( _(ham_u->ice) ) {
+       u3_weak pro = ham_u->fun_f(cor);
++      if (lm_on) lm_jet(pro, _lm_kind(ham_u), cop_u->cos_c);
+
+ #ifdef U3_MEMORY_DEBUG
+       u3a_lop(cod_w);
+@@ -901,6 +915,7 @@ _cj_kick_z(u3_noun cor, u3j_core* cop_u, u3j_harm* ham_u, u3_atom axe)
+
+       ham_u->ice = c3y;
+       pro = ham_u->fun_f(cor);
++      if (lm_on) lm_jet(pro, _lm_kind(ham_u), cop_u->cos_c);
+       ham_u->ice = c3n;
+
+ #ifdef U3_MEMORY_DEBUG
+diff --git a/pkg/noun/jets/f/ut_crop.c b/pkg/noun/jets/f/ut_crop.c
+index df439aae30..ac093ea698 100644
+--- a/pkg/noun/jets/f/ut_crop.c
++++ b/pkg/noun/jets/f/ut_crop.c
+@@ -4,6 +4,7 @@
+ #include "jets/w.h"
+
+ #include "noun.h"
++#include "../../lemma.h"
+
+ u3_noun
+ u3wfu_crop(u3_noun cor)
+@@ -23,11 +24,14 @@ u3wfu_crop(u3_noun cor)
+     u3_weak pro = u3z_find(u3z_memo_toss, key);
+
+     if ( u3_none != pro ) {
++      if (lm_on) lm_ut(3, key, pro);
+       u3z(key);
+       return pro;
+     }
+     else {
++      if (lm_on) lm_ut(3, key, u3_none);
+       pro = u3n_nock_on(u3k(cor), u3k(u3x_at(u3x_bat, cor)));
++      if (lm_on) lm_end(key, pro, 1);
+       return u3z_save(u3z_memo_toss, key, pro);
+     }
+   }
+diff --git a/pkg/noun/jets/f/ut_fish.c b/pkg/noun/jets/f/ut_fish.c
+index 53646a5503..ec98b03c78 100644
+--- a/pkg/noun/jets/f/ut_fish.c
++++ b/pkg/noun/jets/f/ut_fish.c
+@@ -4,6 +4,7 @@
+ #include "jets/w.h"
+
+ #include "noun.h"
++#include "../../lemma.h"
+
+ u3_noun
+ u3wfu_fish(u3_noun cor)
+@@ -24,11 +25,14 @@ u3wfu_fish(u3_noun cor)
+     u3_weak pro = u3z_find(u3z_memo_toss, key);
+
+     if ( u3_none != pro ) {
++      if (lm_on) lm_ut(3, key, pro);
+       u3z(key);
+       return pro;
+     }
+     else {
++      if (lm_on) lm_ut(3, key, u3_none);
+       pro = u3n_nock_on(u3k(cor), u3k(u3x_at(u3x_bat, cor)));
++      if (lm_on) lm_end(key, pro, 1);
+       return u3z_save(u3z_memo_toss, key, pro);
+     }
+   }
+diff --git a/pkg/noun/jets/f/ut_fuse.c b/pkg/noun/jets/f/ut_fuse.c
+index 849a931dec..8aa6ea382d 100644
+--- a/pkg/noun/jets/f/ut_fuse.c
++++ b/pkg/noun/jets/f/ut_fuse.c
+@@ -4,6 +4,7 @@
+ #include "jets/w.h"
+
+ #include "noun.h"
++#include "../../lemma.h"
+
+ u3_noun
+ u3wfu_fuse(u3_noun cor)
+@@ -23,11 +24,14 @@ u3wfu_fuse(u3_noun cor)
+     u3_weak pro = u3z_find(u3z_memo_toss, key);
+
+     if ( u3_none != pro ) {
++      if (lm_on) lm_ut(3, key, pro);
+       u3z(key);
+       return pro;
+     }
+     else {
++      if (lm_on) lm_ut(3, key, u3_none);
+       pro = u3n_nock_on(u3k(cor), u3k(u3x_at(u3x_bat, cor)));
++      if (lm_on) lm_end(key, pro, 1);
+       return u3z_save(u3z_memo_toss, key, pro);
+     }
+   }
+diff --git a/pkg/noun/jets/f/ut_mint.c b/pkg/noun/jets/f/ut_mint.c
+index fa0be5c0fc..1764b7e1fb 100644
+--- a/pkg/noun/jets/f/ut_mint.c
++++ b/pkg/noun/jets/f/ut_mint.c
+@@ -4,6 +4,7 @@
+ #include "jets/w.h"
+
+ #include "noun.h"
++#include "../../lemma.h"
+
+ u3_noun
+ u3wfu_mint(u3_noun cor)
+@@ -26,11 +27,14 @@ u3wfu_mint(u3_noun cor)
+     u3_weak pro = u3z_find(u3z_memo_toss, key);
+
+     if ( u3_none != pro ) {
++      if (lm_on) lm_ut(1, key, pro);
+       u3z(key);
+       return pro;
+     }
+     else {
++      if (lm_on) lm_ut(1, key, u3_none);
+       pro = u3n_nock_on(u3k(cor), u3k(u3x_at(u3x_bat, cor)));
++      if (lm_on) lm_end(key, pro, 1);
+       return u3z_save(u3z_memo_toss, key, pro);
+     }
+   }
+diff --git a/pkg/noun/jets/f/ut_mull.c b/pkg/noun/jets/f/ut_mull.c
+index da42f4c60c..f8e365d390 100644
+--- a/pkg/noun/jets/f/ut_mull.c
++++ b/pkg/noun/jets/f/ut_mull.c
+@@ -4,6 +4,7 @@
+ #include "jets/w.h"
+
+ #include "noun.h"
++#include "../../lemma.h"
+
+ u3_noun
+ u3wfu_mull(u3_noun cor)
+@@ -26,11 +27,14 @@ u3wfu_mull(u3_noun cor)
+     u3_weak pro = u3z_find(u3z_memo_toss, key);
+
+     if ( u3_none != pro ) {
++      if (lm_on) lm_ut(3, key, pro);
+       u3z(key);
+       return pro;
+     }
+     else {
++      if (lm_on) lm_ut(3, key, u3_none);
+       pro = u3n_nock_on(u3k(cor), u3k(u3x_at(u3x_bat, cor)));
++      if (lm_on) lm_end(key, pro, 1);
+       return u3z_save(u3z_memo_toss, key, pro);
+     }
+   }
+diff --git a/pkg/noun/jets/f/ut_nest1.c b/pkg/noun/jets/f/ut_nest1.c
+index 5c5af4a5ad..a515f1a76a 100644
+--- a/pkg/noun/jets/f/ut_nest1.c
++++ b/pkg/noun/jets/f/ut_nest1.c
+@@ -4,6 +4,7 @@
+ #include "jets/w.h"
+
+ #include "noun.h"
++#include "../../lemma.h"
+
+ //  This version of the jet has a bug, fixing which makes some versions of the
+ //  compiler too strict, making them fail to compile correct Hoon code.
+@@ -34,18 +35,22 @@ u3wfu_nest_dext1(u3_noun dext_core)
+     u3_weak pro = u3z_find(u3z_memo_toss, key);
+
+     if ( u3_none != pro ) {
++      if (lm_on) lm_ut(2, key, pro);
+       u3z(key);
+       return pro;
+     }
+     else {
++      if (lm_on) lm_ut(2, key, u3_none);
+       pro = u3n_nock_on(u3k(dext_core), u3k(u3x_at(u3x_bat, dext_core)));
+
+       if ( ((c3y == pro) && (u3_nul == reg)) ||
+            ((c3n == pro) && (u3_nul == seg)) )
+       {
++        if (lm_on) lm_end(key, pro, 1);
+         return u3z_save(u3z_memo_toss, key, pro);
+       }
+       else {
++        if (lm_on) lm_end(key, pro, 0);
+         u3z(key);
+         return pro;
+       }
+diff --git a/pkg/noun/jets/f/ut_nest2.c b/pkg/noun/jets/f/ut_nest2.c
+index 6754444785..94ec4486dc 100644
+--- a/pkg/noun/jets/f/ut_nest2.c
++++ b/pkg/noun/jets/f/ut_nest2.c
+@@ -4,6 +4,7 @@
+ #include "jets/w.h"
+
+ #include "noun.h"
++#include "../../lemma.h"
+
+
+ /*
+@@ -128,6 +129,7 @@ u3wfu_nest_dext2(u3_noun dext_core)
+     pro = u3z_find(u3z_memo_toss, key);
+
+     if ( (u3_none != pro) && !((c3n == pro) && (c3y == tel)) ) {
++      if (lm_on) lm_ut(2, key, pro);
+       u3z(key);
+       u3z(par);
+       if ( roo_t ) {
+@@ -142,6 +144,7 @@ u3wfu_nest_dext2(u3_noun dext_core)
+     u3_noun here_reg, here_gil;
+     c3_t    sav_t;
+
++    if (lm_on) lm_ut(2, key, u3_none);
+     pro = u3n_nock_on(u3k(dext_core), u3k(u3x_at(u3x_bat, dext_core)));
+
+     //  A frame that could've hit a set records its own hit. Otherwise every hit
+@@ -169,9 +172,11 @@ u3wfu_nest_dext2(u3_noun dext_core)
+     }
+
+     if ( sav_t ) {
++      if (lm_on) lm_end(key, pro, 1);
+       u3z_save(u3z_memo_toss, key, pro);
+     }
+     else {
++      if (lm_on) lm_end(key, pro, 0);
+       u3z(key);
+     }
+
+diff --git a/pkg/noun/jets/f/ut_redo.c b/pkg/noun/jets/f/ut_redo.c
+index 78647b7802..d4c911fecf 100644
+--- a/pkg/noun/jets/f/ut_redo.c
++++ b/pkg/noun/jets/f/ut_redo.c
+@@ -4,6 +4,7 @@
+ #include "jets/w.h"
+
+ #include "noun.h"
++#include "../../lemma.h"
+
+ u3_noun
+ u3wfu_redo(u3_noun cor)
+@@ -23,11 +24,14 @@ u3wfu_redo(u3_noun cor)
+     u3_weak pro = u3z_find(u3z_memo_toss, key);
+
+     if ( u3_none != pro ) {
++      if (lm_on) lm_ut(3, key, pro);
+       u3z(key);
+       return pro;
+     }
+     else {
++      if (lm_on) lm_ut(3, key, u3_none);
+       pro = u3n_nock_on(u3k(cor), u3k(u3x_at(u3x_bat, cor)));
++      if (lm_on) lm_end(key, pro, 1);
+       return u3z_save(u3z_memo_toss, key, pro);
+     }
+   }
+diff --git a/pkg/noun/jets/f/ut_rest.c b/pkg/noun/jets/f/ut_rest.c
+index 6d99655470..2e5cce3e3e 100644
+--- a/pkg/noun/jets/f/ut_rest.c
++++ b/pkg/noun/jets/f/ut_rest.c
+@@ -4,6 +4,7 @@
+ #include "jets/w.h"
+
+ #include "noun.h"
++#include "../../lemma.h"
+
+ u3_noun
+ u3wfu_rest(u3_noun cor)
+@@ -23,11 +24,14 @@ u3wfu_rest(u3_noun cor)
+     u3_weak pro = u3z_find(u3z_memo_toss, key);
+
+     if ( u3_none != pro ) {
++      if (lm_on) lm_ut(3, key, pro);
+       u3z(key);
+       return pro;
+     }
+     else {
++      if (lm_on) lm_ut(3, key, u3_none);
+       pro = u3n_nock_on(u3k(cor), u3k(u3x_at(u3x_bat, cor)));
++      if (lm_on) lm_end(key, pro, 1);
+       return u3z_save(u3z_memo_toss, key, pro);
+     }
+   }
+diff --git a/pkg/noun/nock.c b/pkg/noun/nock.c
+index cbf5b5ca13..3743f57b25 100644
+--- a/pkg/noun/nock.c
++++ b/pkg/noun/nock.c
+@@ -2247,6 +2247,8 @@ typedef struct __attribute__((__packed__)) {
+   c3_w     ip_w;
+ } burnframe;
+
++#include "lemma.inc"
++
+ /* _n_burn(): pog: program
+  *            bus: subject (TRANSFER)
+  *            mov: -1 north, 1 south
+@@ -2281,7 +2283,7 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+ #ifdef VERBOSE_BYTECODE
+   #define BURN() fprintf(stderr, "%s ", opcode_names[pog[ip_w]]); goto *lab[pog[ip_w++]]
+ #else
+-  #define BURN() goto *lab[pog[ip_w++]]
++  #define BURN() do { lm_ops++; goto *lab[pog[ip_w++]]; } while(0)
+ #endif
+   BURN();
+   {
+@@ -2483,6 +2485,7 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+       fam->pog_u = pog_u;
+       _n_push(mov, off, x);
+     nock_out:
++      if (depth) event(7, u3r_mug(o));
+       pog_u = _n_find(u3_nul, o);
+       pog   = pog_u->byc_u.ops_y;
+       ip_w  = 0;
+@@ -2501,10 +2504,12 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+       o    = *top;
+       *top = u3du(o);
+       u3z(o);
++      if (depth) event(3, *top);
+       BURN();
+
+     do_bump:
+       top  = _n_peek(off);
++      if (depth) event(4, u3r_mug(*top));
+       *top = u3i_vint(*top);
+       BURN();
+
+@@ -2517,6 +2522,7 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+         u3z(*top);
+         *top = c3n;
+       }
++      if (depth) event(5, *top);
+       BURN();
+
+     do_sam1:
+@@ -2528,6 +2534,7 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+         u3z(*top);
+         *top = c3n;
+       }
++      if (depth) event(5, *top);
+       BURN();
+
+     do_samb:
+@@ -2539,6 +2546,7 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+         u3z(*top);
+         *top = c3n;
+       }
++      if (depth) event(5, *top);
+       BURN();
+
+     do_sams:
+@@ -2550,6 +2558,7 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+         u3z(*top);
+         *top = c3n;
+       }
++      if (depth) event(5, *top);
+       BURN();
+
+     do_sans:
+@@ -2562,6 +2571,7 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+       o    = *top;
+       *top = u3r_sing(o, x);
+       u3z(o);
++      if (depth) event(5, *top);
+       BURN();
+
+     do_same:
+@@ -2579,6 +2589,7 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+       *top = u3r_sing(x, o);
+       u3z(o);
+       u3z(x);
++      if (depth) event(5, *top);
+       BURN();
+
+     do_samc:
+@@ -2586,6 +2597,7 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+       o    = *top;
+       *top = u3r_sing(u3h(o), u3t(o));
+       u3z(o);
++      if (depth) event(5, *top);
+       BURN();
+
+     do_sbip:
+@@ -2615,6 +2627,7 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+       sip_w = pog[ip_w++];
+     skin_in:
+       x     = _n_pep(mov, off);
++      if (depth) event(6, x);
+       if ( c3n == x ) {
+         ip_w += sip_w;
+       }
+@@ -2825,6 +2838,12 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+           o = u3z_find_m(mem_u->cid, 144 + c3__nock, x);
+         }
+       }
++      if (lm_on) {
++        if (mem_u->cid == u3z_memo_ford) {
++          if (o == u3_none) ford_miss++; else ford_hit++;
++        }
++        enter(4 + mem_u->cid, mem_u->cid, x, o);
++      }
+       if ( u3_none == o ) {
+         _n_push(mov, off, u3nc(mem_u->cid, x));
+         _n_push(mov, off, u3k(u3h(x)));
+@@ -2840,6 +2859,7 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+       x   = _n_pep(mov, off);  // product
+       top = _n_peek(off);
+       o   = *top;
++      if (lm_on) lm_end(u3t(o), x, 1);
+       if ( u3z_memo_ford == u3h(o) && ( 0 == u3R->ski.gul ) ) {
+         x = u3z_save_m_sole(u3h(o), 136 + c3__ford, u3t(o), x);
+       }

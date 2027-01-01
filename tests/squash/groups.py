@@ -23,7 +23,7 @@ INIT = ".^(* %gx (scot %p our.bowl) %groups (scot %da now.bowl) /v4/init/noun)"
 ZERO = "[0 %avow 0 %noun 0]"
 
 
-def main():
+def main(stage_history=None):
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("vere", type=Path)
     cli.add_argument("pier", type=Path, help="stopped fake zod")
@@ -88,6 +88,8 @@ def main():
             raise TimeoutError("mount")
         if mount.resolve() != mount:
             raise ValueError("unexpected mount")
+        if args.mode == "stage" and stage_history:
+            return stage_history(mount, click, query)
         subprocess.run(["rsync", "-a", "--delete", "--checksum",
                         str(args.desk.resolve()) + "/", mount], check=True)
         child, = Path(f"/proc/{proc.pid}/task/{proc.pid}/children").read_text().split()
