@@ -38,12 +38,13 @@ u3wfu_nest_dext1(u3_noun dext_core)
       return pro;
     }
     else {
+      c3_w start_w = u3z_calls_w;
       pro = u3n_nock_on(u3k(dext_core), u3k(u3x_at(u3x_bat, dext_core)));
 
       if ( ((c3y == pro) && (u3_nul == reg)) ||
            ((c3n == pro) && (u3_nul == seg)) )
       {
-        return u3z_save(u3z_memo_toss, key, pro);
+        return u3z_toss(key, pro, start_w);
       }
       else {
         u3z(key);

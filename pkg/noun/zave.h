@@ -38,6 +38,16 @@
       u3_weak u3z_find_m(u3z_cid cid, c3_m fun_m, u3_noun one);
       u3_weak u3z_find_up(u3_noun key);
 
+    /* Reserve two bits for the cache id in a direct atom on the Nock stack.
+    ** Measure the elapsed arm calls modulo 2^29 on both noun widths.
+    */
+#     define u3z_calls_mask  0x1fffffff
+      extern c3_w u3z_calls_w;
+
+    /* u3z_toss(): save a temporary result. TRANSFER key, RETAIN val.
+    */
+      u3_noun u3z_toss(u3_noun key, u3_noun val, c3_w start_w);
+
     /* u3z_save(): save in memo cache. TRANSFER key; RETAIN val;
     */
       u3_noun u3z_save(u3z_cid cid, u3_noun key, u3_noun val);

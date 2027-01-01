@@ -30,8 +30,9 @@ u3wfu_mull(u3_noun cor)
       return pro;
     }
     else {
+      c3_w start_w = u3z_calls_w;
       pro = u3n_nock_on(u3k(cor), u3k(u3x_at(u3x_bat, cor)));
-      return u3z_save(u3z_memo_toss, key, pro);
+      return u3z_toss(key, pro, start_w);
     }
   }
 }
