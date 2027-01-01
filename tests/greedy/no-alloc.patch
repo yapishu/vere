@@ -1,0 +1,87 @@
+diff --git a/pkg/noun/hashtable.c b/pkg/noun/hashtable.c
+index 68e10b71a4..8d7cdb2ec7 100644
+--- a/pkg/noun/hashtable.c
++++ b/pkg/noun/hashtable.c
+@@ -901,7 +901,7 @@ _ch_buck_git(u3h_buck* hab_u, u3_noun key, c3_t warm_t)
+   for ( i_h = 0; i_h < hab_u->len_h; i_h++ ) {
+     u3_noun kev = u3h_slot_to_noun(hab_u->sot_w[i_h]);
+     if ( _(u3r_sing(key, u3h(kev))) ) {
+-      if ( warm_t ) {
++      if ( warm_t && !_(u3h_slot_is_warm(hab_u->sot_w[i_h])) ) {
+         hab_u->sot_w[i_h] = u3h_noun_be_warm(hab_u->sot_w[i_h]);
+       }
+       return u3t(kev);
+@@ -933,7 +933,7 @@ _ch_node_git(u3h_node* han_u, c3_h lef_h, c3_h rem_h, u3_noun key, c3_t warm_t)
+       u3_noun kev = u3h_slot_to_noun(sot_w);
+
+       if ( _(u3r_sing(key, u3h(kev))) ) {
+-        if ( warm_t ) {
++        if ( warm_t && !_(u3h_slot_is_warm(sot_w)) ) {
+           han_u->sot_w[inx_h] = u3h_noun_be_warm(sot_w);
+         }
+         return u3t(kev);
+diff --git a/pkg/noun/nock.c b/pkg/noun/nock.c
+index 585d08ec6a..0817166f53 100644
+--- a/pkg/noun/nock.c
++++ b/pkg/noun/nock.c
+@@ -2827,11 +2827,14 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+         }
+       }
+       if ( u3_none == o ) {
+-        u3_noun tag = mem_u->cid;
+-        if ( u3z_memo_toss == tag ) {
+-          tag = u3nc(tag, u3z_calls_w & 0x7fffffff);
++        //  the cache id in the low 2 bits; for the temporary cache,
++        //  the call count at the miss above it. always a direct atom
++        //
++        c3_w tag_w = mem_u->cid;
++        if ( u3z_memo_toss == mem_u->cid ) {
++          tag_w |= (u3z_calls_w & u3z_calls_mask) << 2;
+         }
+-        _n_push(mov, off, u3nc(tag, x));
++        _n_push(mov, off, u3nc(tag_w, x));
+         _n_push(mov, off, u3k(u3h(x)));
+       }
+       else {
+@@ -2845,9 +2848,9 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+       x   = _n_pep(mov, off);  // product
+       top = _n_peek(off);
+       o   = *top;
+-      if ( c3y == u3du(u3h(o)) ) {
++      if ( u3z_memo_toss == (u3h(o) & 3) ) {
+         if ( &(u3H->rod_u) != u3R ) {
+-          x = u3z_toss(u3nc(144 + c3__nock, u3k(u3t(o))), x, u3t(u3h(o)));
++          x = u3z_toss(u3nc(144 + c3__nock, u3k(u3t(o))), x, u3h(o) >> 2);
+         }
+       }
+       else if ( u3z_memo_ford == u3h(o) && ( 0 == u3R->ski.gul ) ) {
+diff --git a/pkg/noun/zave.c b/pkg/noun/zave.c
+index 9e70bda44e..00b96f8a5a 100644
+--- a/pkg/noun/zave.c
++++ b/pkg/noun/zave.c
+@@ -95,7 +95,7 @@ c3_w u3z_calls_w;
+ u3_noun
+ u3z_toss(u3_noun key, u3_noun val, c3_w start_w)
+ {
+-  c3_w cost_w = (u3z_calls_w - start_w) & 0x7fffffff;
++  c3_w cost_w = (u3z_calls_w - start_w) & u3z_calls_mask;
+   u3p(u3h_root) har_p = _har_need(u3z_memo_toss);
+   u3h_root* har_u = u3to(u3h_root, har_p);
+   c3_t cold_t = har_u->max_w && (cost_w < 100);
+diff --git a/pkg/noun/zave.h b/pkg/noun/zave.h
+index 68b812a3a4..2f219fe1e7 100644
+--- a/pkg/noun/zave.h
++++ b/pkg/noun/zave.h
+@@ -41,6 +41,12 @@
+     /* u3z_toss(): save a temporary result. Transfer key, retain val.
+     */
+       extern c3_w u3z_calls_w;
++
++    /* u3z_calls_mask: the bits of u3z_calls_w that a cost is measured in.
++    **
++    **   29, so that a count and a 2-bit cache id fit in a direct atom.
++    */
++#     define u3z_calls_mask  0x1fffffff
+       u3_noun u3z_toss(u3_noun key, u3_noun val, c3_w start_w);
+
+     /* u3z_save(): save in memo cache. TRANSFER key; RETAIN val;

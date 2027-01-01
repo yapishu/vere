@@ -1,0 +1,213 @@
+--- a/pkg/noun/hashtable.c
++++ b/pkg/noun/hashtable.c
+@@ -1017,6 +1017,156 @@
+   return pro;
+ }
+
++//  Only inner roads' temporary tables have the extra fields. Nothing in
++//  this structure is saved in a pier.
++typedef struct {
++  u3h_root root_u;
++  c3_h price_h, next_h, off_h;
++} _dual;
++
++u3p(u3h_root)
++u3h_dual_new(c3_w max_w)
++{
++  _dual* tab_u = u3a_walloc(c3_wiseof(_dual));
++  memset(tab_u, 0, sizeof(*tab_u));
++  tab_u->root_u.max_w = max_w;
++  return u3of(u3h_root, &tab_u->root_u);
++}
++
++//  The private cache value is [[cost priority] result]. Only the
++//  result escapes. Refresh the priority in place, keeping the cost.
++u3_weak
++u3h_dual_get(u3p(u3h_root) har_p, u3_noun key)
++{
++  u3_weak rec = u3h_git(har_p, key);
++  if ( u3_none == rec ) return u3_none;
++
++  _dual* tab_u = (_dual*)u3to(u3h_root, har_p);
++  if ( tab_u->price_h ) {
++    u3a_cell* tag_u = u3a_to_ptr(u3h(rec));
++    tag_u->tel = (tab_u->price_h + tag_u->hed) & 0x7fffffff;
++  }
++  return u3k(u3t(rec));
++}
++
++typedef struct {
++  c3_h       count_h, from_h, skip_h;
++  c3_h       last_h, off_h, best_h, idx_h;
++  c3_h       price_h;
++  int32_t    low_i;
++  u3h_slot*  slot_w;
++} _sample;
++
++//  Compare 31-bit priorities relative to the current price.
++static inline int32_t
++_dual_rank(c3_h pri_h, c3_h price_h)
++{
++  return (int32_t)((pri_h - price_h) << 1) >> 1;
++}
++
++static inline void
++_dual_visit(_sample* sam_u, u3h_slot* ptr_w, c3_h idx_h)
++{
++  u3_noun kev = u3h_slot_to_noun(*ptr_w);
++  c3_h mug_h = u3r_mug(u3h(kev));
++  if ( (mug_h < sam_u->from_h) ||
++       ((mug_h == sam_u->from_h) && (idx_h < sam_u->skip_h)) ) return;
++
++  int32_t rank_i = _dual_rank(u3t(u3h(u3t(kev))), sam_u->price_h);
++  if ( !sam_u->slot_w || rank_i < sam_u->low_i ) {
++    sam_u->slot_w = ptr_w;
++    sam_u->best_h = mug_h;
++    sam_u->idx_h = idx_h;
++    sam_u->low_i = rank_i;
++  }
++  sam_u->last_h = mug_h;
++  sam_u->off_h = idx_h;
++  ++sam_u->count_h;
++}
++
++//  Visit up to eight leaves in sweep order, sharing the descent
++//  through common prefixes. [rem_h] is the starting suffix.
++static void
++_dual_walk(_sample* sam_u, u3h_slot* ptr_w, c3_h lef_h, c3_h rem_h)
++{
++  if ( c3y == u3h_slot_is_noun(*ptr_w) ) {
++    _dual_visit(sam_u, ptr_w, 0);
++  }
++  else if ( !lef_h ) {
++    u3h_buck* buk_u = u3h_slot_to_node(*ptr_w);
++    for ( c3_h i = 0; i < buk_u->len_h && sam_u->count_h < 8; i++ ) {
++      _dual_visit(sam_u, &buk_u->sot_w[i], i);
++    }
++  }
++  else {
++    u3h_node* nod_u = u3h_slot_to_node(*ptr_w);
++    lef_h -= 5;
++    c3_h bit_h = rem_h >> lef_h;
++    c3_h map_h = nod_u->map_h;
++    c3_h i = _ch_popcount(CUT_END(map_h, bit_h));
++    c3_h len_h = _ch_popcount(map_h);
++    c3_h sub_h = BIT_SET(map_h, bit_h) ? CUT_END(rem_h, lef_h) : 0;
++    for ( ; i < len_h && sam_u->count_h < 8; i++ ) {
++      _dual_walk(sam_u, &nod_u->sot_w[i], lef_h, sub_h);
++      sub_h = 0;
++    }
++  }
++}
++
++static c3_t
++_dual_admit(_dual* tab_u, c3_h cost_h)
++{
++  u3h_root* har_u = &tab_u->root_u;
++  _sample sam_u = { .from_h = tab_u->next_h, .skip_h = tab_u->off_h,
++                    .price_h = tab_u->price_h };
++  do {
++    c3_h i = sam_u.from_h >> 25;
++    c3_h rem_h = CUT_END(sam_u.from_h, 25);
++    for ( ; i < 64 && sam_u.count_h < 8; ++i ) {
++      u3h_slot* ptr_w = &har_u->sot_w[i];
++      if ( c3n == u3h_slot_is_null(*ptr_w) ) {
++        _dual_walk(&sam_u, ptr_w, 25, rem_h);
++      }
++      rem_h = 0;
++    }
++    sam_u.from_h = sam_u.skip_h = 0;
++  } while ( sam_u.count_h < 8 && sam_u.count_h < har_u->use_w );
++
++  tab_u->next_h = sam_u.last_h;
++  tab_u->off_h = sam_u.off_h + 1;
++  if ( (int32_t)cost_h <= sam_u.low_i ) {
++    tab_u->price_h = (tab_u->price_h + cost_h) & 0x7fffffff;
++    return 0;
++  }
++  if ( 0 < sam_u.low_i ) {
++    tab_u->price_h = (tab_u->price_h + sam_u.low_i) & 0x7fffffff;
++  }
++  if ( sam_u.best_h == sam_u.last_h && sam_u.idx_h <= sam_u.off_h ) {
++    --tab_u->off_h;
++  }
++  //  Reuse the normal clock removal and node collapse paths.
++  har_u->arm_u.mug_h = sam_u.best_h;
++  har_u->arm_u.inx_h = sam_u.idx_h;
++  *sam_u.slot_w = u3h_noun_be_cold(*sam_u.slot_w);
++  u3_weak del = _ch_trim_root(har_u);
++  u3_assert(u3_none != del);
++  har_u->arm_u.inx_h = 0;
++  --har_u->use_w;
++  u3z(del);
++  return 1;
++}
++
++void
++u3h_dual_put(u3p(u3h_root) har_p, u3_noun key, u3_noun val, c3_h cost_h)
++{
++  _dual* tab_u = (_dual*)u3to(u3h_root, har_p);
++  u3h_root* har_u = &tab_u->root_u;
++  if ( har_u->use_w < har_u->max_w || _dual_admit(tab_u, cost_h) ) {
++    c3_h pri_h = (tab_u->price_h + cost_h) & 0x7fffffff;
++    u3h_put(har_p, key, u3nc(u3nc(cost_h, pri_h), u3k(val)));
++  }
++}
++
+ /* _ch_free_buck(): free bucket
+ */
+ static void
+--- a/pkg/noun/hashtable.h
++++ b/pkg/noun/hashtable.h
+@@ -158,6 +158,10 @@
+         u3p(u3h_root)
+         u3h_new_cache(c3_w clk_w);
+
++      u3p(u3h_root) u3h_dual_new(c3_w max_w);
++      u3_weak u3h_dual_get(u3p(u3h_root) har_p, u3_noun key);
++      void u3h_dual_put(u3p(u3h_root) har_p, u3_noun key, u3_noun val, c3_h cost_h);
++
+       /* u3h_new(): create hashtable.
+       */
+         u3p(u3h_root)
+--- a/pkg/noun/zave.c
++++ b/pkg/noun/zave.c
+@@ -95,20 +95,14 @@
+ u3_noun
+ u3z_toss(u3_noun key, u3_noun val, c3_w start_w)
+ {
+-  c3_w cost_w = (u3z_calls_w - start_w) & u3z_calls_mask;
+-  u3p(u3h_root) har_p = _har_need(u3z_memo_toss);
+-  u3h_root* har_u = u3to(u3h_root, har_p);
+-  c3_t cold_t = har_u->max_w && (cost_w < 30);
+-
+-  if ( cold_t && (har_u->use_w >= har_u->max_w) ) {
+-    u3z(key);
+-    return val;
++  if ( (&u3H->rod_u == u3R) || !u3C.hap_w ) {
++    return u3z_save(u3z_memo_toss, key, val);
+   }
+-
+-  u3_weak del = u3h_put_temp(har_p, key, u3k(val), cold_t);
+-  if ( u3_none != del ) {
+-    u3z(del);
++  if ( !u3R->cax.har_p ) {
++    u3R->cax.har_p = u3h_dual_new(u3C.hap_w);
+   }
++  c3_h cost_h = 1 + ((u3z_calls_w - start_w) & u3z_calls_mask);
++  u3h_dual_put(u3R->cax.har_p, key, val, cost_h);
+   u3z(key);
+   return val;
+ }
+@@ -131,7 +125,10 @@
+   }
+
+   if ( u3z_memo_toss == cid ) {
+-    return u3h_get_warm(_har(u3R, cid), key);
++    if ( (&u3H->rod_u != u3R) && u3C.hap_w ) {
++      return u3h_dual_get(u3R->cax.har_p, key);
++    }
++    return u3h_get(_har(u3R, cid), key);
+   }
+
+   if ( u3R->how.fag_w & u3a_flag_cash ) {

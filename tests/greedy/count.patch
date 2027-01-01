@@ -1,0 +1,37 @@
+diff --git a/pkg/vere/main.c b/pkg/vere/main.c
+index 4abefb40cb..b8cc52bc88 100644
+--- a/pkg/vere/main.c
++++ b/pkg/vere/main.c
+@@ -232,7 +232,7 @@ _main_init(void)
+   // 500 GiB is as large as musl on aarch64 wants to allow
+   0x7d00000000;
+ #else
+-  0x10000000000;
++  0x100000000;
+ #endif
+
+   u3C.eph_c = 0;
+diff --git a/pkg/vere/mars.c b/pkg/vere/mars.c
+index 625b1f9c62..443b5ff016 100644
+--- a/pkg/vere/mars.c
++++ b/pkg/vere/mars.c
+@@ -1,3 +1,4 @@
++#include "callgrind.h"
+ /* worker/mars.c
+ **
+ **  the main loop of a mars process.
+@@ -1664,6 +1665,7 @@ u3_mars_play(u3_mars* mar_u, c3_d eve_d, c3_d sap_d)
+   }
+
+   u3l_log("---------------- playback starting ----------------");
++  CALLGRIND_START_INSTRUMENTATION;
+
+   if ( (1ULL + eve_d) == log_u->dun_d ) {
+     u3l_log("play: event %" PRIu64 "", log_u->dun_d);
+@@ -1778,5 +1780,6 @@ u3_mars_play(u3_mars* mar_u, c3_d eve_d, c3_d sap_d)
+     }
+   }
+
++  CALLGRIND_STOP_INSTRUMENTATION;
+   u3l_log("---------------- playback complete ----------------");
+   u3m_save();

@@ -1,0 +1,358 @@
+{
+  "vere": "b1a32152f3b718c5e1d4c5d50304fc2e132e83fd",
+  "warm": "a4a3079ae92873b291fc8045dfd15e18418dc002",
+  "cache_entries": 50000,
+  "groups": [
+    {
+      "stock": {
+        "mode": "install",
+        "cpu": 12,
+        "agents": 25,
+        "init": "[0 %avow 0 %noun 0 0]",
+        "commit_s": 1.4037160947918892,
+        "activation_s": 157.643736070022,
+        "wall_s": 159.04745216481388,
+        "worker_cpu_s": 158.0,
+        "worker_peak_kib": 335032
+      },
+      "packed": {
+        "mode": "install",
+        "cpu": 4,
+        "agents": 25,
+        "init": "[0 %avow 0 %noun 0 0]",
+        "commit_s": 1.3664258141070604,
+        "activation_s": 128.113606126979,
+        "wall_s": 129.48003194108605,
+        "worker_cpu_s": 128.34,
+        "worker_peak_kib": 333020
+      },
+      "dual": {
+        "mode": "install",
+        "cpu": 6,
+        "agents": 25,
+        "init": "[0 %avow 0 %noun 0 0]",
+        "commit_s": 1.4309590021148324,
+        "activation_s": 119.61262075416744,
+        "wall_s": 121.04357975628227,
+        "worker_cpu_s": 119.94,
+        "worker_peak_kib": 341568
+      }
+    },
+    {
+      "packed": {
+        "mode": "install",
+        "cpu": 6,
+        "agents": 25,
+        "init": "[0 %avow 0 %noun 0 0]",
+        "commit_s": 1.1703396132215858,
+        "activation_s": 126.93043874297291,
+        "wall_s": 128.1007783561945,
+        "worker_cpu_s": 125.14,
+        "worker_peak_kib": 332956
+      },
+      "dual": {
+        "mode": "install",
+        "cpu": 4,
+        "agents": 25,
+        "init": "[0 %avow 0 %noun 0 0]",
+        "commit_s": 1.0988932875916362,
+        "activation_s": 117.58553010132164,
+        "wall_s": 118.68442338891327,
+        "worker_cpu_s": 116.35,
+        "worker_peak_kib": 340724
+      }
+    },
+    {
+      "stock": {
+        "mode": "update",
+        "cpu": 14,
+        "agents": 25,
+        "init": "[0 %avow 0 %noun 0 0]",
+        "commit_s": 132.64917066134512,
+        "activation_s": 0.2804916324093938,
+        "wall_s": 132.92966229375452,
+        "worker_cpu_s": 132.46,
+        "worker_peak_kib": 436692
+      },
+      "packed": {
+        "mode": "update",
+        "cpu": 8,
+        "agents": 25,
+        "init": "[0 %avow 0 %noun 0 0]",
+        "commit_s": 101.44942100252956,
+        "activation_s": 0.275984144769609,
+        "wall_s": 101.72540514729917,
+        "worker_cpu_s": 101.13,
+        "worker_peak_kib": 436980
+      },
+      "dual": {
+        "mode": "update",
+        "cpu": 10,
+        "agents": 25,
+        "init": "[0 %avow 0 %noun 0 0]",
+        "commit_s": 93.14522319938987,
+        "activation_s": 0.3382870787754655,
+        "wall_s": 93.48351027816534,
+        "worker_cpu_s": 92.67,
+        "worker_peak_kib": 438952
+      }
+    },
+    {
+      "packed": {
+        "mode": "update",
+        "cpu": 16,
+        "agents": 25,
+        "init": "[0 %avow 0 %noun 0 0]",
+        "commit_s": 153.1549668814987,
+        "activation_s": 0.3289178507402539,
+        "wall_s": 153.48388473223895,
+        "worker_cpu_s": 152.59,
+        "worker_peak_kib": 436504
+      },
+      "dual": {
+        "mode": "update",
+        "cpu": 17,
+        "agents": 25,
+        "init": "[0 %avow 0 %noun 0 0]",
+        "commit_s": 141.05215269699693,
+        "activation_s": 0.29629564192146063,
+        "wall_s": 141.3484483389184,
+        "worker_cpu_s": 140.51999999999998,
+        "worker_peak_kib": 438616
+      }
+    }
+  ],
+  "warm_control": [
+    {
+      "stock": {
+        "mode": "install",
+        "cpu": 16,
+        "agents": 25,
+        "init": "[0 %avow 0 %noun 0 0]",
+        "commit_s": 1.505381572060287,
+        "activation_s": 240.41728567052633,
+        "wall_s": 241.9226672425866,
+        "worker_cpu_s": 240.70999999999998,
+        "worker_peak_kib": 335012
+      },
+      "warm": {
+        "mode": "install",
+        "cpu": 17,
+        "agents": 25,
+        "init": "[0 %avow 0 %noun 0 0]",
+        "commit_s": 1.6422341726720333,
+        "activation_s": 238.4312437940389,
+        "wall_s": 240.07347796671093,
+        "worker_cpu_s": 238.39000000000001,
+        "worker_peak_kib": 332704
+      }
+    },
+    {
+      "stock": {
+        "mode": "update",
+        "cpu": 0,
+        "agents": 25,
+        "init": "[0 %avow 0 %noun 0 0]",
+        "commit_s": 130.49961381219327,
+        "activation_s": 0.2741994531825185,
+        "wall_s": 130.7738132653758,
+        "worker_cpu_s": 130.36,
+        "worker_peak_kib": 436740
+      },
+      "warm": {
+        "mode": "update",
+        "cpu": 2,
+        "agents": 25,
+        "init": "[0 %avow 0 %noun 0 0]",
+        "commit_s": 119.87769591808319,
+        "activation_s": 0.3095311224460602,
+        "wall_s": 120.18722704052925,
+        "worker_cpu_s": 119.73,
+        "worker_peak_kib": 436336
+      }
+    }
+  ],
+  "cgroup_512_mib": [
+    {
+      "packed": {
+        "trial": {
+          "mode": "update",
+          "cpu": 0,
+          "agents": 25,
+          "init": "[0 %avow 0 %noun 0 0]",
+          "commit_s": 115.06161301769316,
+          "activation_s": 0.43991355784237385,
+          "wall_s": 115.50152657553554,
+          "worker_cpu_s": 104.27,
+          "worker_peak_kib": 412652
+        },
+        "scope_sample": {
+          "pgscan": 124519,
+          "pgmajfault": 690,
+          "max": 818,
+          "oom": 0,
+          "oom_kill": 0,
+          "peak": 536883200
+        }
+      },
+      "dual": {
+        "trial": {
+          "cpu": 2,
+          "mode": "update",
+          "error": "post-commit agent query failed"
+        },
+        "scope_sample": {
+          "pgscan": 110213,
+          "pgmajfault": 848,
+          "max": 970,
+          "oom": 4,
+          "oom_kill": 2,
+          "peak": 536875008
+        }
+      }
+    },
+    {
+      "packed": {
+        "trial": {
+          "mode": "update",
+          "cpu": 2,
+          "agents": 25,
+          "init": "[0 %avow 0 %noun 0 0]",
+          "commit_s": 99.93616250529885,
+          "activation_s": 0.31097192876040936,
+          "wall_s": 100.24713443405926,
+          "worker_cpu_s": 98.53999999999999,
+          "worker_peak_kib": 428700
+        },
+        "scope_sample": {
+          "pgscan": 228609,
+          "pgmajfault": 3635,
+          "max": 1450,
+          "oom": 0,
+          "oom_kill": 0,
+          "peak": 536997888
+        }
+      },
+      "dual": {
+        "trial": {
+          "mode": "update",
+          "cpu": 0,
+          "agents": 25,
+          "init": "[0 %avow 0 %noun 0 0]",
+          "commit_s": 94.19364359695464,
+          "activation_s": 0.31279363203793764,
+          "wall_s": 94.50643722899258,
+          "worker_cpu_s": 92.87,
+          "worker_peak_kib": 430180
+        },
+        "scope_sample": {
+          "pgscan": 158899,
+          "pgmajfault": 1878,
+          "max": 1413,
+          "oom": 0,
+          "oom_kill": 0,
+          "peak": 536899584
+        }
+      }
+    }
+  ],
+  "replay": {
+    "stock": [
+      {
+        "cpu": 6,
+        "events": 16384,
+        "wall_s": 63.369597922079265,
+        "cpu_s": 62.76
+      },
+      {
+        "cpu": 8,
+        "events": 16384,
+        "wall_s": 61.94808719307184,
+        "cpu_s": 61.52
+      },
+      {
+        "cpu": 10,
+        "events": 16384,
+        "wall_s": 62.54004851449281,
+        "cpu_s": 61.81
+      }
+    ],
+    "a30": [
+      {
+        "cpu": 8,
+        "events": 16384,
+        "wall_s": 64.34816287551075,
+        "cpu_s": 63.38
+      },
+      {
+        "cpu": 10,
+        "events": 16384,
+        "wall_s": 62.68448709882796,
+        "cpu_s": 61.93
+      },
+      {
+        "cpu": 6,
+        "events": 16384,
+        "wall_s": 62.93065958190709,
+        "cpu_s": 62.31
+      }
+    ],
+    "packed": [
+      {
+        "cpu": 10,
+        "events": 16384,
+        "wall_s": 62.84094710089266,
+        "cpu_s": 61.98
+      },
+      {
+        "cpu": 6,
+        "events": 16384,
+        "wall_s": 61.69994603842497,
+        "cpu_s": 61.17
+      },
+      {
+        "cpu": 8,
+        "events": 16384,
+        "wall_s": 61.869678993709385,
+        "cpu_s": 61.55
+      }
+    ]
+  },
+  "warm_replay_check": {
+    "cpu": 12,
+    "events": 16384,
+    "wall_s": 67.10643810406327,
+    "cpu_s": 65.49
+  },
+  "callgrind_512_events_Ir": {
+    "stock": 38298445626,
+    "packed": 38389840966
+  },
+  "agent_jam_sha256": {
+    "logs": "2b2983532103a6f5c406ffa2ffe848e8971ecb2ad83c87a564df62fe78897bb4",
+    "groups": "d2ccfe421f2ba9722dfe29b1f611c40a9ea7b4b06b94436e60ad896912a63c84",
+    "chat": "580e9dab120cc6dfeb3f636cee03c1b5f7df7eb11ea8b867fcbf49a5379770a8",
+    "notify": "5e1a974018be25f99af7a16c0d25283a57654f132bc0315f040fe8eff171193f",
+    "grouper": "05bda9346d6dfae20759530b2fbebd4cb441cefbd3c3e5829b45a78c79ed5bab",
+    "groups-ui": "21537d2fe65843586aaf1bbd989770d356dc1eecfe0a0e0d7b5a792b3cc30c29",
+    "channels": "9cac1c2a2917fd756e92775d211759e7c5efe156e4e224e7e27e319327ab7719",
+    "channels-server": "840e4bef72903f87534d216b17428c43b504a28e0d5c3c474b547a5acd4b9152",
+    "profile": "9fa9e88511532d6369088bf20035dba0dfd848bf385a1483467458836b678082",
+    "activity": "065659c83fc1404691b301c9e597dda532ea39588bbc584801b4b96dfa779c78",
+    "contacts": "965c1830f7d5582644123aa6893d0a6485441a859a9a8650a6027aef0f78b166",
+    "reel": "7b3f5ce9e80b68cd8c1145d4d100d4f0caa09ac7127f2888036f410f0d3a88e9",
+    "bait": "d478114e052cd8501307e1f7f3148e4a462a103e4d292f426e23b420bafb699c",
+    "growl": "81d57a3c44d2a22d08bf5ea9c20f8cf7935e04f9e4d2185e686ce9918828c16b",
+    "bark": "6f5caf9f62fa503fed6450c8b630b795f19d340d6a8359eeab5d22e19701d10b",
+    "genuine": "3a20abacfa973b5182788defa078570ac0617a1d835927ddc709d91a793eb70f",
+    "lanyard": "27a540e5f092b316926008e8a970181f059857ce7f6890b8143ef9b30dcf9f19",
+    "dumb-proxy": "9616e74230bc6398fb7b966cd459f41e2cf3f9f5d0d6e7bb85707bfb0d4532ad",
+    "expose": "7efe168bcb8dd1bd6942d7ae321f8f4ad66fe97b8b120f79619dee9a551f93cf",
+    "metagrab": "50cbbd7934cbe231751a34d43592dfe71207a9720d036bcdfbeedc5637dcdb43",
+    "presence": "edad80f6fd329c057d22cc7604bc83d0ffad4bf425e81f57cf65b8a82401f904",
+    "steward": "0541b42b44d66dc02f2e6e28f749429d33224b612286f9819d0421cd33037f49",
+    "buckets": "8890ba3f8de31873d156884866ecbb18c880bbec9e60cc8a26e35946d3e37ab1",
+    "search": "0690a950e5521ea69a120c6a0326ee7729aabaaa904a063f339d764e16b0581f",
+    "notes": "4f10dfbdf5e7913e9a089b88dc59163b43ffac506c2d38c5ba1dc530fa07508f"
+  }
+}

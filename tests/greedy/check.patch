@@ -1,0 +1,91 @@
+diff --git a/pkg/noun/hashtable_tests.c b/pkg/noun/hashtable_tests.c
+index f6c33e41a1..82d81741c3 100644
+--- a/pkg/noun/hashtable_tests.c
++++ b/pkg/noun/hashtable_tests.c
+@@ -264,6 +264,78 @@ _test_cache_replace_value(void)
+   return ret_i;
+ }
+
++//  Compare against a sorted-list model with unbounded priorities.
++//  Exercise cheap skips, renewal, replacement, cursor wrap and price wrap.
++//
++static c3_i
++_test_dual(void)
++{
++  enum { capacity = 31, keys = 137 };
++  u3p(u3h_root) har_p = u3h_dual_new(capacity);
++  c3_d pri_d[keys] = {0}, cost_d[keys] = {0}, price_d = 0;
++  c3_h order_h[keys], next_h = 0, count_h = 0, seed_h = 42;
++
++  for ( c3_h i = 0; i < keys; ++i ) {
++    c3_h j = i;
++    while ( j && u3r_mug(order_h[j-1]) > u3r_mug(i) ) {
++      order_h[j] = order_h[j-1];
++      --j;
++    }
++    order_h[j] = i;
++  }
++  for ( c3_h n = 0; n < 100000; ++n ) {
++    seed_h = seed_h * 1664525u + 1013904223u;
++    c3_h k = seed_h % keys;
++    c3_h cost_h = 1 + ((seed_h >> 8) % 2000000);
++    u3_weak val = u3h_dual_get(har_p, k);
++    if ( pri_d[k] ) {
++      if ( val != k + 1 ) return 0;
++      pri_d[k] = price_d + cost_d[k];
++      continue;
++    }
++    if ( u3_none != val ) return 0;
++    u3h_dual_put(har_p, k, k + 1, cost_h);
++    if ( count_h == capacity ) {
++      c3_h victim_h = 0;
++      for ( c3_h j = 0; j < 8; ++j ) {
++        while ( !pri_d[order_h[next_h]] ) next_h = (next_h + 1) % keys;
++        c3_h cand_h = order_h[next_h];
++        if ( !j || pri_d[cand_h] < pri_d[victim_h] ) victim_h = cand_h;
++        next_h = (next_h + 1) % keys;
++      }
++      if ( price_d + cost_h <= pri_d[victim_h] ) {
++        price_d += cost_h;
++        if ( u3_none != u3h_git(har_p, k) ) return 0;
++        continue;
++      }
++      if ( price_d < pri_d[victim_h] ) price_d = pri_d[victim_h];
++      pri_d[victim_h] = 0;
++      if ( u3_none != u3h_git(har_p, victim_h) ) return 0;
++    }
++    else ++count_h;
++    cost_d[k] = cost_h;
++    pri_d[k] = price_d + cost_h;
++    u3_noun rec = u3h_git(har_p, k);
++    if ( u3_none == rec || u3t(u3h(rec)) != (pri_d[k] & 0x7fffffff) ) return 0;
++  }
++  u3h_free(har_p);
++  if ( price_d <= 0x7fffffff ) return 0;
++
++  //  Two different direct atoms with mug 163400342 share a bucket.
++  har_p = u3h_dual_new(2);
++  u3h_dual_put(har_p, 28731, 1, 3);
++  u3h_dual_put(har_p, 188973, 2, 20);
++  u3h_dual_put(har_p, 9, 3, 3);
++  if ( u3_none != u3h_dual_get(har_p, 9) ) return 0;
++  if ( 1 != u3h_dual_get(har_p, 28731) ) return 0;
++  u3h_dual_put(har_p, 10, 4, 4);
++  if ( u3_none != u3h_dual_get(har_p, 28731) ||
++       2 != u3h_dual_get(har_p, 188973) ||
++       4 != u3h_dual_get(har_p, 10) ) return 0;
++  u3h_free(har_p);
++  return 1;
++}
++
+ static c3_i
+ _test_hashtable(void)
+ {
+@@ -272,6 +344,7 @@ _test_hashtable(void)
+   ret_i &= _test_bit_manipulation();
+   ret_i &= _test_no_cache();
+   ret_i &= _test_skip_slot();
++  ret_i &= _test_dual();
+   ret_i &= _test_cache_trimming();
+   ret_i &= _test_cache_replace_value();
+   ret_i &= _test_put_del();
