@@ -1,0 +1,155 @@
+diff --git a/pkg/noun/jets/d/in_tap.c b/pkg/noun/jets/d/in_tap.c
+index 6228a6eaec..4a1b66090d 100644
+--- a/pkg/noun/jets/d/in_tap.c
++++ b/pkg/noun/jets/d/in_tap.c
+@@ -5,6 +5,7 @@
+ #include "jets/w.h"
+
+ #include "noun.h"
++#include "../../lemma.h"
+
+ static u3_noun
+ _tap_in(u3_noun a,
+@@ -34,7 +35,8 @@ u3wdi_tap(u3_noun cor)
+ {
+   u3_noun a;
+   u3x_mean(cor, {u3x_con_sam, &a});
+-  return u3qdi_tap(a);
++  u3_noun list = u3qdi_tap(a);
++  return lm_on ? lm_tap(a, list) : list;
+ }
+
+ u3_noun
+--- a/pkg/noun/jets.c
++++ b/pkg/noun/jets.c
+@@ -900,7 +900,8 @@
+
+     if ( _(ham_u->ice) ) {
+       u3_weak pro = ham_u->fun_f(cor);
+-      if (lm_on) lm_jet(pro, _lm_kind(ham_u), cop_u->cos_c);
++      if (lm_on) lm_jet(pro, _lm_kind(ham_u),
++                        ham_u->fun_f == u3wdi_put ? "iput" : cop_u->cos_c);
+
+ #ifdef U3_MEMORY_DEBUG
+       u3a_lop(cod_w);
+@@ -915,7 +916,8 @@
+
+       ham_u->ice = c3y;
+       pro = ham_u->fun_f(cor);
+-      if (lm_on) lm_jet(pro, _lm_kind(ham_u), cop_u->cos_c);
++      if (lm_on) lm_jet(pro, _lm_kind(ham_u),
++                        ham_u->fun_f == u3wdi_put ? "iput" : cop_u->cos_c);
+       ham_u->ice = c3n;
+
+ #ifdef U3_MEMORY_DEBUG
+--- a/pkg/noun/lemma.h
++++ b/pkg/noun/lemma.h
+@@ -8,3 +8,4 @@
+ void lm_begin(const char *file);
+ void lm_finish(void);
+ void lm_reset(void);
++u3_noun lm_tap(u3_noun tree, u3_noun list);
+--- a/pkg/noun/lemma.inc
++++ b/pkg/noun/lemma.inc
+@@ -14,6 +14,7 @@
+ } digest;
+ typedef struct {
+   digest parent;
++  u3_noun nest_key; // Borrowed until the memo scope returns.
+   U start, ns;
+   unsigned call, slot;
+   c3_h kind, gene, erased, goal, bat, vet, sut;
+@@ -102,18 +103,26 @@
+ }
+
+ static c3_h erase(u3_noun x);
+-static int clean;
++#include "order.inc"
++static int clean, mask_put;
+ void lm_jet(u3_noun product, int kind, const char *name) {
+   if (depth && product != u3_none) {
+     c3_h mug = clean ? erase(product) : u3r_mug(product);
++    int put = !strcmp(name, "iput");
++    if (mask_put && put) {
++      U sum = 0;
++      u3_assert(fold_tree(product, &sum));
++      mug = u3r_mug_word((c3_w)(sum ^ (sum >> 32)));
++    }
+     event(10 + kind, mug);
+     if (detail && active) {
+       c3_h e[] = {serial, 10 + kind, mug, 0};
+       if (selected && (uint64_t)ftello(detail) == selected * sizeof e) {
+-        u3_assert(c3y == u3du(product) && u3h(product) == c3__fork);
++        u3_assert(put || (c3y == u3du(product) && u3h(product) == c3__fork));
++        if (put) fprintf(stderr, "in:put scope=%u\n", frames[depth-1].kind);
+         unsigned index = 0;
+         u3p(u3h_root) table = u3h_new();
+-        dump_members(u3t(product), &index, table);
++        dump_members(put ? product : u3t(product), &index, table);
+         u3h_free(table);
+       }
+       memcpy(&e[3], name, strlen(name) < 4 ? strlen(name) : 4);
+@@ -137,6 +146,10 @@
+                : erase(r);
+   if (clean && l == c3__spot && c3y == u3du(r) && u3h(r) == 1)
+     b = u3r_mug_both(u3r_mug(1), u3r_mug(0));
++  if (canonical && l == c3__fork && r) {
++    U sum = 0;
++    if (fold_tree(r, &sum)) b = u3r_mug_word((c3_w)(sum ^ (sum >> 32)));
++  }
+   c3_h h = u3r_mug_both(a, b);
+   normalized[i].mug = mug;
+   normalized[i].code = h;
+@@ -147,6 +160,7 @@
+   u3_assert(depth < c3_array_len(frames));
+   scope *f = &frames[depth++];
+   f->parent = acc;
++  if (kind == 2) f->nest_key = key;
+   f->slot = slot;
+   f->kind = kind;
+   acc = (digest){0};
+@@ -250,6 +264,10 @@
+   u3_assert(output);
+   ford_hit = ford_miss = unknown = serial = 0;
+   lm_ops = 0;
++  mask_put = getenv("LM_PUT") != NULL;
++  order = getenv("LM_ORDER") != NULL;
++  canonical = getenv("LM_CANON") != NULL;
++  taps = moved = 0;
+   clean = getenv("LM_CLEAN") != NULL;
+   lm_on = getenv("LM_PLAIN") == NULL;
+ }
+@@ -265,6 +283,7 @@
+   fprintf(stderr, "calls=%u ops=%llu ford=%u/%u unknown=%u traces=%u\n", serial,
+           (unsigned long long)lm_ops, ford_hit, ford_hit + ford_miss, unknown,
+           known);
++  if (order) fprintf(stderr,"nest taps=%u reordered=%u\n",taps,moved);
+ }
+
+ void lm_reset(void) {
+--- a/pkg/vere/ford-bench.h
++++ b/pkg/vere/ford-bench.h
+@@ -1,6 +1,7 @@
+ // Drive Ford at successive Clay revisions on one disposable inner road.
+ #include "../noun/lemma.h"
+ #include <time.h>
++#include "../noun/serial.h"
+
+ static u3_noun _fb_run(u3_noun ignored) {
+   unsigned rev, last = 0;
+@@ -36,6 +37,15 @@
+     fprintf(stderr, "%s %.4f %08x ", out,
+             (double)(clock() - start) / CLOCKS_PER_SEC, u3r_mug(dat));
+     lm_finish();
++    if (getenv("LM_JAM")) {
++      c3_d len;
++      c3_y *buf;
++      u3s_jam_xeno(dat, &len, &buf);
++      strcat(out, ".jam");
++      FILE *f = fopen(out, "wx");
++      u3_assert(f && fwrite(buf, 1, len, f) == len && !fclose(f));
++      c3_free(buf);
++    }
+     u3z(res);
+   }
+   _exit(0);

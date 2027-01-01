@@ -1,0 +1,597 @@
+{
+  "same_kernel_vases": {
+    "6-lib-search.bin.jam": "48f6800ca13fabd89df160621329753a1113c6d8bcd75809b58dcdea7a3d6a39",
+    "7-lib-search.bin.jam": "f3b64a8bf67444b67cba88eb020ee6382f7d1e31d959ef2075f634ed02a5196d",
+    "8-lib-search.bin.jam": "962d3957bf69b352e521d8cbae6eca3f15b80806482126b04d295b915602bcfc",
+    "6-app-channels.bin.jam": "9cac1c2a2917fd756e92775d211759e7c5efe156e4e224e7e27e319327ab7719",
+    "6-app-chat.bin.jam": "580e9dab120cc6dfeb3f636cee03c1b5f7df7eb11ea8b867fcbf49a5379770a8",
+    "6-app-notes.bin.jam": "4f10dfbdf5e7913e9a089b88dc59163b43ffac506c2d38c5ba1dc530fa07508f",
+    "6-app-search.bin.jam": "0690a950e5521ea69a120c6a0326ee7729aabaaa904a063f339d764e16b0581f",
+    "7-app-channels.bin.jam": "a6690e52864b5f4a6a0355ea7b1579e1301a04329a308af1d1b75437e4571b21",
+    "7-app-chat.bin.jam": "702a7ca1503d82bdeaa219834070239c6110b216e9dffe1306f42c52c52b1986",
+    "7-app-notes.bin.jam": "3d1626af6d7a50978d734ecd9dfea8c4211e49cb664a9d4487873480345b9228",
+    "7-app-search.bin.jam": "766ae1e49646aadde3d96f7ceee1233e99031b53d666f176288fc6997c87ccd9",
+    "8-app-channels.bin.jam": "216fb9a3d72d7174dc62e14b85d263dd6ce939a4ed6f1415d3c62f3718f44726",
+    "8-app-chat.bin.jam": "6df26f232ac891fcd02e42b9c934b609bd3161c1fb9200f1b9374fcf3188db8f",
+    "8-app-notes.bin.jam": "07372446057b0cdad23d056ab7735998a5b53a77c7733be8636e7d0f05b113b4",
+    "8-app-search.bin.jam": "63b2afb4f26a8e3f8ec51876d1c93a8a320f590389f6f3711fc8bd3e36b13945"
+  },
+  "reversed_set_members": [
+    "e0bd05caf0d8550ac870f4e0d0d2fefdb41e87a0dd570df64f34b8f857a07d06",
+    "424b30526916b177a7af960a305440805d974db5e41d125d9c495ee91e0f4cba"
+  ],
+  "screens": {
+    "base": {
+      "lib_comment": {
+        "ops": 83663141,
+        "mint_ops": 79170004,
+        "trace_ops": 983924,
+        "trace_pct": 1.2428,
+        "no_jet_products_pct": 32.924,
+        "cpu_s": 0.6001
+      },
+      "lib_literal": {
+        "ops": 83779961,
+        "mint_ops": 79286838,
+        "trace_ops": 2812937,
+        "trace_pct": 3.5478,
+        "no_jet_products_pct": 35.1536,
+        "cpu_s": 0.6502
+      },
+      "shift_comment": {
+        "ops": 4120385509,
+        "mint_ops": 4099875710,
+        "trace_ops": 27789773,
+        "trace_pct": 0.6778,
+        "no_jet_products_pct": 42.1755,
+        "cpu_s": 32.9466
+      },
+      "shift_literal": {
+        "ops": 3799182061,
+        "mint_ops": 3778672318,
+        "trace_ops": 34010779,
+        "trace_pct": 0.9001,
+        "no_jet_products_pct": 34.8053,
+        "cpu_s": 30.7581
+      }
+    },
+    "base-mask": {
+      "lib_comment": {
+        "ops": 83663141,
+        "mint_ops": 79170004,
+        "trace_ops": 4868711,
+        "trace_pct": 6.1497,
+        "no_jet_products_pct": 32.924,
+        "cpu_s": 0.614
+      },
+      "lib_literal": {
+        "ops": 83779961,
+        "mint_ops": 79286838,
+        "trace_ops": 2812937,
+        "trace_pct": 3.5478,
+        "no_jet_products_pct": 35.1536,
+        "cpu_s": 0.6359
+      }
+    },
+    "base-canon": {
+      "lib_comment": {
+        "ops": 83663141,
+        "mint_ops": 79170004,
+        "trace_ops": 5162308,
+        "trace_pct": 6.5205,
+        "no_jet_products_pct": 32.924,
+        "cpu_s": 0.6122
+      },
+      "lib_literal": {
+        "ops": 83779961,
+        "mint_ops": 79286838,
+        "trace_ops": 2812937,
+        "trace_pct": 3.5478,
+        "no_jet_products_pct": 35.1536,
+        "cpu_s": 0.6609
+      },
+      "shift_comment": {
+        "ops": 4120385509,
+        "mint_ops": 4099875710,
+        "trace_ops": 38387307,
+        "trace_pct": 0.9363,
+        "no_jet_products_pct": 42.1755,
+        "cpu_s": 34.1529
+      },
+      "shift_literal": {
+        "ops": 3799182061,
+        "mint_ops": 3778672318,
+        "trace_ops": 34010779,
+        "trace_pct": 0.9001,
+        "no_jet_products_pct": 34.8053,
+        "cpu_s": 30.6815
+      }
+    },
+    "base-put": {
+      "lib_comment": {
+        "ops": 83663141,
+        "mint_ops": 79170004,
+        "trace_ops": 5511949,
+        "trace_pct": 6.9622,
+        "no_jet_products_pct": 32.924,
+        "cpu_s": 0.6127
+      },
+      "lib_literal": {
+        "ops": 83779961,
+        "mint_ops": 79286838,
+        "trace_ops": 2812937,
+        "trace_pct": 3.5478,
+        "no_jet_products_pct": 35.1536,
+        "cpu_s": 0.6046
+      }
+    },
+    "model": {
+      "lib_comment": {
+        "ops": 83627884,
+        "mint_ops": 79134747,
+        "trace_ops": 983842,
+        "trace_pct": 1.2432,
+        "no_jet_products_pct": 58.9229,
+        "cpu_s": 0.5875
+      },
+      "lib_literal": {
+        "ops": 83750770,
+        "mint_ops": 79257647,
+        "trace_ops": 2812855,
+        "trace_pct": 3.549,
+        "no_jet_products_pct": 56.9459,
+        "cpu_s": 0.6443
+      },
+      "shift_comment": {
+        "ops": 3911531255,
+        "mint_ops": 3891021456,
+        "trace_ops": 28122491,
+        "trace_pct": 0.7228,
+        "no_jet_products_pct": 61.7761,
+        "cpu_s": 31.4312
+      },
+      "shift_literal": {
+        "ops": 3908289988,
+        "mint_ops": 3887780245,
+        "trace_ops": 34675547,
+        "trace_pct": 0.8919,
+        "no_jet_products_pct": 70.2528,
+        "cpu_s": 31.5212
+      }
+    },
+    "model-mask": {
+      "lib_comment": {
+        "ops": 83627884,
+        "mint_ops": 79134747,
+        "trace_ops": 4868848,
+        "trace_pct": 6.1526,
+        "no_jet_products_pct": 58.9229,
+        "cpu_s": 1.1853
+      },
+      "lib_literal": {
+        "ops": 83750770,
+        "mint_ops": 79257647,
+        "trace_ops": 2812855,
+        "trace_pct": 3.549,
+        "no_jet_products_pct": 56.9459,
+        "cpu_s": 1.1582
+      }
+    },
+    "model-canon": {
+      "lib_comment": {
+        "ops": 83627884,
+        "mint_ops": 79134747,
+        "trace_ops": 5162445,
+        "trace_pct": 6.5236,
+        "no_jet_products_pct": 58.9229,
+        "cpu_s": 0.6098
+      },
+      "lib_literal": {
+        "ops": 83750770,
+        "mint_ops": 79257647,
+        "trace_ops": 2812855,
+        "trace_pct": 3.549,
+        "no_jet_products_pct": 56.9459,
+        "cpu_s": 0.6775
+      },
+      "shift_comment": {
+        "ops": 3911531255,
+        "mint_ops": 3891021456,
+        "trace_ops": 38957653,
+        "trace_pct": 1.0012,
+        "no_jet_products_pct": 61.7761,
+        "cpu_s": 32.8353
+      },
+      "shift_literal": {
+        "ops": 3908289988,
+        "mint_ops": 3887780245,
+        "trace_ops": 34675547,
+        "trace_pct": 0.8919,
+        "no_jet_products_pct": 70.2528,
+        "cpu_s": 32.5341
+      }
+    },
+    "model-put": {
+      "lib_comment": {
+        "ops": 83627884,
+        "mint_ops": 79134747,
+        "trace_ops": 5819743,
+        "trace_pct": 7.3542,
+        "no_jet_products_pct": 58.9229,
+        "cpu_s": 0.6067
+      },
+      "lib_literal": {
+        "ops": 83750770,
+        "mint_ops": 79257647,
+        "trace_ops": 2812855,
+        "trace_pct": 3.549,
+        "no_jet_products_pct": 56.9459,
+        "cpu_s": 0.6177
+      }
+    },
+    "hoon": {
+      "lib_comment": {
+        "ops": 84493217,
+        "mint_ops": 80000080,
+        "trace_ops": 984130,
+        "trace_pct": 1.2302,
+        "no_jet_products_pct": 49.4682,
+        "cpu_s": 0.5872
+      },
+      "lib_literal": {
+        "ops": 84493160,
+        "mint_ops": 80000037,
+        "trace_ops": 2813143,
+        "trace_pct": 3.5164,
+        "no_jet_products_pct": 51.6649,
+        "cpu_s": 0.5871
+      },
+      "shift_comment": {
+        "ops": 6250918390,
+        "mint_ops": 6230408591,
+        "trace_ops": 28358484,
+        "trace_pct": 0.4552,
+        "no_jet_products_pct": 32.4521,
+        "cpu_s": 41.9597
+      },
+      "shift_literal": {
+        "ops": 6170714494,
+        "mint_ops": 6150204751,
+        "trace_ops": 34412358,
+        "trace_pct": 0.5595,
+        "no_jet_products_pct": 29.3422,
+        "cpu_s": 41.2185
+      }
+    },
+    "hoon-mask": {
+      "lib_comment": {
+        "ops": 84493217,
+        "mint_ops": 80000080,
+        "trace_ops": 4738279,
+        "trace_pct": 5.9228,
+        "no_jet_products_pct": 49.4682,
+        "cpu_s": 0.6091
+      },
+      "lib_literal": {
+        "ops": 84493160,
+        "mint_ops": 80000037,
+        "trace_ops": 2813143,
+        "trace_pct": 3.5164,
+        "no_jet_products_pct": 51.6649,
+        "cpu_s": 0.6067
+      }
+    },
+    "hoon-canon": {
+      "lib_comment": {
+        "ops": 84493217,
+        "mint_ops": 80000080,
+        "trace_ops": 4854227,
+        "trace_pct": 6.0678,
+        "no_jet_products_pct": 49.4682,
+        "cpu_s": 0.6083
+      },
+      "lib_literal": {
+        "ops": 84493160,
+        "mint_ops": 80000037,
+        "trace_ops": 2813143,
+        "trace_pct": 3.5164,
+        "no_jet_products_pct": 51.6649,
+        "cpu_s": 0.6066
+      },
+      "shift_comment": {
+        "ops": 6250918390,
+        "mint_ops": 6230408591,
+        "trace_ops": 37566465,
+        "trace_pct": 0.603,
+        "no_jet_products_pct": 32.4521,
+        "cpu_s": 42.9826
+      },
+      "shift_literal": {
+        "ops": 6170714494,
+        "mint_ops": 6150204751,
+        "trace_ops": 34412358,
+        "trace_pct": 0.5595,
+        "no_jet_products_pct": 29.3422,
+        "cpu_s": 42.134
+      }
+    }
+  },
+  "first_differences": {
+    "base-canon": {
+      "first": {
+        "index": 5555489,
+        "jets": [
+          "tap",
+          "tap"
+        ],
+        "tags": [
+          10,
+          10
+        ],
+        "values": [
+          213753337,
+          588400478
+        ]
+      },
+      "decision": {
+        "index": 5555498,
+        "jets": [
+          "",
+          ""
+        ],
+        "tags": [
+          5,
+          5
+        ],
+        "values": [
+          1,
+          0
+        ]
+      }
+    },
+    "base-put": {
+      "first": {
+        "index": 5555489,
+        "jets": [
+          "tap",
+          "tap"
+        ],
+        "tags": [
+          10,
+          10
+        ],
+        "values": [
+          213753337,
+          588400478
+        ]
+      },
+      "decision": {
+        "index": 5555498,
+        "jets": [
+          "",
+          ""
+        ],
+        "tags": [
+          5,
+          5
+        ],
+        "values": [
+          1,
+          0
+        ]
+      }
+    },
+    "model-canon": {
+      "first": {
+        "index": 5555585,
+        "jets": [
+          "put",
+          "put"
+        ],
+        "tags": [
+          10,
+          10
+        ],
+        "values": [
+          1111446150,
+          743084679
+        ]
+      },
+      "decision": {
+        "index": 5812175,
+        "jets": [
+          "",
+          ""
+        ],
+        "tags": [
+          5,
+          5
+        ],
+        "values": [
+          0,
+          1
+        ]
+      }
+    },
+    "model-put": {
+      "first": {
+        "index": 5751503,
+        "jets": [
+          "gas",
+          "gas"
+        ],
+        "tags": [
+          10,
+          10
+        ],
+        "values": [
+          28820137,
+          1899445590
+        ]
+      },
+      "decision": {
+        "index": 5812175,
+        "jets": [
+          "",
+          ""
+        ],
+        "tags": [
+          5,
+          5
+        ],
+        "values": [
+          0,
+          1
+        ]
+      }
+    },
+    "hoon-canon": {
+      "first": {
+        "index": 5559587,
+        "jets": [
+          "put",
+          "put"
+        ],
+        "tags": [
+          10,
+          10
+        ],
+        "values": [
+          1856473818,
+          1957053027
+        ]
+      },
+      "decision": {
+        "index": 5772235,
+        "jets": [
+          "",
+          ""
+        ],
+        "tags": [
+          5,
+          5
+        ],
+        "values": [
+          0,
+          1
+        ]
+      }
+    }
+  },
+  "library_cpu_s": {
+    "base": {
+      "6": [
+        0.5676,
+        0.5643,
+        0.5551
+      ],
+      "7": [
+        0.4795,
+        0.4773,
+        0.4778
+      ],
+      "8": [
+        0.478,
+        0.4769,
+        0.4779
+      ]
+    },
+    "hoon": {
+      "6": [
+        0.5694,
+        0.5704,
+        0.5692
+      ],
+      "7": [
+        0.486,
+        0.4835,
+        0.4832
+      ],
+      "8": [
+        0.4838,
+        0.4827,
+        0.4832
+      ]
+    }
+  },
+  "model_library_taps": [
+    {
+      "taps": 2074,
+      "reordered": 1278
+    },
+    {
+      "taps": 2035,
+      "reordered": 1399
+    },
+    {
+      "taps": 2034,
+      "reordered": 1257
+    }
+  ],
+  "app_timing": {
+    "base": {
+      "6": {
+        "cpu_s": 72.2868,
+        "ops": 11717287711,
+        "apps": {
+          "app-chat": 9335762213,
+          "app-channels": 1919543522,
+          "app-search": 139742275,
+          "app-notes": 322239701
+        }
+      },
+      "7": {
+        "cpu_s": 24.298,
+        "ops": 4120385509,
+        "apps": {
+          "app-chat": 1891866288,
+          "app-channels": 1884859318,
+          "app-search": 134576686,
+          "app-notes": 209083217
+        }
+      },
+      "8": {
+        "cpu_s": 22.8318,
+        "ops": 3799182061,
+        "apps": {
+          "app-chat": 1692355915,
+          "app-channels": 1763639662,
+          "app-search": 134578298,
+          "app-notes": 208608186
+        }
+      }
+    },
+    "hoon": {
+      "6": {
+        "cpu_s": 81.395,
+        "ops": 14316590502,
+        "apps": {
+          "app-chat": 11788885469,
+          "app-channels": 2049637346,
+          "app-search": 144973238,
+          "app-notes": 333094449
+        }
+      },
+      "7": {
+        "cpu_s": 32.7939,
+        "ops": 6250918390,
+        "apps": {
+          "app-chat": 3901964053,
+          "app-channels": 1992875488,
+          "app-search": 139893417,
+          "app-notes": 216185432
+        }
+      },
+      "8": {
+        "cpu_s": 31.3027,
+        "ops": 6170714494,
+        "apps": {
+          "app-chat": 3847313305,
+          "app-channels": 1967047142,
+          "app-search": 139765670,
+          "app-notes": 216588377
+        }
+      }
+    }
+  }
+}

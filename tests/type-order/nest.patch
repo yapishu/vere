@@ -1,0 +1,43 @@
+--- a/pkg/arvo/sys/hoon.hoon
++++ b/pkg/arvo/sys/hoon.hoon
+@@ -10376,6 +10376,22 @@
+     =<  dext
+     ~%  %nest-in  ..$  ~
+     |%
++    ++  earlier
++      |=  [a=* b=*]
++      ^-  ?
++      =/  cmp
++        |-  ^-  (unit ?)
++        ?:  =(a b)  ~
++        ?:  ?|(?=(@ a) ?=(@ b))  [~ (dor a b)]
++        ?:  &(?=([%dbug ^] a) ?=([%dbug ^] b))
++          $(a +>.a, b +>.b)
++        ?:  &(?=([%spot %1 *] a) ?=([%spot %1 *] b))  ~
++        =/  hed  $(a -.a, b -.b)
++        ?^  hed  hed
++        $(a +.a, b +.b)
++      ?~  cmp  (dor a b)
++      u.cmp
++    ::
+     ++  deem
+       |=  [mel=vair ram=vair]
+       ^-  ?
+@@ -10450,7 +10466,7 @@
+                    ==
+         [%face *]  dext(sut q.sut)
+         [%fork *]  ?.  ?=(?([%atom *] %noun [%cell *] [%core *]) ref)  sint
+-                   (lien ~(tap in p.sut) |=(type dext(tel |, sut +<)))
++                   (lien (sort ~(tap in p.sut) earlier) |=(type dext(tel |, sut +<)))
+         [%hint *]  dext(sut q.sut)
+         [%hold *]  ?:  (~(has in seg) sut)  |
+                    ?:  (~(has in gil) [sut ref])  &
+@@ -10470,7 +10486,7 @@
+         [%cell *]   |
+         [%core *]   dext(ref repo(sut ref))
+         [%face *]   dext(ref q.ref)
+-        [%fork *]   (levy ~(tap in p.ref) |=(type dext(ref +<)))
++        [%fork *]   (levy (sort ~(tap in p.ref) earlier) |=(type dext(ref +<)))
+         [%hint *]   dext(ref q.ref)
+         [%hold *]   ?:  (~(has in reg) ref)  &
+                     ?:  (~(has in gil) [sut ref])  &
