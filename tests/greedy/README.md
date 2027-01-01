@@ -1,5 +1,8 @@
 # Temporary memo cache on Groups and replay
 
+See [the 30-call cutoff on top of warm hits](stacked.md) for Groups, Hits,
+replay and constrained updates on the submission branch.
+
 See the [unmodified Hoon comparison](upstream.md) for the standalone
 cache effect and four rounds of replay. The [multi-desk comparison](desks.md)
 measures the same policy on Jars, Hits, MCP, Harness and a Groups update.

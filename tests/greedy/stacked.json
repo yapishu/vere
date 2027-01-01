@@ -1,0 +1,548 @@
+{
+  "vere": {
+    "stock": "b1a32152f3b718c5e1d4c5d50304fc2e132e83fd",
+    "warm": "a4a3079ae92873b291fc8045dfd15e18418dc002",
+    "combined": "c954bd121485f358aa6611cad1de552367131a70"
+  },
+  "arvo": "e1503d28f5d9d0d5622d74eeb96d19e5c1b2ea56",
+  "groups": {
+    "commit": "4cbb7afe2a134071fd8485a0c2d01967e4113a03",
+    "files": 734,
+    "sha256": "1c1bc8d2a72fba006e7128e696b3f25df942beb47592c3fc2d1e24df77fbb9e5"
+  },
+  "install": {
+    "install-0-warm": {
+      "mode": "install",
+      "cpu": 6,
+      "agents": 25,
+      "init": "[0 %avow 0 %noun 0 0]",
+      "commit_s": 1.0887344414368272,
+      "activation_s": 260.7385949064046,
+      "wall_s": 261.82732934784144,
+      "worker_cpu_s": 260.74,
+      "worker_peak_kib": 329428
+    },
+    "install-0-combined": {
+      "mode": "install",
+      "cpu": 4,
+      "agents": 25,
+      "init": "[0 %avow 0 %noun 0 0]",
+      "commit_s": 1.1156466845422983,
+      "activation_s": 245.8746800199151,
+      "wall_s": 246.9903267044574,
+      "worker_cpu_s": 245.98,
+      "worker_peak_kib": 331716
+    }
+  },
+  "update": {
+    "update-0-warm": {
+      "mode": "update",
+      "cpu": 0,
+      "agents": 25,
+      "init": "[0 %avow 0 %noun 0 0]",
+      "commit_s": 240.8306400757283,
+      "activation_s": 0.26837473921477795,
+      "wall_s": 241.09901481494308,
+      "worker_cpu_s": 239.76,
+      "worker_peak_kib": 435208
+    },
+    "update-0-combined": {
+      "mode": "update",
+      "cpu": 2,
+      "agents": 25,
+      "init": "[0 %avow 0 %noun 0 0]",
+      "commit_s": 219.74157827161252,
+      "activation_s": 0.3478453326970339,
+      "wall_s": 220.08942360430956,
+      "worker_cpu_s": 218.60999999999999,
+      "worker_peak_kib": 435092
+    },
+    "update-1-warm": {
+      "mode": "update",
+      "cpu": 2,
+      "agents": 25,
+      "init": "[0 %avow 0 %noun 0 0]",
+      "commit_s": 230.7939270446077,
+      "activation_s": 0.27303003426641226,
+      "wall_s": 231.0669570788741,
+      "worker_cpu_s": 230.6,
+      "worker_peak_kib": 435648
+    },
+    "update-1-combined": {
+      "mode": "update",
+      "cpu": 0,
+      "agents": 25,
+      "init": "[0 %avow 0 %noun 0 0]",
+      "commit_s": 220.50693336408585,
+      "activation_s": 0.34664192888885736,
+      "wall_s": 220.8535752929747,
+      "worker_cpu_s": 220.32000000000002,
+      "worker_peak_kib": 434992
+    }
+  },
+  "callgrind_512": {
+    "warm": 38280263615,
+    "combined": 38310910273
+  },
+  "agents_sha256": {
+    "logs": "1f1ed888358d57cf51eda9fa00636ed126e3670fbe195427e817f579693bf4e3",
+    "groups": "317b69a944a2e94ecee9b95bf56c4a505188229d51f9716e7f6424903ed4777a",
+    "chat": "25924d9cc58d3dac1b0dfeba600a9fa149f960f2d6ec2f7c98b9b9a4a97057e3",
+    "notify": "e61f39bce05687f7dafed0ee3f4e3828166ce84b8aa0ee0a213c130881aae249",
+    "grouper": "ba5360d6b19ad3d70d9df9021a138c478390eed3f3d83fcf24c6e35b506c01ea",
+    "groups-ui": "babdceb3799f978d4c18813883551810f7a734e23ef32e4849ce9ef7c4c294d0",
+    "channels": "4dedc62e7755cd716e3498896f326cfaa1e76581340bf8d028366077ded1a22e",
+    "channels-server": "0b87f88d6891763aa1133c0d27361dfc59ae2816a4bc67cd5a531321eeed2b1a",
+    "profile": "b205c809ebb87dd6f5f3ff5cbdcd752413f2cf6ad4088d258b94075d5e970af8",
+    "activity": "e2d3bfbae4a5181f05f1def5f706f49c494b2323e770547074d6ed47f241d61b",
+    "contacts": "35b943bbb0346cb5e308d1581122a7efa533bbe9263c536c0d7a56a4fb9e4357",
+    "reel": "cd147c9aba1817a3f99326fad6e5400b38b43ef95f5c490f5bb3b87e0c9a73c7",
+    "bait": "aabc27f3467c43501e32e162a545da7739d0dfeb513792c7c1fb90e864a1b506",
+    "growl": "5541597d8262078f54432d7fd3003dfbff79e424ce3f0fff92846ac9f2a27e3a",
+    "bark": "533eba4911185ab2c45bf583a66a15f786bcb00255b8ab9e471a66e4ac611d8d",
+    "genuine": "2d250dc8dce8d69347b709df6bd7f4dc0f1c40b72b2d32f7f599d0e9261a32ab",
+    "lanyard": "8c5afac3f50cc44089d476c86dc4dc6c490da01a84ccfb1c3adb3dd0043e290d",
+    "dumb-proxy": "0a7d2729700a776431375f81873510dc5451a03c7e33cb27072b6f107478962d",
+    "expose": "f10824d83d58fff52ca8123a425018735d03b0ea3ed425daeba957af226f3c3c",
+    "metagrab": "c1f30d9742157f2fd04fccd51bfaa690ac8d4ebd8ff1aa434718f24352f5ed2e",
+    "presence": "d219d1dfb8f517fa083da77b9993d9983cdb276e8ce71056074af644f85d9429",
+    "steward": "8d2f427494b07b3bd4e13c7731ead0b0db69070522a5c6165cb5c51fe96d767f",
+    "buckets": "25dd6e40ce080f03c6f39d793bd9a5592d682141565746304d62c6f4342ba0ae",
+    "search": "ace05ea46dbf5125bbfc206793d780bda2bc741054fe2c5ec62b39d9be453279",
+    "notes": "0fb63ab97f65506ec31e22dc57b7083fdab23d28211ab44a4591faafb0980cc2"
+  },
+  "replay": {
+    "replay-combined-0": {
+      "cpu": 6,
+      "events": 16384,
+      "wall_s": 61.604902755469084,
+      "cpu_s": 61.6
+    },
+    "replay-combined-1": {
+      "cpu": 4,
+      "events": 16384,
+      "wall_s": 64.95440117828548,
+      "cpu_s": 64.43
+    },
+    "replay-warm-0": {
+      "cpu": 4,
+      "events": 16384,
+      "wall_s": 60.758872519247234,
+      "cpu_s": 60.75
+    },
+    "replay-warm-1": {
+      "cpu": 6,
+      "events": 16384,
+      "wall_s": 64.00162725988775,
+      "cpu_s": 63.56
+    }
+  },
+  "seq": {
+    "seq-0-combined": {
+      "cpu": 14,
+      "events": 16384,
+      "wall_s": 83.19850203581154,
+      "cpu_s": 83.08
+    },
+    "seq-1-warm": {
+      "cpu": 14,
+      "events": 16384,
+      "wall_s": 82.77336120046675,
+      "cpu_s": 82.72
+    },
+    "seq-2-warm": {
+      "cpu": 14,
+      "events": 16384,
+      "wall_s": 62.61321601178497,
+      "cpu_s": 62.6
+    },
+    "seq-3-combined": {
+      "cpu": 14,
+      "events": 16384,
+      "wall_s": 63.11428839061409,
+      "cpu_s": 63.1
+    }
+  },
+  "rotate": {
+    "rotate-0-combined": {
+      "cpu": 14,
+      "events": 16384,
+      "wall_s": 66.1007082387805,
+      "cpu_s": 66.1
+    },
+    "rotate-0-stock": {
+      "cpu": 4,
+      "events": 16384,
+      "wall_s": 64.53314523026347,
+      "cpu_s": 64.52
+    },
+    "rotate-0-warm": {
+      "cpu": 6,
+      "events": 16384,
+      "wall_s": 64.34962628223002,
+      "cpu_s": 64.33
+    },
+    "rotate-1-combined": {
+      "cpu": 4,
+      "events": 16384,
+      "wall_s": 67.10456346161664,
+      "cpu_s": 67.11
+    },
+    "rotate-1-stock": {
+      "cpu": 6,
+      "events": 16384,
+      "wall_s": 64.62436425779015,
+      "cpu_s": 64.61
+    },
+    "rotate-1-warm": {
+      "cpu": 14,
+      "events": 16384,
+      "wall_s": 64.20439526252449,
+      "cpu_s": 64.2
+    },
+    "rotate-2-combined": {
+      "cpu": 6,
+      "events": 16384,
+      "wall_s": 66.44740787614137,
+      "cpu_s": 66.43
+    },
+    "rotate-2-stock": {
+      "cpu": 14,
+      "events": 16384,
+      "wall_s": 63.71246466785669,
+      "cpu_s": 63.7
+    },
+    "rotate-2-warm": {
+      "cpu": 4,
+      "events": 16384,
+      "wall_s": 64.86459331028163,
+      "cpu_s": 64.86
+    }
+  },
+  "confirm": {
+    "confirm-combined-0": {
+      "cpu": 2,
+      "events": 16384,
+      "wall_s": 66.3047663141042,
+      "cpu_s": 66.3
+    },
+    "confirm-combined-1": {
+      "cpu": 0,
+      "events": 16384,
+      "wall_s": 64.98050772584975,
+      "cpu_s": 64.97
+    },
+    "confirm-warm-0": {
+      "cpu": 0,
+      "events": 16384,
+      "wall_s": 66.31835315190256,
+      "cpu_s": 66.3
+    },
+    "confirm-warm-1": {
+      "cpu": 2,
+      "events": 16384,
+      "wall_s": 61.74627336952835,
+      "cpu_s": 61.74
+    }
+  },
+  "limited": {
+    "limited-0-stock": {
+      "cpu": 8,
+      "max": 1045,
+      "oom": 2,
+      "oom_kill": 2,
+      "pgscan": 1881361,
+      "pgmajfault": 1366,
+      "peak": 536887296,
+      "rc": 1,
+      "stage": "agent query after commit"
+    },
+    "limited-0-warm": {
+      "cpu": 10,
+      "max": 1260,
+      "oom": 3,
+      "oom_kill": 2,
+      "pgscan": 164327,
+      "pgmajfault": 1311,
+      "peak": 536875008,
+      "rc": 1,
+      "stage": "agent query after commit"
+    },
+    "limited-0-combined": {
+      "cpu": 12,
+      "max": 1846,
+      "oom": 1,
+      "oom_kill": 1,
+      "pgscan": 724058,
+      "pgmajfault": 4129,
+      "peak": 536875008,
+      "rc": 1,
+      "stage": "agent query after commit"
+    },
+    "limited-1-stock": {
+      "cpu": 10,
+      "max": 685,
+      "oom": 0,
+      "oom_kill": 0,
+      "pgscan": 119633,
+      "pgmajfault": 1731,
+      "peak": 536879104,
+      "rc": 0,
+      "live": {
+        "mode": "update",
+        "cpu": 10,
+        "agents": 25,
+        "init": "[0 %avow 0 %noun 0 0]",
+        "commit_s": 237.81344424653798,
+        "activation_s": 0.4223812073469162,
+        "wall_s": 238.2358254538849,
+        "worker_cpu_s": 235.87,
+        "worker_peak_kib": 427616
+      }
+    },
+    "limited-1-warm": {
+      "cpu": 12,
+      "max": 3337,
+      "oom": 143,
+      "oom_kill": 1,
+      "pgscan": 45279791,
+      "pgmajfault": 154,
+      "peak": 536879104,
+      "rc": 1,
+      "stage": "agent query after commit"
+    },
+    "limited-1-combined": {
+      "cpu": 8,
+      "max": 602,
+      "oom": 0,
+      "oom_kill": 0,
+      "pgscan": 129193,
+      "pgmajfault": 880,
+      "peak": 536870912,
+      "rc": 0,
+      "live": {
+        "mode": "update",
+        "cpu": 8,
+        "agents": 25,
+        "init": "[0 %avow 0 %noun 0 0]",
+        "commit_s": 217.8386179720983,
+        "activation_s": 1.37755670491606,
+        "wall_s": 219.21617467701435,
+        "worker_cpu_s": 217.0,
+        "worker_peak_kib": 385992
+      }
+    },
+    "limited-2-stock": {
+      "cpu": 12,
+      "max": 574,
+      "oom": 1,
+      "oom_kill": 1,
+      "pgscan": 809898,
+      "pgmajfault": 220,
+      "peak": 536875008,
+      "rc": 1,
+      "stage": "agent query after commit"
+    },
+    "limited-2-warm": {
+      "cpu": 8,
+      "max": 1086,
+      "oom": 2,
+      "oom_kill": 2,
+      "pgscan": 1130700,
+      "pgmajfault": 1121,
+      "peak": 536891392,
+      "rc": 1,
+      "stage": "agent query after commit"
+    },
+    "limited-2-combined": {
+      "cpu": 10,
+      "max": 583,
+      "oom": 2,
+      "oom_kill": 1,
+      "pgscan": 1789463,
+      "pgmajfault": 177,
+      "peak": 536875008,
+      "rc": 1,
+      "stage": "agent query after commit"
+    }
+  },
+  "hits_manifest": {
+    "commit": "2cba940dfa15f8258177c2bb375c11bb11b974c8",
+    "files": 44,
+    "sha256": "545c6e50d72c85e982bed62206235301a668f7745e6cad64bdc6191fb654b324"
+  },
+  "hits": {
+    "hits-0-warm": {
+      "cores": [
+        0
+      ],
+      "cpu_s": 1.2616429999999998,
+      "wall_s": 1.261809
+    },
+    "hits-0-combined": {
+      "cores": [
+        2
+      ],
+      "cpu_s": 1.236243,
+      "wall_s": 1.236277
+    },
+    "hits-1-warm": {
+      "cores": [
+        2
+      ],
+      "cpu_s": 1.2386309999999998,
+      "wall_s": 1.238683
+    },
+    "hits-1-combined": {
+      "cores": [
+        0
+      ],
+      "cpu_s": 1.2805270000000002,
+      "wall_s": 1.280752
+    },
+    "hits-2-warm": {
+      "cores": [
+        0
+      ],
+      "cpu_s": 1.289069,
+      "wall_s": 1.289385
+    },
+    "hits-2-combined": {
+      "cores": [
+        2
+      ],
+      "cpu_s": 1.2514439999999998,
+      "wall_s": 1.25149
+    },
+    "hits-3-warm": {
+      "cores": [
+        2
+      ],
+      "cpu_s": 1.296115,
+      "wall_s": 1.296154
+    },
+    "hits-3-combined": {
+      "cores": [
+        0
+      ],
+      "cpu_s": 1.3436890000000001,
+      "wall_s": 1.343868
+    },
+    "hits-4-warm": {
+      "cores": [
+        0
+      ],
+      "cpu_s": 1.82638,
+      "wall_s": 1.832423
+    },
+    "hits-4-combined": {
+      "cores": [
+        2
+      ],
+      "cpu_s": 1.803973,
+      "wall_s": 1.804071
+    },
+    "hits-5-warm": {
+      "cores": [
+        2
+      ],
+      "cpu_s": 1.5187899999999999,
+      "wall_s": 1.519712
+    },
+    "hits-5-combined": {
+      "cores": [
+        0
+      ],
+      "cpu_s": 1.480971,
+      "wall_s": 1.486836
+    },
+    "hits-6-warm": {
+      "cores": [
+        0
+      ],
+      "cpu_s": 1.5098589999999998,
+      "wall_s": 1.514158
+    },
+    "hits-6-combined": {
+      "cores": [
+        2
+      ],
+      "cpu_s": 1.3814419999999998,
+      "wall_s": 1.382045
+    },
+    "hits-7-warm": {
+      "cores": [
+        2
+      ],
+      "cpu_s": 1.2977990000000001,
+      "wall_s": 1.297815
+    },
+    "hits-7-combined": {
+      "cores": [
+        0
+      ],
+      "cpu_s": 1.365065,
+      "wall_s": 1.365244
+    },
+    "hits-8-warm": {
+      "cores": [
+        0
+      ],
+      "cpu_s": 1.3939679999999999,
+      "wall_s": 1.394336
+    },
+    "hits-8-combined": {
+      "cores": [
+        2
+      ],
+      "cpu_s": 1.339627,
+      "wall_s": 1.341786
+    },
+    "hits-9-warm": {
+      "cores": [
+        2
+      ],
+      "cpu_s": 1.2915929999999998,
+      "wall_s": 1.29163
+    },
+    "hits-9-combined": {
+      "cores": [
+        0
+      ],
+      "cpu_s": 1.3383990000000001,
+      "wall_s": 1.33864
+    },
+    "hits-10-warm": {
+      "cores": [
+        0
+      ],
+      "cpu_s": 1.3539109999999999,
+      "wall_s": 1.354052
+    },
+    "hits-10-combined": {
+      "cores": [
+        2
+      ],
+      "cpu_s": 1.326644,
+      "wall_s": 1.326714
+    },
+    "hits-11-warm": {
+      "cores": [
+        2
+      ],
+      "cpu_s": 1.3312650000000001,
+      "wall_s": 1.331318
+    },
+    "hits-11-combined": {
+      "cores": [
+        0
+      ],
+      "cpu_s": 1.3875460000000002,
+      "wall_s": 1.388007
+    }
+  },
+  "hits_sha256": {
+    "hits": "4c6e8bf89bd9a38e5782862a6e851e66a983b45976a59eb3a8eb718931cda107",
+    "hits-fileserver": "b30e316bbda67e42d4a895d366ad13adf54fb4924e80a234618b21bfb6dc9bd5"
+  }
+}
