@@ -1,0 +1,76 @@
+diff --git a/pkg/noun/hashtable_tests.c b/pkg/noun/hashtable_tests.c
+index f6c33e41a1..87f9bd9da0 100644
+--- a/pkg/noun/hashtable_tests.c
++++ b/pkg/noun/hashtable_tests.c
+@@ -264,11 +264,71 @@ _test_cache_replace_value(void)
+   return ret_i;
+ }
+
++//  Insert cold, refresh on a hit below the root, and check admission at capacity.
++static c3_i
++_test_admission(void)
++{
++  u3p(u3h_root) old_p = u3R->cax.har_p;
++  u3p(u3h_root) har_p = u3R->cax.har_p = u3h_new_cache(2);
++  u3h_root* har_u = u3to(u3h_root, har_p);
++  c3_w a_w = 1, b_w = 2;
++  c3_w idx_w = u3r_mug(a_w) >> 25;
++  while ( (u3r_mug(b_w) >> 25) != idx_w ) ++b_w;
++
++  u3z_calls_w = 5;
++  u3z_toss(a_w, 11, 0xfffffff0);
++  if ( c3y == u3h_slot_is_warm(har_u->sot_w[idx_w]) ) return 0;
++  u3z_toss(b_w, 12, 5);
++  if ( c3n == u3h_slot_is_node(har_u->sot_w[idx_w]) ) return 0;
++  if ( 11 != u3z_find(u3z_memo_toss, a_w) ) return 0;
++  u3h_trim_to(har_p, 1);
++  if ( (11 != u3h_get(har_p, a_w)) || (u3_none != u3h_get(har_p, b_w)) ) return 0;
++  u3z_toss(b_w, 12, 5);
++  if ( 13 != u3z_toss(0, 13, 5) || u3_none != u3h_get(har_p, 0) ) return 0;
++  u3z_calls_w += 1000;
++  u3z_toss(0, 13, 5);
++  if ( (13 != u3h_get(har_p, 0)) || (2 != har_u->use_w) ) return 0;
++
++  u3h_free(har_p);
++  u3R->cax.har_p = old_p;
++  return 1;
++}
++
++//  Apply identical eviction pressure with and without room to grow.
++static c3_i
++_test_pressure(c3_t tight_t)
++{
++  u3p(u3h_root) old_p = u3R->cax.har_p;
++  u3p(u3h_root) har_p = u3R->cax.har_p = u3h_new_cache(50000);
++  u3h_root* har_u = u3to(u3h_root, har_p);
++  void* pad = tight_t ? u3a_walloc(u3a_open(u3R) - (32 << 20) / sizeof(c3_w)) : NULL;
++  for ( c3_w i_w = 0; i_w < 55000; ++i_w ) {
++    u3z_calls_w += 200;
++    u3z_toss(i_w, i_w, u3z_calls_w - 200);
++  }
++  for ( c3_w i_w = 0; i_w < 55000; ++i_w ) {
++    if ( u3_none == u3z_find(u3z_memo_toss, i_w) ) {
++      u3z_calls_w += 20000;
++      u3z_toss(i_w, i_w, u3z_calls_w - 20000);
++    }
++  }
++  c3_w lim_w = har_u->max_w;
++  fprintf(stderr, "pressure tight=%d open=%u limit=%u\n", tight_t,
++          (unsigned)u3a_open(u3R), (unsigned)lim_w);
++  if ( pad ) u3a_wfree(pad);
++  u3h_free(har_p);
++  u3R->cax.har_p = old_p;
++  return tight_t ? (50000 == lim_w) : (50000 < lim_w && lim_w <= 500000);
++}
++
+ static c3_i
+ _test_hashtable(void)
+ {
+   c3_i ret_i = 1;
+
++  ret_i &= _test_admission();
++  ret_i &= _test_pressure(0);
++  ret_i &= _test_pressure(1);
+   ret_i &= _test_bit_manipulation();
+   ret_i &= _test_no_cache();
+   ret_i &= _test_skip_slot();

@@ -1,0 +1,124 @@
+diff --git a/pkg/noun/hashtable.c b/pkg/noun/hashtable.c
+index 612422c4db..f58630f7a3 100644
+--- a/pkg/noun/hashtable.c
++++ b/pkg/noun/hashtable.c
+@@ -887,13 +887,16 @@ u3h_hum(u3p(u3h_root) har_p, c3_h mug_h)
+ /* _ch_buck_git(): read in bucket.
+ */
+ static u3_weak
+-_ch_buck_git(u3h_buck* hab_u, u3_noun key)
++_ch_buck_git(u3h_buck* hab_u, u3_noun key, c3_t warm_t)
+ {
+   c3_h i_h;
+
+   for ( i_h = 0; i_h < hab_u->len_h; i_h++ ) {
+     u3_noun kev = u3h_slot_to_noun(hab_u->sot_w[i_h]);
+     if ( _(u3r_sing(key, u3h(kev))) ) {
++      if ( warm_t ) {
++        hab_u->sot_w[i_h] = u3h_noun_be_warm(hab_u->sot_w[i_h]);
++      }
+       return u3t(kev);
+     }
+   }
+@@ -903,7 +906,7 @@ _ch_buck_git(u3h_buck* hab_u, u3_noun key)
+ /* _ch_node_git(): read in node.
+ */
+ static u3_weak
+-_ch_node_git(u3h_node* han_u, c3_h lef_h, c3_h rem_h, u3_noun key)
++_ch_node_git(u3h_node* han_u, c3_h lef_h, c3_h rem_h, u3_noun key, c3_t warm_t)
+ {
+   c3_h bit_h, map_h;
+
+@@ -923,6 +926,9 @@ _ch_node_git(u3h_node* han_u, c3_h lef_h, c3_h rem_h, u3_noun key)
+       u3_noun kev = u3h_slot_to_noun(sot_w);
+
+       if ( _(u3r_sing(key, u3h(kev))) ) {
++        if ( warm_t ) {
++          han_u->sot_w[inx_h] = u3h_noun_be_warm(sot_w);
++        }
+         return u3t(kev);
+       }
+       else {
+@@ -933,19 +939,19 @@ _ch_node_git(u3h_node* han_u, c3_h lef_h, c3_h rem_h, u3_noun key)
+       void* hav_v = u3h_slot_to_node(sot_w);
+
+       if ( 0 == lef_h ) {
+-        return _ch_buck_git(hav_v, key);
++        return _ch_buck_git(hav_v, key, warm_t);
+       }
+-      else return _ch_node_git(hav_v, lef_h, rem_h, key);
++      else return _ch_node_git(hav_v, lef_h, rem_h, key, warm_t);
+     }
+   }
+ }
+
+-/* u3h_git(): read from hashtable.
++/* _ch_git(): read from hashtable.
+ **
+ ** `key` is RETAINED; result is RETAINED.
+ */
+-u3_weak
+-u3h_git(u3p(u3h_root) har_p, u3_noun key)
++static u3_weak
++_ch_git(u3p(u3h_root) har_p, u3_noun key, c3_t warm_t)
+ {
+   if ( !har_p ) return u3_none;
+
+@@ -972,10 +978,23 @@ u3h_git(u3p(u3h_root) har_p, u3_noun key)
+   else {
+     u3h_node* han_u = u3h_slot_to_node(sot_w);
+
+-    return _ch_node_git(han_u, 25, rem_h, key);
++    return _ch_node_git(han_u, 25, rem_h, key, warm_t);
+   }
+ }
+
++u3_weak
++u3h_git(u3p(u3h_root) har_p, u3_noun key)
++{
++  return _ch_git(har_p, key, 0);
++}
++
++u3_weak
++u3h_get_warm(u3p(u3h_root) har_p, u3_noun key)
++{
++  u3_weak pro = _ch_git(har_p, key, 1);
++  return (u3_none == pro) ? pro : u3k(pro);
++}
++
+ /* u3h_get(): read from hashtable, incrementing refcount.
+ **
+ ** `key` is RETAINED; result is PRODUCED.
+diff --git a/pkg/noun/hashtable.h b/pkg/noun/hashtable.h
+index 0965f2db94..2a85d4f62f 100644
+--- a/pkg/noun/hashtable.h
++++ b/pkg/noun/hashtable.h
+@@ -195,6 +195,11 @@
+         void
+         u3h_uni(u3p(u3h_root) har_p, u3p(u3h_root) rah_p);
+
++      /* u3h_get_warm(): like u3h_get(), refreshing every slot depth.
++      */
++        u3_weak
++        u3h_get_warm(u3p(u3h_root) har_p, u3_noun key);
++
+       /* u3h_get(): read from hashtable.
+       **
+       ** `key` is RETAINED; result is PRODUCED.
+diff --git a/pkg/noun/zave.c b/pkg/noun/zave.c
+index 108c21a5d9..5d584a02d7 100644
+--- a/pkg/noun/zave.c
++++ b/pkg/noun/zave.c
+@@ -107,7 +107,11 @@ u3z_find(u3z_cid cid, u3_noun key)
+     return pro;
+   }
+
+-  if ( (u3z_memo_toss == cid) || (u3R->how.fag_w & u3a_flag_cash) ) {
++  if ( u3z_memo_toss == cid ) {
++    return u3h_get_warm(_har(u3R, cid), key);
++  }
++
++  if ( u3R->how.fag_w & u3a_flag_cash ) {
+     //  we have to check the current road only so that we don't skip portable
+     //  memo hints
+     //

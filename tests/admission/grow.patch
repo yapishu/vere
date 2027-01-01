@@ -1,0 +1,92 @@
+--- a/pkg/noun/zave.c
++++ b/pkg/noun/zave.c
+@@ -7,6 +7,7 @@
+ #include "hashtable.h"
+ #include "imprison.h"
+ #include "options.h"
++#include "retrieve.h"
+ #include "vortex.h"
+
+ /* u3z_key(): construct a memo cache-key.  Arguments retained.
+@@ -92,6 +93,55 @@
+
+ c3_w u3z_calls_w;
+
++//  Single-worker probe. Keep only hashes, never pointers to road nouns.
++//  Switching tables discards history. The table's own limit is road-local.
++//
++static struct {
++  u3p(u3h_root) har_p;
++  c3_w since_w, last_w, lost_w;
++  c3_h mug_h[65536];
++} _ghost;
++
++static void
++_toss_grow(u3p(u3h_root) har_p, u3h_root* har_u, u3_noun key, c3_w cost_w)
++{
++  if ( !_ghost.har_p || (_ghost.har_p != har_p) ) {
++    memset(&_ghost, 0, sizeof(_ghost));
++    _ghost.har_p = har_p;
++    _ghost.since_w = _ghost.last_w = u3z_calls_w;
++  }
++
++  c3_h mug_h = u3r_mug(key);
++  c3_h* slot_h = &_ghost.mug_h[mug_h & 65535];
++  if ( *slot_h == mug_h ) {
++    //  Measure the actual re-computation. Do not count overlapping
++    //  inner calls again when a parent completes.
++    //
++    *slot_h = 0;
++    _ghost.lost_w += c3_min(cost_w, u3z_calls_w - _ghost.last_w);
++    _ghost.last_w = u3z_calls_w;
++  }
++
++  c3_w span_w = u3z_calls_w - _ghost.since_w;
++  if ( span_w >= 200000 ) {
++    c3_w step_w = c3_min(har_u->max_w / 4, 500000 - har_u->max_w);
++    c3_w open_w = u3a_open(u3R);
++    //  Reserve 128 MiB and budget 1 KiB per slot in this increment.
++    //
++    if ( (_ghost.lost_w > span_w / 20) && step_w
++      && (open_w > (134217728 + step_w * 1024) / sizeof(c3_w)) ) {
++      har_u->max_w += step_w;
++      if ( getenv("TOSS_GROW_LOG") ) {
++        fprintf(stderr, "toss grow=%u lost=%u span=%u open=%u\n",
++          (unsigned)har_u->max_w, (unsigned)_ghost.lost_w,
++          (unsigned)span_w, (unsigned)open_w);
++      }
++    }
++    _ghost.since_w = _ghost.last_w = u3z_calls_w;
++    _ghost.lost_w = 0;
++  }
++}
++
+ u3_noun
+ u3z_toss(u3_noun key, u3_noun val, c3_w start_w)
+ {
+@@ -100,6 +150,14 @@
+   u3h_root* har_u = u3to(u3h_root, har_p);
+   c3_t cold_t = har_u->max_w && (cost_w < 100);
+
++  if ( !har_u->use_w ) {
++    _ghost.har_p = 0;
++  }
++  if ( (har_u->max_w >= 50000) && (har_u->max_w < 500000)
++    && (har_u->use_w >= har_u->max_w) ) {
++    _toss_grow(har_p, har_u, key, cost_w);
++  }
++
+   if ( cold_t && (har_u->use_w >= har_u->max_w) ) {
+     u3z(key);
+     return val;
+@@ -107,6 +165,10 @@
+
+   u3_weak del = u3h_put_temp(har_p, key, u3k(val), cold_t);
+   if ( u3_none != del ) {
++    if ( (har_p == _ghost.har_p) && (har_u->max_w < 500000) ) {
++      c3_h mug_h = u3r_mug(u3h(del));
++      _ghost.mug_h[mug_h & 65535] = mug_h;
++    }
+     u3z(del);
+   }
+   u3z(key);
