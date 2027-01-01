@@ -31,6 +31,7 @@ def main(stage_history=None):
     cli.add_argument("out", type=Path, help="new trial directory")
     cli.add_argument("cpu", type=int)
     cli.add_argument("mode", choices=["prepare", "stage", "install", "update"])
+    cli.add_argument("--temporary-cache-size", type=int, help="override the worker's -C limit")
     args = cli.parse_args()
     vere = args.vere.resolve()
     agents = re.findall(r"%([a-z-]+)", (args.desk / "desk.bill").read_text())
@@ -129,7 +130,8 @@ def main(stage_history=None):
                     wall_s=end-start, worker_cpu_s=cpu_s, worker_peak_kib=int(peak[1]))
 
     with log.open("w") as out:
-        proc = subprocess.Popen(["taskset", "-c", str(args.cpu), vere, "-t", "-L",
+        cache = [] if args.temporary_cache_size is None else ["-C", str(args.temporary_cache_size)]
+        proc = subprocess.Popen(["taskset", "-c", str(args.cpu), vere, *cache, "-t", "-L",
                                  "--no-dock", "-b", "127.0.0.1", "-p", str(port),
                                  "--http-port", str(port+1), "--https-port", str(port+2), copy],
                                 stdout=out, stderr=subprocess.STDOUT)

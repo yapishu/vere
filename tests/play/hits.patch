@@ -1,0 +1,12 @@
+--- a/pkg/noun/jets/f/ut_play.c
++++ b/pkg/noun/jets/f/ut_play.c
+@@ -37,6 +37,9 @@
+     u3z(env);
+
+     u3_weak pro = u3z_find(u3z_memo_toss, key);
++    extern c3_d play_calls, play_hits;
++    ++play_calls;
++    if ( u3_none != pro ) ++play_hits;
+
+     if ( u3_none != pro ) {
+       u3z(key);

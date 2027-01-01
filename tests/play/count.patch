@@ -1,0 +1,59 @@
+diff --git a/pkg/noun/jets/f/ut_mint.c b/pkg/noun/jets/f/ut_mint.c
+index fa0be5c0fc..be0675c6ab 100644
+--- a/pkg/noun/jets/f/ut_mint.c
++++ b/pkg/noun/jets/f/ut_mint.c
+@@ -4,6 +4,11 @@
+ #include "jets/w.h"
+
+ #include "noun.h"
++#include <time.h>
++
++c3_d bench_ops, play_calls, play_hits;
++static c3_d mint_depth;
++
+
+ u3_noun
+ u3wfu_mint(u3_noun cor)
+@@ -30,7 +35,16 @@ u3wfu_mint(u3_noun cor)
+       return pro;
+     }
+     else {
++      c3_d ops = bench_ops, calls = play_calls, hits = play_hits;
++      clock_t start = mint_depth++ ? 0 : clock();
+       pro = u3n_nock_on(u3k(cor), u3k(u3x_at(u3x_bat, cor)));
++      if ( 0 == --mint_depth && bench_ops - ops > 100000 ) {
++        fprintf(stderr, "mint ops=%llu cpu=%.6f calls=%llu hits=%llu mug=%08x\n",
++          (unsigned long long)(bench_ops - ops),
++          (double)(clock() - start) / CLOCKS_PER_SEC,
++          (unsigned long long)(play_calls - calls),
++          (unsigned long long)(play_hits - hits), u3r_mug(pro));
++      }
+       return u3z_save(u3z_memo_toss, key, pro);
+     }
+   }
+diff --git a/pkg/noun/nock.c b/pkg/noun/nock.c
+index cbf5b5ca13..d8a95b0303 100644
+--- a/pkg/noun/nock.c
++++ b/pkg/noun/nock.c
+@@ -2281,7 +2281,8 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+ #ifdef VERBOSE_BYTECODE
+   #define BURN() fprintf(stderr, "%s ", opcode_names[pog[ip_w]]); goto *lab[pog[ip_w++]]
+ #else
+-  #define BURN() goto *lab[pog[ip_w++]]
++  extern c3_d bench_ops;
++  #define BURN() do { ++bench_ops; goto *lab[pog[ip_w++]]; } while (0)
+ #endif
+   BURN();
+   {
+diff --git a/pkg/vere/main.c b/pkg/vere/main.c
+index 4abefb40cb..c4d0ed3c04 100644
+--- a/pkg/vere/main.c
++++ b/pkg/vere/main.c
+@@ -1492,6 +1492,7 @@ _cw_eval(c3_i argc, c3_c* argv[])
+   }
+
+   //  initialize the Loom and load the Ivory Pill
++  if ( getenv("PLAY_CAP") ) u3C.hap_w = atoi(getenv("PLAY_CAP"));
+   //
+   {
+     u3C.wag_h |= u3o_hashless;

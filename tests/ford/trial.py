@@ -54,9 +54,14 @@ def main():
     cli.add_argument("directory", type=Path)
     cli.add_argument("mode", choices=("serial", "size", "imports", "warm"))
     cli.add_argument("cores", type=int, nargs="+")
+    cli.add_argument("--notes", action="store_true", help="also compile Notes in the serial run")
     args = cli.parse_args()
     out = args.directory.resolve()
     groups = batches(args.seed / "groups", args.mode)
+    if args.notes:
+        if args.mode != "serial":
+            cli.error("--notes requires serial mode")
+        groups[0].append("notes")
     if len(groups) != len(set(args.cores)) or len(groups) != len(args.cores):
         raise ValueError("one CPU per worker")
     out.mkdir()

@@ -1,0 +1,100 @@
+diff --git a/pkg/noun/build.zig b/pkg/noun/build.zig
+index 8036fc75e6..42bc7a56f3 100644
+--- a/pkg/noun/build.zig
++++ b/pkg/noun/build.zig
+@@ -412,6 +412,7 @@ const c_source_files = [_][]const u8{
+     "jets/f/ut_fuse.c",
+     "jets/f/ut_redo.c",
+     "jets/f/ut_mint.c",
++    "jets/f/ut_play.c",
+     "jets/f/ut_mull.c",
+     "jets/f/ut_nest1.c",
+     "jets/f/ut_nest2.c",
+diff --git a/pkg/noun/jets/135/tree.c b/pkg/noun/jets/135/tree.c
+index 99e0b2d1bf..69c2204836 100644
+--- a/pkg/noun/jets/135/tree.c
++++ b/pkg/noun/jets/135/tree.c
+@@ -323,6 +323,7 @@ static u3j_core _135_pen__ut_nest_d[] =
+     {}
+   };
+
++static u3j_harm _135_pen__ut_play_a[] = {{".2", u3wfu_play}, {}};
+ static u3j_harm _135_pen__ut_rest_a[] = {{".2", u3wfu_rest}, {}};
+
+ static u3j_core _135_pen__ut_d[] =
+@@ -334,6 +335,7 @@ static u3j_core _135_pen__ut_d[] =
+     { "mint", 7, _135_pen__ut_mint_a, 0, no_hashes },
+     { "mull", 7, _135_pen__ut_mull_a, 0, no_hashes },
+     { "nest", 7, 0, _135_pen__ut_nest_d, no_hashes },
++    { "play", 7, _135_pen__ut_play_a, 0, no_hashes },
+     { "rest", 7, _135_pen__ut_rest_a, 0, no_hashes },
+     {}
+   };
+diff --git a/pkg/noun/jets/f/ut_play.c b/pkg/noun/jets/f/ut_play.c
+new file mode 100644
+index 0000000000..63d1b937ee
+--- /dev/null
++++ b/pkg/noun/jets/f/ut_play.c
+@@ -0,0 +1,50 @@
++/// @file
++
++#include "jets/q.h"
++#include "jets/w.h"
++
++#include "noun.h"
++
++/* u3wfu_play(): cached +play:ut.
++**
++**   unlike the other compiler jets, this keys on the recursion guards [fan]
++**   and [rib] too. +redo returns early for a %hold that is in [fan], so the
++**   guards can change the product, not only turn it into a crash.
++*/
++u3_noun
++u3wfu_play(u3_noun cor)
++{
++  u3_noun bat, sut, gen, van;
++
++  if (  (c3n == u3r_mean(cor, {u3x_sam, &gen}, {u3x_con, &van}))
++     || (u3_none == (bat = u3r_at(u3x_bat, van)))
++     || (u3_none == (sut = u3r_at(u3x_sam, van))) )
++  {
++    return u3m_bail(c3__fail);
++  }
++  else {
++    c3_m    fun_m = 141 + c3__play;
++    u3_weak vet   = u3r_at(u3qfu_van_vet, van);
++    u3_weak fan   = u3r_at(u3qfu_van_fan, van);
++    u3_weak rib   = u3r_at(u3qfu_van_rib, van);
++
++    if ( (u3_none == vet) || (u3_none == fan) || (u3_none == rib) ) {
++      return u3m_bail(c3__fail);
++    }
++
++    u3_noun env = u3nt(u3k(vet), u3k(fan), u3k(rib));
++    u3_noun key = u3z_key_4(fun_m, env, sut, gen, bat);
++    u3z(env);
++
++    u3_weak pro = u3z_find(u3z_memo_toss, key);
++
++    if ( u3_none != pro ) {
++      u3z(key);
++      return pro;
++    }
++    else {
++      pro = u3n_nock_on(u3k(cor), u3k(u3x_at(u3x_bat, cor)));
++      return u3z_save(u3z_memo_toss, key, pro);
++    }
++  }
++}
+diff --git a/pkg/noun/jets/w.h b/pkg/noun/jets/w.h
+index 5383d99533..d59320cde9 100644
+--- a/pkg/noun/jets/w.h
++++ b/pkg/noun/jets/w.h
+@@ -364,6 +364,7 @@
+     u3_noun u3wfu_mull(u3_noun);
+     u3_noun u3wfu_nest_dext1(u3_noun);
+     u3_noun u3wfu_nest_dext2(u3_noun);
++    u3_noun u3wfu_play(u3_noun);
+     u3_noun u3wfu_rest(u3_noun);
+
+   /** Tier 7.
