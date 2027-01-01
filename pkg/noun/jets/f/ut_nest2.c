@@ -142,6 +142,7 @@ u3wfu_nest_dext2(u3_noun dext_core)
     u3_noun here_reg, here_gil;
     c3_t    sav_t;
 
+    c3_w start_w = u3z_calls_w;
     pro = u3n_nock_on(u3k(dext_core), u3k(u3x_at(u3x_bat, dext_core)));
 
     //  A frame that could've hit a set records its own hit. Otherwise every hit
@@ -169,7 +170,7 @@ u3wfu_nest_dext2(u3_noun dext_core)
     }
 
     if ( sav_t ) {
-      u3z_save(u3z_memo_toss, key, pro);
+      u3z_toss(key, pro, start_w);
     }
     else {
       u3z(key);

@@ -430,6 +430,68 @@ _test_road_lazy(void)
   return ret_i;
 }
 
+/* _test_memo_admission(): cold insertion, cutoff and counter wrap.
+*/
+static c3_i
+_test_memo_admission(void)
+{
+  c3_w max_w = u3C.hap_w;
+  c3_w old_w = u3z_calls_w;
+  c3_i ret_i = 1;
+
+  u3C.hap_w = 2;
+  u3m_hate(0);
+
+  //  A temporary memo hint with all 29 counter bits set must still save
+  //  to the temporary table. Its constant body makes no arm calls.
+  //
+  u3z_calls_w = u3z_calls_mask;
+  u3_noun fol = u3nt(11, u3nt(c3__memo, 1, 0), u3nc(1, 42));
+  if ( (42 != _nock_fol(fol)) || (1 != u3h_wyt(u3R->cax.har_p)) ) {
+    ret_i = 0;
+  }
+
+  //  8 is warm. The first sweep must evict the cheap answer.
+  //
+  u3z_toss(8, 100, u3z_calls_w - 30);
+  u3h_trim_to(u3R->cax.har_p, 1);
+  if ( 100 != u3z_find(u3z_memo_toss, 8) ) {
+    ret_i = 0;
+  }
+
+  //  Admit a cheap answer with space. At capacity, reject a 29-call
+  //  answer and admit a 30-call answer across the same counter wrap.
+  //
+  u3z_toss(1, 101, u3z_calls_w);
+  u3z_calls_w = 10;
+  u3_noun key = u3nc(42, 43);
+  u3_noun val = u3nc(44, 45);
+  c3_w start_w = (u3z_calls_w - 29) & u3z_calls_mask;
+  if (  (val != u3z_toss(u3k(key), val, start_w))
+     || (u3_none != u3h_git(u3R->cax.har_p, key))
+     || (val != u3z_toss(u3k(key), val, start_w - 1))
+     || (val != u3h_git(u3R->cax.har_p, key))
+     || (u3_none != u3h_git(u3R->cax.har_p, 1))
+     || (2 != u3h_wyt(u3R->cax.har_p)) )
+  {
+    ret_i = 0;
+  }
+  u3z(key);
+  u3z(val);
+  u3m_love(u3_nul);
+
+  u3C.hap_w = 0;
+  u3m_hate(0);
+  u3z_toss(1, 42, u3z_calls_w);
+  if ( 42 != u3z_find(u3z_memo_toss, 1) ) {
+    ret_i = 0;
+  }
+  u3m_love(u3_nul);
+  u3z_calls_w = old_w;
+  u3C.hap_w = max_w;
+  return ret_i;
+}
+
 /* _trap_soft_fail(): u3m_soft() test fn, fails.
 */
 static u3_noun
@@ -1630,6 +1692,11 @@ main(int argc, char* argv[])
 
   if ( !_test_road_lazy() ) {
     fprintf(stderr, "test road lazy: failed\r\n");
+    exit(1);
+  }
+
+  if ( !_test_memo_admission() ) {
+    fprintf(stderr, "test memo admission: failed\r\n");
     exit(1);
   }
 

@@ -2226,6 +2226,7 @@ _n_kick(u3_noun cor, u3j_site* sit_u)
 {
   u3_weak pro;
   u3t_off(noc_o);
+  ++u3z_calls_w;
   pro = u3j_site_kick(cor, sit_u);
   u3t_on(noc_o);
   return pro;
@@ -2826,7 +2827,14 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
         }
       }
       if ( u3_none == o ) {
-        _n_push(mov, off, u3nc(mem_u->cid, x));
+        //  Pack the call counter above the two cache id bits. The tag
+        //  stays a direct atom, so a miss needs no extra cell.
+        //
+        c3_w tag_w = mem_u->cid;
+        if ( u3z_memo_toss == mem_u->cid ) {
+          tag_w |= (u3z_calls_w & u3z_calls_mask) << 2;
+        }
+        _n_push(mov, off, u3nc(tag_w, x));
         _n_push(mov, off, u3k(u3h(x)));
       }
       else {
@@ -2840,12 +2848,15 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
       x   = _n_pep(mov, off);  // product
       top = _n_peek(off);
       o   = *top;
-      if ( u3z_memo_ford == u3h(o) && ( 0 == u3R->ski.gul ) ) {
+      if ( u3z_memo_toss == (u3h(o) & 3) ) {
+        if ( &(u3H->rod_u) != u3R ) {
+          x = u3z_toss(u3nc(144 + c3__nock, u3k(u3t(o))), x, u3h(o) >> 2);
+        }
+      }
+      else if ( u3z_memo_ford == u3h(o) && ( 0 == u3R->ski.gul ) ) {
         x = u3z_save_m_sole(u3h(o), 136 + c3__ford, u3t(o), x);
       }
-      else if ( ( u3z_memo_toss == u3h(o) )
-         ? ( &(u3H->rod_u) != u3R )
-         : ( 0 == u3R->ski.gul ) ) {  //  prevents persistent memoization when scrying is avaliable
+      else if ( 0 == u3R->ski.gul ) {  //  no persistent saves while scrying
         x = u3z_save_m_sole(u3h(o), 144 + c3__nock, u3t(o), x);
       }
       // XX can we still print?

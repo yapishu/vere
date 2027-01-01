@@ -90,6 +90,35 @@ _find_in_roads(u3z_cid cid, u3_noun key, u3a_road** out_u)
   }
 }
 
+//  Count bytecode arm calls across nested evaluations. Only the difference
+//  between a miss and its save matters, so a bail needs no cleanup.
+//
+c3_w u3z_calls_w;
+
+u3_noun
+u3z_toss(u3_noun key, u3_noun val, c3_w start_w)
+{
+  u3p(u3h_root) har_p = _har_need(u3z_memo_toss);
+  u3h_root* har_u = u3to(u3h_root, har_p);
+  c3_w      cost_w = (u3z_calls_w - start_w) & u3z_calls_mask;
+  c3_t      cold_t = har_u->max_w && (cost_w < 30);
+
+  //  Cheap results can use free slots. A subsequent hit gives them a
+  //  second chance. At capacity, keep the existing entries instead.
+  //
+  if ( cold_t && (har_u->use_w >= har_u->max_w) ) {
+    u3z(key);
+    return val;
+  }
+
+  u3_weak del = u3h_put_get_with(har_p, key, u3k(val), cold_t);
+  if ( u3_none != del ) {
+    u3z(del);
+  }
+  u3z(key);
+  return val;
+}
+
 /* u3z_find(): find in memo cache.  Arguments retained.
 */
 u3_weak

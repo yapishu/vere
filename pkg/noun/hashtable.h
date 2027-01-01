@@ -183,6 +183,11 @@
         void
         u3h_put(u3p(u3h_root) har_p, u3_noun key, u3_noun val);
 
+      /* u3h_put_get_with(): like u3h_put_get(), with a selectable initial warm bit.
+      */
+      u3_weak
+      u3h_put_get_with(u3p(u3h_root) har_p, u3_noun key, u3_noun val, c3_t cold_t);
+
       /* u3h_put_get(): insert in caching hashtable, returning deleted entry
       **
       ** `key` is RETAINED; `val` is transferred.
