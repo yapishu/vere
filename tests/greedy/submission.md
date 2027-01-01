@@ -6,16 +6,14 @@ under 30 calls a cold slot while space remains. A hit warms the slot.
 At capacity, skip those inserts. The starting count fits in the existing
 stack tag. Cache size and entry layout stay the same.
 
-Groups takes about 6% less time against a baseline that refreshes hits
-at every table depth. With 50,000 entries, a fresh install takes 247 s
-vs 262 s and two updates average 220 s vs 236 s. All 25 agents start
-and their compiled nouns match byte for byte. Twelve Hits compiles
-average 1.379 s vs 1.385 s.
+On Linux x86-64 with full LTO and 50,000 entries, two Groups updates
+average 183 s vs 209 s with warm hits alone. That saves 12.4% from
+commit through activation. All 25 agents start and the init scry passes.
 
-Replaying 16,384 events takes 65.76 s vs 63.92 s (+2.9%) over six
-runs per build. The difference is sensitive to interpreter layout.
-Four test placements with three runs each average 67.53 s vs 67.56 s.
-All mug checks pass.
+Replay shows no measurable average cost. Over 16,384 events, four
+interpreter layouts average 61.42 s vs 61.55 s across eight rounds.
+All mug checks pass. The plain build is 2.1% faster with LTO and
+2.9% slower without it, so single-build results vary.
 
 Nock tests cover cold eviction, counter wrap, the 29/30 boundary and
 unlimited caches on both noun widths. Changing what gets recomputed

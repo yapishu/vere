@@ -52,10 +52,10 @@ slowdown for small desks.
 
 ## Replay
 
-The [four-padding comparison](layout/) puts the mean cost inside
-the 1% replay budget. The [plain controls](layout/#plain-builds) show
-a 2.87% cost on the submission build. The [draft](submission.md)
-reports both measurements.
+Without LTO the [four-padding comparison](layout/) puts the mean
+cost inside the 1% replay budget. The [plain controls](layout/#plain-builds)
+show a 2.87% cost. The [Linux LTO test](layout/lto.md) measures the
+same source with the release optimization flags.
 
 With each build on each of three P cores once, Combined takes 3.22%
 longer than Warm and 3.52% longer than Stock. It finishes last in

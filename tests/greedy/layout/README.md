@@ -1,4 +1,7 @@
-# Replay cost of temporary memo admission
+# Replay cost of temporary memo admission without LTO
+
+See the [full LTO comparison](lto.md) for the Linux release flags and
+the schedule that balances all four placements in each round.
 
 **Keep the original packed counter.** On 16,384 real events, the 30-call
 cutoff takes 67.53 s against 67.56 s for Warm when each code placement

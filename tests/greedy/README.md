@@ -1,8 +1,10 @@
 # Temporary memo cache on Groups and replay
 
-The [layout test](layout/) compares four code placements and two
-implementations of the counter. The [PR draft](submission.md) covers
-the packed version.
+The [Linux LTO test](layout/lto.md) measures the packed counter against
+warm hits on Groups and replay. Each round includes all four interpreter
+placements. See the [measurements](layout/lto.json) and [PR draft](submission.md).
+
+The [test without LTO](layout/) compares two implementations of the counter.
 
 See [the 30-call cutoff on top of warm hits](stacked.md) for Groups, Hits,
 replay and constrained updates on the submission branch.
