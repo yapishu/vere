@@ -71,7 +71,21 @@ def verify(root, variant, pad):
     assert set(destinations) - {0} <= {a for a, b in rows}
     assert destinations[0] == start - 2
     code = [str([offset(pc) if pc else None for pc in destinations])]
+    # Full LTO uses absolute addresses for these two data symbols.
+    # Keep every other immediate literal, even if it looks like a pointer.
+    data = {
+        int(address, 16): name
+        for address, name in re.findall(
+            r"^(\w+) \w+ [dD] (u3j_Dash|__stderr_FILE)$", table, re.M
+        )
+    }
+
+    def immediate(match):
+        name = data.get(int(match[1], 16))
+        return f"$<{name}>" if name else match[0]
+
     for a, b in rows:
+        b = re.sub(r"\$0x([0-9a-f]+)\b", immediate, b)
         b = re.sub(
             r"([0-9a-f]+) <_n_burn\+0x\w+>",
             lambda m: f"loop+{offset(int(m[1], 16))}",
@@ -93,7 +107,7 @@ def verify(root, variant, pad):
 if __name__ == "__main__":
     root = Path(sys.argv[1]).resolve()
     results = {}
-    for v in ("warm", "packed", "out"):
+    for v in sys.argv[2:] or ("warm", "packed", "out"):
         r = results[v] = {p: verify(root, v, p) for p in [0, 16, 32, 48, "plain"]}
         assert all(
             r[p]["address"] == r[0]["address"]

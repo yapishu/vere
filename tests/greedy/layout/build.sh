@@ -3,10 +3,23 @@
 set -euo pipefail
 ulimit -c 0
 out=$(realpath "${1:?new output directory}")
-here=tests/greedy/layout
+here=$(dirname "$(realpath "$0")")
 base=b1a32152f3b718c5e1d4c5d50304fc2e132e83fd
 warm=a4a3079ae92873b291fc8045dfd15e18418dc002
 packed=c954bd121485f358aa6611cad1de552367131a70
+
+variants=(warm packed out)
+flags=(-Dno-lto=true)
+case ${2-} in
+  --lto)
+    # Run from the candidate so the binary embeds the measured revision.
+    base=$packed
+    variants=(warm packed)
+    flags=(-Dtarget=x86_64-linux-musl)
+    ;;
+  "") ;;
+  *) echo "usage: $0 OUTPUT [--lto]" >&2; exit 2 ;;
+esac
 
 git diff --exit-code HEAD -- pkg/noun pkg/vere
 git diff --exit-code "$base" -- pkg/noun pkg/vere
@@ -15,7 +28,7 @@ git diff "$base" "$warm" -- pkg/noun > "$out/warm.patch"
 git diff "$base" "$packed" -- pkg/noun > "$out/packed.patch"
 
 build_binary() {
-  zig build -j6 -Doptimize=ReleaseFast -Dno-lto=true -p "$out/bin/$1"
+  zig build -j6 -Doptimize=ReleaseFast "${flags[@]}" -p "$out/bin/$1"
   ln -s "$out/bin/$1/x86_64-linux-musl/urbit" "$out/$1"
 }
 
@@ -34,13 +47,13 @@ restore_sources() {
   done
 }
 
-for v in warm packed out; do
+for v in "${variants[@]}"; do
   (
     trap restore_sources EXIT
     if [[ $v == out ]]; then
       apply_variant "$out/packed.patch"
       apply_variant "$here/out-of-loop.patch"
-    else
+    elif [[ -s $out/$v.patch ]]; then
       apply_variant "$out/$v.patch"
     fi
     build_binary "$v-plain"
@@ -52,4 +65,4 @@ for v in warm packed out; do
   )
   git diff --exit-code HEAD -- pkg/noun pkg/vere
 done
-python3 -B "$here/check.py" "$out" > "$out/layout.json"
+python3 -B "$here/check.py" "$out" "${variants[@]}" > "$out/layout.json"
