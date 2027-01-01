@@ -1,0 +1,11 @@
+--- a/pkg/noun/zave.c
++++ b/pkg/noun/zave.c
+@@ -101,6 +101,8 @@
+   c3_t cold_t = har_u->max_w && (cost_w < 30);
+
+   if ( cold_t && (har_u->use_w >= har_u->max_w) ) {
++    extern c3_d bench_skips;
++    ++bench_skips;
+     u3z(key);
+     return val;
+   }

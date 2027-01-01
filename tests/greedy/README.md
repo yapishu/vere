@@ -1,7 +1,8 @@
 # Temporary memo cache on Groups and replay
 
 See the [unmodified Hoon comparison](upstream.md) for the standalone
-cache effect and four rounds of replay.
+cache effect and four rounds of replay. The [multi-desk comparison](desks.md)
+measures the same policy on Jars, Hits, MCP, Harness and a Groups update.
 
 Keep the **30-call cutoff with a packed counter** for further testing.
 It uses 0.24% more instructions than stock on a 512-event sample and

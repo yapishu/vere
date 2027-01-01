@@ -1,0 +1,272 @@
+{
+  "vere": "b1a32152f3b718c5e1d4c5d50304fc2e132e83fd",
+  "kernel": "e1503d28f5d9d0d5622d74eeb96d19e5c1b2ea56",
+  "temporary_cache_entries": 50000,
+  "desks": {
+    "jars": {
+      "commit": "12474ed29aa1dd8a3b10ee2c1cf97d66dbb43c51",
+      "files": 31,
+      "sha256": "11ec7cc6a3412d4f7634aeeb98078fdd8120acc16caf7b41881e41d5b976c458",
+      "installs": [
+        {
+          "stock": {"mode": "install", "cpu": 0, "agents": 1, "commit_s": 0.514948, "activation_s": 1.578287, "wall_s": 2.093235, "worker_cpu_s": 1.23, "worker_peak_kib": 367688, "effect_errors": 0, "pals_unavailable": 0},
+          "packed": {"mode": "install", "cpu": 2, "agents": 1, "commit_s": 0.53383, "activation_s": 1.58485, "wall_s": 2.11868, "worker_cpu_s": 1.15, "worker_peak_kib": 367760, "effect_errors": 0, "pals_unavailable": 0}
+        },
+        {
+          "stock": {"mode": "install", "cpu": 2, "agents": 1, "commit_s": 0.613527, "activation_s": 1.604437, "wall_s": 2.217964, "worker_cpu_s": 1.38, "worker_peak_kib": 367576, "effect_errors": 0, "pals_unavailable": 0},
+          "packed": {"mode": "install", "cpu": 0, "agents": 1, "commit_s": 0.647303, "activation_s": 1.575418, "wall_s": 2.222721, "worker_cpu_s": 1.31, "worker_peak_kib": 367768, "effect_errors": 0, "pals_unavailable": 0}
+        },
+        {
+          "stock": {"mode": "install", "cpu": 0, "agents": 1, "commit_s": 0.401881, "activation_s": 1.562344, "wall_s": 1.964226, "worker_cpu_s": 1.28, "worker_peak_kib": 367608, "effect_errors": 0, "pals_unavailable": 0},
+          "packed": {"mode": "install", "cpu": 2, "agents": 1, "commit_s": 0.423446, "activation_s": 1.542686, "wall_s": 1.966132, "worker_cpu_s": 1.26, "worker_peak_kib": 367628, "effect_errors": 0, "pals_unavailable": 0}
+        },
+        {
+          "stock": {"mode": "install", "cpu": 2, "agents": 1, "commit_s": 0.369992, "activation_s": 1.415314, "wall_s": 1.785306, "worker_cpu_s": 1.13, "worker_peak_kib": 367612, "effect_errors": 0, "pals_unavailable": 0},
+          "packed": {"mode": "install", "cpu": 0, "agents": 1, "commit_s": 0.387088, "activation_s": 1.454792, "wall_s": 1.84188, "worker_cpu_s": 1.17, "worker_peak_kib": 367688, "effect_errors": 0, "pals_unavailable": 0}
+        },
+        {
+          "stock": {"mode": "install", "cpu": 8, "agents": 1, "commit_s": 0.380467, "activation_s": 1.638567, "wall_s": 2.019034, "worker_cpu_s": 1.36, "worker_peak_kib": 367416, "effect_errors": 0, "pals_unavailable": 0},
+          "packed": {"mode": "install", "cpu": 10, "agents": 1, "commit_s": 0.463114, "activation_s": 1.610684, "wall_s": 2.073798, "worker_cpu_s": 1.15, "worker_peak_kib": 367596, "effect_errors": 0, "pals_unavailable": 0}
+        },
+        {
+          "stock": {"mode": "install", "cpu": 10, "agents": 1, "commit_s": 0.44493, "activation_s": 1.397513, "wall_s": 1.842443, "worker_cpu_s": 1.16, "worker_peak_kib": 367416, "effect_errors": 0, "pals_unavailable": 0},
+          "packed": {"mode": "install", "cpu": 8, "agents": 1, "commit_s": 0.523258, "activation_s": 1.332251, "wall_s": 1.855509, "worker_cpu_s": 1.17, "worker_peak_kib": 367420, "effect_errors": 0, "pals_unavailable": 0}
+        },
+        {
+          "stock": {"mode": "install", "cpu": 8, "agents": 1, "commit_s": 0.411901, "activation_s": 1.393657, "wall_s": 1.805558, "worker_cpu_s": 1.14, "worker_peak_kib": 367416, "effect_errors": 0, "pals_unavailable": 0},
+          "packed": {"mode": "install", "cpu": 10, "agents": 1, "commit_s": 0.413987, "activation_s": 1.518766, "wall_s": 1.932753, "worker_cpu_s": 1.24, "worker_peak_kib": 367544, "effect_errors": 0, "pals_unavailable": 0}
+        },
+        {
+          "stock": {"mode": "install", "cpu": 10, "agents": 1, "commit_s": 0.562675, "activation_s": 1.628793, "wall_s": 2.191469, "worker_cpu_s": 1.57, "worker_peak_kib": 367568, "effect_errors": 0, "pals_unavailable": 0},
+          "packed": {"mode": "install", "cpu": 8, "agents": 1, "commit_s": 0.497605, "activation_s": 1.546742, "wall_s": 2.044347, "worker_cpu_s": 1.16, "worker_peak_kib": 367680, "effect_errors": 0, "pals_unavailable": 0}
+        }
+      ],
+      "pressure": {
+        "stock": {"puts": 52963, "evictions": 1937, "max_entries": 50000, "kicks": 5572044, "skips": 0},
+        "packed": {"puts": 52090, "evictions": 1075, "max_entries": 50000, "kicks": 5571155, "skips": 1284}
+      },
+      "agent_jam_sha256": {"s3-server": "d989007040062b346512a43c7db7def7f17c91900c95a6bcc9691e9d1ca851eb"},
+      "serial_ford": [
+        {
+          "stock": {"cpu": 0, "wall_s": 0.831672, "cpu_s": 0.831645},
+          "packed": {"cpu": 2, "wall_s": 0.8139, "cpu_s": 0.81389}
+        },
+        {
+          "stock": {"cpu": 2, "wall_s": 0.839733, "cpu_s": 0.839316},
+          "packed": {"cpu": 0, "wall_s": 0.858621, "cpu_s": 0.858556}
+        },
+        {
+          "stock": {"cpu": 0, "wall_s": 0.896912, "cpu_s": 0.896838},
+          "packed": {"cpu": 2, "wall_s": 0.865289, "cpu_s": 0.865285}
+        },
+        {
+          "stock": {"cpu": 2, "wall_s": 0.925196, "cpu_s": 0.925164},
+          "packed": {"cpu": 0, "wall_s": 0.900956, "cpu_s": 0.900724}
+        },
+        {
+          "stock": {"cpu": 0, "wall_s": 0.858064, "cpu_s": 0.857917},
+          "packed": {"cpu": 2, "wall_s": 0.840078, "cpu_s": 0.840069}
+        },
+        {
+          "stock": {"cpu": 2, "wall_s": 0.808635, "cpu_s": 0.808626},
+          "packed": {"cpu": 0, "wall_s": 0.832288, "cpu_s": 0.832174}
+        },
+        {
+          "stock": {"cpu": 0, "wall_s": 0.833862, "cpu_s": 0.833731},
+          "packed": {"cpu": 2, "wall_s": 0.806588, "cpu_s": 0.806583}
+        },
+        {
+          "stock": {"cpu": 2, "wall_s": 0.816707, "cpu_s": 0.816695},
+          "packed": {"cpu": 0, "wall_s": 0.84659, "cpu_s": 0.846549}
+        },
+        {
+          "stock": {"cpu": 0, "wall_s": 0.849067, "cpu_s": 0.849048},
+          "packed": {"cpu": 2, "wall_s": 0.815041, "cpu_s": 0.815033}
+        },
+        {
+          "stock": {"cpu": 2, "wall_s": 0.80629, "cpu_s": 0.806279},
+          "packed": {"cpu": 0, "wall_s": 0.83958, "cpu_s": 0.839563}
+        },
+        {
+          "stock": {"cpu": 0, "wall_s": 0.842163, "cpu_s": 0.842154},
+          "packed": {"cpu": 2, "wall_s": 0.825174, "cpu_s": 0.825161}
+        },
+        {
+          "stock": {"cpu": 2, "wall_s": 0.816328, "cpu_s": 0.81634},
+          "packed": {"cpu": 0, "wall_s": 0.827971, "cpu_s": 0.82794}
+        }
+      ]
+    },
+    "hits": {
+      "commit": "2cba940dfa15f8258177c2bb375c11bb11b974c8",
+      "files": 44,
+      "sha256": "545c6e50d72c85e982bed62206235301a668f7745e6cad64bdc6191fb654b324",
+      "installs": [
+        {
+          "stock": {"mode": "install", "cpu": 4, "agents": 2, "commit_s": 0.651785, "activation_s": 2.168555, "wall_s": 2.82034, "worker_cpu_s": 1.88, "worker_peak_kib": 367508, "effect_errors": 0, "pals_unavailable": 2},
+          "packed": {"mode": "install", "cpu": 6, "agents": 2, "commit_s": 0.615122, "activation_s": 2.289162, "wall_s": 2.904284, "worker_cpu_s": 2.08, "worker_peak_kib": 367812, "effect_errors": 0, "pals_unavailable": 2}
+        },
+        {
+          "stock": {"mode": "install", "cpu": 6, "agents": 2, "commit_s": 0.52227, "activation_s": 2.018764, "wall_s": 2.541034, "worker_cpu_s": 1.76, "worker_peak_kib": 367588, "effect_errors": 0, "pals_unavailable": 2},
+          "packed": {"mode": "install", "cpu": 4, "agents": 2, "commit_s": 0.600634, "activation_s": 2.083852, "wall_s": 2.684486, "worker_cpu_s": 1.8, "worker_peak_kib": 367776, "effect_errors": 0, "pals_unavailable": 2}
+        },
+        {
+          "stock": {"mode": "install", "cpu": 4, "agents": 2, "commit_s": 0.428248, "activation_s": 2.094323, "wall_s": 2.522572, "worker_cpu_s": 1.79, "worker_peak_kib": 367764, "effect_errors": 0, "pals_unavailable": 2},
+          "packed": {"mode": "install", "cpu": 6, "agents": 2, "commit_s": 0.413877, "activation_s": 2.125246, "wall_s": 2.539123, "worker_cpu_s": 1.77, "worker_peak_kib": 367580, "effect_errors": 0, "pals_unavailable": 2}
+        },
+        {
+          "stock": {"mode": "install", "cpu": 6, "agents": 2, "commit_s": 0.396716, "activation_s": 1.860664, "wall_s": 2.257381, "worker_cpu_s": 1.65, "worker_peak_kib": 367612, "effect_errors": 0, "pals_unavailable": 2},
+          "packed": {"mode": "install", "cpu": 4, "agents": 2, "commit_s": 0.410402, "activation_s": 1.941636, "wall_s": 2.352037, "worker_cpu_s": 1.67, "worker_peak_kib": 367584, "effect_errors": 0, "pals_unavailable": 2}
+        },
+        {
+          "stock": {"mode": "install", "cpu": 0, "agents": 2, "commit_s": 0.479525, "activation_s": 2.032541, "wall_s": 2.512066, "worker_cpu_s": 1.83, "worker_peak_kib": 367808, "effect_errors": 0, "pals_unavailable": 2},
+          "packed": {"mode": "install", "cpu": 2, "agents": 2, "commit_s": 0.527391, "activation_s": 1.986037, "wall_s": 2.513428, "worker_cpu_s": 1.82, "worker_peak_kib": 367756, "effect_errors": 0, "pals_unavailable": 2}
+        },
+        {
+          "stock": {"mode": "install", "cpu": 2, "agents": 2, "commit_s": 0.46793, "activation_s": 1.93343, "wall_s": 2.40136, "worker_cpu_s": 1.7, "worker_peak_kib": 367568, "effect_errors": 0, "pals_unavailable": 2},
+          "packed": {"mode": "install", "cpu": 0, "agents": 2, "commit_s": 0.418393, "activation_s": 1.998366, "wall_s": 2.41676, "worker_cpu_s": 1.75, "worker_peak_kib": 367716, "effect_errors": 0, "pals_unavailable": 2}
+        },
+        {
+          "stock": {"mode": "install", "cpu": 0, "agents": 2, "commit_s": 0.416218, "activation_s": 1.970901, "wall_s": 2.387119, "worker_cpu_s": 1.77, "worker_peak_kib": 367452, "effect_errors": 0, "pals_unavailable": 2},
+          "packed": {"mode": "install", "cpu": 2, "agents": 2, "commit_s": 0.407397, "activation_s": 1.899505, "wall_s": 2.306902, "worker_cpu_s": 1.68, "worker_peak_kib": 367552, "effect_errors": 0, "pals_unavailable": 2}
+        },
+        {
+          "stock": {"mode": "install", "cpu": 2, "agents": 2, "commit_s": 0.381605, "activation_s": 1.869548, "wall_s": 2.251153, "worker_cpu_s": 1.65, "worker_peak_kib": 367668, "effect_errors": 0, "pals_unavailable": 2},
+          "packed": {"mode": "install", "cpu": 0, "agents": 2, "commit_s": 0.390497, "activation_s": 1.883788, "wall_s": 2.274285, "worker_cpu_s": 1.7, "worker_peak_kib": 367696, "effect_errors": 0, "pals_unavailable": 2}
+        }
+      ],
+      "pressure": {
+        "stock": {"puts": 70770, "evictions": 0, "max_entries": 48224, "kicks": 8534370, "skips": 0},
+        "packed": {"puts": 70770, "evictions": 0, "max_entries": 48224, "kicks": 8534370, "skips": 0}
+      },
+      "agent_jam_sha256": {"hits": "4c6e8bf89bd9a38e5782862a6e851e66a983b45976a59eb3a8eb718931cda107", "hits-fileserver": "b30e316bbda67e42d4a895d366ad13adf54fb4924e80a234618b21bfb6dc9bd5"},
+      "serial_ford": [
+        {
+          "stock": {"cpu": 8, "wall_s": 1.215202, "cpu_s": 1.215159},
+          "packed": {"cpu": 10, "wall_s": 1.220005, "cpu_s": 1.219976}
+        },
+        {
+          "stock": {"cpu": 10, "wall_s": 1.241601, "cpu_s": 1.241559},
+          "packed": {"cpu": 8, "wall_s": 1.2521, "cpu_s": 1.252051}
+        },
+        {
+          "stock": {"cpu": 8, "wall_s": 1.417378, "cpu_s": 1.414483},
+          "packed": {"cpu": 10, "wall_s": 1.292054, "cpu_s": 1.292045}
+        },
+        {
+          "stock": {"cpu": 10, "wall_s": 1.249482, "cpu_s": 1.249436},
+          "packed": {"cpu": 8, "wall_s": 1.249663, "cpu_s": 1.249624}
+        },
+        {
+          "stock": {"cpu": 8, "wall_s": 1.19993, "cpu_s": 1.199886},
+          "packed": {"cpu": 10, "wall_s": 1.20603, "cpu_s": 1.205976}
+        },
+        {
+          "stock": {"cpu": 10, "wall_s": 1.194003, "cpu_s": 1.193972},
+          "packed": {"cpu": 8, "wall_s": 1.200732, "cpu_s": 1.20069}
+        },
+        {
+          "stock": {"cpu": 8, "wall_s": 1.194665, "cpu_s": 1.194642},
+          "packed": {"cpu": 10, "wall_s": 1.202238, "cpu_s": 1.202201}
+        },
+        {
+          "stock": {"cpu": 10, "wall_s": 1.202368, "cpu_s": 1.202325},
+          "packed": {"cpu": 8, "wall_s": 1.205968, "cpu_s": 1.205918}
+        },
+        {
+          "stock": {"cpu": 8, "wall_s": 1.211373, "cpu_s": 1.211334},
+          "packed": {"cpu": 10, "wall_s": 1.209432, "cpu_s": 1.209384}
+        },
+        {
+          "stock": {"cpu": 10, "wall_s": 1.205614, "cpu_s": 1.205573},
+          "packed": {"cpu": 8, "wall_s": 1.216585, "cpu_s": 1.216534}
+        },
+        {
+          "stock": {"cpu": 8, "wall_s": 1.182662, "cpu_s": 1.182623},
+          "packed": {"cpu": 10, "wall_s": 1.186103, "cpu_s": 1.18607}
+        },
+        {
+          "stock": {"cpu": 10, "wall_s": 1.18121, "cpu_s": 1.181171},
+          "packed": {"cpu": 8, "wall_s": 1.187928, "cpu_s": 1.187882}
+        }
+      ]
+    },
+    "mcp": {
+      "commit": "8698066fb6d390b519f8b363f16080774c2a7228",
+      "files": 122,
+      "sha256": "12512f96929cc857a2b9a3f6f23b37d1aab8d31af8677145fa4262b881dc8fbb",
+      "installs": [
+        {
+          "stock": {"mode": "install", "cpu": 8, "agents": 3, "commit_s": 0.646383, "activation_s": 8.258187, "wall_s": 8.90457, "worker_cpu_s": 8.35, "worker_peak_kib": 378080, "effect_errors": 0, "pals_unavailable": 0},
+          "packed": {"mode": "install", "cpu": 10, "agents": 3, "commit_s": 0.671459, "activation_s": 7.795177, "wall_s": 8.466636, "worker_cpu_s": 7.83, "worker_peak_kib": 378144, "effect_errors": 0, "pals_unavailable": 0}
+        },
+        {
+          "stock": {"mode": "install", "cpu": 10, "agents": 3, "commit_s": 0.572174, "activation_s": 7.750593, "wall_s": 8.322767, "worker_cpu_s": 7.7, "worker_peak_kib": 367572, "effect_errors": 0, "pals_unavailable": 0},
+          "packed": {"mode": "install", "cpu": 8, "agents": 3, "commit_s": 0.616384, "activation_s": 7.366724, "wall_s": 7.983108, "worker_cpu_s": 7.31, "worker_peak_kib": 367460, "effect_errors": 0, "pals_unavailable": 0}
+        },
+        {
+          "stock": {"mode": "install", "cpu": 8, "agents": 3, "commit_s": 0.562328, "activation_s": 7.890492, "wall_s": 8.45282, "worker_cpu_s": 7.85, "worker_peak_kib": 367612, "effect_errors": 0, "pals_unavailable": 0},
+          "packed": {"mode": "install", "cpu": 10, "agents": 3, "commit_s": 0.569302, "activation_s": 7.570771, "wall_s": 8.140073, "worker_cpu_s": 7.53, "worker_peak_kib": 367592, "effect_errors": 0, "pals_unavailable": 0}
+        },
+        {
+          "stock": {"mode": "install", "cpu": 10, "agents": 3, "commit_s": 0.751941, "activation_s": 9.027771, "wall_s": 9.779712, "worker_cpu_s": 8.93, "worker_peak_kib": 367776, "effect_errors": 0, "pals_unavailable": 0},
+          "packed": {"mode": "install", "cpu": 8, "agents": 3, "commit_s": 0.911923, "activation_s": 8.302641, "wall_s": 9.214565, "worker_cpu_s": 8.22, "worker_peak_kib": 367572, "effect_errors": 0, "pals_unavailable": 0}
+        }
+      ],
+      "pressure": {
+        "stock": {"puts": 338788, "evictions": 194974, "max_entries": 50000, "kicks": 48211026, "skips": 0},
+        "packed": {"puts": 233065, "evictions": 90097, "max_entries": 50000, "kicks": 46682793, "skips": 170614}
+      },
+      "agent_jam_sha256": {"mcp-server": "af321868e5040208217f5d762eb885c2e9328732542e1d8b8c80cb34b72e10a3", "mcp-proxy": "60f851f94333b3b80885e99a6776ba59b6dbfe50925947ad3f64ca6056db7729", "oauth": "e752ae93658d647aa0d5a0124025947ba2742f5d27ed7fb86a3861dc307ede26"}
+    },
+    "harness": {
+      "commit": "4cbb7afe2a134071fd8485a0c2d01967e4113a03",
+      "files": 434,
+      "sha256": "47cf59dd42612e0bd9f845b4647b56acd070310752a750b5695c47c562642c72",
+      "installs": [
+        {
+          "stock": {"mode": "install", "cpu": 12, "agents": 3, "commit_s": 0.72819, "activation_s": 93.612162, "wall_s": 94.340352, "worker_cpu_s": 93.73, "worker_peak_kib": 470828, "effect_errors": 2, "pals_unavailable": 0},
+          "packed": {"mode": "install", "cpu": 14, "agents": 3, "commit_s": 0.916727, "activation_s": 91.076195, "wall_s": 91.992922, "worker_cpu_s": 91.35, "worker_peak_kib": 462832, "effect_errors": 2, "pals_unavailable": 0}
+        },
+        {
+          "stock": {"mode": "install", "cpu": 14, "agents": 3, "commit_s": 0.654862, "activation_s": 92.330593, "wall_s": 92.985455, "worker_cpu_s": 91.87, "worker_peak_kib": 416656, "effect_errors": 2, "pals_unavailable": 0},
+          "packed": {"mode": "install", "cpu": 12, "agents": 3, "commit_s": 0.654197, "activation_s": 86.723886, "wall_s": 87.378084, "worker_cpu_s": 86.32, "worker_peak_kib": 420232, "effect_errors": 2, "pals_unavailable": 0}
+        },
+        {
+          "stock": {"mode": "install", "cpu": 12, "agents": 3, "commit_s": 0.675111, "activation_s": 93.043057, "wall_s": 93.718167, "worker_cpu_s": 93.08, "worker_peak_kib": 416476, "effect_errors": 2, "pals_unavailable": 0},
+          "packed": {"mode": "install", "cpu": 14, "agents": 3, "commit_s": 0.703336, "activation_s": 85.489275, "wall_s": 86.192611, "worker_cpu_s": 85.53, "worker_peak_kib": 420192, "effect_errors": 2, "pals_unavailable": 0}
+        },
+        {
+          "stock": {"mode": "install", "cpu": 14, "agents": 3, "commit_s": 0.707714, "activation_s": 91.239121, "wall_s": 91.946835, "worker_cpu_s": 91.32, "worker_peak_kib": 416628, "effect_errors": 2, "pals_unavailable": 0},
+          "packed": {"mode": "install", "cpu": 12, "agents": 3, "commit_s": 0.717346, "activation_s": 85.052144, "wall_s": 85.76949, "worker_cpu_s": 85.12, "worker_peak_kib": 420240, "effect_errors": 2, "pals_unavailable": 0}
+        }
+      ],
+      "with_updated_groups": [
+        {
+          "stock": {"mode": "install", "cpu": 8, "agents": 3, "commit_s": 0.620606, "activation_s": 70.242085, "wall_s": 70.862691, "worker_cpu_s": 70.31, "worker_peak_kib": 494096, "effect_errors": 0, "pals_unavailable": 0},
+          "packed": {"mode": "install", "cpu": 10, "agents": 3, "commit_s": 0.617667, "activation_s": 64.44795, "wall_s": 65.065617, "worker_cpu_s": 64.51, "worker_peak_kib": 493984, "effect_errors": 0, "pals_unavailable": 0}
+        },
+        {
+          "stock": {"mode": "install", "cpu": 10, "agents": 3, "commit_s": 0.629845, "activation_s": 71.988604, "wall_s": 72.618448, "worker_cpu_s": 71.7, "worker_peak_kib": 493968, "effect_errors": 0, "pals_unavailable": 0},
+          "packed": {"mode": "install", "cpu": 8, "agents": 3, "commit_s": 0.629924, "activation_s": 66.205667, "wall_s": 66.835592, "worker_cpu_s": 65.99, "worker_peak_kib": 494032, "effect_errors": 0, "pals_unavailable": 0}
+        }
+      ],
+      "pressure": {
+        "stock": {"puts": 2987308, "evictions": 2838336, "max_entries": 50000, "kicks": 841470099, "skips": 0},
+        "packed": {"puts": 1313054, "evictions": 1172877, "max_entries": 50000, "kicks": 816134227, "skips": 3777698}
+      },
+      "agent_jam_sha256": {"harness": "ec11591057f247bf7d403c6d87ba82db35508627c74dd555b5fe80c4e8f7e83d", "acp": "4fa3b3dadfad870ca1d2e4f4ae84409435b631163eeec5617d9fed0dd3c32af7", "harness-tlon": "895cd99798b17cd37d39645fc7f3e017d69fb8bdfc93e203bdfdd6cf0c82d57c"}
+    }
+  },
+  "groups": {
+    "commit": "4cbb7afe2a134071fd8485a0c2d01967e4113a03",
+    "sha256": "1c1bc8d2a72fba006e7128e696b3f25df942beb47592c3fc2d1e24df77fbb9e5",
+    "updates": [
+      {
+        "stock": {"mode": "update", "cpu": 4, "agents": 25, "init": "[0 %avow 0 %noun 0 0]", "commit_s": 229.783616, "activation_s": 0.241228, "wall_s": 230.024844, "worker_cpu_s": 229.32, "worker_peak_kib": 435496, "effect_errors": 0, "pals_unavailable": 0},
+        "packed": {"mode": "update", "cpu": 6, "agents": 25, "init": "[0 %avow 0 %noun 0 0]", "commit_s": 198.657295, "activation_s": 0.36637, "wall_s": 199.023666, "worker_cpu_s": 198.44, "worker_peak_kib": 435828, "effect_errors": 0, "pals_unavailable": 0}
+      }
+    ],
+    "files": 734
+  }
+}

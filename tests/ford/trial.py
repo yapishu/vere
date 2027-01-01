@@ -1,4 +1,4 @@
-"""Run the offline Groups Ford probe and collect aggregate Linux memory."""
+"""Run the offline Ford probe and collect aggregate Linux memory."""
 import argparse
 import hashlib
 import json
@@ -12,7 +12,7 @@ import time
 
 
 def batches(desk, mode):
-    agents = re.findall(r"%([a-z-]+)", (desk / "desk.bill").read_text())
+    agents = re.findall(r"%([a-z0-9-]+)", (desk / "desk.bill").read_text())
     if mode == "serial":
         return [agents]
     if mode == "size":
@@ -55,9 +55,14 @@ def main():
     cli.add_argument("mode", choices=("serial", "size", "imports", "warm"))
     cli.add_argument("cores", type=int, nargs="+")
     cli.add_argument("--notes", action="store_true", help="also compile Notes in the serial run")
+    cli.add_argument("--name", default="groups", help="Clay desk name")
     args = cli.parse_args()
+    if not re.fullmatch(r"[a-z][a-z0-9-]*", args.name):
+        cli.error("invalid desk name")
+    if args.name != "groups" and (args.mode != "serial" or args.notes):
+        cli.error("other desks use serial mode without --notes")
     out = args.directory.resolve()
-    groups = batches(args.seed / "groups", args.mode)
+    groups = batches(args.seed / args.name, args.mode)
     if args.notes:
         if args.mode != "serial":
             cli.error("--notes requires serial mode")
@@ -75,7 +80,7 @@ def main():
             ["taskset", "-c", str(args.cores[0]), args.vere.resolve(),
              "grab", "--no-demand", out / "zod"],
             cwd=out, stdout=log, stderr=subprocess.STDOUT, start_new_session=True,
-            env=dict(os.environ, FORD_TRIAL=str(len(groups))))
+            env=dict(os.environ, FORD_DESK=args.name, FORD_TRIAL=str(len(groups))))
         peak = [0, 0]
         try:
             limit = time.monotonic() + 720

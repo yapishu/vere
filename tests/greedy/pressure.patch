@@ -1,0 +1,28 @@
+--- a/pkg/noun/hashtable.c
++++ b/pkg/noun/hashtable.c
+@@ -284,6 +284,15 @@
+       har_u->use_w -= 1;
+     }
+
++    if ( har_p == u3R->cax.har_p ) {
++      extern c3_d bench_puts, bench_evictions, bench_high;
++      ++bench_puts;
++      bench_evictions += (u3_none != ret);
++      if ( har_u->use_w > bench_high ) {
++        bench_high = har_u->use_w;
++      }
++    }
++
+     return ret;
+   }
+ }
+--- a/pkg/noun/nock.c
++++ b/pkg/noun/nock.c
+@@ -2224,5 +2224,7 @@
+ static u3_weak
+ _n_kick(u3_noun cor, u3j_site* sit_u)
+ {
++  extern c3_d bench_kicks;
++  ++bench_kicks;
+   u3_weak pro;
+   u3t_off(noc_o);

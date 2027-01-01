@@ -1,4 +1,4 @@
-"""Time a local Groups install or update on a disposable fake ship copy."""
+"""Time a local desk install or update on a disposable fake ship copy."""
 import argparse
 import json
 import os
@@ -32,10 +32,16 @@ def main(stage_history=None):
     cli.add_argument("cpu", type=int)
     cli.add_argument("mode", choices=["prepare", "stage", "install", "update"])
     cli.add_argument("--temporary-cache-size", type=int, help="override the worker's -C limit")
+    cli.add_argument("--name", default="groups", help="Clay desk name")
     args = cli.parse_args()
+    name = args.name
+    if not re.fullmatch(r"[a-z][a-z0-9-]*", name):
+        cli.error("invalid desk name")
+    apps = APPS.replace("%groups", "%" + name)
+    commit = COMMIT.replace("/groups/", f"/{name}/").replace("%groups", "%" + name)
     vere = args.vere.resolve()
-    agents = re.findall(r"%([a-z-]+)", (args.desk / "desk.bill").read_text())
-    if len(set(agents)) != 24 or 'groups' not in agents:
+    agents = re.findall(r"%([a-z0-9-]+)", (args.desk / "desk.bill").read_text())
+    if not agents or (name == "groups" and (len(set(agents)) != 24 or "groups" not in agents)):
         raise ValueError("unexpected desk.bill")
     args.out.mkdir()
     copy = args.out.resolve() / "zod"
@@ -74,13 +80,13 @@ def main(stage_history=None):
 
     def measure():
         fresh = args.mode in ("install", "stage")
-        if (query(APPS) == ZERO) != fresh:
-            raise ValueError("unexpected initial Groups agents")
+        if (query(apps) == ZERO) != fresh:
+            raise ValueError("unexpected initial agents")
         if fresh:
-            poke("dojo", "lens-command", "[%$ [%dojo '+hood/new-desk %groups'] [%app %hood]]")
+            poke("dojo", "lens-command", f"[%$ [%dojo '+hood/new-desk %{name}'] [%app %hood]]")
         time.sleep(1)
-        poke("hood", "kiln-mount", "[[(scot %p our.bowl) %groups (scot %da now.bowl) ~] %groups]")
-        mount = copy / "groups"
+        poke("hood", "kiln-mount", f"[[(scot %p our.bowl) %{name} (scot %da now.bowl) ~] %{name}]")
+        mount = copy / name
         for _ in range(60):
             if (mount / "sys.kelvin").is_file():
                 break
@@ -102,18 +108,20 @@ def main(stage_history=None):
 
         cpu_start = cpu()
         start = time.monotonic()
-        if click(COMMIT) != "[0 %avow 0 %noun %desk-committed]":
+        if click(commit) != "[0 %avow 0 %noun %desk-committed]":
             raise ValueError("commit")
         committed = time.monotonic()
         if args.mode == "stage":
             return dict(mode=args.mode, commit_s=committed-start)
         if fresh:
-            poke("hood", "kiln-install", "[%groups our.bowl %groups]")
+            poke("hood", "kiln-install", f"[%{name} our.bowl %{name}]")
         # Channels starts Notes outside desk.bill. Gall retains stopped agents.
-        want = set(agents) | {"notes"}
+        want = set(agents)
+        if name == "groups":
+            want.add("notes")
         for _ in range(40):
-            report = query(APPS)
-            live = set(re.findall(r"\[%([a-z-]+) 0\]", report))
+            report = query(apps)
+            live = set(re.findall(r"\[%([a-z0-9-]+) 0\]", report))
             if live == want:
                 break
             time.sleep(.5)
@@ -122,8 +130,8 @@ def main(stage_history=None):
         end = time.monotonic()
         cpu_s = cpu() - cpu_start
         peak = re.search(r"VmHWM:\s+(\d+)", (worker / "status").read_text())
-        init = query(INIT)
-        if init != "[0 %avow 0 %noun 0 0]":
+        init = query(INIT) if name == "groups" else None
+        if name == "groups" and init != "[0 %avow 0 %noun 0 0]":
             raise ValueError(init)
         return dict(mode=args.mode, cpu=args.cpu, agents=len(live), init=init,
                     commit_s=committed-start, activation_s=end-committed,

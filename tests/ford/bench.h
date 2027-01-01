@@ -25,7 +25,8 @@ static u3_noun
 _fb_peek(const char* dir, const char* name)
 {
   u3_noun path = u3nq(u3i_string(dir), u3i_string(name), c3__hoon, u3_nul);
-  u3_noun arg = u3nq(c3__once, c3_s2('c','a'), u3i_string("groups"), path);
+  const char* desk = getenv("FORD_DESK");
+  u3_noun arg = u3nq(c3__once, c3_s2('c','a'), u3i_string(desk ? desk : "groups"), path);
   u3_noun res = u3v_peek(u3nt(u3nc(0,0), c3n, arg));
   u3_noun tag, dat, val;
   if ( c3n == u3r_cell(res, &tag, &dat) || tag
@@ -39,6 +40,10 @@ _fb_peek(const char* dir, const char* name)
   u3z(res);
   return dat;
 }
+
+#ifdef FORD_PRESSURE
+c3_d bench_puts, bench_evictions, bench_high, bench_kicks, bench_skips;
+#endif
 
 static void
 _fb_batch(int i, double start)
@@ -55,12 +60,19 @@ _fb_batch(int i, double start)
   while ( n < 64 && 1 == fscanf(f, "%63s", name[n]) ) n++;
   fclose(f);
   u3_assert(n && n < 64);
+#ifdef FORD_PRESSURE
+  bench_puts = bench_evictions = bench_high = bench_kicks = bench_skips = 0;
+#endif
   for ( int j = 0; j < n; j++ ) {
     double t = _fb_real();
     out[j] = _fb_peek("app", name[j]);
     fprintf(stderr, "agent %d %s %.6f\n", i, name[j], _fb_real()-t);
   }
   double done = _fb_real()-start;
+#ifdef FORD_PRESSURE
+  fprintf(stderr, "pressure %" PRIu64 " %" PRIu64 " %" PRIu64 " %" PRIu64 " %" PRIu64 "\n",
+          bench_puts, bench_evictions, bench_high, bench_kicks, bench_skips);
+#endif
   snprintf(label, sizeof label, "done%d", i);
   f = fopen(label, "wx");
   u3_assert(f);

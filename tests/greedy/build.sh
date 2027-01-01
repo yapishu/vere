@@ -41,12 +41,18 @@ case "$variant" in
 esac
 case "$mode" in
   live) ;;
-  ford)
+  ford|pressure)
     test ! -e pkg/vere/ford-bench.h
     apply_test tests/ford/probe.patch
     cp tests/ford/bench.h pkg/vere/ford-bench.h
     extra=pkg/vere/ford-bench.h
-    variant=ford$variant
+    if [[ $mode == pressure ]]; then
+      [[ $variant == stock || $variant == packed ]] || exit 2
+      apply_test tests/greedy/pressure.patch
+      if [[ $variant == packed ]]; then apply_test tests/greedy/skips.patch; fi
+      sed -i '1i #define FORD_PRESSURE' "$extra"
+    fi
+    variant=$mode$variant
     ;;
   count)
     test ! -e pkg/vere/callgrind.h
