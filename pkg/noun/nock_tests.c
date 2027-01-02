@@ -563,6 +563,18 @@ _test_memo_credits(void)
     u3z_toss(5002 + i_w, 1, u3z_calls_w - 30);
   }
   if ( (u3_none != u3h_git(har_p, key)) || (4096 != u3h_wyt(har_p)) ) ret_i = 0;
+
+  //  Even the largest counter delta buys only sixteen more sweeps.
+  //
+  u3z_toss(u3k(key), val, u3z_calls_w - u3z_calls_mask);
+  for ( c3_w i_w = 0; i_w <= 16; ++i_w ) {
+    for ( c3_w j_w = 0; j_w < 2; ++j_w ) {
+      har_u->arm_u.mug_h = u3r_mug(key);
+      u3z_toss(6000 + 2 * i_w + j_w, 1, u3z_calls_w - 30);
+    }
+    u3_weak want = (16 == i_w) ? u3_none : val;
+    if ( (want != u3h_git(har_p, key)) || (4096 != u3h_wyt(har_p)) ) ret_i = 0;
+  }
   u3z(key);
   u3z(val);
   u3m_love(u3_nul);
