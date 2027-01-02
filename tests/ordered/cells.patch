@@ -1,0 +1,66 @@
+diff --git a/pkg/noun/allocate.c b/pkg/noun/allocate.c
+index e76ef0d240..9fa3696490 100644
+--- a/pkg/noun/allocate.c
++++ b/pkg/noun/allocate.c
+@@ -610,6 +610,8 @@ u3a_cell_spare(void)
+   }
+ }
+
++c3_d u3a_Ordered_cells[2];
++
+ /* u3a_celloc_cold(): allocate a cell, out of line.
+ */
+ c3_w*
+@@ -622,6 +624,7 @@ u3a_celloc_cold(void)
+     if (  (u3R->how.fag_w & u3a_flag_sand)
+        && (cel_u = _ca_bump(c3_wiseof(*cel_u))) )
+     {
++      u3a_Ordered_cells[1]++;
+       return (c3_w*)cel_u;
+     }
+   }
+@@ -644,6 +647,7 @@ u3a_celloc_cold(void)
+   u3R->pro.cel_d++;
+ #endif
+
++  u3a_Ordered_cells[0]++;
+   return (c3_w*)cel_u;
+ }
+
+diff --git a/pkg/noun/allocate.h b/pkg/noun/allocate.h
+index 09844eb10b..411e063e38 100644
+--- a/pkg/noun/allocate.h
++++ b/pkg/noun/allocate.h
+@@ -895,6 +895,8 @@ u3a_post_info(u3_post);
+             }
+           }
+
++        extern c3_d u3a_Ordered_cells[2];
++
+         /* u3a_celloc_cold(): allocate a cell, out of line: the home road,
+         **                    an empty cell cache, the profiling build.
+         */
+@@ -914,6 +916,7 @@ u3a_post_info(u3_post);
+             //  the home road has no cache, and so never has any
+             //
+             if ( c3_likely(hav_w) ) {
++              u3a_Ordered_cells[0]++;
+               rod_u->cel.hav_w = --hav_w;
+               return (c3_w*)u3a_into(u3to(u3_post, rod_u->cel.cel_p)[hav_w]);
+             }
+@@ -926,6 +929,7 @@ u3a_post_info(u3_post);
+                 u3_post new_p = pot_p + c3_wiseof(u3a_cell);
+
+                 if ( c3_likely(new_p <= rod_u->rut_p) ) {
++                  u3a_Ordered_cells[1]++;
+                   rod_u->san_p = new_p;
+                   return (c3_w*)u3a_into(pot_p);
+                 }
+@@ -934,6 +938,7 @@ u3a_post_info(u3_post);
+                 u3_post new_p = rod_u->san_p - c3_wiseof(u3a_cell);
+
+                 if ( c3_likely(new_p >= rod_u->rut_p) ) {
++                  u3a_Ordered_cells[1]++;
+                   rod_u->san_p = new_p;
+                   return (c3_w*)u3a_into(new_p);
+                 }

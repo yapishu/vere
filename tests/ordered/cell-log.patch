@@ -1,0 +1,19 @@
+--- ford-sand.h
++++ ford-sand.h
+@@ -70,6 +70,7 @@
+   getrusage(RUSAGE_SELF, &a);
+   c3_d ticks[3], opened[3], full[3], large[3], used[3], deep[3], tiny[3];
+   for ( int i = first; i < limit; i++ ) {
++    u3a_Ordered_cells[0] = u3a_Ordered_cells[1] = 0;
+     c3_d start = uv_hrtime();
+     opened[i] = u3e_Meter.sop_d;
+     full[i] = u3e_Meter.sfl_d[0];
+@@ -79,6 +80,8 @@
+     tiny[i] = u3e_Meter.sno_d[1];
+     vases[i] = _fs_agent(desk, agents[i]);
+     ticks[i] = uv_hrtime() - start;
++    fprintf(stderr, "cells %s %" PRIu64 " %" PRIu64 "\n", agents[i],
++            u3a_Ordered_cells[0], u3a_Ordered_cells[1]);
+     opened[i] = u3e_Meter.sop_d - opened[i];
+     full[i] = u3e_Meter.sfl_d[0] - full[i];
+     large[i] = u3e_Meter.sfl_d[1] - large[i];

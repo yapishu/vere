@@ -1,0 +1,126 @@
+diff --git a/pkg/noun/allocate.c b/pkg/noun/allocate.c
+index e76ef0d240..605323cc33 100644
+--- a/pkg/noun/allocate.c
++++ b/pkg/noun/allocate.c
+@@ -398,6 +398,31 @@ _ca_bump(c3_w len_w)
+   return u3a_into(pot_p);
+ }
+
++//  Offline history probe. Home cells bypass the inner-road cell cache.
++//  Invalidate a slot on reuse, including resized and trimmed allocations.
++//
++c3_w* u3a_History;
++c3_w  u3a_Sequence;
++c3_d  u3a_Copies[2];
++
++static inline void*
++_history_allocation(u3_post off_p)
++{
++  if ( u3a_History && (u3R == &u3H->rod_u) ) {
++    u3a_History[off_p >> u3a_min_log] = 0;
++  }
++  return u3a_into(off_p);
++}
++
++static inline void
++_history_copy(u3_noun a, c3_d bytes)
++{
++  if ( u3a_History && (u3R == &u3H->rod_u) ) {
++    u3a_History[u3a_to_off(a) >> u3a_min_log] = u3a_Sequence;
++    u3a_Copies[u3a_Take_home_t ? 1 : 0] += bytes;
++  }
++}
++
+ /* u3a_walloc(): allocate storage words on hat heap.
+ */
+ void*
+@@ -429,7 +454,7 @@ u3a_walloc(c3_w len_w)
+       }
+     }
+   }
+-  return u3a_into(_imalloc(len_w));
++  return _history_allocation(_imalloc(len_w));
+ }
+
+ /* u3a_wealloc(): realloc in words.
+@@ -452,7 +477,7 @@ u3a_wealloc(void* lag_v, c3_w old_w, c3_w len_w)
+     return new_v;
+   }
+
+-  return u3a_into(_irealloc(u3a_outa(lag_v), len_w));
++  return _history_allocation(_irealloc(u3a_outa(lag_v), len_w));
+ }
+
+ /* u3a_pile_prep_raw(): initialize stack control, unchecked.
+@@ -519,7 +544,7 @@ u3a_wtrim(void* tox_v, c3_w old_w, c3_w len_w)
+     return tox_v;
+   }
+
+-  return u3a_into(_itrim(u3a_outa(tox_v), len_w));
++  return _history_allocation(_itrim(u3a_outa(tox_v), len_w));
+ }
+
+ /* u3a_calloc(): allocate and zero-initialize array
+@@ -1108,6 +1133,7 @@ _ca_take_atom(u3a_atom* old_u)
+   c3_w*     new_w = u3a_walloc(old_u->len_w + c3_wiseof(u3a_atom));
+   u3a_atom* new_u = (u3a_atom*)(void *)new_w;
+   u3_noun     new = u3a_to_pug(u3a_outa(new_u));
++  _history_copy(new, sizeof(*new_u) + (c3_d)old_u->len_w * sizeof(c3_w));
+
+   new_u->use_w = 1;
+
+@@ -1138,6 +1164,7 @@ _ca_take_cell(u3a_cell* old_u, u3_noun hed, u3_noun tel)
+   c3_w*     new_w = u3a_celloc();
+   u3a_cell* new_u = (u3a_cell*)(void *)new_w;
+   u3_cell     new = u3a_to_pom(u3a_outa(new_u));
++  _history_copy(new, sizeof(*new_u));
+
+ #ifdef VERBOSE_TAKE
+   u3l_log("%s: cell %p to %p", ( c3y == u3a_is_north(u3R) )
+diff --git a/pkg/vere/mars.c b/pkg/vere/mars.c
+index 625b1f9c62..6018f9c2f6 100644
+--- a/pkg/vere/mars.c
++++ b/pkg/vere/mars.c
+@@ -1168,6 +1168,8 @@ _mars_disk_cb(void* ptr_v, c3_d eve_d, c3_o ret_o)
+   _mars_flush(mar_u);
+ }
+
++#include "history.h"
++
+ /* _mars_poke_play(): replay an event.
+ */
+ static u3_weak
+@@ -1180,6 +1182,7 @@ _mars_poke_play(u3_mars* mar_u, const u3_fact* tac_u)
+   //  measurement: tagged as in u3v_poke_sure()
+   //
+   u3e_Phase = u3e_pha_poke;
++  _history_begin(tac_u);
+   gon = u3m_soft_with(0, u3v_poke, tac_u->job, u3a_defer_open);  //  see u3v_poke_sure()
+   u3x_cell(gon, &tag, &dat);
+
+@@ -1212,6 +1215,7 @@ _mars_poke_play(u3_mars* mar_u, const u3_fact* tac_u)
+       }
+     }
+
++    _history_end(tac_u, cor);
+     u3e_Phase = u3e_pha_roc_lose;
+     u3z(u3A->roc);
+     u3e_Phase = u3e_pha_roc_misc;
+@@ -1719,6 +1723,10 @@ u3_mars_play(u3_mars* mar_u, c3_d eve_d, c3_d sap_d)
+         } break;
+
+         case _play_mem_e: {
++          if ( u3a_History ) {
++            fprintf(stderr, "history: cannot trace across relocation\n");
++            exit(2);
++          }
+           if ( mem_d != mar_u->dun_d ) {
+             mem_d = mar_u->dun_d;
+             try_h = 0;
+@@ -1778,5 +1786,6 @@ u3_mars_play(u3_mars* mar_u, c3_d eve_d, c3_d sap_d)
+     }
+   }
+
++  _history_finish();
+   u3l_log("---------------- playback complete ----------------");
+   u3m_save();

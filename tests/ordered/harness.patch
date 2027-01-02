@@ -1,0 +1,56 @@
+--- ford-sand.h
++++ ford-sand.h
+@@ -28,11 +28,15 @@
+ _fs_run(u3_noun unused)
+ {
+   const char* desk = getenv("U3_FORD_DESK");
+-  const char* agents[] = { "hits", "hits-fileserver", "s3-server" };
++  const char* agents[] = { "harness", "acp", "harness-tlon" };
+   u3_noun vases[3];
+-  u3_assert(!strcmp(desk, "hits") || !strcmp(desk, "jars"));
+-  int first = !strcmp(desk, "hits") ? 0 : 2;
+-  int limit = !first ? 2 : 3;
++  u3_assert(!strcmp(desk, "harness"));
++  int first = 0, limit = 3;
++  if ( getenv("U3_FORD_ONE") ) {
++    first = atoi(getenv("U3_FORD_ONE"));
++    u3_assert(0 <= first && first < 3);
++    limit = first + 1;
++  }
+   u3_assert(c3n == u3a_is_north(u3R));
+   if ( u3C.san_w ) {
+     u3_assert(u3R->how.fag_w & u3a_flag_sand);
+@@ -64,8 +68,23 @@
+   c3_d sand = u3e_Meter.sfl_d[0], counted = u3e_Meter.sfl_d[1];
+   c3_d before = uv_hrtime();
+   getrusage(RUSAGE_SELF, &a);
++  c3_d ticks[3], opened[3], full[3], large[3], used[3], deep[3], tiny[3];
+   for ( int i = first; i < limit; i++ ) {
++    c3_d start = uv_hrtime();
++    opened[i] = u3e_Meter.sop_d;
++    full[i] = u3e_Meter.sfl_d[0];
++    large[i] = u3e_Meter.sfl_d[1];
++    used[i] = u3e_Meter.sxu_d;
++    deep[i] = u3e_Meter.sno_d[0];
++    tiny[i] = u3e_Meter.sno_d[1];
+     vases[i] = _fs_agent(desk, agents[i]);
++    ticks[i] = uv_hrtime() - start;
++    opened[i] = u3e_Meter.sop_d - opened[i];
++    full[i] = u3e_Meter.sfl_d[0] - full[i];
++    large[i] = u3e_Meter.sfl_d[1] - large[i];
++    used[i] = u3e_Meter.sxu_d - used[i];
++    deep[i] = u3e_Meter.sno_d[0] - deep[i];
++    tiny[i] = u3e_Meter.sno_d[1] - tiny[i];
+   }
+   getrusage(RUSAGE_SELF, &b);
+   c3_d elapsed = uv_hrtime() - before;
+@@ -77,6 +96,9 @@
+           u3e_Meter.sfl_d[0] - sand, u3e_Meter.sfl_d[1] - counted,
+           u3C.san_w ? u3R->bas_p - u3R->san_p : 0);
+   for ( int i = first; i < limit; i++ ) {
++    fprintf(stderr, "agent %s %.9f %" PRIu64 " %" PRIu64 " %" PRIu64
++                    " %" PRIu64 " %" PRIu64 " %" PRIu64 "\n",
++            agents[i], ticks[i] * 1e-9, opened[i], full[i], large[i], used[i], deep[i], tiny[i]);
+     c3_d len;
+     c3_y* buf;
+     u3s_jam_xeno(vases[i], &len, &buf);

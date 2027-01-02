@@ -1,0 +1,26 @@
+diff --git a/pkg/vere/main.c b/pkg/vere/main.c
+index 4abefb40cb..94f302d04c 100644
+--- a/pkg/vere/main.c
++++ b/pkg/vere/main.c
+@@ -1715,6 +1715,8 @@ _cw_info(c3_i argc, c3_c* argv[])
+   u3m_stop();
+ }
+
++#include "ford-sand.h"
++
+ /* _cw_grab(): gc pier.
+ */
+ static void
+@@ -1808,6 +1810,12 @@ _cw_grab(c3_i argc, c3_c* argv[])
+
+   u3m_boot(u3_Host.dir_c, (size_t)1 << u3_Host.ops_u.lom_y);
+   u3C.wag_h |= u3o_hashless;
++  if ( getenv("U3_FORD_DESK") && getenv("U3_FORD_SAND") ) {
++    u3C.san_w = atoi(getenv("U3_FORD_SAND"));
++    u3_assert(u3C.san_w <= 2048);
++    u3m_soft(0, _fs_run, u3_nul);
++    _exit(2);
++  }
+   u3z(u3_mars_grab(c3y));
+   u3m_stop();
+ }

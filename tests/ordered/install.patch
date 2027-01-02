@@ -1,0 +1,46 @@
+--- groups.py
++++ groups.py
+@@ -33,6 +33,7 @@
+     cli.add_argument("mode", choices=["prepare", "stage", "install", "update"])
+     cli.add_argument("--temporary-cache-size", type=int, help="override the worker's -C limit")
+     cli.add_argument("--name", default="groups", help="Clay desk name")
++    cli.add_argument("--sand", type=int, required=True)
+     args = cli.parse_args()
+     name = args.name
+     if not re.fullmatch(r"[a-z][a-z0-9-]*", name):
+@@ -104,7 +105,7 @@
+
+         def cpu():
+             fields = (worker / "stat").read_text().split()
+-            return (int(fields[13]) + int(fields[14])) / os.sysconf("SC_CLK_TCK")
++            return [int(fields[i]) for i in (13,14,9,11,23)]
+
+         cpu_start = cpu()
+         start = time.monotonic()
+@@ -128,18 +129,23 @@
+         else:
+             raise ValueError(report)
+         end = time.monotonic()
+-        cpu_s = cpu() - cpu_start
++        cpu_end = cpu()
++        user, sys, minor, major, _ = [a-b for a,b in zip(cpu_end, cpu_start)]
++        freq = os.sysconf("SC_CLK_TCK")
++        cpu_s = (user+sys)/freq
+         peak = re.search(r"VmHWM:\s+(\d+)", (worker / "status").read_text())
+         init = query(INIT) if name == "groups" else None
+         if name == "groups" and init != "[0 %avow 0 %noun 0 0]":
+             raise ValueError(init)
+-        return dict(mode=args.mode, cpu=args.cpu, agents=len(live), init=init,
++        return dict(name=name, sand=args.sand, user_s=user/freq, sys_s=sys/freq,
++                    minflt=minor, majflt=major, rss_start_kib=cpu_start[-1]*os.sysconf("SC_PAGE_SIZE")//1024,
++                    mode=args.mode, cpu=args.cpu, agents=len(live), init=init,
+                     commit_s=committed-start, activation_s=end-committed,
+                     wall_s=end-start, worker_cpu_s=cpu_s, worker_peak_kib=int(peak[1]))
+
+     with log.open("w") as out:
+         cache = [] if args.temporary_cache_size is None else ["-C", str(args.temporary_cache_size)]
+-        proc = subprocess.Popen(["taskset", "-c", str(args.cpu), vere, *cache, "-t", "-L",
++        proc = subprocess.Popen(["taskset", "-c", str(args.cpu), vere, "--loom", "33", "--sand-zone", str(args.sand), *cache, "-t", "-L",
+                                  "--no-dock", "-b", "127.0.0.1", "-p", str(port),
+                                  "--http-port", str(port+1), "--https-port", str(port+2), copy],
+                                 stdout=out, stderr=subprocess.STDOUT)
