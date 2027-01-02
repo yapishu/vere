@@ -1,0 +1,17 @@
+{
+  "3": {
+    "ops": 941607212,
+    "calls": 1,
+    "covered": 65018782,
+    "repeats": 0,
+    "repeated_ops": 0,
+    "full": 1,
+    "roads": 1,
+    "keys": 1,
+    "agents": {
+      "groups": 1
+    },
+    "covered_pct": 6.9051,
+    "repeated_ops_pct": 0.0
+  }
+}

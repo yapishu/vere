@@ -1,0 +1,11 @@
+--- a/tests/squash/groups.py
++++ b/tests/squash/groups.py
+@@ -107,6 +107,8 @@
+             fields = (worker / "stat").read_text().split()
+             return [int(fields[i]) for i in (13,14,9,11,23)]
+
++        # Limit VmHWM to this update on this disposable worker.
++        (worker / "clear_refs").write_text("5\n")
+         cpu_start = cpu()
+         start = time.monotonic()
+         if click(commit) != "[0 %avow 0 %noun %desk-committed]":

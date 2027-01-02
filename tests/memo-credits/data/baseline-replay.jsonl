@@ -1,0 +1,8 @@
+{"build": "base", "trial": 1, "cpu": 2, "events": 16384, "wall_s": 55.84920002147555, "cpu_s": 55.83}
+{"build": "test", "trial": 1, "cpu": 4, "events": 16384, "wall_s": 56.597257818095386, "cpu_s": 56.6}
+{"build": "base", "trial": 2, "cpu": 4, "events": 16384, "wall_s": 55.525388455949724, "cpu_s": 55.53}
+{"build": "test", "trial": 2, "cpu": 2, "events": 16384, "wall_s": 57.2590156449005, "cpu_s": 57.23}
+{"build": "base", "trial": 3, "cpu": 2, "events": 16384, "wall_s": 53.95002270396799, "cpu_s": 53.94}
+{"build": "test", "trial": 3, "cpu": 4, "events": 16384, "wall_s": 54.94043031334877, "cpu_s": 54.93}
+{"build": "base", "trial": 4, "cpu": 4, "events": 16384, "wall_s": 53.709561492316425, "cpu_s": 53.7}
+{"build": "test", "trial": 4, "cpu": 2, "events": 16384, "wall_s": 56.682663921266794, "cpu_s": 56.68}

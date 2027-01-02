@@ -1,0 +1,101 @@
+--- a/pkg/noun/zave.c
++++ b/pkg/noun/zave.c
+@@ -103,6 +103,19 @@
+ //
+ enum { _cz_slots = 1024, _cz_mask = _cz_slots - 1 };
+
++static c3_d offers, skips, tables, large, awards, evicted, reinserted, longest;
++
++void
++u3z_credit_report(c3_t reset)
++{
++  if ( !reset ) {
++    fprintf(stderr, "CREDITS %" PRIu64 " %" PRIu64 " %" PRIu64 " %" PRIu64
++                    " %" PRIu64 " %" PRIu64 " %" PRIu64 " %" PRIu64 "\n",
++            offers, skips, tables, large, awards, evicted, reinserted, longest);
++  }
++  offers = skips = tables = large = awards = evicted = reinserted = longest = 0;
++}
++
+ static inline c3_h*
+ _cz_credits(u3h_root* har_u, u3_noun key, c3_w cost_w)
+ {
+@@ -114,7 +127,9 @@
+   c3_h  add_h = c3_min(cost_w >> 14, 16);
+
+   if ( add_h ) {
++    ++large;
+     if ( !tab_h ) {
++      ++tables;
+       tab_h = u3a_walloc(c3_wiseof(c3_h[_cz_slots]));
+       memset(tab_h, 0, _cz_slots * sizeof(c3_h));
+       u3R->pri_p = u3of(c3_h, tab_h);
+@@ -122,6 +137,7 @@
+     c3_h  mug_h = u3r_mug(key);
+     c3_h* got_h = &tab_h[mug_h & _cz_mask];
+     if ( (*got_h & _cz_mask) <= add_h ) {
++      ++awards;
+       *got_h = (mug_h & ~_cz_mask) | add_h;
+     }
+   }
+@@ -151,7 +167,9 @@
+   //  Cheap results can use free slots. A subsequent hit gives them a
+   //  second chance. At capacity, keep the existing entries instead.
+   //
++  ++offers;
+   if ( cold_t && (har_u->use_w >= har_u->max_w) ) {
++    ++skips;
+     u3z(key);
+     return val;
+   }
+@@ -162,9 +180,14 @@
+   //  Each reinsertion spends a credit. The table never grows past
+   //  its limit, and an explicit trim bypasses credits entirely.
+   //
++  c3_d chain = 0;
+   while ( u3_none != del ) {
++    ++evicted;
+     u3_weak nex = u3_none;
+     if ( tab_h && _cz_rescue(tab_h, u3h(del)) ) {
++      ++reinserted;
++      ++chain;
++      if ( chain > longest ) longest = chain;
+       nex = u3h_put_get_with(har_p, u3h(del), u3k(u3t(del)), 0);
+     }
+     u3z(del);
+--- a/pkg/noun/zave.h
++++ b/pkg/noun/zave.h
+@@ -43,6 +43,7 @@
+     */
+ #     define u3z_calls_mask  0x1fffffff
+       extern c3_w u3z_calls_w;
++      void u3z_credit_report(c3_t reset);
+
+     /* u3z_toss(): save a temporary result. TRANSFER key, RETAIN val.
+     */
+--- a/pkg/vere/mars.c
++++ b/pkg/vere/mars.c
+@@ -1137,6 +1137,7 @@
+
+     u3e_Phase = u3e_pha_post;
+     _mars_post(mar_u);
++    u3z_credit_report(0);
+     u3e_Phase = u3e_pha_none;
+
+     u3e_measure_event(u3A->eve_d, ( eve_d != u3A->eve_d ) ? "poke" : "task");
+@@ -1663,6 +1664,7 @@
+     u3m_save();
+   }
+
++  u3z_credit_report(1);
+   u3l_log("---------------- playback starting ----------------");
+
+   if ( (1ULL + eve_d) == log_u->dun_d ) {
+@@ -1705,6 +1707,7 @@
+           }
+
+           u3m_reclaim_due();
++          u3z_credit_report(0);
+
+           if ( sap_d && ((mar_u->dun_d - pas_d) >= sap_d) ) {
+             u3m_save();

@@ -1,0 +1,163 @@
+{
+  "2": {
+    "agents": 25,
+    "changed": [],
+    "sha256": "0d68718536318c1782ca112f494f8a6b2c34be2bf504c7285c650789d5ba271b",
+    "base": {
+      "ops": 40297589603,
+      "kicks": 2024670064,
+      "jets": 525544326,
+      "burns": 27783254,
+      "ford_hits": 25840,
+      "ford_misses": 3663
+    },
+    "test": {
+      "ops": 38555856260,
+      "kicks": 1978573949,
+      "jets": 515876428,
+      "burns": 25611359,
+      "ford_hits": 25840,
+      "ford_misses": 3663
+    },
+    "saved_pct": 4.3222
+  },
+  "3": {
+    "agents": 25,
+    "changed": [
+      "chat",
+      "channels",
+      "search",
+      "notes"
+    ],
+    "sha256": "4fc51283f7cd7fa8a6e5b40d20b69414bb387b189d23f23de26e521d862e1706",
+    "base": {
+      "ops": 3657142322,
+      "kicks": 152618255,
+      "jets": 38866233,
+      "burns": 2720027,
+      "ford_hits": 22259,
+      "ford_misses": 1812
+    },
+    "test": {
+      "ops": 3418972544,
+      "kicks": 146241684,
+      "jets": 37684620,
+      "burns": 2668100,
+      "ford_hits": 22259,
+      "ford_misses": 1812
+    },
+    "saved_pct": 6.5125
+  },
+  "4": {
+    "agents": 25,
+    "changed": [
+      "groups"
+    ],
+    "sha256": "908e7a76a6d8c0464d5116088e12f66ae5759aa9b3db0ce793cec16776dab952",
+    "base": {
+      "ops": 17029554521,
+      "kicks": 1054658945,
+      "jets": 262848546,
+      "burns": 1780268,
+      "ford_hits": 22158,
+      "ford_misses": 1801
+    },
+    "test": {
+      "ops": 16325295310,
+      "kicks": 1035780995,
+      "jets": 259492984,
+      "burns": 1582001,
+      "ford_hits": 22158,
+      "ford_misses": 1801
+    },
+    "saved_pct": 4.1355
+  },
+  "5": {
+    "agents": 25,
+    "changed": [
+      "chat",
+      "channels",
+      "search",
+      "notes"
+    ],
+    "sha256": "9e9f8205688eab294b6dba87df2a0aec6f6b01c570d1665ac3653d1d2dbff369",
+    "base": {
+      "ops": 3658002880,
+      "kicks": 152668947,
+      "jets": 38882213,
+      "burns": 2724901,
+      "ford_hits": 22260,
+      "ford_misses": 1811
+    },
+    "test": {
+      "ops": 3417899694,
+      "kicks": 146241884,
+      "jets": 37688973,
+      "burns": 2672532,
+      "ford_hits": 22260,
+      "ford_misses": 1811
+    },
+    "saved_pct": 6.5638
+  },
+  "6": {
+    "agents": 25,
+    "changed": [],
+    "sha256": "0d68718536318c1782ca112f494f8a6b2c34be2bf504c7285c650789d5ba271b",
+    "base": {
+      "ops": 40651617,
+      "kicks": 2188816,
+      "jets": 571805,
+      "burns": 241920,
+      "ford_hits": 22112,
+      "ford_misses": 1799
+    },
+    "test": {
+      "ops": 40651617,
+      "kicks": 2188816,
+      "jets": 571805,
+      "burns": 241920,
+      "ford_hits": 22112,
+      "ford_misses": 1799
+    },
+    "saved_pct": 0.0
+  },
+  "7": {
+    "agents": 25,
+    "changed": [
+      "groups",
+      "chat",
+      "notify",
+      "grouper",
+      "groups-ui",
+      "channels",
+      "channels-server",
+      "profile",
+      "activity",
+      "contacts",
+      "reel",
+      "lanyard",
+      "expose",
+      "presence",
+      "steward",
+      "notes"
+    ],
+    "sha256": "a45e26ab06419088211adbe9c34d62feb7f8ecc83408b75544ddf09c09ba8460",
+    "base": {
+      "ops": 33278522641,
+      "kicks": 1781033760,
+      "jets": 450017819,
+      "burns": 12384071,
+      "ford_hits": 25367,
+      "ford_misses": 3245
+    },
+    "test": {
+      "ops": 31587407860,
+      "kicks": 1736334905,
+      "jets": 440589790,
+      "burns": 10262765,
+      "ford_hits": 25367,
+      "ford_misses": 3245
+    },
+    "saved_pct": 5.0817
+  }
+}

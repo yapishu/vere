@@ -1,0 +1,128 @@
+{
+  "2": {
+    "base": {
+      "ops": 18015449475,
+      "inside": 2460848770,
+      "calls": 2788,
+      "large": 32,
+      "outside": 15554600705
+    },
+    "test": {
+      "ops": 16133052850,
+      "inside": 1182282349,
+      "calls": 2770,
+      "large": 18,
+      "outside": 14950770501
+    },
+    "saved": {
+      "ops": 1882396625,
+      "inside": 1278566421,
+      "outside": 603830204
+    }
+  },
+  "3": {
+    "base": {
+      "ops": 2376974741,
+      "inside": 521767643,
+      "calls": 303,
+      "large": 7,
+      "outside": 1855207098
+    },
+    "test": {
+      "ops": 2167043866,
+      "inside": 351071785,
+      "calls": 305,
+      "large": 6,
+      "outside": 1815972081
+    },
+    "saved": {
+      "ops": 209930875,
+      "inside": 170695858,
+      "outside": 39235017
+    }
+  },
+  "4": {
+    "base": {
+      "ops": 1793310289,
+      "inside": 954662532,
+      "calls": 166,
+      "large": 14,
+      "outside": 838647757
+    },
+    "test": {
+      "ops": 986525225,
+      "inside": 313078429,
+      "calls": 152,
+      "large": 5,
+      "outside": 673446796
+    },
+    "saved": {
+      "ops": 806785064,
+      "inside": 641584103,
+      "outside": 165200961
+    }
+  },
+  "5": {
+    "base": {
+      "ops": 2364379757,
+      "inside": 510489738,
+      "calls": 288,
+      "large": 6,
+      "outside": 1853890019
+    },
+    "test": {
+      "ops": 2128669904,
+      "inside": 329086347,
+      "calls": 290,
+      "large": 5,
+      "outside": 1799583557
+    },
+    "saved": {
+      "ops": 235709853,
+      "inside": 181403391,
+      "outside": 54306462
+    }
+  },
+  "6": {
+    "base": {
+      "ops": 40651617,
+      "inside": 0,
+      "calls": 0,
+      "large": 0,
+      "outside": 40651617
+    },
+    "test": {
+      "ops": 40651617,
+      "inside": 0,
+      "calls": 0,
+      "large": 0,
+      "outside": 40651617
+    },
+    "saved": {
+      "ops": 0,
+      "inside": 0,
+      "outside": 0
+    }
+  },
+  "7": {
+    "base": {
+      "ops": 10600588598,
+      "inside": 2189230585,
+      "calls": 2153,
+      "large": 29,
+      "outside": 8411358013
+    },
+    "test": {
+      "ops": 9058036491,
+      "inside": 1143131468,
+      "calls": 2141,
+      "large": 18,
+      "outside": 7914905023
+    },
+    "saved": {
+      "ops": 1542552107,
+      "inside": 1046099117,
+      "outside": 496452990
+    }
+  }
+}

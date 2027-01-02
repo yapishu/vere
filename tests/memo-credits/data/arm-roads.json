@@ -1,0 +1,75 @@
+{
+  "3": {
+    "ops": 2167043866,
+    "calls": 2,
+    "covered": 129986949,
+    "repeats": 0,
+    "repeated_ops": 0,
+    "full": 2,
+    "roads": 2,
+    "keys": 2,
+    "agents": {
+      "chat": 1,
+      "channels": 1
+    },
+    "covered_pct": 5.9984,
+    "repeated_ops_pct": 0.0
+  },
+  "4": {
+    "ops": 986525225,
+    "calls": 1,
+    "covered": 65018782,
+    "repeats": 0,
+    "repeated_ops": 0,
+    "full": 1,
+    "roads": 1,
+    "keys": 1,
+    "agents": {
+      "groups": 1
+    },
+    "covered_pct": 6.5907,
+    "repeated_ops_pct": 0.0
+  },
+  "5": {
+    "ops": 2128669904,
+    "calls": 2,
+    "covered": 129925350,
+    "repeats": 0,
+    "repeated_ops": 0,
+    "full": 2,
+    "roads": 2,
+    "keys": 2,
+    "agents": {
+      "chat": 1,
+      "channels": 1
+    },
+    "covered_pct": 6.1036,
+    "repeated_ops_pct": 0.0
+  },
+  "6": {
+    "ops": 40651617,
+    "calls": 0,
+    "covered": 0,
+    "repeats": 0,
+    "repeated_ops": 0,
+    "full": 0,
+    "roads": 0,
+    "keys": 0,
+    "agents": {},
+    "covered_pct": 0.0,
+    "repeated_ops_pct": 0.0
+  },
+  "7": {
+    "ops": 9058036491,
+    "calls": 0,
+    "covered": 0,
+    "repeats": 0,
+    "repeated_ops": 0,
+    "full": 0,
+    "roads": 0,
+    "keys": 0,
+    "agents": {},
+    "covered_pct": 0.0,
+    "repeated_ops_pct": 0.0
+  }
+}

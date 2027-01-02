@@ -1,0 +1,48 @@
+{
+  "2": {
+    "agents": 25,
+    "changed": [],
+    "sha256": "7b4f964ac2f379b057bf5a5d08489e758368e86f4dd5eba37c1f0d95c67a3d41",
+    "base": {
+      "ops": 17890085293,
+      "kicks": 551060983,
+      "jets": 156389270,
+      "burns": 30616996,
+      "ford_hits": 25840,
+      "ford_misses": 3663
+    },
+    "test": {
+      "ops": 16141550173,
+      "kicks": 504842616,
+      "jets": 146608454,
+      "burns": 28486254,
+      "ford_hits": 25840,
+      "ford_misses": 3663
+    },
+    "saved_pct": 9.7738
+  },
+  "3": {
+    "agents": 25,
+    "changed": [
+      "groups"
+    ],
+    "sha256": "3a7dcda25bf7760dbcb23c1db8036c05cf012f584ded6252d59990776c7bc869",
+    "base": {
+      "ops": 1803711196,
+      "kicks": 50923352,
+      "jets": 11570489,
+      "burns": 1817599,
+      "ford_hits": 22158,
+      "ford_misses": 1801
+    },
+    "test": {
+      "ops": 941607212,
+      "kicks": 27828205,
+      "jets": 7472580,
+      "burns": 1579069,
+      "ford_hits": 22158,
+      "ford_misses": 1801
+    },
+    "saved_pct": 47.7961
+  }
+}

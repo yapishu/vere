@@ -1,0 +1,166 @@
+{
+  "arm": {
+    "2": {
+      "base": {
+        "wish": 0,
+        "print": 0,
+        "fast": 238714046,
+        "spin": 396,
+        "loop": 372,
+        "other": 0,
+        "mine": 4
+      },
+      "test": {
+        "wish": 0,
+        "print": 0,
+        "fast": 223591440,
+        "spin": 396,
+        "loop": 372,
+        "other": 0,
+        "mine": 4
+      }
+    },
+    "3": {
+      "base": {
+        "wish": 0,
+        "print": 0,
+        "fast": 25355154,
+        "spin": 56,
+        "loop": 386,
+        "other": 0,
+        "mine": 0
+      },
+      "test": {
+        "wish": 0,
+        "print": 0,
+        "fast": 23884208,
+        "spin": 56,
+        "loop": 386,
+        "other": 0,
+        "mine": 0
+      }
+    },
+    "4": {
+      "base": {
+        "wish": 0,
+        "print": 0,
+        "fast": 16380997,
+        "spin": 56,
+        "loop": 386,
+        "other": 0,
+        "mine": 0
+      },
+      "test": {
+        "wish": 0,
+        "print": 0,
+        "fast": 10459583,
+        "spin": 56,
+        "loop": 386,
+        "other": 0,
+        "mine": 0
+      }
+    },
+    "5": {
+      "base": {
+        "wish": 0,
+        "print": 0,
+        "fast": 25279413,
+        "spin": 56,
+        "loop": 386,
+        "other": 0,
+        "mine": 0
+      },
+      "test": {
+        "wish": 0,
+        "print": 0,
+        "fast": 23548316,
+        "spin": 56,
+        "loop": 386,
+        "other": 0,
+        "mine": 0
+      }
+    },
+    "6": {
+      "base": {
+        "wish": 0,
+        "print": 0,
+        "fast": 794508,
+        "spin": 56,
+        "loop": 386,
+        "other": 0,
+        "mine": 0
+      },
+      "test": {
+        "wish": 0,
+        "print": 0,
+        "fast": 794508,
+        "spin": 56,
+        "loop": 386,
+        "other": 0,
+        "mine": 0
+      }
+    },
+    "7": {
+      "base": {
+        "wish": 0,
+        "print": 0,
+        "fast": 114168052,
+        "spin": 323,
+        "loop": 386,
+        "other": 0,
+        "mine": 0
+      },
+      "test": {
+        "wish": 0,
+        "print": 0,
+        "fast": 101586347,
+        "spin": 323,
+        "loop": 386,
+        "other": 0,
+        "mine": 0
+      }
+    }
+  },
+  "role-arm": {
+    "2": {
+      "base": {
+        "wish": 0,
+        "print": 0,
+        "fast": 237825083,
+        "spin": 396,
+        "loop": 372,
+        "other": 0,
+        "mine": 4
+      },
+      "test": {
+        "wish": 0,
+        "print": 0,
+        "fast": 223679793,
+        "spin": 396,
+        "loop": 372,
+        "other": 0,
+        "mine": 4
+      }
+    },
+    "3": {
+      "base": {
+        "wish": 0,
+        "print": 0,
+        "fast": 16477716,
+        "spin": 56,
+        "loop": 386,
+        "other": 0,
+        "mine": 0
+      },
+      "test": {
+        "wish": 0,
+        "print": 0,
+        "fast": 10048391,
+        "spin": 56,
+        "loop": 386,
+        "other": 0,
+        "mine": 0
+      }
+    }
+  }
+}

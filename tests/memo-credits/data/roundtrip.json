@@ -1,0 +1,30 @@
+[
+  {
+    "step": "start",
+    "bits": 32,
+    "migration": null,
+    "agents": 25,
+    "init": "[0 %avow 0 %noun 0 0]"
+  },
+  {
+    "step": "widen",
+    "bits": 64,
+    "migration": "32->64",
+    "agents": 25,
+    "init": "[0 %avow 0 %noun 0 0]"
+  },
+  {
+    "step": "narrow",
+    "bits": 32,
+    "migration": "64->32",
+    "agents": 25,
+    "init": "[0 %avow 0 %noun 0 0]"
+  },
+  {
+    "step": "parent",
+    "bits": 32,
+    "migration": null,
+    "agents": 25,
+    "init": "[0 %avow 0 %noun 0 0]"
+  }
+]

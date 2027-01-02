@@ -1,0 +1,71 @@
+{
+  "admin": {
+    "tasks": 52,
+    "totals": {
+      "offers": 1338471,
+      "skipped": 805982,
+      "tables": 15,
+      "large": 5551,
+      "awards": 3284,
+      "evicted": 431063,
+      "reinserted": 4477,
+      "longest_chain": 2
+    },
+    "busiest": {
+      "offers": 1295151,
+      "skipped": 805982,
+      "tables": 4,
+      "large": 5411,
+      "awards": 3145,
+      "evicted": 431063,
+      "reinserted": 4477,
+      "longest_chain": 2
+    }
+  },
+  "shared": {
+    "tasks": 63,
+    "totals": {
+      "offers": 8389036,
+      "skipped": 5585692,
+      "tables": 60,
+      "large": 40381,
+      "awards": 22324,
+      "evicted": 2015518,
+      "reinserted": 22448,
+      "longest_chain": 3
+    },
+    "busiest": {
+      "offers": 8342447,
+      "skipped": 5585692,
+      "tables": 48,
+      "large": 40240,
+      "awards": 22184,
+      "evicted": 2015518,
+      "reinserted": 22448,
+      "longest_chain": 3
+    }
+  },
+  "install": {
+    "tasks": 76,
+    "totals": {
+      "offers": 10775491,
+      "skipped": 7085241,
+      "tables": 695,
+      "large": 62945,
+      "awards": 35888,
+      "evicted": 2409363,
+      "reinserted": 27986,
+      "longest_chain": 3
+    },
+    "busiest": {
+      "offers": 10663710,
+      "skipped": 7085241,
+      "tables": 657,
+      "large": 62563,
+      "awards": 35507,
+      "evicted": 2409363,
+      "reinserted": 27986,
+      "longest_chain": 3
+    }
+  }
+}

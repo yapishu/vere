@@ -1,0 +1,22 @@
+{
+  "hits": {
+    "commit": "2cba940dfa15f8258177c2bb375c11bb11b974c8",
+    "files": 44,
+    "sha256": "545c6e50d72c85e982bed62206235301a668f7745e6cad64bdc6191fb654b324"
+  },
+  "jars": {
+    "commit": "12474ed29aa1dd8a3b10ee2c1cf97d66dbb43c51",
+    "files": 31,
+    "sha256": "11ec7cc6a3412d4f7634aeeb98078fdd8120acc16caf7b41881e41d5b976c458"
+  },
+  "groups": {
+    "commit": "4cbb7afe2a134071fd8485a0c2d01967e4113a03",
+    "files": 734,
+    "sha256": "1c1bc8d2a72fba006e7128e696b3f25df942beb47592c3fc2d1e24df77fbb9e5"
+  },
+  "harness": {
+    "commit": "4cbb7afe2a134071fd8485a0c2d01967e4113a03",
+    "files": 434,
+    "sha256": "47cf59dd42612e0bd9f845b4647b56acd070310752a750b5695c47c562642c72"
+  }
+}

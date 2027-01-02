@@ -1,0 +1,71 @@
+{
+  "hits": {
+    "tasks": 57,
+    "totals": {
+      "offers": 143227,
+      "skipped": 0,
+      "tables": 50,
+      "large": 941,
+      "awards": 901,
+      "evicted": 0,
+      "reinserted": 0,
+      "longest_chain": 0
+    },
+    "busiest": {
+      "offers": 91508,
+      "skipped": 0,
+      "tables": 31,
+      "large": 771,
+      "awards": 736,
+      "evicted": 0,
+      "reinserted": 0,
+      "longest_chain": 0
+    }
+  },
+  "jars": {
+    "tasks": 49,
+    "totals": {
+      "offers": 112385,
+      "skipped": 1284,
+      "tables": 32,
+      "large": 644,
+      "awards": 628,
+      "evicted": 1076,
+      "reinserted": 1,
+      "longest_chain": 1
+    },
+    "busiest": {
+      "offers": 61964,
+      "skipped": 1284,
+      "tables": 14,
+      "large": 478,
+      "awards": 463,
+      "evicted": 1076,
+      "reinserted": 1,
+      "longest_chain": 1
+    }
+  },
+  "harness": {
+    "tasks": 59,
+    "totals": {
+      "offers": 3215946,
+      "skipped": 2182862,
+      "tables": 240,
+      "large": 24333,
+      "awards": 8839,
+      "evicted": 805018,
+      "reinserted": 10520,
+      "longest_chain": 3
+    },
+    "busiest": {
+      "offers": 3155967,
+      "skipped": 2182862,
+      "tables": 222,
+      "large": 24148,
+      "awards": 8656,
+      "evicted": 805018,
+      "reinserted": 10520,
+      "longest_chain": 3
+    }
+  }
+}

@@ -1,0 +1,175 @@
+{
+  "events": 16384,
+  "totals": {
+    "offers": 12616838,
+    "skipped": 0,
+    "tables": 950,
+    "large": 46321,
+    "awards": 46321,
+    "evicted": 0,
+    "reinserted": 0,
+    "longest_chain": 0
+  },
+  "batches": [
+    {
+      "offers": 750970,
+      "skipped": 0,
+      "tables": 37,
+      "large": 2149,
+      "awards": 2149,
+      "evicted": 0,
+      "reinserted": 0,
+      "longest_chain": 0
+    },
+    {
+      "offers": 855539,
+      "skipped": 0,
+      "tables": 74,
+      "large": 3815,
+      "awards": 3815,
+      "evicted": 0,
+      "reinserted": 0,
+      "longest_chain": 0
+    },
+    {
+      "offers": 591599,
+      "skipped": 0,
+      "tables": 36,
+      "large": 2191,
+      "awards": 2191,
+      "evicted": 0,
+      "reinserted": 0,
+      "longest_chain": 0
+    },
+    {
+      "offers": 485803,
+      "skipped": 0,
+      "tables": 28,
+      "large": 1423,
+      "awards": 1423,
+      "evicted": 0,
+      "reinserted": 0,
+      "longest_chain": 0
+    },
+    {
+      "offers": 449603,
+      "skipped": 0,
+      "tables": 25,
+      "large": 1135,
+      "awards": 1135,
+      "evicted": 0,
+      "reinserted": 0,
+      "longest_chain": 0
+    },
+    {
+      "offers": 551188,
+      "skipped": 0,
+      "tables": 40,
+      "large": 1816,
+      "awards": 1816,
+      "evicted": 0,
+      "reinserted": 0,
+      "longest_chain": 0
+    },
+    {
+      "offers": 429874,
+      "skipped": 0,
+      "tables": 25,
+      "large": 1135,
+      "awards": 1135,
+      "evicted": 0,
+      "reinserted": 0,
+      "longest_chain": 0
+    },
+    {
+      "offers": 352419,
+      "skipped": 0,
+      "tables": 15,
+      "large": 681,
+      "awards": 681,
+      "evicted": 0,
+      "reinserted": 0,
+      "longest_chain": 0
+    },
+    {
+      "offers": 1914817,
+      "skipped": 0,
+      "tables": 51,
+      "large": 3648,
+      "awards": 3648,
+      "evicted": 0,
+      "reinserted": 0,
+      "longest_chain": 0
+    },
+    {
+      "offers": 810334,
+      "skipped": 0,
+      "tables": 77,
+      "large": 3343,
+      "awards": 3343,
+      "evicted": 0,
+      "reinserted": 0,
+      "longest_chain": 0
+    },
+    {
+      "offers": 581967,
+      "skipped": 0,
+      "tables": 43,
+      "large": 2357,
+      "awards": 2357,
+      "evicted": 0,
+      "reinserted": 0,
+      "longest_chain": 0
+    },
+    {
+      "offers": 434826,
+      "skipped": 0,
+      "tables": 23,
+      "large": 1291,
+      "awards": 1291,
+      "evicted": 0,
+      "reinserted": 0,
+      "longest_chain": 0
+    },
+    {
+      "offers": 561835,
+      "skipped": 0,
+      "tables": 42,
+      "large": 2008,
+      "awards": 2008,
+      "evicted": 0,
+      "reinserted": 0,
+      "longest_chain": 0
+    },
+    {
+      "offers": 1067941,
+      "skipped": 0,
+      "tables": 98,
+      "large": 5866,
+      "awards": 5866,
+      "evicted": 0,
+      "reinserted": 0,
+      "longest_chain": 0
+    },
+    {
+      "offers": 845686,
+      "skipped": 0,
+      "tables": 76,
+      "large": 3880,
+      "awards": 3880,
+      "evicted": 0,
+      "reinserted": 0,
+      "longest_chain": 0
+    },
+    {
+      "offers": 1932437,
+      "skipped": 0,
+      "tables": 260,
+      "large": 9583,
+      "awards": 9583,
+      "evicted": 0,
+      "reinserted": 0,
+      "longest_chain": 0
+    }
+  ]
+}

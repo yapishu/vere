@@ -1,0 +1,16 @@
+{"build": "base", "trial": 1, "cpu": 6, "events": 16384, "wall_s": 60.3908681627363, "cpu_s": 60.37}
+{"build": "test", "trial": 1, "cpu": 8, "events": 16384, "wall_s": 61.13035188335925, "cpu_s": 61.12}
+{"build": "base", "trial": 2, "cpu": 8, "events": 16384, "wall_s": 61.99889730941504, "cpu_s": 61.99}
+{"build": "test", "trial": 2, "cpu": 6, "events": 16384, "wall_s": 62.57280072197318, "cpu_s": 62.53}
+{"build": "base", "trial": 3, "cpu": 6, "events": 16384, "wall_s": 64.35971785802394, "cpu_s": 64.28}
+{"build": "test", "trial": 3, "cpu": 8, "events": 16384, "wall_s": 65.78964816499501, "cpu_s": 65.78}
+{"build": "base", "trial": 4, "cpu": 8, "events": 16384, "wall_s": 62.30001801904291, "cpu_s": 62.29}
+{"build": "test", "trial": 4, "cpu": 6, "events": 16384, "wall_s": 62.979798052459955, "cpu_s": 62.96}
+{"build": "base", "trial": 5, "cpu": 6, "events": 16384, "wall_s": 59.68944385740906, "cpu_s": 59.68}
+{"build": "test", "trial": 5, "cpu": 8, "events": 16384, "wall_s": 60.67284544557333, "cpu_s": 60.67}
+{"build": "base", "trial": 6, "cpu": 8, "events": 16384, "wall_s": 58.15799763426185, "cpu_s": 58.16}
+{"build": "test", "trial": 6, "cpu": 6, "events": 16384, "wall_s": 59.14965076930821, "cpu_s": 59.15}
+{"build": "base", "trial": 7, "cpu": 6, "events": 16384, "wall_s": 59.18858491256833, "cpu_s": 59.18}
+{"build": "test", "trial": 7, "cpu": 8, "events": 16384, "wall_s": 60.386459373869, "cpu_s": 60.38}
+{"build": "base", "trial": 8, "cpu": 8, "events": 16384, "wall_s": 59.23906134068966, "cpu_s": 59.22}
+{"build": "test", "trial": 8, "cpu": 6, "events": 16384, "wall_s": 60.3421345949173, "cpu_s": 60.34}

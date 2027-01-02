@@ -1,0 +1,165 @@
+{
+  "control": {
+    "2": {
+      "agents": 25,
+      "cpu": 110.157215,
+      "ops": 16141550173,
+      "kicks": 504842616,
+      "jets": 146608454,
+      "burns": 28486254,
+      "ford_misses": 3663,
+      "ford_hits": 25840,
+      "cover": {}
+    },
+    "3": {
+      "agents": 25,
+      "cpu": 6.767826,
+      "ops": 941607212,
+      "kicks": 27828205,
+      "jets": 7472580,
+      "burns": 1579069,
+      "ford_misses": 1801,
+      "ford_hits": 22158,
+      "cover": {}
+    }
+  },
+  "trace": {
+    "2": {
+      "agents": 25,
+      "cpu": 659.24115,
+      "ops": 16141550173,
+      "kicks": 504842616,
+      "jets": 146608454,
+      "burns": 28486254,
+      "ford_misses": 3663,
+      "ford_hits": 25840,
+      "cover": {},
+      "calls": 533333264,
+      "effects": 223680561,
+      "reentries": 28486204,
+      "squash_calls": 0,
+      "squash_ops": 0,
+      "keys": 810309351,
+      "index_bytes": 8249278464,
+      "local_keys": 0
+    },
+    "3": {
+      "agents": 25,
+      "cpu": 46.11254,
+      "ops": 941607212,
+      "kicks": 27828205,
+      "jets": 7472580,
+      "burns": 1579069,
+      "ford_misses": 1801,
+      "ford_hits": 22158,
+      "cover": {
+        "whole": {
+          "ops": 672353907,
+          "calls": 5257202,
+          "at_least_64": 620943424,
+          "at_least_1024": 545801025,
+          "outside": 672353907,
+          "percent": 71.4049
+        },
+        "slots": {
+          "ops": 682404210,
+          "calls": 6766613,
+          "at_least_64": 612716752,
+          "at_least_1024": 513748041,
+          "outside": 682404210,
+          "percent": 72.4723
+        },
+        "slots_result": {
+          "ops": 678190516,
+          "calls": 6129643,
+          "at_least_64": 612716752,
+          "at_least_1024": 513748041,
+          "outside": 678190516,
+          "percent": 72.0248
+        },
+        "used": {
+          "ops": 739115583,
+          "calls": 5049063,
+          "at_least_64": 691498569,
+          "at_least_1024": 544927212,
+          "outside": 739115583,
+          "percent": 78.4951
+        },
+        "used_result": {
+          "ops": 729627935,
+          "calls": 4440826,
+          "at_least_64": 686835649,
+          "at_least_1024": 537409848,
+          "outside": 729627935,
+          "percent": 77.4875
+        },
+        "loose_result": {
+          "ops": 757158486,
+          "calls": 3460209,
+          "at_least_64": 725063825,
+          "at_least_1024": 571279387,
+          "outside": 757158486,
+          "percent": 80.4113
+        },
+        "output": {
+          "ops": 935838355,
+          "calls": 343151,
+          "at_least_64": 932259085,
+          "at_least_1024": 928427910,
+          "outside": 935838355,
+          "percent": 99.3873
+        },
+        "combined": {
+          "ops": 741762931,
+          "calls": 4232155,
+          "at_least_64": 700438822,
+          "at_least_1024": 569306517,
+          "outside": 741762931,
+          "percent": 78.7763
+        },
+        "quiet": {
+          "ops": 272399325,
+          "calls": 6176858,
+          "at_least_64": 194206849,
+          "at_least_1024": 25316099,
+          "outside": 272399325,
+          "percent": 28.9292
+        },
+        "repeat": {
+          "ops": 603933854,
+          "calls": 7295228,
+          "at_least_64": 534975008,
+          "at_least_1024": 416610662,
+          "outside": 603933854,
+          "percent": 64.1386
+        },
+        "either": {
+          "ops": 790620805,
+          "calls": 3989402,
+          "at_least_64": 752964761,
+          "at_least_1024": 619432330,
+          "outside": 790620805,
+          "percent": 83.965
+        }
+      },
+      "calls": 29409169,
+      "effects": 10048833,
+      "reentries": 1579019,
+      "squash_calls": 0,
+      "squash_ops": 0,
+      "keys": 810309351,
+      "index_bytes": 8391235872,
+      "local_keys": 14635242
+    }
+  },
+  "changed": {
+    "2": [],
+    "3": [
+      "groups"
+    ]
+  },
+  "plain_cpu_s": {
+    "2": 153.479228,
+    "3": 8.847464
+  }
+}
