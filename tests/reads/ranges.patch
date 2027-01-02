@@ -1,0 +1,40 @@
+diff --git a/pkg/noun/jets.c b/pkg/noun/jets.c
+--- a/pkg/noun/jets.c
++++ b/pkg/noun/jets.c
+@@ -2109,6 +2109,8 @@ u3j_rite_mine(u3j_rite* rit_u, u3_noun clu, u3_noun cor)
+   if ( non_t ||
+        c3n == u3r_sing(rit_u->clu, clu) ||
+        c3n == _cj_fine(cor, rit_u->fin_p) ) {
++    extern void reads_mine(void);
++    reads_mine();
+     u3_weak loc = _cj_mile(u3k(clu), u3k(cor));
+     if ( u3_none != loc ) {
+       u3p(u3j_fink) fon_p = rit_u->fin_p;
+diff --git a/pkg/noun/nock.c b/pkg/noun/nock.c
+--- a/pkg/noun/nock.c
++++ b/pkg/noun/nock.c
+@@ -2881,5 +2881,6 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+         }
+       }
++      if ( rd_active && rd_memos && u3_none == o ) rd_miss();
+       if ( u3_none == o ) rd_slot(x);
+       else if ( rd_active ) rd_opaque(16, rd_value(x), rd_value(o));
+       if ( u3_none == o ) {
+@@ -2897,4 +2898,5 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+     do_save:
+       x   = _n_pep(mov, off);  // product
+       top = _n_peek(off);
++      if ( rd_active && rd_memos ) rd_save(u3h(*top) & 3, u3t(*top), x);
+       o   = *top;
+diff --git a/pkg/noun/manage.c b/pkg/noun/manage.c
+--- a/pkg/noun/manage.c
++++ b/pkg/noun/manage.c
+@@ -1503,6 +1503,8 @@
+   */
+   {
+     u3R = rod_u;
++    extern void rd_new_road(void);
++    rd_new_road();
+     u3a_sand_open();
+     _pave_parts();
+   }

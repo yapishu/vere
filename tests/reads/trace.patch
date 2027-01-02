@@ -1,0 +1,499 @@
+diff --git a/pkg/noun/allocate.c b/pkg/noun/allocate.c
+index e76ef0d240..8405fe34c3 100644
+--- a/pkg/noun/allocate.c
++++ b/pkg/noun/allocate.c
+@@ -705,6 +705,7 @@ _me_wash_north(u3_noun dog)
+     if ( dog_u->mug_w == 0 ) return;
+
+     dog_u->mug_w = 0;    //  power wash
++    RD_CLEAR(dog_u);
+
+     if ( _(u3a_is_pom(dog)) ) {
+       u3a_cell* god_u = (u3a_cell *)(void *)dog_u;
+@@ -737,6 +738,7 @@ _me_wash_south(u3_noun dog)
+     if ( dog_u->mug_w == 0 ) return;
+
+     dog_u->mug_w = 0;    //  power wash
++    RD_CLEAR(dog_u);
+
+     if ( _(u3a_is_pom(dog)) ) {
+       u3a_cell* god_u = (u3a_cell *)(void *)dog_u;
+@@ -1120,6 +1122,7 @@ _ca_take_atom(u3a_atom* old_u)
+ #endif
+
+   new_u->mug_w = old_u->mug_w;
++  RD_CLEAR(new_u);
+   new_u->len_w = old_u->len_w;
+   memcpy(new_u->buf_w, old_u->buf_w, (size_t)old_u->len_w * sizeof(c3_w));
+
+@@ -1149,6 +1152,7 @@ _ca_take_cell(u3a_cell* old_u, u3_noun hed, u3_noun tel)
+
+   new_u->use_w = 1;
+   new_u->mug_w = old_u->mug_w;
++  RD_CLEAR(new_u);
+   new_u->hed   = hed;
+   new_u->tel   = tel;
+   //  borrow mug slot to record new destination in [old_u]
+diff --git a/pkg/noun/allocate.h b/pkg/noun/allocate.h
+index 09844eb10b..97cf6c930d 100644
+--- a/pkg/noun/allocate.h
++++ b/pkg/noun/allocate.h
+@@ -391,7 +391,13 @@ STATIC_ASSERT( u3a_vits <= u3a_min_log,
+
+   /**  Macros.  Should be better commented.
+   **/
+-    /* u3a_is_cat(): yes if noun [som] is direct atom.
++    // The offline observer never keeps a fingerprint across reuse.
++  extern uint64_t* rd_cache;
++# define RD_CLEAR(p) do {                                              \
++    if ( rd_cache ) rd_cache[u3a_outa(p) >> u3a_min_log] = 0;          \
++  } while (0)
++
++  /* u3a_is_cat(): yes if noun [som] is direct atom.
+     */
+ #     define u3a_is_cat(som)    (((som) >> (u3a_word_bits - 1)) ? c3n : c3y)
+
+diff --git a/pkg/noun/imprison.c b/pkg/noun/imprison.c
+index ac4ef10269..6342861f17 100644
+--- a/pkg/noun/imprison.c
++++ b/pkg/noun/imprison.c
+@@ -173,6 +173,7 @@ _ci_atom_mint(u3a_atom* vat_u, c3_w len_w)
+   }
+
+   vat_u->len_w = len_w;
++  RD_CLEAR(vat_u);  // Slab growth or trimming can move the atom.
+
+   return u3a_to_pug(u3a_outa(nov_w));
+ }
+@@ -411,6 +412,7 @@ u3i_half(c3_h dat_h)
+
+     vat_u->use_w = 1;
+     vat_u->mug_w = 0;
++    RD_CLEAR(vat_u);
+     vat_u->len_w = 1;
+     vat_u->buf_w[0] = dat_h;
+
+@@ -454,6 +456,7 @@ u3i_chub_atom(c3_d dat_d)
+
+     vat_u->use_w = 1;
+     vat_u->mug_w = 0;
++    RD_CLEAR(vat_u);
+     vat_u->len_w = 1;
+     vat_u->buf_w[0] = dat_d;
+
+@@ -656,6 +659,7 @@ _ci_defcons_cold(u3_noun** hed, u3_noun** tel)
+
+   nov_u->use_w = 1;
+   nov_u->mug_w = 0;
++  RD_CLEAR(nov_u);
+
+ #ifdef U3_MEMORY_DEBUG
+   nov_u->hed = u3_none;
+@@ -683,6 +687,7 @@ u3i_cell_cold(u3_noun a, u3_noun b)
+
+     nov_u->use_w = 1;
+     nov_u->mug_w = 0;
++    RD_CLEAR(nov_u);
+     nov_u->hed = a;
+     nov_u->tel = b;
+
+@@ -711,6 +716,7 @@ u3i_defcons(u3_noun** hed, u3_noun** tel)
+     else {
+       nov_u->use_w = 1;
+       nov_u->mug_w = 0;
++      RD_CLEAR(nov_u);
+
+ #ifdef U3_MEMORY_DEBUG
+       nov_u->hed = u3_none;
+@@ -812,6 +818,7 @@ u3i_edit(u3_noun big, u3_noun axe, u3_noun som)
+           out  = &(old[bit_y]);
+           big  = *out;
+           big_u->mug_w = 0;
++          RD_CLEAR(big_u);
+         }
+         else  {
+           u3_noun  luz = big;
+diff --git a/pkg/noun/imprison.h b/pkg/noun/imprison.h
+index 1c0341ea39..d9080f6e0e 100644
+--- a/pkg/noun/imprison.h
++++ b/pkg/noun/imprison.h
+@@ -173,6 +173,7 @@
+
+             nov_u->use_w = 1;
+             nov_u->mug_w = 0;
++            RD_CLEAR(nov_u);
+             nov_u->hed = a;
+             nov_u->tel = b;
+
+diff --git a/pkg/noun/nock.c b/pkg/noun/nock.c
+index cbf5b5ca13..e02c286620 100644
+--- a/pkg/noun/nock.c
++++ b/pkg/noun/nock.c
+@@ -728,6 +728,7 @@ _n_prog_new(c3_w byc_w, c3_w cal_w,
+                (pod_w * sizeof(u3_noun)) + (ped_w * sizeof(u3n_memo));
+
+   u3n_prog* pog_u     = u3a_malloc(sizeof(u3n_prog) + dat_w);
++  RD_CLEAR(pog_u);
+   pog_u->byc_u.own_o = c3y;
+   pog_u->byc_u.len_w = byc_w;
+   pog_u->byc_u.ops_y = (c3_y*) _n_prog_dat(pog_u);
+@@ -763,6 +764,7 @@ _n_prog_old(u3n_prog* sep_u)
+                (pod_w * sizeof(u3_noun)) + (ped_w * sizeof(u3n_memo));
+
+   u3n_prog* pog_u     = u3a_malloc(sizeof(u3n_prog) + dat_w);
++  RD_CLEAR(pog_u);
+   pog_u->byc_u.own_o = c3n;
+   pog_u->byc_u.len_w = sep_u->byc_u.len_w;
+   pog_u->byc_u.ops_y = sep_u->byc_u.ops_y;
+@@ -2247,6 +2249,8 @@ typedef struct __attribute__((__packed__)) {
+   c3_w     ip_w;
+ } burnframe;
+
++#include "reads.inc"
++
+ /* _n_burn(): pog: program
+  *            bus: subject (TRANSFER)
+  *            mov: -1 north, 1 south
+@@ -2272,6 +2276,14 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+   u3p(void) empty;
+   burnframe* fam;
+
++  reads_burns++;
++  size_t base_depth = rd_depth;
++  uint64_t core_id = 0;
++  int nock_tail = 0;
++  if ( rd_active ) {
++    if ( rd_depth ) rd_reentries++;
++    rd_enter(pog_u, rd_value(bus), 0);
++  }
+   empty = u3R->cap_p;
+   _n_push(mov, off, bus);
+
+@@ -2281,16 +2293,18 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+ #ifdef VERBOSE_BYTECODE
+   #define BURN() fprintf(stderr, "%s ", opcode_names[pog[ip_w]]); goto *lab[pog[ip_w++]]
+ #else
+-  #define BURN() goto *lab[pog[ip_w++]]
++  #define BURN() do { reads_ops++; goto *lab[pog[ip_w++]]; } while (0)
+ #endif
+   BURN();
+   {
+     do_halt: // [product ...burnframes...]
+       x = _n_pep(mov, off);
++      if ( rd_active ) rd_leave(x);
+ #ifdef VERBOSE_BYTECODE
+       fprintf(stderr, "return\r\n");
+ #endif
+       if ( empty == u3R->cap_p ) {
++        u3_assert(rd_depth == base_depth);
+         return x;
+       }
+       else {
+@@ -2314,6 +2328,7 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+     do_copy:
+       top = _n_peek(off);
+       _n_push(mov, off, u3k(*top));
++      rd_slot(*_n_peek(off));
+       BURN();
+
+     do_swap:
+@@ -2351,6 +2366,7 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+     do_head:
+       top  = _n_peek(off);
+       _n_push(mov, off, u3k(u3h(_n_kale(*top))));
++      rd_slot(*_n_peek(off));
+       BURN();
+
+     do_held:
+@@ -2358,11 +2374,13 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+       o    = _n_kale(*top);
+       *top = u3k(u3h(o));
+       u3z(o);
++      rd_slot(*_n_peek(off));
+       BURN();
+
+     do_tail:
+       top = _n_peek(off);
+       _n_push(mov, off, u3k(u3t(_n_kale(*top))));
++      rd_slot(*_n_peek(off));
+       BURN();
+
+     do_tall:
+@@ -2370,6 +2388,7 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+       o    = _n_kale(*top);
+       *top = u3k(u3t(o));
+       u3z(o);
++      rd_slot(*_n_peek(off));
+       BURN();
+
+     do_fisk:
+@@ -2389,6 +2408,7 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+     frag_in:
+       top = _n_peek(off);
+       _n_push(mov, off, u3k(u3x_at(x, *top)));
++      rd_slot(*_n_peek(off));
+       BURN();
+
+     do_fisl:
+@@ -2410,6 +2430,7 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+       o    = *top;
+       *top = u3k(u3x_at(x, o));
+       u3z(o);
++      rd_slot(*_n_peek(off));
+       BURN();
+
+     do_lit0:
+@@ -2465,6 +2486,7 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+       BURN();
+
+     do_noct:                // [fol bus]
++      nock_tail = 1;
+       o = _n_pep(mov, off); // [bus]
+       goto nock_out;
+
+@@ -2476,6 +2498,7 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+       o = _n_pep(mov, off); // [old bus]
+       _n_swap(mov, off);    // [bus old]
+     nock_in:
++      nock_tail = 0;
+       x          = _n_pep(mov, off);
+       fam        = u3to(burnframe, u3R->cap_p) + off + mov;
+       u3a_tell(u3of(burnframe, fam - off));
+@@ -2484,6 +2507,10 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+       _n_push(mov, off, x);
+     nock_out:
+       pog_u = _n_find(u3_nul, o);
++      if ( rd_active ) {
++        rd_operand(2, o);
++        rd_enter(pog_u, rd_value(*_n_peek(off)), nock_tail);
++      }
+       pog   = pog_u->byc_u.ops_y;
+       ip_w  = 0;
+ #ifdef U3_CPU_DEBUG
+@@ -2500,16 +2527,19 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+       top  = _n_peek(off);
+       o    = *top;
+       *top = u3du(o);
++      rd_operand(3, *top);
+       u3z(o);
+       BURN();
+
+     do_bump:
+       top  = _n_peek(off);
++      rd_operand(4, *top);
+       *top = u3i_vint(*top);
+       BURN();
+
+     do_sam0:
+       top = _n_peek(off);
++      rd_operand(5, *top);
+       if ( *top == 0 ) {
+         *top = c3y;
+       }
+@@ -2521,6 +2551,7 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+
+     do_sam1:
+       top = _n_peek(off);
++      rd_operand(5, *top);
+       if ( *top == 1 ) {
+         *top = c3y;
+       }
+@@ -2532,6 +2563,7 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+
+     do_samb:
+       top = _n_peek(off);
++      rd_operand(5, *top);
+       if ( *top == pog[ip_w++] ) {
+         *top = c3y;
+       }
+@@ -2543,6 +2575,7 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+
+     do_sams:
+       top = _n_peek(off);
++      rd_operand(5, *top);
+       if ( *top == _n_resh(pog, &ip_w) ) {
+         *top = c3y;
+       }
+@@ -2560,6 +2593,7 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+     samn_in:
+       top  = _n_peek(off);
+       o    = *top;
++      rd_equal(o, x);
+       *top = u3r_sing(o, x);
+       u3z(o);
+       BURN();
+@@ -2576,6 +2610,7 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+     same_in:
+       top  = _n_peek(off);
+       o    = *top;
++      rd_equal(x, o);
+       *top = u3r_sing(x, o);
+       u3z(o);
+       u3z(x);
+@@ -2584,6 +2619,7 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+     do_samc:
+       top  = _n_peek(off);
+       o    = *top;
++      rd_equal(u3h(o), u3t(o));
+       *top = u3r_sing(u3h(o), u3t(o));
+       u3z(o);
+       BURN();
+@@ -2615,6 +2651,7 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+       sip_w = pog[ip_w++];
+     skin_in:
+       x     = _n_pep(mov, off);
++      rd_operand(6, x);
+       if ( c3n == x ) {
+         ip_w += sip_w;
+       }
+@@ -2634,7 +2671,10 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+       sit_u = &(pog_u->cal_u.sit_u[x]);
+       top   = _n_peek(off);
+       o     = *top;
++      if ( rd_active ) core_id = rd_value(o);
+       *top = _n_kick(o, sit_u);
++      if ( rd_active && u3_none != *top ) rd_opaque(9, core_id, rd_value(*top));
++      if ( u3_none == *top ) reads_calls++; else reads_jets++;
+       if ( u3_none == *top ) {
+         _n_pop(mov);
+
+@@ -2644,6 +2684,7 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+         fam->pog_u  = pog_u;
+
+         pog_u = u3to(u3n_prog, sit_u->pog_p);
++        if ( rd_active ) rd_kick(pog_u, core_id, 0, sit_u->axe, o);
+         pog   = pog_u->byc_u.ops_y;
+         ip_w  = 0;
+ #ifdef U3_CPU_DEBUG
+@@ -2672,10 +2713,14 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+       sit_u = &(pog_u->cal_u.sit_u[x]);
+       top   = _n_peek(off);
+       o     = *top;
++      if ( rd_active ) core_id = rd_value(o);
+       *top = _n_kick(o, sit_u);
++      if ( rd_active && u3_none != *top ) rd_opaque(9, core_id, rd_value(*top));
++      if ( u3_none == *top ) reads_calls++; else reads_jets++;
+       if ( u3_none == *top ) {
+         *top  = o;
+         pog_u = u3to(u3n_prog, sit_u->pog_p);
++        if ( rd_active ) rd_kick(pog_u, core_id, 1, sit_u->axe, o);
+         pog   = pog_u->byc_u.ops_y;
+         ip_w  = 0;
+ #ifdef U3_CPU_DEBUG
+@@ -2702,6 +2747,8 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+       o = _n_pep(mov,off);     // [bus ref]
+       top = _n_swap(mov, off); // [ref bus]
+     wish_in:
++      rd_effect(12, *top);
++      rd_operand(12, o);
+       u3t_off(noc_o);
+       x   = u3m_soft_esc(u3k(*top), u3k(o));
+       u3t_on(noc_o);
+@@ -2719,6 +2766,7 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+         u3z(o);
+         u3z(*top);
+         *top = u3k(u3t(u3t(x)));
++        rd_operand(12, *top);
+         u3z(x);
+         BURN();
+       }
+@@ -2732,6 +2780,7 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+     cush_in:
+       x = u3k(pog_u->lit_u.non[x]);
+       o = _n_pep(mov, off);
++      rd_operand(13, o);
+       u3t_push(u3nc(x, o));
+       BURN();
+
+@@ -2741,6 +2790,7 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+
+     do_heck:
+       x = _n_pep(mov, off);
++      rd_effect(14, x);
+       if ( c3y == u3ud(x) ) {
+         u3t_off(noc_o);
+         u3t_heck(x);
+@@ -2753,6 +2803,7 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+
+     do_slog:
+       x = _n_pep(mov, off);
++      rd_effect(14, x);
+       if ( !(u3C.wag_h & u3o_quiet) ) {
+         u3t_off(noc_o);
+         u3t_slog(x);
+@@ -2786,6 +2837,8 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+       o   = _n_pep(mov, off);  // [bus clu]
+       top = _n_swap(mov, off); // [clu bus]
+     fast_out:
++      rd_effect(15, *top);
++      rd_operand(15, o);
+       rit_u = &(pog_u->reg_u.rit_u[x]);
+       u3t_off(noc_o);
+       u3j_rite_mine(rit_u, *top, u3k(o));
+@@ -2820,9 +2873,12 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+       switch ( mem_u->cid ) {
+         case u3z_memo_ford: {
+           o = u3z_find_m(mem_u->cid, 136 + c3__ford, x);
++          reads_ford[u3_none != o]++;
+         } break;
+         default: {
+           o = u3z_find_m(mem_u->cid, 144 + c3__nock, x);
+         }
+       }
++      if ( u3_none == o ) rd_slot(x);
++      else if ( rd_active ) rd_opaque(16, rd_value(x), rd_value(o));
+       if ( u3_none == o ) {
+@@ -2865,7 +2921,10 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+     hilt_fore_in:
+       x   = u3k(pog_u->lit_u.non[x]);
+       top = _n_peek(off);   // bus
++      rd_effect(17, x);
++      rd_operand(17, *top);
+       x   = _n_hilt_fore(x, *top, &o);
++      rd_operand(17, x);
+       _n_push(mov, off, o);
+       _n_swap(mov, off);    // bus
+       _n_push(mov, off, x); // shortcircuit if c3n
+@@ -2881,7 +2940,10 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+       x   = u3k(pog_u->lit_u.non[x]);
+       o   = _n_pep(mov, off);   //  [bus]
+       top = _n_peek(off);
++      rd_effect(17, x);
++      rd_operand(17, *top);
+       x   = _n_hint_fore(x, *top, &o);
++      rd_operand(17, x);
+       _n_push(mov, off, o);     //  [tok bus]
+       _n_swap(mov, off);        //  [bus tok]
+       _n_push(mov, off, x);     //  [kip bus tok]
+@@ -2925,6 +2987,7 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+       x    = _n_pep(mov, off);
+       top  = _n_peek(off);
+     muth_in:
++      rd_slot(*top);
+       o    = *top;
+       *top = u3nc(x, u3k(u3t(o)));
+       u3z(o);
+@@ -2938,6 +3001,7 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+       x    = _n_pep(mov, off);
+       top  = _n_peek(off);
+     mutt_in:
++      rd_slot(*top);
+       o    = *top;
+       *top = u3nc(u3k(u3h(o)), x);
+       u3z(o);
+@@ -2951,6 +3015,7 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+       x    = _n_pep(mov, off);
+       top  = _n_peek(off);
+     musm_in:
++      rd_slot(*top);
+       o    = *top;
+       *top = u3nt(u3k(u3h(o)), x, u3k(u3t(u3t(o))));
+       u3z(o);
+@@ -2993,6 +3058,7 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+       o = _n_pep(mov, off);
+       top = _n_peek(off);
+     edit_in:
++      rd_slot(*top);
+       *top = u3i_edit(*top, x, o);
+       BURN();
+   }

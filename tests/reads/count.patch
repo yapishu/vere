@@ -1,0 +1,54 @@
+diff --git a/pkg/noun/nock.c b/pkg/noun/nock.c
+index cbf5b5ca13..29f24fc21f 100644
+--- a/pkg/noun/nock.c
++++ b/pkg/noun/nock.c
+@@ -2247,6 +2247,8 @@ typedef struct __attribute__((__packed__)) {
+   c3_w     ip_w;
+ } burnframe;
+
++#include "reads.inc"
++
+ /* _n_burn(): pog: program
+  *            bus: subject (TRANSFER)
+  *            mov: -1 north, 1 south
+@@ -2272,6 +2274,7 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+   u3p(void) empty;
+   burnframe* fam;
+
++  reads_burns++;
+   empty = u3R->cap_p;
+   _n_push(mov, off, bus);
+
+@@ -2281,7 +2284,7 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+ #ifdef VERBOSE_BYTECODE
+   #define BURN() fprintf(stderr, "%s ", opcode_names[pog[ip_w]]); goto *lab[pog[ip_w++]]
+ #else
+-  #define BURN() goto *lab[pog[ip_w++]]
++  #define BURN() do { reads_ops++; goto *lab[pog[ip_w++]]; } while (0)
+ #endif
+   BURN();
+   {
+@@ -2635,6 +2638,7 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+       top   = _n_peek(off);
+       o     = *top;
+       *top = _n_kick(o, sit_u);
++      if ( u3_none == *top ) reads_calls++; else reads_jets++;
+       if ( u3_none == *top ) {
+         _n_pop(mov);
+
+@@ -2673,6 +2677,7 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+       top   = _n_peek(off);
+       o     = *top;
+       *top = _n_kick(o, sit_u);
++      if ( u3_none == *top ) reads_calls++; else reads_jets++;
+       if ( u3_none == *top ) {
+         *top  = o;
+         pog_u = u3to(u3n_prog, sit_u->pog_p);
+@@ -2820,6 +2825,7 @@ _n_burn(u3n_prog* pog_u, u3_noun bus, c3_ys mov, c3_ys off)
+       switch ( mem_u->cid ) {
+         case u3z_memo_ford: {
+           o = u3z_find_m(mem_u->cid, 136 + c3__ford, x);
++          reads_ford[u3_none != o]++;
+         } break;
+         default: {
+           o = u3z_find_m(mem_u->cid, 144 + c3__nock, x);

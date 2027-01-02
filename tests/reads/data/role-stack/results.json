@@ -1,0 +1,183 @@
+{
+  "control": {
+    "2": {
+      "agents": 25,
+      "cpu": 186.445739,
+      "ops": 17890085293,
+      "kicks": 551060983,
+      "jets": 156389270,
+      "burns": 30616996,
+      "ford_misses": 3663,
+      "ford_hits": 25840,
+      "cover": {}
+    },
+    "3": {
+      "agents": 25,
+      "cpu": 18.474273,
+      "ops": 1803711196,
+      "kicks": 50923352,
+      "jets": 11570489,
+      "burns": 1817599,
+      "ford_misses": 1801,
+      "ford_hits": 22158,
+      "cover": {}
+    }
+  },
+  "trace": {
+    "2": {
+      "agents": 25,
+      "cpu": 575.530714,
+      "ops": 17890085293,
+      "kicks": 551060983,
+      "jets": 156389270,
+      "burns": 30616996,
+      "ford_misses": 3663,
+      "ford_hits": 25840,
+      "cover": {},
+      "calls": 581682373,
+      "effects": 237825851,
+      "reentries": 30616946,
+      "squash_calls": 0,
+      "squash_ops": 0,
+      "keys": 815217663,
+      "index_bytes": 8249278464,
+      "local_keys": 0
+    },
+    "3": {
+      "agents": 25,
+      "cpu": 64.601451,
+      "ops": 1803711196,
+      "kicks": 50923352,
+      "jets": 11570489,
+      "burns": 1817599,
+      "ford_misses": 1801,
+      "ford_hits": 22158,
+      "cover": {
+        "whole": {
+          "ops": 1471065388,
+          "calls": 6988757,
+          "at_least_64": 1399629517,
+          "at_least_1024": 1312207459,
+          "outside": 1471065388,
+          "percent": 81.5577
+        },
+        "slots": {
+          "ops": 1472499881,
+          "calls": 8965799,
+          "at_least_64": 1378308556,
+          "at_least_1024": 1250167899,
+          "outside": 1472499881,
+          "percent": 81.6372
+        },
+        "slots_result": {
+          "ops": 1467713770,
+          "calls": 8245142,
+          "at_least_64": 1378308556,
+          "at_least_1024": 1250167899,
+          "outside": 1467713770,
+          "percent": 81.3719
+        },
+        "used": {
+          "ops": 1543381658,
+          "calls": 6702903,
+          "at_least_64": 1478068946,
+          "at_least_1024": 1292631505,
+          "outside": 1543381658,
+          "percent": 85.567
+        },
+        "used_result": {
+          "ops": 1533134527,
+          "calls": 6026096,
+          "at_least_64": 1473176625,
+          "at_least_1024": 1284403454,
+          "outside": 1533134527,
+          "percent": 84.9989
+        },
+        "loose_result": {
+          "ops": 1575009684,
+          "calls": 4388058,
+          "at_least_64": 1534131036,
+          "at_least_1024": 1336358315,
+          "outside": 1575009684,
+          "percent": 87.3205
+        },
+        "output": {
+          "ops": 1797939061,
+          "calls": 343178,
+          "at_least_64": 1794359667,
+          "at_least_1024": 1790526664,
+          "outside": 1797939061,
+          "percent": 99.68
+        },
+        "combined": {
+          "ops": 1557015441,
+          "calls": 5552317,
+          "at_least_64": 1500588193,
+          "at_least_1024": 1346265289,
+          "outside": 1557015441,
+          "percent": 86.3229
+        },
+        "quiet": {
+          "ops": 584485305,
+          "calls": 11839507,
+          "at_least_64": 423297025,
+          "at_least_1024": 82438755,
+          "outside": 584485305,
+          "percent": 32.4046
+        },
+        "repeat": {
+          "ops": 1441406023,
+          "calls": 7699060,
+          "at_least_64": 1368951359,
+          "at_least_1024": 1236551295,
+          "outside": 1441406023,
+          "percent": 79.9133
+        },
+        "either": {
+          "ops": 1634786172,
+          "calls": 4296988,
+          "at_least_64": 1594477002,
+          "at_least_1024": 1442014005,
+          "outside": 1634786172,
+          "percent": 90.6346
+        }
+      },
+      "calls": 52742846,
+      "effects": 16478158,
+      "reentries": 1817549,
+      "squash_calls": 0,
+      "squash_ops": 0,
+      "keys": 815217663,
+      "index_bytes": 8392352178,
+      "local_keys": 15633088
+    }
+  },
+  "changed": {
+    "2": [],
+    "3": [
+      "groups"
+    ]
+  },
+  "plain_cpu_s": {
+    "2": 111.705329,
+    "3": 12.785825
+  },
+  "live": {
+    "2": {
+      "agents": 25,
+      "commit_s": 1.8077977458015084,
+      "activation_s": 142.1787697020918,
+      "wall_s": 143.98656744789332,
+      "worker_cpu_s": 119.88,
+      "worker_peak_kib": 334064
+    },
+    "3": {
+      "agents": 25,
+      "commit_s": 12.239094163291156,
+      "activation_s": 0.3306558094918728,
+      "wall_s": 12.569749972783029,
+      "worker_cpu_s": 12.02,
+      "worker_peak_kib": 345780
+    }
+  }
+}

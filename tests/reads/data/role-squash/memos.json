@@ -1,0 +1,269 @@
+{
+  "2": {
+    "ops": 21570561481,
+    "rows": 3380304,
+    "events": {
+      "wish": 0,
+      "print": 0,
+      "fast": 266986880,
+      "spin": 396,
+      "loop": 372,
+      "other": 0,
+      "mine": 4
+    },
+    "keys": 657716,
+    "conflicts": 0,
+    "eligible": {
+      "1024": 657716,
+      "65536": 108520,
+      "1048576": 11296,
+      "16777216": 4760
+    },
+    "selected": {
+      "bran": 550161,
+      "longest_256": 256,
+      "bran_256": 256,
+      "longest_1024": 1024,
+      "bran_1024": 1024,
+      "longest_4096": 4096,
+      "bran_4096": 4096
+    }
+  },
+  "3": {
+    "ops": 2576309800,
+    "rows": 1116410,
+    "events": {
+      "wish": 0,
+      "print": 0,
+      "fast": 22599018,
+      "spin": 56,
+      "loop": 386,
+      "other": 0,
+      "mine": 0
+    },
+    "matching_inputs": 680704,
+    "differing_outputs": 0,
+    "selected": {
+      "bran": {
+        "ops": 909019262,
+        "percent": 35.2838,
+        "calls": 144
+      },
+      "longest_256": {
+        "ops": 0,
+        "percent": 0.0,
+        "calls": 0
+      },
+      "bran_256": {
+        "ops": 883169453,
+        "percent": 34.2804,
+        "calls": 17
+      },
+      "longest_1024": {
+        "ops": 883169453,
+        "percent": 34.2804,
+        "calls": 17
+      },
+      "bran_1024": {
+        "ops": 883169453,
+        "percent": 34.2804,
+        "calls": 17
+      },
+      "longest_4096": {
+        "ops": 883169453,
+        "percent": 34.2804,
+        "calls": 17
+      },
+      "bran_4096": {
+        "ops": 883169453,
+        "percent": 34.2804,
+        "calls": 17
+      }
+    },
+    "cover": {
+      "1024": {
+        "no_tags": {
+          "ops": 65427882,
+          "percent": 2.5396,
+          "calls": 29453
+        },
+        "cached_fast": {
+          "ops": 978684963,
+          "percent": 37.9879,
+          "calls": 12419,
+          "keys": 2382,
+          "keys_for_50pct_of_covered": 1,
+          "keys_for_90pct_of_covered": 2,
+          "leaders": [
+            {
+              "mug": 1816443593,
+              "axis": 0,
+              "ops": 838911036
+            },
+            {
+              "mug": 1537285870,
+              "axis": 0,
+              "ops": 72132036
+            },
+            {
+              "mug": 1655289991,
+              "axis": 0,
+              "ops": 51556791
+            },
+            {
+              "mug": 365719550,
+              "axis": 0,
+              "ops": 7695129
+            },
+            {
+              "mug": 817220980,
+              "axis": 0,
+              "ops": 3086396
+            },
+            {
+              "mug": 334525492,
+              "axis": 0,
+              "ops": 1783805
+            }
+          ]
+        },
+        "any_fast": {
+          "ops": 978684963,
+          "percent": 37.9879,
+          "calls": 12419
+        },
+        "unrestricted": {
+          "ops": 978684963,
+          "percent": 37.9879,
+          "calls": 12419
+        }
+      },
+      "65536": {
+        "no_tags": {
+          "ops": 3037882,
+          "percent": 0.1179,
+          "calls": 5
+        },
+        "cached_fast": {
+          "ops": 926451564,
+          "percent": 35.9604,
+          "calls": 111,
+          "keys": 48,
+          "keys_for_50pct_of_covered": 1,
+          "keys_for_90pct_of_covered": 2,
+          "leaders": [
+            {
+              "mug": 1816443593,
+              "axis": 0,
+              "ops": 837840486
+            },
+            {
+              "mug": 1537285870,
+              "axis": 0,
+              "ops": 72130904
+            },
+            {
+              "mug": 1655289991,
+              "axis": 0,
+              "ops": 10228351
+            },
+            {
+              "mug": 817220980,
+              "axis": 0,
+              "ops": 3041818
+            },
+            {
+              "mug": 334525492,
+              "axis": 0,
+              "ops": 1783805
+            },
+            {
+              "mug": 811107421,
+              "axis": 0,
+              "ops": 609153
+            }
+          ]
+        },
+        "any_fast": {
+          "ops": 926451564,
+          "percent": 35.9604,
+          "calls": 111
+        },
+        "unrestricted": {
+          "ops": 926451564,
+          "percent": 35.9604,
+          "calls": 111
+        }
+      },
+      "1048576": {
+        "no_tags": {
+          "ops": 0,
+          "percent": 0.0,
+          "calls": 0
+        },
+        "cached_fast": {
+          "ops": 900100403,
+          "percent": 34.9376,
+          "calls": 24,
+          "keys": 10,
+          "keys_for_50pct_of_covered": 1,
+          "keys_for_90pct_of_covered": 1,
+          "leaders": [
+            {
+              "mug": 1816443593,
+              "axis": 0,
+              "ops": 898660752
+            },
+            {
+              "mug": 1537285870,
+              "axis": 0,
+              "ops": 1439651
+            }
+          ]
+        },
+        "any_fast": {
+          "ops": 900100403,
+          "percent": 34.9376,
+          "calls": 24
+        },
+        "unrestricted": {
+          "ops": 900100403,
+          "percent": 34.9376,
+          "calls": 24
+        }
+      },
+      "16777216": {
+        "no_tags": {
+          "ops": 0,
+          "percent": 0.0,
+          "calls": 0
+        },
+        "cached_fast": {
+          "ops": 881725437,
+          "percent": 34.2244,
+          "calls": 13,
+          "keys": 2,
+          "keys_for_50pct_of_covered": 1,
+          "keys_for_90pct_of_covered": 1,
+          "leaders": [
+            {
+              "mug": 1816443593,
+              "axis": 0,
+              "ops": 881725437
+            }
+          ]
+        },
+        "any_fast": {
+          "ops": 881725437,
+          "percent": 34.2244,
+          "calls": 13
+        },
+        "unrestricted": {
+          "ops": 881725437,
+          "percent": 34.2244,
+          "calls": 13
+        }
+      }
+    }
+  }
+}
