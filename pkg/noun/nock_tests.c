@@ -492,6 +492,86 @@ _test_memo_admission(void)
   return ret_i;
 }
 
+/* One credit lets an entry survive one eviction. Rewind the arm to the key
+** before each insertion so the outcome does not depend on its mug.
+*/
+static c3_i
+_test_memo_credits(void)
+{
+  c3_h wag_h = u3C.wag_h;
+  c3_w max_w = u3C.hap_w;
+  c3_w hcz_w = u3R->hcz_w;
+  c3_i ret_i = 1;
+
+  u3C.wag_h |= u3o_debug_ram | u3o_leak_crash;
+  //  Unlimited and small tables skip the bookkeeping.
+  //
+  for ( c3_w i_w = 0; i_w < 2; ++i_w ) {
+    u3C.hap_w = i_w ? 4095 : 0;
+    u3m_hate(0);
+    u3z_toss(1, 42, u3z_calls_w - 262144);
+    if ( u3R->pri_p || (42 != u3z_find(u3z_memo_toss, 1)) ) ret_i = 0;
+    u3m_love(u3_nul);
+  }
+
+  u3C.hap_w = 4096;
+  u3m_hate(0);
+  for ( c3_w i_w = 0; i_w < 4094; ++i_w ) {
+    u3z_toss(i_w, i_w, u3z_calls_w);
+  }
+  u3z_toss(4094, 1, u3z_calls_w - 16383);
+  if ( u3R->pri_p ) ret_i = 0;
+  u3_noun key = u3nc(42, 0);
+  u3_noun val = u3nc(7, 8);
+  u3z_toss(u3k(key), val, u3z_calls_w - 16384);
+  u3p(u3h_root) har_p = u3R->cax.har_p;
+  u3h_root* har_u = u3to(u3h_root, har_p);
+  c3_w pri_p = u3R->pri_p;
+  if ( !pri_p ) ret_i = 0;
+
+  //  First cool the entry, then use its one credit.
+  //
+  for ( c3_w i_w = 0; i_w < 2; ++i_w ) {
+    har_u->arm_u.mug_h = u3r_mug(key);
+    u3z_toss(5000 + i_w, 1, u3z_calls_w - 30);
+  }
+  if ( (val != u3h_git(har_p, key)) || (4096 != u3h_wyt(har_p)) ) ret_i = 0;
+
+  //  A collection on this road must keep the credit array alive.
+  //
+  u3m_grab(key, val);
+
+  //  A nested road gets its own table, including for keys that share a mug.
+  //
+  u3m_hate(0);
+  if ( u3R->pri_p ) ret_i = 0;
+  u3z_toss(28731, 1, u3z_calls_w - 16384);
+  u3z_toss(188973, 2, u3z_calls_w - 262144);
+  if ( !u3R->pri_p || (u3R->pri_p == pri_p)
+    || (u3r_mug(28731) != u3r_mug(188973))
+    || (1 != u3z_find(u3z_memo_toss, 28731))
+    || (2 != u3z_find(u3z_memo_toss, 188973)) ) ret_i = 0;
+  u3h_trim_to(u3R->cax.har_p, 0);
+  if ( u3h_wyt(u3R->cax.har_p) ) ret_i = 0;
+  u3m_love(u3_nul);
+  if ( pri_p != u3R->pri_p ) ret_i = 0;
+
+  //  The hit warms the entry. A second pair of sweeps removes it.
+  //
+  for ( c3_w i_w = 0; i_w < 2; ++i_w ) {
+    har_u->arm_u.mug_h = u3r_mug(key);
+    u3z_toss(5002 + i_w, 1, u3z_calls_w - 30);
+  }
+  if ( (u3_none != u3h_git(har_p, key)) || (4096 != u3h_wyt(har_p)) ) ret_i = 0;
+  u3z(key);
+  u3z(val);
+  u3m_love(u3_nul);
+  if ( hcz_w != u3R->hcz_w ) ret_i = 0;
+  u3C.hap_w = max_w;
+  u3C.wag_h = wag_h;
+  return ret_i;
+}
+
 /* _trap_soft_fail(): u3m_soft() test fn, fails.
 */
 static u3_noun
@@ -1697,6 +1777,11 @@ main(int argc, char* argv[])
 
   if ( !_test_memo_admission() ) {
     fprintf(stderr, "test memo admission: failed\r\n");
+    exit(1);
+  }
+
+  if ( !_test_memo_credits() ) {
+    fprintf(stderr, "test memo credits: failed\r\n");
     exit(1);
   }
 

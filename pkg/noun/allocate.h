@@ -285,7 +285,10 @@ STATIC_ASSERT( u3a_vits <= u3a_min_log,
   U3_N(S) tim;                                  /*  list of absolute deadlines                */ \
   U3_N(S) dup_p;                                /*  deduplication set                         */ \
                                                                                                  \
-  U3_W(S) hcz_w;                                /*  hashcons size hint (home road)            */ \
+  union {                                                                                        \
+    U3_W(S) hcz_w;                              /*  hashcons size hint (home road)            */ \
+    U3_W(S) pri_p;                              /*  memo eviction credits (inner roads)       */ \
+  };                                                                                             \
   U3_W(S) lol_p;                                /*  lose list (inner roads; allocate.c)       */ \
   U3_W(S) san_p;                                /*  next word of the sand zone (inner roads)  */ \
   U3_W(S) bas_p;                                /*  rut before the sand zone (inner roads)    */ \

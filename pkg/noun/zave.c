@@ -7,6 +7,7 @@
 #include "hashtable.h"
 #include "imprison.h"
 #include "options.h"
+#include "retrieve.h"
 #include "vortex.h"
 
 /* u3z_key(): construct a memo cache-key.  Arguments retained.
@@ -95,6 +96,50 @@ _find_in_roads(u3z_cid cid, u3_noun key, u3a_road** out_u)
 //
 c3_w u3z_calls_w;
 
+//  A temporary table can give a costly result extra chances on the clock.
+//  The low ten bits of its mug select a slot. The remaining bits identify
+//  the key for eviction only. A conflict can change which entry survives.
+//  Lookups still compare the full key.
+//
+enum { _cz_slots = 1024, _cz_mask = _cz_slots - 1 };
+
+static inline c3_h*
+_cz_credits(u3h_root* har_u, u3_noun key, c3_w cost_w)
+{
+  if ( (&u3H->rod_u == u3R) || (har_u->max_w < 4096) ) {
+    return 0;
+  }
+
+  c3_h* tab_h = u3R->pri_p ? u3to(c3_h, u3R->pri_p) : 0;
+  c3_h  add_h = c3_min(cost_w >> 14, 16);
+
+  if ( add_h ) {
+    if ( !tab_h ) {
+      tab_h = u3a_walloc(c3_wiseof(c3_h[_cz_slots]));
+      memset(tab_h, 0, _cz_slots * sizeof(c3_h));
+      u3R->pri_p = u3of(c3_h, tab_h);
+    }
+    c3_h  mug_h = u3r_mug(key);
+    c3_h* got_h = &tab_h[mug_h & _cz_mask];
+    if ( (*got_h & _cz_mask) <= add_h ) {
+      *got_h = (mug_h & ~_cz_mask) | add_h;
+    }
+  }
+  return tab_h;
+}
+
+static inline c3_t
+_cz_rescue(c3_h* tab_h, u3_noun key)
+{
+  c3_h  mug_h = u3r_mug(key);
+  c3_h* got_h = &tab_h[mug_h & _cz_mask];
+  if ( (*got_h & _cz_mask) && ((*got_h & ~_cz_mask) == (mug_h & ~_cz_mask)) ) {
+    --*got_h;
+    return 1;
+  }
+  return 0;
+}
+
 u3_noun
 u3z_toss(u3_noun key, u3_noun val, c3_w start_w)
 {
@@ -111,9 +156,19 @@ u3z_toss(u3_noun key, u3_noun val, c3_w start_w)
     return val;
   }
 
+  c3_h* tab_h = _cz_credits(har_u, key, cost_w);
   u3_weak del = u3h_put_get_with(har_p, key, u3k(val), cold_t);
-  if ( u3_none != del ) {
+
+  //  Each reinsertion spends a credit. The table never grows past
+  //  its limit, and an explicit trim bypasses credits entirely.
+  //
+  while ( u3_none != del ) {
+    u3_weak nex = u3_none;
+    if ( tab_h && _cz_rescue(tab_h, u3h(del)) ) {
+      nex = u3h_put_get_with(har_p, u3h(del), u3k(u3t(del)), 0);
+    }
     u3z(del);
+    del = nex;
   }
   u3z(key);
   return val;

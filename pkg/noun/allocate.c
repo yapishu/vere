@@ -3215,6 +3215,9 @@ u3a_mark_road()
   qua_u[6] = c3_calloc(sizeof(*qua_u[6]));
   qua_u[6]->nam_c = strdup("transient memoization cache");
   qua_u[6]->siz_w = u3h_mark_tot(u3R->cax.har_p) * sizeof(c3_w);
+  if ( (&u3H->rod_u != u3R) && u3R->pri_p ) {
+    qua_u[6]->siz_w += u3a_mark_ptr(u3a_into(u3R->pri_p)) * sizeof(c3_w);
+  }
 
   qua_u[7] = c3_calloc(sizeof(*qua_u[7]));
   qua_u[7]->nam_c = strdup("persistent memoization cache");
