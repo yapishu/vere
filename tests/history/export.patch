@@ -1,0 +1,25 @@
+--- a/pkg/vere/history.h
++++ b/pkg/vere/history.h
+@@ -257,6 +257,22 @@
+   if ( fclose(_hist_file) ) exit(2);
+   if ( _hist_data ) {
+     _hist_compare(u3A->roc);
++    const char* nouns = getenv("U3_RAW_NOUNS");
++    const char* roots = getenv("U3_RAW_ROOTS");
++    if ( nouns && roots ) {
++      FILE* data = fopen(nouns, "wx");
++      FILE* versions = fopen(roots, "wx");
++      size_t count = (size_t)u3a_Sequence + 1;
++      if ( !data || !versions ||
++           fwrite(_hist_data, sizeof(c3_w), _hist_top, data) != _hist_top ||
++           fwrite(_hist_roots, sizeof(_hist_version), count, versions) != count ||
++           fflush(data) || fflush(versions) ||
++           fsync(fileno(data)) || fsync(fileno(versions)) ||
++           fclose(data) || fclose(versions) ) {
++        perror("raw history");
++        exit(2);
++      }
++    }
+     _hist_live(u3a_Sequence + 1);
+     if ( u3a_Sequence >= 18000 ) _hist_live(18000);
+     if ( u3a_Sequence >= 1024 ) _hist_live(1024);
