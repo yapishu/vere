@@ -1,0 +1,11 @@
+build,flags,temporary,persistent
+stock,,50000,50000
+stock,-C 50000,50000,50000
+stock,--memo-cache-limit 100000,100000,50000
+stock,-C 0,0,50000
+stock,-M 40000,50000,40000
+default,,200000,50000
+default,-C 50000,50000,50000
+default,--memo-cache-limit 100000,100000,50000
+default,-C 0,0,50000
+default,-M 40000,200000,40000

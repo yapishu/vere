@@ -1,0 +1,36 @@
+#!/bin/sh
+set -eu
+[ "$$" = 1 ] || exit 1
+export HOME=/tmp TERM=dumb LANG=C.UTF-8 TZ=UTC
+export PATH=/usr/local/bin:/usr/bin:/bin
+b=/bin/busybox
+$b mount -t proc proc /proc
+$b mount -t sysfs sysfs /sys
+$b mount -t tmpfs tmpfs /tmp
+$b mount -t tmpfs tmpfs /run
+$b mount -t tmpfs tmpfs /work
+$b mkdir /work/ship
+$b ip link set lo up
+[ "$($b ls /sys/class/net)" = "lo" ]
+$b mount -t ext4 -o noatime /dev/vdb /work/ship
+if [ -b /dev/vdc ]; then $b swapon /dev/vdc; fi
+# Isolate physical pressure from the initial 2 GiB mmap in the swapless test.
+if [ "$#" = 5 ]; then
+  [ "$5" = "allow-loom" ] && [ ! -b /dev/vdc ] || exit 2
+  echo 1 > /proc/sys/vm/overcommit_memory
+else
+  [ "$#" = 4 ]
+fi
+case "$2" in stock|warm|packed|default) ;; *) exit 2 ;; esac
+$b ln -s "/bin/$2" /run/vere
+echo "GUEST_READY $1 $2 $3 $4"
+cd /work
+if /usr/bin/python3 -B /scripts/monitor.py "$1" "$3" "$4"
+then echo GUEST_COMPLETE
+else echo GUEST_FAILED
+fi
+$b sync
+cd /
+$b umount /work/ship || echo UNMOUNT_FAILED
+echo GUEST_STOP
+$b poweroff -f

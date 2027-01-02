@@ -1,0 +1,30 @@
+--- a/pkg/vere/mars.c
++++ b/pkg/vere/mars.c
+@@ -1112,7 +1112,7 @@
+
+ enum { pc_limit = 524288 };
+ static volatile sig_atomic_t pc_buf[pc_limit][4], pc_count, pc_full;
+-static volatile sig_atomic_t pc_tag, pc_mask, pc_hint;
++volatile sig_atomic_t pc_tag, pc_mask, pc_hint;
+ static c3_d pc_from, pc_before;
+ static FILE* pc_log;
+ static int pc_us;
+--- a/pkg/noun/retrieve.c
++++ b/pkg/noun/retrieve.c
+@@ -95,8 +95,16 @@
+ **
+ **   Return fragment (a) of (b), or u3_none if not applicable.
+ */
++#include <signal.h>
++extern volatile sig_atomic_t pc_tag, pc_mask, pc_hint;
++__attribute__((noinline))
+ u3_weak
+ u3r_at(u3_atom a, u3_noun b)
+ {
++  // Attribute only samples in the direct-axis loop after these stores.
++  pc_tag = a;
++  pc_mask = (uintptr_t)__builtin_return_address(0) - 1;
++  pc_hint = 1;
++
+   u3_assert(u3_none != a);
+   u3_assert(u3_none != b);

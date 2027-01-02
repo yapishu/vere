@@ -1,0 +1,178 @@
+--- a/pkg/noun/zave.h
++++ b/pkg/noun/zave.h
+@@ -43,6 +43,9 @@
+     */
+ #     define u3z_calls_mask  0x1fffffff
+       extern c3_w u3z_calls_w;
++      void pc_enter(int label);
++      void pc_leave(int label);
++      void pc_note(unsigned i, unsigned value);
+
+     /* u3z_toss(): save a temporary result. TRANSFER key, RETAIN val.
+     */
+--- a/pkg/noun/zave.c
++++ b/pkg/noun/zave.c
+@@ -106,13 +106,17 @@
+   //  Cheap results can use free slots. A subsequent hit gives them a
+   //  second chance. At capacity, keep the existing entries instead.
+   //
++  pc_note(2, 1);
+   if ( cold_t && (har_u->use_w >= har_u->max_w) ) {
++    pc_note(3, 1);
+     u3z(key);
+     return val;
+   }
+
+   u3_weak del = u3h_put_get_with(har_p, key, u3k(val), cold_t);
++  pc_note(5, har_u->use_w);
+   if ( u3_none != del ) {
++    pc_note(4, 1);
+     u3z(del);
+   }
+   u3z(key);
+@@ -140,7 +144,9 @@
+     //  we have to check the current road only so that we don't skip portable
+     //  memo hints
+     //
+-    return u3h_get(_har(u3R, cid), key);
++    u3_weak result = u3h_get(_har(u3R, cid), key);
++    if ( u3z_memo_toss == cid ) pc_note(u3_none == result ? 0 : 1, 1);
++    return result;
+   }
+
+   return _find_in_roads(cid, key, NULL);
+--- a/pkg/noun/nock.c
++++ b/pkg/noun/nock.c
+@@ -2282,7 +2282,7 @@
+ #ifdef VERBOSE_BYTECODE
+   #define BURN() fprintf(stderr, "%s ", opcode_names[pog[ip_w]]); goto *lab[pog[ip_w++]]
+ #else
+-  #define BURN() goto *lab[pog[ip_w++]]
++  #define BURN() do { pc_note(6, 1); goto *lab[pog[ip_w++]]; } while (0)
+ #endif
+   BURN();
+   {
+@@ -2832,6 +2832,7 @@
+         //
+         c3_w tag_w = mem_u->cid;
+         if ( u3z_memo_toss == mem_u->cid ) {
++          pc_enter(u3r_mug(mem_u->key));
+           tag_w |= (u3z_calls_w & u3z_calls_mask) << 2;
+         }
+         _n_push(mov, off, u3nc(tag_w, x));
+@@ -2849,6 +2850,7 @@
+       top = _n_peek(off);
+       o   = *top;
+       if ( u3z_memo_toss == (u3h(o) & 3) ) {
++        pc_leave(u3r_mug(u3t(u3t(o))));
+         if ( &(u3H->rod_u) != u3R ) {
+           x = u3z_toss(u3nc(144 + c3__nock, u3k(u3t(o))), x, u3h(o) >> 2);
+         }
+--- a/pkg/noun/jets/f/ut_crop.c
++++ b/pkg/noun/jets/f/ut_crop.c
+@@ -28,7 +28,9 @@
+     }
+     else {
+       c3_w start_w = u3z_calls_w;
++      pc_enter(-1);
+       pro = u3n_nock_on(u3k(cor), u3k(u3x_at(u3x_bat, cor)));
++      pc_leave(-1);
+       return u3z_toss(key, pro, start_w);
+     }
+   }
+--- a/pkg/noun/jets/f/ut_fish.c
++++ b/pkg/noun/jets/f/ut_fish.c
+@@ -29,7 +29,9 @@
+     }
+     else {
+       c3_w start_w = u3z_calls_w;
++      pc_enter(-2);
+       pro = u3n_nock_on(u3k(cor), u3k(u3x_at(u3x_bat, cor)));
++      pc_leave(-2);
+       return u3z_toss(key, pro, start_w);
+     }
+   }
+--- a/pkg/noun/jets/f/ut_fuse.c
++++ b/pkg/noun/jets/f/ut_fuse.c
+@@ -28,7 +28,9 @@
+     }
+     else {
+       c3_w start_w = u3z_calls_w;
++      pc_enter(-3);
+       pro = u3n_nock_on(u3k(cor), u3k(u3x_at(u3x_bat, cor)));
++      pc_leave(-3);
+       return u3z_toss(key, pro, start_w);
+     }
+   }
+--- a/pkg/noun/jets/f/ut_mint.c
++++ b/pkg/noun/jets/f/ut_mint.c
+@@ -31,7 +31,9 @@
+     }
+     else {
+       c3_w start_w = u3z_calls_w;
++      pc_enter(-4);
+       pro = u3n_nock_on(u3k(cor), u3k(u3x_at(u3x_bat, cor)));
++      pc_leave(-4);
+       return u3z_toss(key, pro, start_w);
+     }
+   }
+--- a/pkg/noun/jets/f/ut_mull.c
++++ b/pkg/noun/jets/f/ut_mull.c
+@@ -31,7 +31,9 @@
+     }
+     else {
+       c3_w start_w = u3z_calls_w;
++      pc_enter(-5);
+       pro = u3n_nock_on(u3k(cor), u3k(u3x_at(u3x_bat, cor)));
++      pc_leave(-5);
+       return u3z_toss(key, pro, start_w);
+     }
+   }
+--- a/pkg/noun/jets/f/ut_nest1.c
++++ b/pkg/noun/jets/f/ut_nest1.c
+@@ -39,7 +39,9 @@
+     }
+     else {
+       c3_w start_w = u3z_calls_w;
++      pc_enter(-6);
+       pro = u3n_nock_on(u3k(dext_core), u3k(u3x_at(u3x_bat, dext_core)));
++      pc_leave(-6);
+
+       if ( ((c3y == pro) && (u3_nul == reg)) ||
+            ((c3n == pro) && (u3_nul == seg)) )
+--- a/pkg/noun/jets/f/ut_nest2.c
++++ b/pkg/noun/jets/f/ut_nest2.c
+@@ -143,7 +143,9 @@
+     c3_t    sav_t;
+
+     c3_w start_w = u3z_calls_w;
++    pc_enter(-7);
+     pro = u3n_nock_on(u3k(dext_core), u3k(u3x_at(u3x_bat, dext_core)));
++    pc_leave(-7);
+
+     //  A frame that could've hit a set records its own hit. Otherwise every hit
+     //  below on its `ref` or pair was on an entry pushed at or below this
+--- a/pkg/noun/jets/f/ut_redo.c
++++ b/pkg/noun/jets/f/ut_redo.c
+@@ -28,7 +28,9 @@
+     }
+     else {
+       c3_w start_w = u3z_calls_w;
++      pc_enter(-8);
+       pro = u3n_nock_on(u3k(cor), u3k(u3x_at(u3x_bat, cor)));
++      pc_leave(-8);
+       return u3z_toss(key, pro, start_w);
+     }
+   }
+--- a/pkg/noun/jets/f/ut_rest.c
++++ b/pkg/noun/jets/f/ut_rest.c
+@@ -28,7 +28,9 @@
+     }
+     else {
+       c3_w start_w = u3z_calls_w;
++      pc_enter(-9);
+       pro = u3n_nock_on(u3k(cor), u3k(u3x_at(u3x_bat, cor)));
++      pc_leave(-9);
+       return u3z_toss(key, pro, start_w);
+     }
+   }

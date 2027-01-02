@@ -1,0 +1,134 @@
+--- a/pkg/vere/mars.c
++++ b/pkg/vere/mars.c
+@@ -1104,6 +1104,115 @@
+   }
+ }
+
++// Linux x86-64, one Mars worker, dedicated to a fake ship. Sample only
++// while processing a task. Do not enable Vere's -P profiler at the same time.
++#include <signal.h>
++#include <sys/time.h>
++#include <ucontext.h>
++
++enum { pc_limit = 524288 };
++static volatile sig_atomic_t pc_buf[pc_limit][4], pc_count, pc_full;
++static volatile sig_atomic_t pc_tag, pc_mask, pc_hint;
++static c3_d pc_from, pc_before;
++static FILE* pc_log;
++static int pc_us;
++static sigset_t pc_set;
++static c3_d pc_stats[8];
++static int pc_depth, pc_bad;
++static struct { int label, mask, hint; } pc_stack[65536];
++
++void
++pc_enter(int label)
++{
++  u3_assert(pc_depth < 65536);
++  pc_stack[pc_depth].label = pc_tag;
++  pc_stack[pc_depth].mask = pc_mask;
++  pc_stack[pc_depth++].hint = pc_hint;
++  pc_tag = label;
++  if ( label > 0 ) pc_hint = label;
++  if ( label < 0 ) pc_mask |= (1 << -label);
++  if ( 1816443593 == label || 811107421 == label ) pc_mask |= 1;
++}
++
++void
++pc_leave(int label)
++{
++  if ( !pc_depth || label != pc_tag ) pc_bad++;
++  if ( pc_depth ) {
++    pc_tag = pc_stack[--pc_depth].label;
++    pc_mask = pc_stack[pc_depth].mask;
++    pc_hint = pc_stack[pc_depth].hint;
++  }
++}
++
++void
++pc_note(unsigned i, unsigned value)
++{
++  if ( i == 5 ) {
++    if ( value > pc_stats[i] ) pc_stats[i] = value;
++  }
++  else pc_stats[i] += value;
++}
++
++static void
++pc_tick(int sig, siginfo_t* info, void* ptr)
++{
++  ucontext_t* uc = ptr;
++  sig_atomic_t n = pc_count;
++  if ( n >= pc_limit ) { pc_full = 1; return; }
++  // The static binary's executable segment fits below 2 GiB.
++  uintptr_t ip = uc->uc_mcontext.gregs[16];
++  pc_buf[n][0] = ip <= INT32_MAX ? (sig_atomic_t)ip : 0;
++  pc_buf[n][1] = pc_tag;
++  pc_buf[n][2] = pc_mask;
++  pc_buf[n][3] = pc_hint;
++  pc_count = n + 1;
++}
++
++static void
++pc_start(void)
++{
++  if ( !pc_log ) {
++    const char* file = getenv("U3_PC_FILE");
++    if ( !file ) return;
++    pc_log = fopen(file, "wb");
++    u3_assert(pc_log);
++    pc_us = getenv("U3_PC_US") ? atoi(getenv("U3_PC_US")) : 2000;
++    u3_assert(pc_us >= 1000 && pc_us < 1000000);
++    sigemptyset(&pc_set);
++    sigaddset(&pc_set, SIGPROF);
++    struct sigaction act = {0};
++    act.sa_sigaction = pc_tick;
++    act.sa_flags = SA_RESTART | SA_SIGINFO;
++    sigemptyset(&act.sa_mask);
++    u3_assert(!sigaction(SIGPROF, &act, 0));
++  }
++  pc_count = pc_full = pc_depth = pc_bad = 0;
++  pc_tag = pc_mask = pc_hint = 0;
++  memset(pc_stats, 0, sizeof(pc_stats));
++  pc_from = uv_hrtime();
++  pc_before = u3z_calls_w;
++  struct itimerval timer = {0};
++  timer.it_interval.tv_usec = timer.it_value.tv_usec = pc_us;
++  u3_assert(!pthread_sigmask(SIG_UNBLOCK, &pc_set, 0));
++  u3_assert(!setitimer(ITIMER_PROF, &timer, 0));
++}
++
++static void
++pc_end(void)
++{
++  if ( !pc_log ) return;
++  struct itimerval timer = {0};
++  u3_assert(!setitimer(ITIMER_PROF, &timer, 0));
++  u3_assert(!pthread_sigmask(SIG_BLOCK, &pc_set, 0));
++  c3_d metrics[] = {pc_from, uv_hrtime(), pc_count, pc_full, pc_bad, pc_depth,
++                    (c3_w)(u3z_calls_w - pc_before), u3C.hap_w};
++  u3_assert(fwrite(metrics, sizeof(metrics), 1, pc_log) == 1);
++  u3_assert(fwrite(pc_stats, sizeof(pc_stats), 1, pc_log) == 1);
++  u3_assert(fwrite((const void*)pc_buf, sizeof(pc_buf[0]), pc_count, pc_log) == pc_count);
++  u3_assert(!fflush(pc_log));
++}
++
+ /* u3_mars_kick(): maybe perform a task.
+ */
+ c3_o
+@@ -1119,6 +1228,7 @@
+   if ( u3_mars_work_e == mar_u->sat_e ) {
+     c3_d    eve_d = u3A->eve_d;
+
++    pc_start();
+     u3e_measure_seen();
+     u3e_Phase     = u3e_pha_cue;
+     u3_weak jar   = u3s_cue_xeno_with(mar_u->sil_u, len_d, hun_y);
+@@ -1137,6 +1247,7 @@
+
+     u3e_Phase = u3e_pha_post;
+     _mars_post(mar_u);
++    pc_end();
+     u3e_Phase = u3e_pha_none;
+
+     u3e_measure_event(u3A->eve_d, ( eve_d != u3A->eve_d ) ? "poke" : "task");
